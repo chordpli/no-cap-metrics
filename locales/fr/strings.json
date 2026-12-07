@@ -1,0 +1,387 @@
+{
+ "name": "Français",
+ "number": {
+  "decimal": ",",
+  "group": " ",
+  "minus": "−",
+  "pct": " %",
+  "pp": " pt",
+  "times": "×",
+  "range": "–",
+  "ci": "IC à 95 %",
+  "money": {
+   "KRW": [
+    {
+     "min": 1000000000.0,
+     "div": 1000000000.0,
+     "d": 2,
+     "fmt": "{n} Md KRW"
+    },
+    {
+     "min": 1000000.0,
+     "div": 1000000.0,
+     "d": 1,
+     "fmt": "{n} M KRW"
+    },
+    {
+     "min": 0,
+     "div": 1,
+     "fmt": "{n} KRW"
+    }
+   ]
+  },
+  "range_signed": " à "
+ },
+ "dates": {
+  "md": "{d}/{m}",
+  "week": "semaine du {date}",
+  "month": "{mon} {y}",
+  "month_short": "{mon} {yy}",
+  "quarter": "T{q} {y}",
+  "quarter_short": "T{q} {yy}",
+  "year": "{y}",
+  "months": [
+   "janv.",
+   "févr.",
+   "mars",
+   "avr.",
+   "mai",
+   "juin",
+   "juil.",
+   "août",
+   "sept.",
+   "oct.",
+   "nov.",
+   "déc."
+  ],
+  "weekdays": [
+   "lun.",
+   "mar.",
+   "mer.",
+   "jeu.",
+   "ven.",
+   "sam.",
+   "dim."
+  ]
+ },
+ "sk": {
+  "eyebrow": "Rapport de décision sur les indicateurs",
+  "period": "Période",
+  "data": "Données",
+  "written": "Rédigé le",
+  "theme_auto_label": "Affichage : auto",
+  "verdict": "Verdict",
+  "guard_worse": "Garde-fou dégradé",
+  "kpis": "Chiffres clés",
+  "ci95": "IC à 95 %",
+  "conf": "Fiabilité",
+  "conf_high": "élevée",
+  "conf_mid": "moyenne",
+  "conf_low": "faible",
+  "decision_aria": "Décision et prochaines actions",
+  "decision": "Décision",
+  "threshold": "Ce qui changerait la décision",
+  "next": "Prochaines actions",
+  "owner": "Responsable",
+  "due": "Échéance",
+  "done_when": "Terminé quand",
+  "jump_aria": "Aller à une section",
+  "conditions": "Conditions de mesure",
+  "funnel": "Entonnoir",
+  "metrics": "Indicateurs",
+  "traps": "Pièges d’interprétation",
+  "gaps": "Lacunes et prochains tests",
+  "sources": "Sources",
+  "glossary": "Glossaire",
+  "c_decision": "Décision visée",
+  "c_scope": "Périmètre",
+  "c_grain": "Granularité temporelle",
+  "c_unit": "Unité de comptage",
+  "c_missing": "Manquant",
+  "conf_note": "Fiabilité élevée : les effectifs et les définitions ont été vérifiés. Moyenne : une définition ou le suivi n’a pas été vérifié, ou le numérateur ou le dénominateur a été reconstitué. Faible : l’intervalle chevauche le seuil, ou une valeur qui doit d’abord éveiller le doute (exactement zéro, doublée en une période) n’a pas encore été vérifiée.",
+  "definition": "Définition",
+  "cert_confirmed": "confirmé",
+  "cert_suspected": "suspecté",
+  "cert_possible": "possible",
+  "t_seen": "Ce qu’on voit",
+  "t_can_say": "Ce qu’on peut dire",
+  "t_check": "Comment vérifier",
+  "grounds": "Source",
+  "cert_note": "L’étiquette indique la certitude. Confirmé : vérifié avec les données et le calcul. Suspecté : il y a des indices. Possible : ce n’est qu’une possibilité.",
+  "five_views": "Cinq angles",
+  "v_view": "Angle",
+  "v_seen": "Vu dans ce rapport",
+  "v_need": "Nécessaire pour le voir",
+  "view_acquisition": "Acquisition et coûts",
+  "view_experience": "Expérience et comportement",
+  "view_business": "Activité et stratégie",
+  "view_trust": "Tests et fiabilité",
+  "view_segment": "Segmentation",
+  "sources_takeaway": "Les principes utilisés viennent d’articles scientifiques, de documents officiels et d’articles publics.",
+  "col_id": "N°",
+  "col_principle": "Principe",
+  "col_source": "Source",
+  "footer_tail": "Ce rapport tient dans un seul fichier. L’ouvrir n’envoie rien nulle part."
+ },
+ "js": {
+  "theme": "Affichage",
+  "auto": "auto",
+  "light": "clair",
+  "dark": "sombre",
+  "more_left": "Voir plus à gauche",
+  "more_right": "Voir plus à droite",
+  "status_tail": " affiché (blocs lus par au moins un des rôles choisis), %n blocs pour d’autres rôles masqués ",
+  "show_all": "Tout afficher",
+  "fold_open": "Replier %n pour d’autres rôles",
+  "fold_closed": "%n pour d’autres rôles masqués, déplier"
+ },
+ "fill": {
+  "roles_label": "Rôles",
+  "roles_aria": "Rôles lecteurs",
+  "all": "Tous",
+  "all_tip": "Affiche tous les blocs",
+  "none_tip": "Ces données ne montrent rien pour ce rôle. La section des lacunes indique ce qu’il faut",
+  "more_roles": "Autres rôles {n}",
+  "glossary_box": "{n} termes",
+  "glossary_empty_dt": "Termes",
+  "glossary_empty_dd": "Aucun terme à expliquer",
+  "unknown_n": "n inconnu"
+ },
+ "periods": {
+  "names": {
+   "day": "jour",
+   "week": "semaine",
+   "month": "mois",
+   "quarter": "trimestre",
+   "year": "année"
+  },
+  "tab": {
+   "day": "Jour",
+   "week": "Semaine",
+   "month": "Mois",
+   "quarter": "Trimestre",
+   "year": "Année"
+  }
+ },
+ "check": {
+  "none_words": [
+   "aucun",
+   "aucune",
+   "rien"
+  ],
+  "chi_square": "khi-deux",
+  "per_arm": "par groupe",
+  "floor": "plancher",
+  "stages": [
+   "acquisition",
+   "activation",
+   "rétention",
+   "revenu",
+   "recommandation"
+  ],
+  "back_calc": "reconstitué",
+  "rule3": "règle de trois",
+  "no_source": "sans source|référence standard",
+  "title_sentence": "(\\S+\\s+){3,}\\S+",
+  "stat_const": "(?:IC|intervalle de confiance)\\s*(?:de\\s*Wilson\\s*|de\\s*Newcombe\\s*)?à\\s*\\d+(?:\\.\\d+)?%|\\d+(?:\\.\\d+)?%\\s*(?:de\\s*)?(?:confiance|borne supérieure|borne inférieure)|(?:niveau de confiance|puissance|seuil de signification|unilatéral|bilatéral)\\s*(?:de\\s*)?\\d+(?:\\.\\d+)?%",
+  "banned": [
+   "vraiment",
+   "véritablement",
+   "au final",
+   "incontournable",
+   "révolutionnaire"
+  ],
+  "formal": "",
+  "adverbs": [
+   "très",
+   "extrêmement",
+   "énormément",
+   "considérablement",
+   "fortement",
+   "nettement"
+  ],
+  "patterns": [
+   [
+    "\\bafin de\\b",
+    "Écrivez « pour »."
+   ],
+   [
+    "\\bau niveau de\\b",
+    "Nommez la chose directement."
+   ],
+   [
+    "\\bil est important de noter que\\b",
+    "Supprimez l’amorce et dites le fait."
+   ]
+  ],
+  "gloss": "\\(([^()0-9]*[A-Za-zÀ-ÿ][^()0-9]*)\\)",
+  "limits": {
+   "verdict-line": 125,
+   "verdict-why": 330,
+   "kpi-label": 44,
+   "reco-line": 165
+  },
+  "body_sentence": 145,
+  "sentence": 220,
+  "particle_glue": false,
+  "quote_unit": "words",
+  "guardrail": [
+   "garde-fou",
+   "garde-fous"
+  ],
+  "particle_spacing": false
+ },
+ "font": "system-ui,-apple-system,\"Segoe UI\",Roboto,\"Helvetica Neue\",Arial,sans-serif",
+ "roles": [
+  [
+   "exec",
+   "Direction",
+   "Y aller ou non, et ce que l’on échange contre quoi",
+   "North Star,verdict,arbitrage,chiffre d’affaires,croissance,objectif,clé",
+   "view:business,sec:periods"
+  ],
+  [
+   "marketing",
+   "Marketing",
+   "Quel canal reçoit plus de budget et lequel moins",
+   "CAC,ROAS,LTV,publicité,canal,social,trafic,acquisition,campagne,holdout,attribution,nouveau,réachat,CRM,inscription",
+   "view:acquisition,view:segment"
+  ],
+  [
+   "pm",
+   "Produit (PM)",
+   "Où les utilisateurs bloquent et quelle correction ferait bouger l’indicateur",
+   "entonnoir,conversion,CVR,activation,fonctionnalité,rétention,réutilisation,retour,test,MDE,segment,appareil,WAU",
+   "view:experience,view:segment,sec:funnel"
+  ],
+  [
+   "strategy",
+   "Stratégie",
+   "Stratégie, planification, BizOps : chaque unité rapporte-t-elle, et où investir d’abord",
+   "arbre des indicateurs,unit economics,marge sur coûts variables,marché,concurrence,stade,priorité,investissement,arbitrage,croissance",
+   "view:business"
+  ],
+  [
+   "finance",
+   "Finance",
+   "Quand et combien de ce chiffre d’affaires reste en marge et en trésorerie",
+   "marge sur coûts variables,bénéfice,marge,remboursement,chiffre d’affaires,budget,coût,trésorerie,retour sur investissement,délai de récupération,sensibilité,hypothèse,CAC",
+   "view:business"
+  ],
+  [
+   "data",
+   "Analyse de données",
+   "Ces chiffres sont-ils fiables, la comparaison est-elle juste",
+   "SRM,échantillon,puissance,intervalle de confiance,suivi,définition,manquant,reconstitué,Simpson,composition,décomposition,illusion,saison,attribution",
+   "view:segment,sec:traps"
+  ],
+  [
+   "ux",
+   "Design UX",
+   "Où les gens s’arrêtent à l’écran, et pourquoi",
+   "écran,abandon,erreur,utilisabilité,paiement finalisé,étape,entonnoir,entretien",
+   "view:experience,sec:funnel"
+  ],
+  [
+   "dev",
+   "Développement",
+   "Le suivi ou les systèmes ont-ils faussé les chiffres, et qu’est-ce qui a été déployé quand",
+   "suivi,événement,erreur,latence,performance,déploiement,mise en production,log,erreur de paiement",
+   ""
+  ],
+  [
+   "cs",
+   "Support et opérations",
+   "Pourquoi les clients contactent le support, et en combien de temps c’est réglé",
+   "demande,ticket,support,SAV,remboursement,délai de traitement,réclamation,service client",
+   ""
+  ]
+ ],
+ "charts": {
+  "drop_chart": "graphique",
+  "drop_bars": "barres",
+  "paren": "{a} ({b})",
+  "table_view": "Voir sous forme de tableau",
+  "table_14": "Les 14 derniers jours en tableau",
+  "period": "Période",
+  "this_year": "Cette année",
+  "last_year": "Même période l’an dernier",
+  "values_by_period": "Valeurs par période",
+  "no_sample": "Pas d’échantillon",
+  "n_unknown": "n inconnu",
+  "no_value": "Pas de valeur",
+  "value": "Valeur",
+  "start": "Début",
+  "base": "Base",
+  "other_cohort": "Autre cohorte",
+  "vs_prev_step": "vs étape précédente",
+  "vs_first_step": "vs première étape",
+  "step": "Étape",
+  "count": "Nombre",
+  "size": "Taille",
+  "funnel": "Entonnoir",
+  "rule3_upper": "borne supérieure par la règle de trois {v}",
+  "ratio_ci": "Taux et IC à 95 %",
+  "no_diff": "Aucune différence",
+  "practical": "Seuil de significativité pratique",
+  "assumed": " (hypothèse)",
+  "all_above": "intervalle entier au-dessus de 0",
+  "all_below": "intervalle entier en dessous de 0",
+  "includes_zero": "l’intervalle contient 0",
+  "beyond_practical": ", au-delà du seuil pratique",
+  "within_practical": ", dans le seuil pratique",
+  "practical_unknown": ", seuil pratique non fixé",
+  "diff": "écart",
+  "diff_ci": "Écart et IC à 95 %",
+  "parts": "Répartition",
+  "parts_change": "Évolution de la répartition",
+  "part": "Partie",
+  "compare_two": "Deux valeurs comparées",
+  "before": "Avant",
+  "after": "Après",
+  "from_to": "de {a} à {b}",
+  "approx_n": "dénominateur reconstitué",
+  "approx_k": "numérateur reconstitué",
+  "approx_kn": "numérateur et dénominateur reconstitués",
+  "axis_from": "L’axe vertical commence à {v}.",
+  "ma7": "Moyenne mobile sur 7 jours",
+  "daily": "Valeur quotidienne",
+  "date": "Date",
+  "day_value": "Jour",
+  "daily_aria": "{label} par jour, du {a} au {b}. Dernière moyenne mobile sur 7 jours {v}",
+  "clipped": "Les jours au-dessus de l’axe sont plafonnés en haut : {list}",
+  "more": " et d’autres",
+  "tabs_aria": "Granularité temporelle",
+  "span": "Données par {grain}, du {a} au {b}",
+  "cannot": "Les données sont par {grain}, cette granularité ne peut pas être construite",
+  "weekday_idx": "L’indice par jour de la semaine est le plus haut le {hi} ({hv}) et le plus bas le {lo} ({lv}, moyenne 1).",
+  "outliers": "{n} jours atypiques. Du plus grand au plus petit : {list}.",
+  "expected": "attendu {v}",
+  "keep_recent": "Le {what} et le tableau montrent les {n} dernières {unit} ({total} au total).",
+  "what_chart": "graphique",
+  "what_bars": "diagramme en barres",
+  "unit_weeks": "semaines",
+  "unit_cells": "périodes",
+  "bar_unit": "Les valeurs des barres sont en {u}.",
+  "prev_dots": "Les points gris creux montrent la même période l’an dernier.",
+  "grain_name": "{label} par {unit}",
+  "no_complete": "Aucune période complète, rien n’est tracé.",
+  "prev7": "les 7 jours précédents",
+  "yago7": "les mêmes 7 jours de la semaine un an plus tôt",
+  "last7": "7 derniers jours {cur}, vs {name} {old} : {d}.",
+  "yoy_name": "vs l’an dernier",
+  "cmp_line": "{name} : de {a} {av} à {b} {bv}, {d}.",
+  "yoy_line": "Même période l’an dernier (YoY) : {a} {av}, {d}.",
+  "mix_month": "Les deux mois n’ont pas la même répartition des jours de la semaine.",
+  "mix_period": "Les deux périodes n’ont pas la même répartition des jours de la semaine.",
+  "no_yago": "Pas de données pour la même période un an plus tôt, la saisonnalité n’est donc pas retirée.",
+  "short_data": "{label} : seulement {have}/{need} périodes de données, exclu du {what}.",
+  "in_progress": "{label} : en cours ({have}/{need}), exclu du {what}.",
+  "prev_period": "période précédente",
+  "year_ago": "un an plus tôt",
+  "cmp_same_days": "{name} à partir du {md}, {n} jours {old} : {d}",
+  "same_days": " Comparaison sur le même nombre de jours. ",
+  "no_same_days": " Pas de données aux mêmes dates un an plus tôt, pas de comparaison.",
+  "too_many_parts": "Plus de 5 parties. Regroupez les petites dans « autres »."
+ }
+}

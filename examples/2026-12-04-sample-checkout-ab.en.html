@@ -1,0 +1,1457 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Checkout button copy A/B test, two-week result</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f9f9f9;--surface:#ffffff;--inset:#f3f3f3;
+  --ink:#191919;--ink-2:#666666;
+  --line:#e7e7e7;--axis:#8a8a8a;--border:rgba(11,11,11,.10);
+  /* Series and status colors share one OKLCH lightness step (L 0.61, C 0.14, yellow only L 0.66). visual.md section 7 */
+  --s1:#4384d5;--mute:#8a8a8a;--s2:#c5652d;--s3:#0a978b;--s4:#b88a06;--s5:#c05c8c;
+  --good:#269e5f;--warn:#bb7e05;--bad:#b6322d;--hold:#8a8a8a;
+  --shade:12%;--tint:14%;--focus:#257de0;--chip-on:#2f6fbf;--bar-shade:rgba(0,0,0,.14);
+  /* Spacing has six steps in multiples of 4. Between cards 4 (16px), between blocks inside a card 3 (12px). visual.md section 10 */
+  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--space-6:40px;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0b0b0b;--surface:#191919;--inset:#232323;
+    --ink:#efefef;--ink-2:#9c9c9c;
+    --line:#303030;--axis:#757575;--border:rgba(255,255,255,.10);
+    --s1:#5294e6;--mute:#757575;--s2:#d6743d;--s3:#02a99b;--s4:#c39308;--s5:#d16b9b;
+    --good:#54c57a;--warn:#de9c31;--bad:#d9544b;--hold:#8f8f8f;--shade:0%;--tint:20%;--focus:#519ced;--chip-on:#79b0f2;--bar-shade:rgba(0,0,0,.7);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0b0b0b;--surface:#191919;--inset:#232323;
+  --ink:#efefef;--ink-2:#9c9c9c;
+  --line:#303030;--axis:#757575;--border:rgba(255,255,255,.10);
+  --s1:#5294e6;--mute:#757575;--s2:#d6743d;--s3:#02a99b;--s4:#c39308;--s5:#d16b9b;
+  --good:#54c57a;--warn:#de9c31;--bad:#d9544b;--hold:#8f8f8f;--shade:0%;--tint:20%;--focus:#519ced;--chip-on:#79b0f2;--bar-shade:rgba(0,0,0,.7);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Hiragino Sans","Yu Gothic UI","Noto Sans JP","PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;overflow-wrap:anywhere;text-wrap:pretty}
+:lang(ko) body,body:lang(ko){font-family:system-ui,-apple-system,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;word-break:keep-all}
+:lang(ja) body,body:lang(ja){font-family:system-ui,-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo","Noto Sans JP",sans-serif;line-break:strict;word-break:auto-phrase;text-spacing-trim:trim-start}
+:lang(zh) body,body:lang(zh){font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;line-break:strict}
+:lang(de) body,:lang(fr) body,body:lang(de),body:lang(fr){-webkit-hyphens:auto;hyphens:auto}
+.wrap{max-width:1120px;margin:0 auto;padding:8px 24px 64px}
+a{color:inherit;text-underline-offset:2px}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:4px}
+.dim{color:var(--ink-2)}
+b,strong{font-weight:650}
+
+/* Header */
+.top{display:flex;flex-wrap:wrap;gap:0 16px;align-items:center;justify-content:space-between;margin-bottom:2px}
+.top>div:first-child{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px}
+.eyebrow{margin:0;font-size:12px;color:var(--ink-2)}
+h1{margin:0;font-size:20px;line-height:1.3;font-weight:650}
+.top-side{display:flex;align-items:center;gap:var(--space-3) 14px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
+.top-meta{display:flex;flex-wrap:wrap;gap:2px 16px;margin:0;font-size:12px}
+.top-meta div{display:flex;gap:6px}
+.top-meta dt{color:var(--ink-2)}
+.top-meta dd{margin:0}
+.theme{appearance:none;border:1px solid var(--border);background:var(--surface);color:var(--ink);border-radius:6px;font:inherit;font-size:12px;padding:1px 9px;cursor:pointer;white-space:nowrap}
+
+/* States: color, shape and word together */
+[data-status="good"]{--st:var(--good)}
+[data-status="warn"]{--st:var(--warn)}
+[data-status="bad"]{--st:var(--bad)}
+[data-status="hold"]{--st:var(--hold)}
+.badge{display:inline-flex;align-items:center;gap:6px;margin:0;padding:2px 8px 2px 7px;border-radius:4px;font-size:12px;font-weight:650;line-height:1.5;color:var(--ink);white-space:nowrap;background:var(--inset);background:color-mix(in srgb,var(--st) var(--tint),var(--surface))}
+.badge::before{content:"";flex:none;width:9px;height:9px;background:var(--st);background:color-mix(in srgb,var(--st),#000 var(--shade))}
+.badge[data-status="good"]::before{border-radius:50%}
+.badge[data-status="warn"]::before{clip-path:polygon(50% 0,100% 100%,0 100%)}
+.badge[data-status="hold"]::before{background:none;width:8px;height:8px;border:2px solid var(--st);border-color:color-mix(in srgb,var(--st),#000 var(--shade));transform:rotate(45deg)}
+
+/* First screen 1: verdict */
+.verdict{background:var(--surface);border:1px solid var(--border);border-left:6px solid var(--st);border-radius:12px;padding:8px 24px 10px}
+.verdict-line{margin:6px 0 2px;font-size:26px;line-height:1.32;font-weight:700;letter-spacing:-.01em;max-width:34em}
+.verdict-why{margin:0;font-size:15px;max-width:60em}
+.verdict-guard{margin:10px 0 0;padding:4px 10px;border-radius:6px;font-size:14px;background:var(--inset);border-left:3px solid var(--warn)}
+.verdict-guard b{margin-right:6px}
+.glossary{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:0;font-size:14px}
+.glossary dt{font-weight:650}
+.glossary dd{margin:0;color:var(--ink-2)}
+@media (max-width:560px){
+  .glossary{grid-template-columns:1fr}
+  .glossary dd{margin-bottom:6px}
+}
+
+/* First screen 2: key numbers */
+#kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-4);margin-top:10px}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:8px 18px 6px;display:grid;gap:4px;align-content:start}
+.kpi-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.kpi-label{margin:0;font-size:13px;font-weight:650;color:var(--ink-2)}
+.kpi-main{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.kpi-value{margin:0;font-size:32px;line-height:1.15;font-weight:650;letter-spacing:-.02em}
+.kpi-value small{font-size:15px;font-weight:500;letter-spacing:0;color:var(--ink-2);margin-left:4px}
+.kpi-delta,.kpi-n{margin:0;font-size:13px;line-height:1.5}
+.kpi-n{color:var(--ink-2)}
+.kpi-conf{margin:2px 0 0;padding-top:5px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.5;display:flex;gap:8px;align-items:baseline}
+.conf-bars{display:inline-flex;align-items:flex-end;gap:2px;height:11px;flex:none}
+.conf-bars i{display:block;width:4px;border-radius:1px;background:var(--axis)}
+.conf-bars i:nth-child(1){height:5px}.conf-bars i:nth-child(2){height:8px}.conf-bars i:nth-child(3){height:11px}
+[data-level="low"] .conf-bars i:nth-child(1),
+[data-level="mid"] .conf-bars i:nth-child(-n+2),
+[data-level="high"] .conf-bars i{background:var(--ink)}
+
+/* First screen 3: decision and next actions */
+#decision{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:var(--space-4);margin-top:10px}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 20px}
+.panel h2{margin:0 0 4px;font-size:13px;font-weight:650;color:var(--ink-2)}
+.reco-line{margin:0 0 6px;font-size:19px;line-height:1.42;font-weight:650}
+.reco-why{margin:0;padding-left:18px;font-size:14px}
+.reco-why li{margin:2px 0}
+.threshold{margin:var(--space-2) 0 0;padding:8px 12px;border-radius:8px;background:var(--inset);font-size:13.5px}
+.threshold b{display:block;font-size:12px;color:var(--ink-2);margin-bottom:2px}
+.next ol{margin:0;padding:0;list-style:none;counter-reset:step;display:grid;gap:9px}
+.next li{counter-increment:step;display:grid;grid-template-columns:22px minmax(0,1fr);gap:1px 10px;font-size:14px;line-height:1.5}
+.next li::before{content:counter(step);grid-row:1 / span 2;width:22px;height:22px;border-radius:50%;background:var(--inset);font-size:12px;font-weight:650;display:grid;place-items:center}
+.next .what{font-weight:650}
+.next .meta{grid-column:2;font-size:12.5px;color:var(--ink-2);display:flex;flex-wrap:wrap;gap:0 14px}
+.next .meta b{font-weight:500;color:var(--ink)}
+
+/* Lower sections */
+.jump{display:flex;flex-wrap:wrap;gap:6px;margin:22px 0 0}
+.jump a{font-size:13px;padding:3px 11px;border:1px solid var(--border);border-radius:999px;text-decoration:none;background:var(--surface)}
+.block{margin-top:var(--space-6)}
+.block>h2{margin:0;font-size:13px;font-weight:650;color:var(--ink-2)}
+.takeaway{margin:2px 0 14px;font-size:20px;line-height:1.4;font-weight:650;max-width:40em}
+.block p{max-width:46em}
+.note{font-size:13.5px;color:var(--ink-2)}
+.facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 18px;margin:0;padding:14px 18px;background:var(--surface);border:1px solid var(--border);border-radius:12px;font-size:14px}
+.facts dt{color:var(--ink-2);font-size:13px}
+.facts dd{margin:0}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 18px;overflow-x:auto}
+.card>*{margin-top:0;margin-bottom:0}.card>:not(:first-child){margin-top:var(--space-3)}
+.card h3{margin:0;font-size:15px;font-weight:650}
+/* Boxes inside a section always keep 16px apart. Touching cards merge their borders and read as one block */
+:is(.block,.group)>:is(.card,.facts,.table-wrap,.two,.traps,figure,details,.cards)+:is(.card,.facts,.table-wrap,.two,.traps,figure,details,.cards){margin-top:var(--space-4)}
+/* When role chips hide every box before this one, drop that gap too */
+:is(.block,.group)>.role-lead{margin-top:0}
+.cite{font-size:12px;color:var(--ink-2);white-space:nowrap}
+.delta,.nw{white-space:nowrap}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:var(--space-4);align-items:start}
+
+/* Metric cards */
+.group{margin-top:var(--space-5)}
+.group>h3{margin:0 0 8px;font-size:15px;font-weight:650}
+.group>h3 small{font-size:13px;font-weight:400;color:var(--ink-2);margin-left:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:var(--space-4)}
+.metric{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px 16px;display:grid;gap:var(--space-2);align-content:start}
+.metric-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.metric-tag{margin:0;font-size:12px;color:var(--ink-2)}
+.metric h4{margin:0;font-size:15px;font-weight:650}
+.metric-value{margin:0;font-size:24px;line-height:1.25;font-weight:650}
+.metric-value .n{font-size:13px;font-weight:400;color:var(--ink-2);margin-left:6px}
+.metric-read{margin:0;font-size:14px}
+.metric>:is(.chart,.tags,details){margin-top:var(--space-1)}
+.metric-head{order:1}.metric-value{order:2}.metric-read{order:3}.metric>.chart{order:4}.metric>.tags{order:5}.metric>details{order:6}
+@supports (grid-template-rows:subgrid){
+  .metric{grid-row:span 6;grid-template-rows:subgrid;align-content:normal}
+  .metric-head{grid-row:1}.metric-value{grid-row:2}.metric-read{grid-row:3}.metric>.chart{grid-row:4}.metric>.tags{grid-row:5}.metric>details{grid-row:6}
+}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin:0;padding:0;list-style:none}
+.tag{display:inline-block;font-size:12px;line-height:1.5;padding:0 7px;border-radius:4px;border:1px solid var(--border);color:var(--ink-2);text-decoration:none}
+a.tag:hover{color:var(--ink)}
+
+/* Interpretation traps */
+.traps{display:grid;gap:var(--space-4)}
+.trap{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px 16px}
+.trap-head{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--space-3);margin-bottom:8px}
+.trap h3{margin:0;font-size:15px;line-height:1.45;font-weight:650}
+.trap dl{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 24px;font-size:14px}
+.trap dt{font-size:12px;font-weight:650;color:var(--ink-2);margin-bottom:2px}
+.trap dd{margin:0}
+.certainty{flex:none;font-size:12px;line-height:1.5;padding:0 7px;border-radius:4px;background:var(--inset);white-space:nowrap}
+.src{margin:8px 0 0;font-size:12px;color:var(--ink-2)}
+.trap>details,.trap>details+.src{margin-top:var(--space-3)}
+
+/* Tables */
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);font-weight:400;overflow-wrap:break-word;text-wrap:balance}
+tbody tr:last-child>*{border-bottom:none}
+thead th{font-size:12px;font-weight:650;color:var(--ink-2);background:var(--inset);border-bottom:none;white-space:nowrap}
+tbody th{font-weight:650}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td .ratio,td .delta,td [data-ref],th .ratio,th [data-ref]{white-space:nowrap}
+.table-wrap tbody th{white-space:nowrap}
+.table-wrap td{min-width:8.5em}
+.table-wrap td.num{min-width:0}
+/* When scrolled sideways the first column stays put, and a shadow shows when more lies to the right. At the end, the local cover hides the shadow */
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:12px;
+  background:linear-gradient(to left,var(--surface) 55%,transparent) right center/32px 100% no-repeat local,
+  linear-gradient(to left,color-mix(in srgb,var(--ink) 16%,transparent),transparent) right center/14px 100% no-repeat scroll,var(--surface)}
+.table-wrap table{min-width:520px}
+.table-wrap tr>:first-child{position:sticky;left:0;z-index:1;background:var(--surface)}
+.table-wrap thead tr>:first-child{background:var(--inset)}
+code{font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink-2)}
+details summary{cursor:pointer;color:var(--ink-2);font-size:12.5px;width:max-content;max-width:100%}
+details[open] summary{margin-bottom:6px}
+.chart>.table-view{margin-top:var(--space-3)}
+/* Period switch: only grains with data are enabled. visual.md section 12 */
+/* Two-row bar below the header: role chips and view buttons on top, section jumps below. It follows on scroll (visual.md section 13) */
+.bar{position:sticky;top:0;z-index:25;background:var(--bg);padding:var(--space-2) 0;margin-bottom:var(--space-3);
+  /* Background spans the window, content matches the body width (--sbw is the scrollbar width) */
+  --bleed:calc(50vw - 50% - var(--sbw,0px) / 2);margin-left:calc(-1 * var(--bleed));margin-right:calc(-1 * var(--bleed));padding-left:var(--bleed);padding-right:var(--bleed);
+  transition:box-shadow .15s}
+/* Show the bottom border only while content passes underneath */
+.bar.stuck{box-shadow:0 1px 0 var(--line),0 8px 12px -8px var(--bar-shade)}
+/* Scrolling down folds the chip row and keeps only the jump row and status line. Bottom padding grows by the folded height so content does not jump */
+.bar.compact .bar-roles{display:none}
+.bar.compact{margin-bottom:calc(var(--space-3) + var(--roles-h,0px))}
+@media (prefers-reduced-motion:reduce){
+  .bar{transition:none}
+}
+.bar-row{display:flex;flex-wrap:nowrap;align-items:center;gap:var(--space-2);min-width:0}
+.bar .theme{flex:none;margin-left:var(--space-2);padding:5px 10px}
+/* A row that overflows scrolls sideways without wrapping. The scrollbar is hidden; an edge fade and an arrow show there is more */
+.scroller{flex:1 1 auto;min-width:0;display:flex;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;cursor:grab}
+.scroller::-webkit-scrollbar{display:none}
+.scroller.dragging{cursor:grabbing;user-select:none}
+.scroller.fade-r{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent)}
+.scroller.fade-l{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 36px),transparent)}
+.scroller.fade-l.fade-r{-webkit-mask-image:linear-gradient(to right,transparent,#000 36px,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to right,transparent,#000 36px,#000 calc(100% - 36px),transparent)}
+.scroll-btn{flex:none;appearance:none;width:24px;height:24px;padding:0;border:1px solid var(--border);border-radius:50%;background:var(--surface);color:var(--ink-2);font:inherit;font-size:14px;line-height:1;cursor:pointer}
+.scroll-btn[hidden]{display:none}
+.roles{display:flex;flex-wrap:nowrap;align-items:center;gap:var(--space-2);flex:none}
+.roles[hidden]{display:none}
+.roles-extra:not([hidden]){display:contents}
+.roles-label{font-size:12px;color:var(--ink-2);margin-right:var(--space-1)}
+.role-chip{appearance:none;font:inherit;font-size:13px;line-height:20px;padding:6px 12px;border:1px solid var(--border);background:var(--surface);color:var(--ink-2);border-radius:999px;cursor:pointer;white-space:nowrap}
+/* A pressed chip uses only a light fill and a dark border so it does not outshine the verdict band (U10, U12) */
+.role-chip[aria-pressed="true"]{background:color-mix(in srgb,var(--s1) 12%,var(--surface));border-color:var(--chip-on);color:var(--ink);font-weight:650}
+.role-chip[aria-pressed="true"]::before{content:"\2713";margin-right:4px;font-weight:700;color:var(--chip-on)}
+.role-n{margin-left:5px;font-size:12px;font-variant-numeric:tabular-nums;opacity:.75}
+.role-chip.none{opacity:.5}
+.role-chip.none[aria-pressed="true"]{opacity:.8}
+.role-extra-toggle{border-style:dashed}
+.role-extra-toggle[aria-expanded="true"]{color:var(--ink)}
+.role-chip:focus-visible{outline:2px solid var(--s1);outline-offset:-3px}
+.role-status{margin:var(--space-2) 0 0;font-size:13px;line-height:20px;color:var(--ink-2)}
+.role-status:empty{display:none}
+.role-status b{color:var(--ink);font-weight:650}
+.role-all{appearance:none;font:inherit;padding:0;border:0;background:none;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+/* Jumps sit one step below chips: smaller text, borderless tabs, an underline on the current section */
+.bar-roles{padding-bottom:var(--space-2);border-bottom:1px solid var(--line)}
+.bar-jump{padding-top:var(--space-1)}
+.bar .jump{display:flex;flex-wrap:nowrap;gap:var(--space-1);margin:0;flex:none}
+.bar .jump a{flex:none;white-space:nowrap;font-size:12.5px;line-height:18px;padding:4px 8px;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:var(--ink-2)}
+.bar .jump a:hover{color:var(--ink)}
+.bar .jump a[aria-current]{color:var(--ink);font-weight:650;border-bottom-color:var(--ink)}
+.bar .jump a:focus-visible{outline:2px solid var(--s1);outline-offset:-2px}
+/* On wide screens the status line sits right of the jump row so the bar does not grow to three rows */
+@media (min-width:1100px){
+  .bar{display:grid;grid-template-columns:minmax(0,max-content) minmax(540px,1fr);column-gap:16px;align-items:center}
+  .bar-roles{grid-column:1 / -1}
+  .bar-jump{grid-column:1;grid-row:2}
+  .bar .role-status{grid-column:2;grid-row:2;margin:0;padding-top:var(--space-1);text-align:right;font-size:12px}
+}
+main [id],main section,main article,main .card{scroll-margin-top:calc(var(--bar-h,0px) + var(--space-3) + var(--space-2))}
+@media (max-width:640px){
+  .bar .jump a,.role-chip,.role-more{min-height:44px;display:inline-flex;align-items:center;white-space:nowrap}
+  /* Inline links widen only their tap area to 44px without changing the line height */
+  .role-all{padding:12px 4px;margin:-12px -4px}
+  .role-status{font-size:12.5px}
+}
+@media (pointer:coarse){
+  .bar .jump a,.role-chip,.role-more{min-height:44px}
+}
+.role-off{display:none!important}
+.role-open .role-off{display:revert!important}
+.role-open .role-off:is(div,article,section){display:block!important}
+.group.role-empty,.table-wrap.role-empty,.cards.role-empty,.two.role-empty{display:none}
+.role-open :is(.group,.table-wrap).role-empty{display:block}
+.role-open :is(.cards,.two).role-empty{display:grid}
+section.role-empty:not(.role-open)>:not(h2):not(.role-more){display:none}
+.role-more{appearance:none;display:block;font:inherit;font-size:13px;line-height:20px;margin-top:var(--space-3);padding:4px 0;border:0;background:none;color:var(--ink-2);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.role-more:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
+.period-tabs{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2)}
+.period-tab{appearance:none;font:inherit;font-size:13px;line-height:20px;padding:2px 12px;border:1px solid var(--border);background:var(--surface);color:var(--ink-2);border-radius:999px;cursor:pointer}
+.period-tab[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface);font-weight:650}
+.period-tab:disabled{opacity:.45;cursor:not-allowed}
+.period-tab:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
+.period-span{margin-left:auto;font-size:12px;color:var(--ink-2)}
+.period-panel{margin-top:var(--space-3)}
+.period-panel>*+*{margin-top:var(--space-3)}
+.periods .bars-body{max-width:none}
+.period-read{margin-bottom:0;font-size:14px;color:var(--ink-2)}
+.line-body{font-size:12px;line-height:14px}
+.line-plot{position:relative}
+.line-marks{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.c-line{fill:none;stroke:var(--s1);stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.c-line.muted{stroke:var(--mute);stroke-width:1;opacity:.55}
+.c-event{stroke:var(--ink-2);stroke-width:1;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
+.c-evlabel{position:absolute;top:0;transform:translateX(-50%);font-weight:650;color:var(--ink-2)}
+.line-events{display:flex;flex-wrap:wrap;gap:2px var(--space-3);list-style:none;margin:var(--space-2) 0 0;padding:0;color:var(--ink-2)}
+.line-events b{color:var(--ink)}
+.c-ylab{position:absolute;left:0;color:var(--ink-2)}
+.line-x{display:flex;justify-content:space-between;gap:var(--space-2);padding-top:3px;color:var(--ink-2)}
+.line-key i{display:inline-block;width:14px;height:0;border-top:2px solid var(--s1);vertical-align:middle;margin:0 4px 0 8px}
+.line-key i.k-raw{border-top:1px solid var(--mute)}
+.line-key i.k-prev{width:7px;height:7px;border:1.5px solid var(--ink-2);border-radius:50%;box-sizing:border-box}
+.line-key i.k-band{height:8px;border:none;background:var(--s1);opacity:.22}
+.line-key i.k-bar{width:8px;height:10px;border:none;background:var(--s1);border-radius:2px}
+.chart>.line-key{margin:6px 0 0;font-size:12px;color:var(--ink-2)}
+.c-line.prev{stroke:var(--ink-2);stroke-width:1.5;stroke-dasharray:4 3;opacity:.8}
+.c-band{fill:var(--s1);opacity:.16;stroke:none}
+.c-bandcap{stroke:var(--s1);stroke-width:6;opacity:.25}
+.c-pt{position:absolute;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:var(--mute);box-shadow:0 0 0 2px var(--surface)}
+.c-pt.prev{width:7px;height:7px;background:var(--surface);border:1.5px solid var(--ink-2);box-sizing:border-box;box-shadow:none}
+.c-pt.last{width:9px;height:9px;margin:-4.5px 0 0 -4.5px;background:var(--s1)}
+.c-axisnote{margin:4px 0 0;font-size:12px;color:var(--ink-2)}
+.iv .c-link{stroke:var(--mute);stroke-width:3}
+.iv .c-dot.prev{stroke:var(--mute)}
+.db-key{font-size:12px;color:var(--ink-2)}
+.db-key i{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 4px 0 8px;vertical-align:-1px}
+.db-key i:first-child{margin-left:0}
+.db-key .db-a{background:var(--mute)}.db-key .db-b{background:var(--s1)}
+.dumbbell .rows td.num{white-space:normal;width:38%}
+.dumbbell .rows th{min-width:8.5em}
+.slope-body{display:grid;grid-template-columns:max-content minmax(48px,1fr) max-content;column-gap:8px;max-width:420px;font-size:12px;line-height:14px}
+.slope-h{color:var(--ink-2);font-weight:650;padding-bottom:4px}
+.slope-h.left{text-align:right}
+.slope-side{position:relative}
+.slope-side>span{position:absolute;white-space:nowrap}
+.slope-side.left>span{right:0}
+.slope-plot{position:relative}
+.slope-plot svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.c-line.s2{stroke:var(--s2)}.c-line.s3{stroke:var(--s3)}.c-line.s4{stroke:var(--s4)}.c-line.s5{stroke:var(--s5)}
+.table-view table{font-size:13px}
+.table-view th,.table-view td{padding:4px 8px}
+
+/* Charts: text uses the text color, series colors go on marks only. Text sits outside the SVG so it stays 12px at any width */
+.chart{margin:0}
+.chart svg{display:block;max-width:100%}
+.bars-body{display:grid;grid-template-columns:minmax(0,1fr) max-content;column-gap:6px;max-width:360px;font-size:12px;line-height:14px}
+.bars-plot{position:relative;grid-column:1}
+.bars-marks{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+.bars-marks *{vector-effect:non-scaling-stroke}
+.bars-refs{grid-column:2;grid-row:1}
+.bars-x{grid-column:1;display:grid;grid-template-columns:repeat(var(--n,1),minmax(0,1fr));gap:1px 2px;padding-top:3px;text-align:center;color:var(--ink-2)}
+.c-x,.c-n{overflow-wrap:normal}
+.bars-x .at-start,.bars-x .at-end{white-space:nowrap}
+.bars-x .at-start{text-align:left}
+.bars-x .at-end{display:flex;justify-content:flex-end}
+.c-axis{stroke:var(--axis);stroke-width:1}
+.c-bar{fill:var(--s1)}
+.c-bar.muted{fill:var(--mute)}
+.c-none{stroke:var(--axis);stroke-width:2;stroke-linecap:round;fill:none}
+.c-ref line,line.c-ref{stroke:var(--ink-2);stroke-width:1.25}
+.c-ref.floor line,line.c-ref.floor{stroke-dasharray:4 3}
+.c-ref.target line,line.c-ref.target{stroke:var(--ink)}
+.c-val,.c-note{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.c-val{font-weight:650}
+.c-val.at-start{transform:translateX(-6px)}
+.c-val.at-end{transform:translateX(calc(-100% + 6px))}
+.c-val.muted{font-weight:500}
+.c-note{color:var(--ink-2)}
+.c-reflabel{display:block;height:0;position:relative;white-space:nowrap;color:var(--ink-2)}
+.c-reflabel.target{color:var(--ink)}
+.spark{flex:none;overflow:visible}
+.c-sparkline{stroke:var(--ink-2);stroke-width:1;stroke-dasharray:3 2}
+.rows th{font-weight:650}
+.row-note{display:block;font-size:12px;font-weight:400;color:var(--ink-2)}
+.barcell{width:34%;min-width:120px;vertical-align:middle}
+.hbar{display:block;height:14px;min-width:2px;border-radius:0 4px 4px 0}
+.hbar rect{fill:var(--s1)}
+.hbar-ghost{display:flex;height:14px;min-width:12px;border:1.5px dashed var(--axis);border-left:none;border-radius:0 4px 4px 0}
+.hbar-ghost .hbar{height:100%;min-width:0;border-radius:0}
+/* Row name, plot and value share one center line. The value column fits its content; the plot takes the rest */
+.interval .rows tr>*{vertical-align:middle}
+.interval td.plot{width:60%;min-width:170px;padding-left:0;padding-right:0}
+.interval td.num{width:1%;padding-left:var(--space-4)}
+.diffs td.num .ci{white-space:normal;min-width:17em}
+.iv{width:100%;height:24px;overflow:visible}
+.iv *{vector-effect:non-scaling-stroke}
+.iv .c-whisker,.iv .c-cap{stroke:var(--ink);stroke-width:2}
+.iv .c-ring{stroke:var(--surface);stroke-width:15;stroke-linecap:round;fill:none}
+.iv .c-dot{stroke:var(--s1);stroke-width:11;stroke-linecap:round;fill:none}
+.iv-scale{position:relative;height:18px;font-size:12px;line-height:18px;color:var(--ink-2)}
+.iv-mark{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.iv-mark.at-start{transform:none}
+.iv-mark.at-end{transform:translateX(-100%)}
+.iv-head td,.iv-axis td{border-bottom:none;padding-top:0;padding-bottom:0}
+.ci{display:block;font-size:12px;color:var(--ink-2)}
+.stack{display:flex;gap:2px;height:20px;border-radius:4px;overflow:hidden}
+.seg{display:block;height:100%;min-width:3px}
+.seg.s1 rect{fill:var(--s1)}.seg.s2 rect{fill:var(--s2)}.seg.s3 rect{fill:var(--s3)}.seg.s4 rect{fill:var(--s4)}.seg.s5 rect{fill:var(--s5)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.sw.s1{background:var(--s1)}.sw.s2{background:var(--s2)}.sw.s3{background:var(--s3)}.sw.s4{background:var(--s4)}.sw.s5{background:var(--s5)}
+.legend{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:2px 18px;font-size:13px}
+
+/* Terms: a dotted underline at the first use in each section; hover or tap shows the definition. visual.md section 11 */
+.term{text-decoration:underline dotted color-mix(in srgb,var(--ink-2) 75%,transparent);text-decoration-thickness:1px;text-underline-offset:3px;cursor:help;border-radius:2px}
+.term:hover,.term[aria-describedby]{text-decoration-color:var(--ink)}
+#term-tip{position:absolute;z-index:30;left:0;top:0;width:max-content;max-width:min(280px,calc(100vw - 16px));padding:7px 10px 8px;border-radius:8px;
+  background:var(--ink);color:var(--surface);font-size:12.5px;line-height:1.5;font-weight:400;box-shadow:0 4px 14px rgba(0,0,0,.18);pointer-events:none;overflow-wrap:anywhere}
+:lang(ko) #term-tip{word-break:keep-all}
+#term-tip[hidden]{display:none}
+#term-tip b{font-weight:650}
+#term-tip .tip-en{color:color-mix(in srgb,var(--surface) 78%,var(--ink))}
+#term-tip .tip-def{display:block;margin-top:2px}
+.glossary-box>summary{margin-bottom:0}
+.glossary-box[open]>summary{margin-bottom:var(--space-2)}
+
+footer{margin-top:48px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-2)}
+
+@media (max-width:860px){
+  #kpis,#decision{grid-template-columns:minmax(0,1fr)}
+  .verdict{padding:16px 18px 18px}
+  .verdict-line{font-size:22px}
+  .takeaway{font-size:18px}
+  .trap dl{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:560px){
+  .wrap{padding:14px 14px 48px}
+  .top{flex-direction:column;align-items:flex-start}
+  .top-side{justify-content:flex-start}
+  .cards,.two{grid-template-columns:minmax(0,1fr)}
+  .rows thead{display:none}
+  .rows tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:10px 12px;border-bottom:1px solid var(--line)}
+  .rows tbody tr:last-child{border-bottom:none}
+  .rows th,.rows td{border:none;padding:0}
+  .rows td.barcell,.rows td.plot{grid-column:1 / -1;width:auto;min-width:0}
+  .rows td[data-label]{grid-column:1 / -1;text-align:left;font-size:13px;white-space:normal}
+  .rows td.only-wide{display:none}
+  .rows td[data-label]::before{content:attr(data-label) " ";color:var(--ink-2)}
+  .rows tr.iv-head,.rows tr.iv-axis{padding-top:0;padding-bottom:0;border-bottom:none}
+  .rows tr.iv-head td:not(.plot),.rows tr.iv-axis td:not(.plot){display:none}
+  .interval .rows td.num{grid-column:1 / -1;text-align:left;width:auto;padding:0}
+  .diffs td.num .ci{min-width:0}
+}
+@media print{
+  :root,:root[data-theme="dark"]{
+    color-scheme:light;
+    --bg:#ffffff;--surface:#ffffff;--inset:#f3f3f3;--ink:#191919;--ink-2:#555555;
+    --line:#e7e7e7;--axis:#8a8a8a;--border:rgba(11,11,11,.18);
+    --s1:#4384d5;--mute:#8a8a8a;--s2:#c5652d;--s3:#0a978b;--s4:#b88a06;--s5:#c05c8c;
+    --good:#269e5f;--warn:#bb7e05;--bad:#b6322d;--hold:#8a8a8a;--shade:12%;--tint:14%;
+  }
+  .theme,.jump,#term-tip,.period-tabs button,.roles,.role-more{display:none}
+  .bar{position:static;padding:0}
+  .bar-row,.role-all{display:none!important}
+  .role-status:not(:empty){display:block;font-size:12px;margin:0 0 8px}
+  .term{text-decoration:none}
+  .wrap{max-width:none;padding:0}
+  .kpi,.panel,.metric,.trap,.card,figure{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div>
+    <p class="eyebrow">Metric decision report</p>
+    <h1>Checkout button copy A/B test, two-week result</h1>
+  </div>
+  <div class="top-side">
+    <dl class="top-meta">
+      <div><dt>Period</dt><dd>2 weeks (no dates in the data)</dd></div>
+      <div><dt>Data</dt><dd>checkout-ab.csv (synthetic), received Dec 4</dd></div>
+      <div><dt>Written</dt><dd>2026-12-04</dd></div>
+    </dl>
+  </div>
+</header>
+<div class="bar" id="bar">
+<div class="bar-row bar-roles">
+  <div class="scroller"><div class="roles" id="roles" role="group" aria-label="Roles reading this" hidden>
+    <span class="roles-label">Roles</span>
+    <button type="button" class="role-chip" data-role="" aria-pressed="true" data-term="All" data-def="Shows every block"><span class="role-name">All</span></button>
+    <button type="button" class="role-chip" data-role="exec" aria-pressed="false" data-term="Leadership" data-def="Go or not, and what is traded for what"><span class="role-name">Leadership</span><span class="role-n">3</span></button>
+    <button type="button" class="role-chip" data-role="marketing" aria-pressed="false" data-term="Marketing" data-def="Which channel gets more money and which gets less"><span class="role-name">Marketing</span><span class="role-n">2</span></button>
+    <button type="button" class="role-chip" data-role="pm" aria-pressed="false" data-term="Product (PM)" data-def="Where users get stuck and what fix would move the metric"><span class="role-name">Product (PM)</span><span class="role-n">2</span></button>
+    <button type="button" class="role-chip none" data-role="strategy" aria-pressed="false" data-term="Strategy" data-def="This data has nothing for this role to see. The gaps section lists what is needed"><span class="role-name">Strategy</span><span class="role-n">0</span></button>
+    <button type="button" class="role-chip role-extra-toggle" aria-expanded="false" aria-controls="roles-extra">Other roles 5</button>
+    <span class="roles-extra" id="roles-extra" hidden>
+      <button type="button" class="role-chip" data-role="finance" aria-pressed="false" data-term="Finance" data-def="When and how much of this revenue stays as profit and cash"><span class="role-name">Finance</span><span class="role-n">9</span></button>
+      <button type="button" class="role-chip" data-role="data" aria-pressed="false" data-term="Data analysis" data-def="Can these numbers be trusted, and is the comparison fair"><span class="role-name">Data analysis</span><span class="role-n">5</span></button>
+      <button type="button" class="role-chip" data-role="ux" aria-pressed="false" data-term="UX design" data-def="Where on screen people stop, and why"><span class="role-name">UX design</span><span class="role-n">3</span></button>
+      <button type="button" class="role-chip none" data-role="dev" aria-pressed="false" data-term="Engineering" data-def="This data has nothing for this role to see. The gaps section lists what is needed"><span class="role-name">Engineering</span><span class="role-n">0</span></button>
+      <button type="button" class="role-chip" data-role="cs" aria-pressed="false" data-term="CS and operations" data-def="What customers contact support about, and how fast it is solved"><span class="role-name">CS and operations</span><span class="role-n">6</span></button>
+    </span>
+  </div></div>
+  <button class="theme" id="theme" type="button">Display: auto</button>
+</div>
+<p class="role-status" id="role-status" aria-live="polite"></p>
+<div class="bar-row bar-jump">
+  <div class="scroller"><nav class="jump" aria-label="Jump to a section">
+  <a href="#conditions">Measurement conditions</a>
+  <a href="#funnel">Funnel</a>
+  <a href="#metrics">Metrics</a>
+  <a href="#traps">Interpretation traps</a>
+  <a href="#gaps">Gaps and next experiments</a>
+  <a href="#appendix">Appendix</a>
+  <a href="#sources">Sources</a>
+  <a href="#glossary">Glossary</a>
+</nav></div>
+</div>
+</div>
+
+
+<main>
+
+<section id="verdict" class="verdict" data-status="hold" aria-label="Verdict">
+  <p class="badge" data-status="hold">No call yet</p>
+  <p class="verdict-line">Do not switch to B. First find out why visitors did not split half and half.</p>
+  <p class="verdict-why">This is a <span class="term" tabindex="0" data-term="SRM" data-en="sample ratio mismatch" data-def="The variant sizes in an experiment differ from the planned split. With an SRM, other metrics are not interpreted as effects.">sample ratio mismatch</span> (SRM). So we do not read the purchase <span class="term" tabindex="0" data-term="conversion rate" data-en="conversion rate (CVR)" data-def="Of the users who entered a step, the share who moved on to the next step.">conversion rate</span> gap as an effect of the copy.</p>
+  <p class="verdict-guard"><b>Guardrail that got worse</b> Refund rate <span data-src="22" data-m="d" class="delta" data-from="4.13223" data-to="7.44102">+3.31 pp</span>, <span class="term" tabindex="0" data-term="Newcombe interval" data-en="" data-def="A confidence interval for the difference between two rates. Judge by whether this interval contains 0, not by whether the two separate intervals overlap.">difference interval</span> <span data-src="22" data-m="dci" data-ref="ci" data-dci="20/484>41/551">+0.42 to +6.19 pp</span></p>
+</section>
+
+<section id="kpis" aria-label="Key numbers">
+  <article class="kpi">
+    <div class="kpi-head">
+      <h2 class="kpi-label">B's share of visitors</h2>
+      <p class="badge" data-status="bad">SRM</p>
+    </div>
+    <div class="kpi-main">
+      <p class="kpi-value"><span data-src="32" data-m="r" class="ratio" data-k="10850" data-n="20950">51.79%</span></p>
+    </div>
+    <p class="kpi-delta">vs design <span data-src="34" data-m="ref" data-ref="param">50%</span> <span data-src="34" data-m="d" class="delta" data-from="50" data-to="51.79">+1.79 pp</span></p>
+    <p class="kpi-n">10,850/20,950 users, 95% <span class="term" tabindex="0" data-term="confidence interval" data-en="" data-def="If you measured the same way many times, 95% of these ranges would contain the true value. All intervals in this report are 95% confidence intervals.">CI</span> <span data-src="35" data-m="ci" data-ref="ci" data-ci="10850/20950">51.11–52.47%</span></p>
+    <p class="kpi-conf" data-level="high"><span class="conf-bars" aria-hidden="true"><i></i><i></i><i></i></span><span><b>Confidence high</b> These are the counts as received.</span></p>
+  </article>
+  <article class="kpi">
+    <div class="kpi-head">
+      <h2 class="kpi-label">Purchase <span class="term" tabindex="0" data-term="conversion rate" data-en="conversion rate (CVR)" data-def="Of the users who entered a step, the share who moved on to the next step.">conversion rate</span> B</h2>
+      <p class="badge" data-status="hold">Not read as effect</p>
+    </div>
+    <div class="kpi-main">
+      <p class="kpi-value"><span data-src="44" data-m="r" class="ratio" data-k="551" data-n="10850">5.08%</span></p>
+    </div>
+    <p class="kpi-delta">vs A <span data-src="46" data-m="d" class="delta" data-from="4.79208" data-to="5.07834">+0.29 pp</span></p>
+    <p class="kpi-n">551/10,850 users, <span class="term" tabindex="0" data-term="Newcombe interval" data-en="" data-def="A confidence interval for the difference between two rates. Judge by whether this interval contains 0, not by whether the two separate intervals overlap.">difference interval</span> <span data-src="47" data-m="dci" data-ref="ci" data-dci="484/10100>551/10850">−0.30 to +0.87 pp</span></p>
+    <p class="kpi-conf" data-level="low"><span class="conf-bars" aria-hidden="true"><i></i><i></i><i></i></span><span><b>Confidence low</b> With an <span class="term" tabindex="0" data-term="SRM" data-en="sample ratio mismatch" data-def="The variant sizes in an experiment differ from the planned split. With an SRM, other metrics are not interpreted as effects.">SRM</span>, we read it only as a clue to the cause.</span></p>
+  </article>
+  <article class="kpi">
+    <div class="kpi-head">
+      <h2 class="kpi-label">Refund rate B</h2>
+      <p class="badge" data-status="warn">Worse side</p>
+    </div>
+    <div class="kpi-main">
+      <p class="kpi-value"><span data-src="56" data-m="r" class="ratio" data-k="41" data-n="551">7.44%</span></p>
+    </div>
+    <p class="kpi-delta">vs A <span data-src="58" data-m="d" class="delta" data-from="4.13223" data-to="7.44102">+3.31 pp</span></p>
+    <p class="kpi-n">41/551 orders, difference interval <span data-src="59" data-m="dci" data-ref="ci" data-dci="20/484>41/551">+0.42 to +6.19 pp</span></p>
+    <p class="kpi-conf" data-level="low"><span class="conf-bars" aria-hidden="true"><i></i><i></i><i></i></span><span><b>Confidence low</b> Few counts, and the refund count date is unknown.</span></p>
+  </article>
+</section>
+
+<section id="decision" aria-label="Decision and next actions">
+  <div class="panel reco">
+    <h2>Decision</h2>
+    <p class="reco-line">Keep copy A. Fix the assignment, then run the test again.</p>
+    <ul class="reco-why">
+      <li>B's share is <span data-src="69" data-m="rn" class="ratio" data-k="10850" data-n="20950">51.8% (10,850/⁠20,950 users)</span>, and both weeks lean the same way. <a data-src="69" data-m="src" class="cite" href="#src-X04">X04</a></li>
+      <li>The <span class="term" tabindex="0" data-term="Newcombe interval" data-en="" data-def="A confidence interval for the difference between two rates. Judge by whether this interval contains 0, not by whether the two separate intervals overlap.">difference interval</span> of the purchase <span class="term" tabindex="0" data-term="conversion rate" data-en="conversion rate (CVR)" data-def="Of the users who entered a step, the share who moved on to the next step.">conversion rate</span> contains 0. <a data-src="70" data-m="src" class="cite" href="#src-T03">T03</a></li>
+      <li>The refund rate is on the worse side for B. <a data-src="71" data-m="src" class="cite" href="#src-S40">S40</a></li>
+    </ul>
+    <p class="threshold"><b>What would change the decision</b>In the first week of the rerun, continue if each variant has 5,070 to 5,405 users, and stop if not. After 7 weeks, apply B if the purchase conversion rate difference interval sits fully above 0. The refund rate difference interval must also contain 0. <a data-src="73" data-m="src" class="cite" href="#src-X49">X49</a></p>
+  </div>
+  <div class="panel next">
+    <h2>Next actions</h2>
+    <ol>
+      <li><span class="what">Compare assignment, exposure and counts by variant to find where 750 users split off</span><span class="meta"><span>Owner <b>Experiment tool owner (to be assigned)</b></span><span>Due <b>Dec 9</b></span><span>Done when <b>Counts by step and one line on the cause</b></span></span></li>
+      <li><span class="what">Deduplicate B's purchases by order ID and match them to payment records</span><span class="meta"><span>Owner <b>Data owner (to be assigned)</b></span><span>Due <b>Dec 9</b></span><span>Done when <b>A table of purchases and revenue by variant</b></span></span></li>
+      <li><span class="what">Recount refunds by purchase week and pull refund reasons by variant</span><span class="meta"><span>Owner <b>Operations owner (to be assigned)</b></span><span>Due <b>Dec 11</b></span><span>Done when <b>Refund rate and top 3 reasons</b></span></span></li>
+      <li><span class="what">Set the <span class="term" tabindex="0" data-term="goal metric" data-en="" data-def="The metric the decision is judged on. In an experiment it is set before the start.">goal metric</span>, <span class="term" tabindex="0" data-term="practical significance boundary" data-en="" data-def="The difference the team agreed must be reached before it changes a decision. If the team set none, the value is an assumption and is marked &quot;(assumed)&quot;.">practical significance boundary</span> and end date of the rerun before it starts</span><span class="meta"><span>Owner <b>Product owner (to be assigned)</b></span><span>Due <b>Dec 11</b></span><span>Done when <b>A one-page plan</b></span></span></li>
+      <li><span class="what">Run the same copy in both variants for 1 week (an A/A test) to check the assignment</span><span class="meta"><span>Owner <b>Experiment tool owner (to be assigned)</b></span><span>Due <b>Dec 18</b></span><span>Done when <b>Each variant has 5,070 to 5,405 users</b></span></span></li>
+    </ol>
+  </div>
+</section>
+
+<section id="conditions" class="block" data-roles="all">
+  <h2>Measurement conditions</h2>
+  <p class="takeaway">The counts are as received. All rates and intervals were recalculated.</p>
+  <dl class="facts">
+    <dt>Decision served</dt><dd>Whether to switch the button copy to B.</dd>
+    <dt>Scope</dt><dd>20,950 visitors in the checkout test of a shop built on synthetic data. A is the current copy.</dd>
+    <dt>Period</dt><dd>2 weeks. The data has no dates.</dd>
+    <dt>Time grain</dt><dd>The data has two weekly cells. There is no daily data, so we could not check day-of-week effects or outliers.</dd>
+    <dt>Unit of count</dt><dd>Visitors are people (assumed). Checkout starts, purchases and refunds are counts of events.</dd>
+    <dt>Data</dt><dd>4 rows: two variants by two weeks. Revenue is a total only, so revenue per visitor has no interval.</dd>
+    <dt>Missing</dt><dd>No assignment unit, no <span class="term" tabindex="0" data-term="goal metric" data-en="" data-def="The metric the decision is judged on. In an experiment it is set before the start.">goal metric</span> or <span class="term" tabindex="0" data-term="practical significance boundary" data-en="" data-def="The difference the team agreed must be reached before it changes a decision. If the team set none, the value is an assumption and is marked &quot;(assumed)&quot;.">practical significance boundary</span> set before the start, no refund count date, no amount per order.</dd>
+  </dl>
+  <details><summary>Conditions in detail</summary>
+    <p class="note">Scope: we did not receive the service name or the text of the two copies. B is the new copy.</p>
+    <p class="note">Period: the data only labels week 1 and week 2. We were not told of any deploy, ad or price change in the same period.</p>
+    <p class="note">Unit of count: the data does not say whether a visitor is a user or a session. If one visitor bought twice, the purchase <span class="term" tabindex="0" data-term="conversion rate" data-en="conversion rate (CVR)" data-def="Of the users who entered a step, the share who moved on to the next step.">conversion rate</span> reads higher than it is.</p>
+    <p class="note">Data: we received only counts and revenue, no rates. Rates, differences and intervals were computed with scripts/stats.py, and all are 95% intervals. We assumed the business is at the revenue stage, tuning payment conversion.</p>
+    <p class="note">Missing: there are no numbers split by device or by new vs returning. So we could not judge why the assignment drifted, or the interval of the revenue gap.</p>
+    <p class="note">High confidence means the received counts and definitions were checked. Medium means a definition or tracking was not checked, or the denominator was <span class="term" tabindex="0" data-term="back-calculation" data-en="" data-def="A count worked out backwards from a rate and its numerator (or denominator). It is marked with ≈ in the report.">back-calculated</span>. Low means the interval straddles the baseline or the cause is unknown.</p>
+  </details>
+</section>
+
+<section id="funnel" class="block">
+  <h2>Funnel</h2>
+  <p class="takeaway">B started more checkouts, but we found no gap in purchases net of refunds.</p>
+  <div class="card" data-roles="pm,finance,ux,cs">
+    <h3>Current copy A kept 464 purchases net of refunds from 10,100 visits.</h3>
+    <figure class="chart funnel">
+  <table class="rows" aria-label="A current copy, 2-week total">
+    <thead><tr><th scope="col">Step</th><th scope="col" class="num">Count</th><th scope="col">Size</th><th scope="col" class="num">vs previous step</th><th scope="col" class="num">vs first step</th></tr></thead>
+    <tbody>
+      <tr>
+        <th scope="row">Visit<span class="row-note">acquisition</span></th>
+        <td class="num">10,100users</td>
+        <td class="barcell"><svg class="hbar c-bar" style="width:100.00%" viewBox="0 0 10 10" preserveAspectRatio="none" aria-hidden="true"><rect width="10" height="10"/><title>Visit 10,100users</title></svg></td>
+        <td class="num only-wide" data-label="vs previous step"><span class="dim">Start</span></td>
+        <td class="num only-wide" data-label="vs first step"><span class="dim">Base</span></td>
+      </tr>
+      <tr>
+        <th scope="row">Checkout start<span class="row-note">activation</span></th>
+        <td class="num">1,202events</td>
+        <td class="barcell"><svg class="hbar c-bar" style="width:11.90%" viewBox="0 0 10 10" preserveAspectRatio="none" aria-hidden="true"><rect width="10" height="10"/><title>Checkout start 1,202events</title></svg></td>
+        <td class="num" data-label="vs previous step"><span class="ratio" data-k="1202" data-n="10100">11.9% (1,202/10,100)</span></td>
+        <td class="num" data-label="vs first step"><span class="ratio" data-k="1202" data-n="10100">11.9% (1,202/10,100)</span></td>
+      </tr>
+      <tr>
+        <th scope="row">Purchase<span class="row-note">revenue</span></th>
+        <td class="num">484orders</td>
+        <td class="barcell"><svg class="hbar c-bar" style="width:4.79%" viewBox="0 0 10 10" preserveAspectRatio="none" aria-hidden="true"><rect width="10" height="10"/><title>Purchase 484orders</title></svg></td>
+        <td class="num" data-label="vs previous step"><span class="ratio" data-k="484" data-n="1202">40.3% (484/1,202)</span></td>
+        <td class="num" data-label="vs first step"><span class="ratio" data-k="484" data-n="10100">4.8% (484/10,100)</span></td>
+      </tr>
+      <tr>
+        <th scope="row">Purchase net of refunds<span class="row-note">revenue</span></th>
+        <td class="num">464orders</td>
+        <td class="barcell"><svg class="hbar c-bar" style="width:4.59%" viewBox="0 0 10 10" preserveAspectRatio="none" aria-hidden="true"><rect width="10" height="10"/><title>Purchase net of refunds 464orders</title></svg></td>
+        <td class="num" data-label="vs previous step"><span class="ratio" data-k="464" data-n="484">95.9% (464/484)</span></td>
+        <td class="num" data-label="vs first step"><span class="ratio" data-k="464" data-n="10100">4.6% (464/10,100)</span></td>
+      </tr>
+    </tbody>
+  </table>
+</figure>
+  </div>
+  <div class="card" data-roles="marketing,pm,finance,ux,cs">
+    <h3>New copy B kept 510 purchases net of refunds from 10,850 visits.</h3>
+    <figure class="chart funnel">
+  <table class="rows" aria-label="B new copy, 2-week total">
+    <thead><tr><th scope="col">Step</th><th scope="col" class="num">Count</th><th scope="col">Size</th><th scope="col" class="num">vs previous step</th><th scope="col" class="num">vs first step</th></tr></thead>
+    <tbody>
+      <tr>
+        <th scope="row">Visit<span class="row-note">acquisition</span></th>
+        <td class="num">10,850users</td>
+        <td class="barcell"><svg class="hbar c-bar" style="width:100.00%" viewBox="0 0 10 10" preserveAspectRatio="none" aria-hidden="true"><rect width="10" height="10"/><title>Visit 10,850users</title></svg></td>
+        <td class="num only-wide" data-label="vs previous step"><span class="dim">Start</span></td>
+        <td class="num only-wide" data-label="vs first step"><span class="dim">Base</span></td>
+      </tr>
+      <tr>
+        <th scope="row">Checkout start<span class="row-note">activation</span></th>
+        <td class="num">1,391events</td>
+        <td class="barcell"><svg class="hbar c-bar" style="width:12.82%" viewBox="0 0 10 10" preserveAspectRatio="none" aria-hidden="true"><rect width="10" height="10"/><title>Checkout start 1,391events</title></svg></td>
+        <td class="num" data-label="vs previous step"><span class="ratio" data-k="1391" data-n="10850">12.8% (1,391/10,850)</span></td>
+        <td class="num" data-label="vs first step"><span class="ratio" data-k="1391" data-n="10850">12.8% (1,391/10,850)</span></td>
+      </tr>
+      <tr>
+        <th scope="row">Purchase<span class="row-note">revenue</span></th>
+        <td class="num">551orders</td>
+        <td class="barcell"><svg class="hbar c-bar" style="width:5.08%" viewBox="0 0 10 10" preserveAspectRatio="none" aria-hidden="true"><rect width="10" height="10"/><title>Purchase 551orders</title></svg></td>
+        <td class="num" data-label="vs previous step"><span class="ratio" data-k="551" data-n="1391">39.6% (551/1,391)</span></td>
+        <td class="num" data-label="vs first step"><span class="ratio" data-k="551" data-n="10850">5.1% (551/10,850)</span></td>
+      </tr>
+      <tr>
+        <th scope="row">Purchase net of refunds<span class="row-note">revenue</span></th>
+        <td class="num">510orders</td>
+        <td class="barcell"><svg class="hbar c-bar" style="width:4.70%" viewBox="0 0 10 10" preserveAspectRatio="none" aria-hidden="true"><rect width="10" height="10"/><title>Purchase net of refunds 510orders</title></svg></td>
+        <td class="num" data-label="vs previous step"><span class="ratio" data-k="510" data-n="551">92.6% (510/551)</span></td>
+        <td class="num" data-label="vs first step"><span class="ratio" data-k="510" data-n="10850">4.7% (510/10,850)</span></td>
+      </tr>
+    </tbody>
+  </table>
+</figure>
+  </div>
+  <p>In both variants, the step that loses the most is visit to checkout start.</p>
+  <details><summary>Step rates and how to read them</summary>
+    <p class="note">The share that goes from start to purchase is A <span data-src="147" data-m="rn" class="ratio" data-k="484" data-n="1202">40.3% (484/⁠1,202 events)</span> and B <span data-src="147" data-m="rn" class="ratio" data-k="551" data-n="1391">39.6% (551/⁠1,391 events)</span>, so B is not higher. Net of refunds, purchases per visitor are A <span data-src="147" data-m="rn" class="ratio" data-k="464" data-n="10100">4.6% (464/⁠10,100 users)</span> and B <span data-src="147" data-m="rn" class="ratio" data-k="510" data-n="10850">4.7% (510/⁠10,850 users)</span>.</p>
+    <p class="note">With an <span class="term" tabindex="0" data-term="SRM" data-en="sample ratio mismatch" data-def="The variant sizes in an experiment differ from the planned split. With an SRM, other metrics are not interpreted as effects.">SRM</span>, we read this gap only as a clue to the cause, not as an effect of the copy. Of the five <span class="term" tabindex="0" data-term="AARRR" data-en="acquisition, activation, retention, revenue, referral" data-def="A framework that splits product metrics into five stages: acquisition, activation, retention, revenue and referral.">AARRR</span> stages, there is no data for retention or referral. <a data-src="148" data-m="src" class="cite" href="#src-X04">X04</a> <a data-src="148" data-m="src" class="cite" href="#src-D11">D11</a></p>
+  </details>
+</section>
+
+<section id="metrics" class="block">
+  <h2>Metrics</h2>
+  <p class="takeaway">With an <span class="term" tabindex="0" data-term="SRM" data-en="sample ratio mismatch" data-def="The variant sizes in an experiment differ from the planned split. With an SRM, other metrics are not interpreted as effects.">SRM</span>, we read no gap as an effect. What follows are clues to the cause.</p>
+  <div class="card" data-roles="all">
+    <h3>In both weeks, visitors leaned toward B.</h3>
+    <figure class="chart interval">
+  <table class="rows" aria-label="B&#x27;s share of visitors with 95% CI">
+    <tbody>
+      <tr class="iv-head" aria-hidden="true"><td></td><td class="plot"><div class="iv-scale"><span class="iv-mark" style="left:50.00%" data-ref="target">Design 50%</span></div></td><td></td></tr>
+      <tr>
+        <th scope="row">Week 1</th>
+        <td class="plot"><svg class="iv" viewBox="0 0 100 24" preserveAspectRatio="none" role="img" aria-label="Week 1: 51.74%, 95% CI 50.79–52.69%"><line class="c-ref target" x1="50.00" y1="0" x2="50.00" y2="24"/><line class="c-whisker" x1="57.92" y1="12" x2="76.94" y2="12"/><line class="c-cap" x1="57.92" y1="7" x2="57.92" y2="17"/><line class="c-cap" x1="76.94" y1="7" x2="76.94" y2="17"/><path class="c-ring" d="M67.44 12h0.01"/><path class="c-dot" d="M67.44 12h0.01"/></svg></td>
+        <td class="num"><span class="ratio" data-k="5490" data-n="10610"><b>51.74%</b> (5,490/10,610users)<span class="ci">95% CI 50.79–52.69%</span></span></td>
+      </tr>
+      <tr>
+        <th scope="row">Week 2</th>
+        <td class="plot"><svg class="iv" viewBox="0 0 100 24" preserveAspectRatio="none" role="img" aria-label="Week 2: 51.84%, 95% CI 50.87–52.80%"><line class="c-ref target" x1="50.00" y1="0" x2="50.00" y2="24"/><line class="c-whisker" x1="58.74" y1="12" x2="78.00" y2="12"/><line class="c-cap" x1="58.74" y1="7" x2="58.74" y2="17"/><line class="c-cap" x1="78.00" y1="7" x2="78.00" y2="17"/><path class="c-ring" d="M68.38 12h0.01"/><path class="c-dot" d="M68.38 12h0.01"/></svg></td>
+        <td class="num"><span class="ratio" data-k="5360" data-n="10340"><b>51.84%</b> (5,360/10,340users)<span class="ci">95% CI 50.87–52.80%</span></span></td>
+      </tr>
+      <tr>
+        <th scope="row">Both weeks</th>
+        <td class="plot"><svg class="iv" viewBox="0 0 100 24" preserveAspectRatio="none" role="img" aria-label="Both weeks: 51.79%, 95% CI 51.11–52.47%"><line class="c-ref target" x1="50.00" y1="0" x2="50.00" y2="24"/><line class="c-whisker" x1="61.13" y1="12" x2="74.66" y2="12"/><line class="c-cap" x1="61.13" y1="7" x2="61.13" y2="17"/><line class="c-cap" x1="74.66" y1="7" x2="74.66" y2="17"/><path class="c-ring" d="M67.90 12h0.01"/><path class="c-dot" d="M67.90 12h0.01"/></svg></td>
+        <td class="num"><span class="ratio" data-k="10850" data-n="20950"><b>51.79%</b> (10,850/20,950users)<span class="ci">95% CI 51.11–52.47%</span></span></td>
+      </tr>
+      <tr class="iv-axis" aria-hidden="true"><td></td><td class="plot"><div class="iv-scale"><span class="iv-mark at-start" style="left:0.00%" data-ref="axis">45.0%</span><span class="iv-mark" style="left:25.00%" data-ref="axis">47.5%</span><span class="iv-mark" style="left:50.00%" data-ref="axis">50.0%</span><span class="iv-mark" style="left:75.00%" data-ref="axis">52.5%</span><span class="iv-mark at-end" style="left:100.00%" data-ref="axis">55.0%</span></div></td><td></td></tr>
+    </tbody>
+  </table>
+</figure>
+    <details><summary>Calculation and how to read it</summary>
+      <p class="note">The SRM test gives chi-square 26.85 and p-value 0.0000002 (stats.py srm). Week 1 and week 2 each also have a p-value below 0.001.</p>
+      <p class="note">In week 1, week 2 and the total, the whole interval sits above the design <span data-src="166" data-m="ref" data-ref="param">50%</span>. This is not a one-week accident.</p>
+      <p class="note">Look at group sizes before the <span class="term" tabindex="0" data-term="goal metric" data-en="" data-def="The metric the decision is judged on. In an experiment it is set before the start.">goal metric</span> in an experiment result. The ratio of group sizes is a <span class="term" tabindex="0" data-term="guardrail metric" data-en="" data-def="A metric that must not get worse while the goal metric goes up. If it gets worse, the report warns about it separately from the verdict.">guardrail metric</span> that tells you whether the result can be trusted. <a data-src="167" data-m="src" class="cite" href="#src-X02">X02</a> <a data-src="167" data-m="src" class="cite" href="#src-X04">X04</a> <a data-src="167" data-m="src" class="cite" href="#src-D07">D07</a></p>
+    </details>
+  </div>
+  <div class="card" data-roles="marketing,finance,cs">
+    <h3>B clearly differs only in checkout starts and refunds, and we read neither as an effect.</h3>
+    <figure class="chart interval diffs">
+  <table class="rows" aria-label="Difference between B and A (B − A) with 95% CI">
+    <tbody>
+      <tr class="iv-head" aria-hidden="true"><td></td><td class="plot"><div class="iv-scale" style="height:36px"><span class="iv-mark" style="left:50.00%" data-ref="axis">No difference</span><span class="iv-mark" style="left:62.50%;top:18px" data-ref="param">Practical significance boundary (assumed) ±0.50 pp</span></div></td><td></td></tr>
+      <tr>
+        <th scope="row">Checkout start rate<span class="row-note">driver metric</span></th>
+        <td class="plot"><svg class="iv" viewBox="0 0 100 24" preserveAspectRatio="none" role="img" aria-label="Checkout start rate: difference +0.92 pp, 95% CI +0.03 to +1.81 pp, whole interval above 0, practical significance boundary not set"><line class="c-ref target" x1="50.00" y1="0" x2="50.00" y2="24"/><line class="c-ref floor" x1="62.50" y1="0" x2="62.50" y2="24"/><line class="c-ref floor" x1="37.50" y1="0" x2="37.50" y2="24"/><line class="c-whisker" x1="50.67" y1="12" x2="95.25" y2="12"/><line class="c-cap" x1="50.67" y1="7" x2="50.67" y2="17"/><line class="c-cap" x1="95.25" y1="7" x2="95.25" y2="17"/><path class="c-ring" d="M72.98 12h0.01"/><path class="c-dot" d="M72.98 12h0.01"/></svg></td>
+        <td class="num"><span class="delta" data-from="11.901" data-to="12.8203"><b>+0.92 pp</b></span><span class="ci"><span data-ref="ci">95% CI +0.03 to +1.81 pp</span>, whole interval above 0, practical significance boundary not set</span></td>
+      </tr>
+      <tr>
+        <th scope="row">Purchase conversion rate<span class="row-note">goal metric</span></th>
+        <td class="plot"><svg class="iv" viewBox="0 0 100 24" preserveAspectRatio="none" role="img" aria-label="Purchase conversion rate: difference +0.29 pp, 95% CI −0.30 to +0.87 pp, interval includes 0, practical significance boundary not set"><line class="c-ref target" x1="50.00" y1="0" x2="50.00" y2="24"/><line class="c-ref floor" x1="62.50" y1="0" x2="62.50" y2="24"/><line class="c-ref floor" x1="37.50" y1="0" x2="37.50" y2="24"/><line class="c-whisker" x1="42.44" y1="12" x2="71.82" y2="12"/><line class="c-cap" x1="42.44" y1="7" x2="42.44" y2="17"/><line class="c-cap" x1="71.82" y1="7" x2="71.82" y2="17"/><path class="c-ring" d="M57.16 12h0.01"/><path class="c-dot" d="M57.16 12h0.01"/></svg></td>
+        <td class="num"><span class="delta" data-from="4.79208" data-to="5.07834"><b>+0.29 pp</b></span><span class="ci"><span data-ref="ci">95% CI −0.30 to +0.87 pp</span>, interval includes 0, practical significance boundary not set</span></td>
+      </tr>
+      <tr>
+        <th scope="row">Purchase rate net of refunds<span class="row-note">goal metric</span></th>
+        <td class="plot"><svg class="iv" viewBox="0 0 100 24" preserveAspectRatio="none" role="img" aria-label="Purchase rate net of refunds: difference +0.11 pp, 95% CI −0.47 to +0.68 pp, interval includes 0, practical significance boundary not set"><line class="c-ref target" x1="50.00" y1="0" x2="50.00" y2="24"/><line class="c-ref floor" x1="62.50" y1="0" x2="62.50" y2="24"/><line class="c-ref floor" x1="37.50" y1="0" x2="37.50" y2="24"/><line class="c-whisker" x1="38.35" y1="12" x2="66.91" y2="12"/><line class="c-cap" x1="38.35" y1="7" x2="38.35" y2="17"/><line class="c-cap" x1="66.91" y1="7" x2="66.91" y2="17"/><path class="c-ring" d="M52.66 12h0.01"/><path class="c-dot" d="M52.66 12h0.01"/></svg></td>
+        <td class="num"><span class="delta" data-from="4.59406" data-to="4.70046"><b>+0.11 pp</b></span><span class="ci"><span data-ref="ci">95% CI −0.47 to +0.68 pp</span>, interval includes 0, practical significance boundary not set</span></td>
+      </tr>
+      <tr class="iv-axis" aria-hidden="true"><td></td><td class="plot"><div class="iv-scale"><span class="iv-mark at-start" style="left:0.00%" data-ref="axis">−2 pp</span><span class="iv-mark" style="left:25.00%" data-ref="axis">−1 pp</span><span class="iv-mark" style="left:50.00%" data-ref="axis">0</span><span class="iv-mark" style="left:75.00%" data-ref="axis">+1 pp</span><span class="iv-mark at-end" style="left:100.00%" data-ref="axis">+2 pp</span></div></td><td></td></tr>
+    </tbody>
+  </table>
+</figure>
+    <details><summary>Why the practical significance boundary is assumed</summary><p class="note">The team set no <span class="term" tabindex="0" data-term="practical significance boundary" data-en="" data-def="The difference the team agreed must be reached before it changes a decision. If the team set none, the value is an assumption and is marked &quot;(assumed)&quot;.">practical significance boundary</span>, so we assumed <span data-src="179" data-m="ref" data-ref="param">0.5%p</span>, about <span data-src="179" data-m="ref" data-ref="param">10%</span> of the purchase <span class="term" tabindex="0" data-term="conversion rate" data-en="conversion rate (CVR)" data-def="Of the users who entered a step, the share who moved on to the next step.">conversion rate</span> in relative terms.</p></details>
+    <details><summary>Five metrics compared by difference interval</summary>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Metric</th><th scope="col">A current copy</th><th scope="col">B new copy</th><th scope="col" class="num">Difference</th><th scope="col" class="num">Difference interval</th><th scope="col">vs 0</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Checkout start rate</th><td><span data-src="185" data-m="rn" class="ratio" data-k="1202" data-n="10100">11.9% (1,202/⁠10,100 users)</span></td><td><span data-src="185" data-m="rn" class="ratio" data-k="1391" data-n="10850">12.8% (1,391/⁠10,850 users)</span></td><td class="num"><span data-src="185" data-m="d" class="delta" data-from="11.901" data-to="12.8203">+0.92 pp</span></td><td class="num"><span data-src="185" data-m="dci" data-ref="ci" data-dci="1202/10100>1391/10850">+0.03 to +1.81 pp</span></td><td>Excludes, borderline</td></tr>
+            <tr><th scope="row">Purchase conversion rate</th><td><span data-src="186" data-m="rn" class="ratio" data-k="484" data-n="10100">4.8% (484/⁠10,100 users)</span></td><td><span data-src="186" data-m="rn" class="ratio" data-k="551" data-n="10850">5.1% (551/⁠10,850 users)</span></td><td class="num"><span data-src="186" data-m="d" class="delta" data-from="4.79208" data-to="5.07834">+0.29 pp</span></td><td class="num"><span data-src="186" data-m="dci" data-ref="ci" data-dci="484/10100>551/10850">−0.30 to +0.87 pp</span></td><td>Contains</td></tr>
+            <tr><th scope="row">Purchase rate net of refunds</th><td><span data-src="187" data-m="rn" class="ratio" data-k="464" data-n="10100">4.6% (464/⁠10,100 users)</span></td><td><span data-src="187" data-m="rn" class="ratio" data-k="510" data-n="10850">4.7% (510/⁠10,850 users)</span></td><td class="num"><span data-src="187" data-m="d" class="delta" data-from="4.59406" data-to="4.70046">+0.11 pp</span></td><td class="num"><span data-src="187" data-m="dci" data-ref="ci" data-dci="464/10100>510/10850">−0.47 to +0.68 pp</span></td><td>Contains</td></tr>
+            <tr><th scope="row">Purchases per checkout start</th><td><span data-src="188" data-m="rn" class="ratio" data-k="484" data-n="1202">40.3% (484/⁠1,202 events)</span></td><td><span data-src="188" data-m="rn" class="ratio" data-k="551" data-n="1391">39.6% (551/⁠1,391 events)</span></td><td class="num"><span data-src="188" data-m="d" class="delta" data-from="40.2662" data-to="39.6118">−0.65 pp</span></td><td class="num"><span data-src="188" data-m="dci" data-ref="ci" data-dci="484/1202>551/1391">−4.43 to +3.12 pp</span></td><td>Contains</td></tr>
+            <tr><th scope="row">Refund rate</th><td><span data-src="189" data-m="rn" class="ratio" data-k="20" data-n="484">4.1% (20/⁠484 orders)</span></td><td><span data-src="189" data-m="rn" class="ratio" data-k="41" data-n="551">7.4% (41/⁠551 orders)</span></td><td class="num"><span data-src="189" data-m="d" class="delta" data-from="4.13223" data-to="7.44102">+3.31 pp</span></td><td class="num"><span data-src="189" data-m="dci" data-ref="ci" data-dci="20/484>41/551">+0.42 to +6.19 pp</span></td><td>Excludes, worse side</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">We do not look at the two rates separately. We read whether the <span class="term" tabindex="0" data-term="Newcombe interval" data-en="" data-def="A confidence interval for the difference between two rates. Judge by whether this interval contains 0, not by whether the two separate intervals overlap.">difference interval</span> contains 0. Two metrics exclude 0, checkout start rate and refund rate. One is on the good side for B and one on the bad side.</p>
+      <p class="note">Even when the two rates' intervals overlap, the difference interval can exclude 0, so we judge by the difference. <a data-src="194" data-m="src" class="cite" href="#src-X50">X50</a> <a data-src="194" data-m="src" class="cite" href="#src-X04">X04</a></p>
+    </details>
+  </div>
+  <div class="group">
+    <h3>Steps the copy touches<small>Did B raise purchases?</small></h3>
+    <div class="cards">
+      <article class="metric" id="m-start" data-roles="all">
+        <div class="metric-head">
+          <div>
+            <p class="metric-tag"><span class="term" tabindex="0" data-term="driver metric" data-en="driver metric, input metric" data-def="A metric the team moves directly to push the North Star Metric or a goal metric up.">driver metric</span>, <span class="term" tabindex="0" data-term="activation" data-en="" data-def="The state where a signed-up user first experiences the core value of the product. The team defines what counts as activation.">activation</span></p>
+            <h4>Checkout start rate</h4>
+          </div>
+          <p class="badge" data-status="hold">Borderline, recheck</p>
+        </div>
+        <p class="metric-value"><span data-src="208" data-m="r" class="ratio" data-k="1391" data-n="10850">12.82%</span><span class="n">B 1,391/10,850 users, A <span data-src="208" data-m="rn" class="ratio" data-k="1202" data-n="10100">11.9% (1,202/⁠10,100 users)</span></span></p>
+        <p class="metric-read">B is higher and the difference interval barely excludes 0. It is a borderline result to check with another run.</p>
+        <ul class="tags">
+          <li><a class="tag" href="#t-clicks">Maybe only starts rose</a></li>
+          <li><a class="tag" href="#t-srm">SRM</a></li>
+        </ul>
+        <details><summary>Calculation and definition</summary><p class="note">Checkout starts divided by visitors, 2-week total. Difference <span data-src="214" data-m="d" class="delta" data-from="11.901" data-to="12.8203">+0.92 pp</span>, difference interval <span data-src="214" data-m="dci" data-ref="ci" data-dci="1202/10100>1391/10850">+0.03 to +1.81 pp</span>, p-value 0.0435. The data does not say whether one visitor started more than once.</p></details>
+      </article>
+      <article class="metric" id="m-purchase" data-roles="all">
+        <div class="metric-head">
+          <div>
+            <p class="metric-tag">goal metric, revenue</p>
+            <h4>Purchase conversion rate</h4>
+          </div>
+          <p class="badge" data-status="hold">No gap found</p>
+        </div>
+        <p class="metric-value"><span data-src="224" data-m="r" class="ratio" data-k="551" data-n="10850">5.08%</span><span class="n">B 551/10,850 users, A <span data-src="224" data-m="rn" class="ratio" data-k="484" data-n="10100">4.8% (484/⁠10,100 users)</span></span></p>
+        <p class="metric-read">The difference interval contains 0. The gap is smaller than the <span class="term" tabindex="0" data-term="MDE" data-en="minimum detectable effect" data-def="The smallest difference the chosen sample size and power can detect. A smaller difference means &quot;not seen&quot;, not &quot;none&quot;.">minimum detectable effect</span> (MDE) of this sample.</p>
+        <ul class="tags">
+          <li><a class="tag" href="#t-totals">Illusion of totals</a></li>
+          <li><a class="tag" href="#t-srm">SRM</a></li>
+        </ul>
+        <details><summary>Calculation and definition</summary><p class="note">Purchases divided by visitors, 2-week total. Difference <span data-src="230" data-m="d" class="delta" data-from="4.79208" data-to="5.07834">+0.29 pp</span>, difference interval <span data-src="230" data-m="dci" data-ref="ci" data-dci="484/10100>551/10850">−0.30 to +0.87 pp</span>. With 10,100 users <span class="term" tabindex="0" data-term="sample size" data-en="" data-def="The number of people needed in each variant of an experiment. It follows from the baseline rate and the MDE.">per variant</span>, the MDE is <span data-src="230" data-m="ref" data-ref="calc">+0.88%p</span> (stats.py mde). Weekly gaps are similar, week 1 <span data-src="230" data-m="d" class="delta" data-from="4.84375" data-to="5.1184">+0.27 pp</span> and week 2 <span data-src="230" data-m="d" class="delta" data-from="4.73896" data-to="5.03731">+0.30 pp</span>, and both intervals contain 0.</p></details>
+      </article>
+      <article class="metric" id="m-net" data-roles="finance,cs">
+        <div class="metric-head">
+          <div>
+            <p class="metric-tag">goal metric, revenue</p>
+            <h4>Purchase rate net of refunds</h4>
+          </div>
+          <p class="badge" data-status="hold">No gap found</p>
+        </div>
+        <p class="metric-value"><span data-src="240" data-m="r" class="ratio" data-k="510" data-n="10850">4.70%</span><span class="n">B 510/10,850 users, A <span data-src="240" data-m="rn" class="ratio" data-k="464" data-n="10100">4.6% (464/⁠10,100 users)</span></span></p>
+        <p class="metric-read">Net of refunds, the gap shrinks further and the interval contains 0.</p>
+        <ul class="tags">
+          <li><a class="tag" href="#t-refund">Refunds unchecked</a></li>
+        </ul>
+        <details><summary>Calculation and definition</summary><p class="note">Purchases minus refunds, divided by visitors. Difference <span data-src="245" data-m="d" class="delta" data-from="4.59406" data-to="4.70046">+0.11 pp</span>, difference interval <span data-src="245" data-m="dci" data-ref="ci" data-dci="464/10100>510/10850">−0.47 to +0.68 pp</span>. The data does not say whether the refunds came from purchases in the same period.</p></details>
+      </article>
+    </div>
+  </div>
+  <div class="group">
+    <h3>What we must not lose<small>What did B harm?</small></h3>
+    <div class="cards">
+      <article class="metric" id="m-refund" data-roles="finance,cs">
+        <div class="metric-head">
+          <div>
+            <p class="metric-tag">guardrail metric, revenue</p>
+            <h4>Refund rate</h4>
+          </div>
+          <p class="badge" data-status="warn">Worse side</p>
+        </div>
+        <p class="metric-value"><span data-src="260" data-m="r" class="ratio" data-k="41" data-n="551">7.44%</span><span class="n">B 41/551 orders, A <span data-src="260" data-m="rn" class="ratio" data-k="20" data-n="484">4.1% (20/⁠484 orders)</span></span></p>
+        <p class="metric-read">In the total, B is worse. Split by week, both difference intervals contain 0.</p>
+        <ul class="tags">
+          <li><a class="tag" href="#t-refund">Refunds unchecked</a></li>
+        </ul>
+        <details><summary>Calculation and definition</summary><p class="note">Refunds divided by purchases, 2-week total. Difference <span data-src="265" data-m="d" class="delta" data-from="4.13223" data-to="7.44102">+3.31 pp</span>, difference interval <span data-src="265" data-m="dci" data-ref="ci" data-dci="20/484>41/551">+0.42 to +6.19 pp</span>. There are only 20 and 41 refunds. The data has no refund count date and no refund window.</p></details>
+      </article>
+      <article class="metric" id="m-rpv" data-roles="exec,finance,data">
+        <div class="metric-head">
+          <div>
+            <p class="metric-tag">goal metric, revenue</p>
+            <h4>Revenue per visitor</h4>
+          </div>
+          <p class="badge" data-status="hold">No interval</p>
+        </div>
+        <p class="metric-value">KRW 1,435<span class="n">B KRW 15.57M/10,850 users, A KRW 1,438</span></p>
+        <p class="metric-read">The two variants differ by KRW 3. There is no amount per order, so there is no interval.</p>
+        <ul class="tags">
+          <li><a class="tag" href="#t-totals">Illusion of totals</a></li>
+        </ul>
+        <details><summary>Calculation and definition</summary><p class="note">Total revenue divided by visitors (stats.py mean --sum). A is KRW 14.52M over 10,100 users, B is KRW 15.57M over 10,850 users. B's revenue total is larger by the same share as its visitor count. The data does not say whether refunds were taken out of revenue.</p></details>
+      </article>
+      <article class="metric" id="m-aov" data-roles="exec,finance">
+        <div class="metric-head">
+          <div>
+            <p class="metric-tag">guardrail metric, revenue</p>
+            <h4>Revenue per purchase</h4>
+          </div>
+          <p class="badge" data-status="hold">Off from counts</p>
+        </div>
+        <p class="metric-value">KRW 28,258<span class="n">B KRW 15.57M/551 orders, A KRW 30,000</span></p>
+        <p class="metric-read">A is exactly KRW 30,000 per order in both weeks. B has less revenue than its order count implies.</p>
+        <ul class="tags">
+          <li><a class="tag" href="#t-revenue">Revenue and counts disagree</a></li>
+        </ul>
+        <details><summary>Calculation and definition</summary><p class="note">Total revenue divided by purchases (stats.py per). B is KRW 28,505 in week 1 and KRW 28,000 in week 2. At KRW 30,000 per order, B's revenue covers 519 orders, 32 fewer than the 551 recorded.</p></details>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="traps" class="block">
+  <h2>Interpretation traps</h2>
+  <p class="takeaway">The totals that make B look like the winner come from the gap in visitors. Check assignment and purchase counting first.</p>
+  <div class="traps">
+    <article class="trap" id="t-srm" data-roles="all">
+      <div class="trap-head">
+        <h3><span class="term" tabindex="0" data-term="SRM" data-en="sample ratio mismatch" data-def="The variant sizes in an experiment differ from the planned split. With an SRM, other metrics are not interpreted as effects.">SRM</span>: do not read other gaps as effects</h3>
+        <span class="certainty">confirmed</span>
+      </div>
+      <dl>
+        <div><dt>What it shows</dt><dd>A 50:50 test, but visitors are A 10,100 and B 10,850.</dd></div>
+        <div><dt>What we can say</dt><dd>B's share is <span data-src="312" data-m="rci" class="ratio" data-k="10850" data-n="20950">51.79% (10,850/⁠20,950 users, 95% CI 51.11–52.47%)</span>. Both weeks lean the same way.</dd></div>
+        <div><dt>How to check</dt><dd>Put assignment, exposure and counted totals side by side and find the step where they split.</dd></div>
+      </dl>
+      <details><summary>Details</summary>
+        <p class="note">A gap of 750 users looks small, but the SRM test p-value is 0.0000002, so chance is unlikely. Week 1 is <span data-src="316" data-m="rn" class="ratio" data-k="5490" data-n="10610">51.7% (5,490/⁠10,610 users)</span> and week 2 is <span data-src="316" data-m="rn" class="ratio" data-k="5360" data-n="10340">51.8% (5,360/⁠10,340 users)</span>, so both weeks lean by the same size. This data cannot tell the cause. The first candidates are double counting on B's screen and missed logging on A's screen.</p>
+        <p class="note">Check whether bot filtering, redirects or caching apply differently by variant. After the fix, confirm the assignment with an A/A test that shows the same copy to both variants.</p>
+      </details>
+      <p class="src">Source <a data-src="319" data-m="src" class="cite" href="#src-X04">X04</a> <a data-src="319" data-m="src" class="cite" href="#src-X02">X02</a> <a data-src="319" data-m="src" class="cite" href="#src-X05">X05</a></p>
+    </article>
+    <article class="trap" id="t-totals" data-roles="data">
+      <div class="trap-head">
+        <h3>In totals, B looks like the winner</h3>
+        <span class="certainty">confirmed</span>
+      </div>
+      <dl>
+        <div><dt>What it shows</dt><dd>Purchases are <span data-src="327" data-m="d" class="delta" data-from="484" data-to="551">+13.8%</span> higher and revenue <span data-src="327" data-m="d" class="delta" data-from="14520000" data-to="15570000">+7.2%</span> higher.</dd></div>
+        <div><dt>What we can say</dt><dd>Visitors are also <span data-src="328" data-m="d" class="delta" data-from="10100" data-to="10850">+7.4%</span> higher. Revenue per visitor is the same.</dd></div>
+        <div><dt>How to check</dt><dd>Compare variants by per-visitor values, not by totals.</dd></div>
+      </dl>
+      <details><summary>Details</summary>
+        <p class="note">Purchases went from 484 to 551, revenue from KRW 14.52M to KRW 15.57M, and visitors from 10,100 to 10,850. Revenue per visitor is KRW 1,438 for A and KRW 1,435 for B.</p>
+        <p class="note">For the purchase <span class="term" tabindex="0" data-term="conversion rate" data-en="conversion rate (CVR)" data-def="Of the users who entered a step, the share who moved on to the next step.">conversion rate</span> difference <span data-src="333" data-m="d" class="delta" data-from="4.79208" data-to="5.07834">+0.29 pp</span>, the interval <span data-src="333" data-m="dci" data-ref="ci" data-dci="484/10100>551/10850">−0.30 to +0.87 pp</span> contains 0. With amounts per order, we could also compute the interval of revenue per visitor.</p>
+      </details>
+      <p class="src">Source <a data-src="335" data-m="src" class="cite" href="#src-X33">X33</a> <a data-src="335" data-m="src" class="cite" href="#src-X17">X17</a></p>
+    </article>
+    <article class="trap" id="t-clicks" data-roles="data">
+      <div class="trap-head">
+        <h3>Only checkout starts may have risen, with purchases unchanged</h3>
+        <span class="certainty">suspected</span>
+      </div>
+      <dl>
+        <div><dt>What it shows</dt><dd>Checkout start rate is A <span data-src="343" data-m="rn" class="ratio" data-k="1202" data-n="10100">11.9% (1,202/⁠10,100 users)</span> and B <span data-src="343" data-m="rn" class="ratio" data-k="1391" data-n="10850">12.8% (1,391/⁠10,850 users)</span>.</dd></div>
+        <div><dt>What we can say</dt><dd>The <span class="term" tabindex="0" data-term="Newcombe interval" data-en="" data-def="A confidence interval for the difference between two rates. Judge by whether this interval contains 0, not by whether the two separate intervals overlap.">difference interval</span> barely excludes 0. The share going from start to purchase did not rise.</dd></div>
+        <div><dt>How to check</dt><dd>Make purchase conversion rate the one <span class="term" tabindex="0" data-term="goal metric" data-en="" data-def="The metric the decision is judged on. In an experiment it is set before the start.">goal metric</span> of the rerun, and watch refund rate as a <span class="term" tabindex="0" data-term="guardrail metric" data-en="" data-def="A metric that must not get worse while the goal metric goes up. If it gets worse, the report warns about it separately from the verdict.">guardrail</span>.</dd></div>
+      </dl>
+      <details><summary>Details</summary>
+        <p class="note">The interval of the difference <span data-src="348" data-m="d" class="delta" data-from="11.901" data-to="12.8203">+0.92 pp</span> is <span data-src="348" data-m="dci" data-ref="ci" data-dci="1202/10100>1391/10850">+0.03 to +1.81 pp</span>. Five rate metrics were compared on 2-week totals, so even with no effect, the chance that at least one comes out like this is <span data-src="348" data-m="ref" data-ref="calc">22.6%</span>.</p>
+        <p class="note">The share going from start to purchase is A <span data-src="349" data-m="rn" class="ratio" data-k="484" data-n="1202">40.3% (484/⁠1,202 events)</span> and B <span data-src="349" data-m="rn" class="ratio" data-k="551" data-n="1391">39.6% (551/⁠1,391 events)</span>.</p>
+      </details>
+      <p class="src">Source <a data-src="351" data-m="src" class="cite" href="#src-X31">X31</a> <a data-src="351" data-m="src" class="cite" href="#src-X25">X25</a> <a data-src="351" data-m="src" class="cite" href="#src-X40">X40</a></p>
+    </article>
+    <article class="trap" id="t-refund" data-roles="finance,data,cs">
+      <div class="trap-head">
+        <h3>Refund rate: on the worse side, but not settled yet</h3>
+        <span class="certainty">suspected</span>
+      </div>
+      <dl>
+        <div><dt>What it shows</dt><dd>Refunds are 20 for A and 41 for B.</dd></div>
+        <div><dt>What we can say</dt><dd>Refunds for week 2 purchases may not all be in yet.</dd></div>
+        <div><dt>How to check</dt><dd>Recount using only orders whose refund window has closed.</dd></div>
+      </dl>
+      <details><summary>Details</summary>
+        <p class="note">For the total difference <span data-src="364" data-m="d" class="delta" data-from="4.13223" data-to="7.44102">+3.31 pp</span>, the interval <span data-src="364" data-m="dci" data-ref="ci" data-dci="20/484>41/551">+0.42 to +6.19 pp</span> excludes 0. By week, week 1 is <span data-src="364" data-m="dci" data-ref="ci" data-dci="9/248>19/281">−0.80 to +7.08 pp</span> and week 2 is <span data-src="364" data-m="dci" data-ref="ci" data-dci="11/236>22/270">−0.93 to +7.87 pp</span>, and both contain 0.</p>
+        <p class="note">A large gap from small counts tends to be inflated. Get the refund count date and the days from purchase to refund, and compare refund reasons by variant.</p>
+      </details>
+      <p class="src">Source <a data-src="367" data-m="src" class="cite" href="#src-S40">S40</a> <a data-src="367" data-m="src" class="cite" href="#src-M24">M24</a> <a data-src="367" data-m="src" class="cite" href="#src-X18">X18</a></p>
+    </article>
+    <article class="trap" id="t-revenue" data-roles="exec,finance,data">
+      <div class="trap-head">
+        <h3>B's revenue does not match its purchase count</h3>
+        <span class="certainty">suspected</span>
+      </div>
+      <dl>
+        <div><dt>What it shows</dt><dd>Revenue per purchase is KRW 30,000 for A and KRW 28,258 for B.</dd></div>
+        <div><dt>What we can say</dt><dd>B's revenue equals 519 orders at KRW 30,000. That is 32 off from the 551 recorded.</dd></div>
+        <div><dt>How to check</dt><dd>Match purchases deduplicated by order ID to the payment records.</dd></div>
+      </dl>
+      <details><summary>Details</summary>
+        <p class="note">For A, revenue is exactly 30,000 times the purchase count in both week 1 and week 2. B's revenue divided by KRW 30,000 is 267 orders in week 1 and 252 in week 2. That is 14 and 18 fewer than the 281 and 270 recorded.</p>
+        <p class="note">Guess: on B, purchases may have been logged twice, or purchases with KRW 0 revenue may be mixed in. If there is a single price of KRW 30,000, B's purchase conversion rate is <span data-src="381" data-m="rn" class="ratio" data-k="519" data-n="10850">4.8% (519/⁠10,850 users)</span>, the same as A.</p>
+        <p class="note">Also check whether there is one product price and whether discounts differed by variant.</p>
+      </details>
+      <p class="src">Source <a data-src="384" data-m="src" class="cite" href="#src-X03">X03</a> <a data-src="384" data-m="src" class="cite" href="#src-D43">D43</a> <a data-src="384" data-m="src" class="cite" href="#src-X06">X06</a></p>
+    </article>
+  </div>
+  <p class="note">The tag is the <span class="term" tabindex="0" data-term="certainty" data-en="likelihood wording (confirmed, suspected, possible)" data-def="How sure the report is about one interpretation trap. Confirmed means checked against the data and the calculation. Suspected means there are signs. Possible means it is only a possibility.">certainty</span>. Confirmed means checked against the data and the calculation, suspected means there are signs, possible means it is only a possibility.</p>
+</section>
+
+<section id="gaps" class="block">
+  <h2>Gaps and next experiments</h2>
+  <p class="takeaway">Retention data and the test plan are missing. Settling the <span class="term" tabindex="0" data-term="practical significance boundary" data-en="" data-def="The difference the team agreed must be reached before it changes a decision. If the team set none, the value is an assumption and is marked &quot;(assumed)&quot;.">practical significance boundary</span> takes 7 weeks.</p>
+  <div class="card" data-roles="all">
+    <h3>Five views</h3>
+    <div class="table-wrap">
+      <table class="views">
+        <thead><tr><th scope="col">View</th><th scope="col">Seen in this report</th><th scope="col">Needed to see it</th></tr></thead>
+        <tbody>
+          <tr data-view="acquisition"><th scope="row">Acquisition and cost</th><td>none</td><td>Acquisition channel and ad spend (whether the copy change reaches acquisition cost)</td></tr>
+          <tr data-view="experience"><th scope="row">Experience and behavior</th><td><a href="#m-start">Checkout start rate</a>, <a href="#m-purchase">Purchase conversion rate</a></td><td>Drop-off logs by payment step, usability test of the new copy</td></tr>
+          <tr data-view="business"><th scope="row">Business and strategy</th><td><a href="#m-rpv">Revenue per visitor</a>, <a href="#t-revenue">Revenue and count mismatch</a></td><td>Amount and cost per order (<span class="term" tabindex="0" data-term="contribution margin" data-en="" data-def="Revenue minus the variable costs of each sale, such as cost of goods, fees and shipping.">contribution margin</span>), and which branch of the <span class="term" tabindex="0" data-term="metric tree" data-en="" data-def="A tree that splits a large metric into products and sums. Use it to find which branch moved.">metric tree</span> this copy sits on</td></tr>
+          <tr data-view="trust"><th scope="row">Experiments and trust</th><td><a href="#t-srm">SRM</a>, <a href="#m-refund">Refund rate guardrail</a></td><td>A <span class="term" tabindex="0" data-term="goal metric" data-en="" data-def="The metric the decision is judged on. In an experiment it is set before the start.">goal metric</span> and practical significance boundary set before the start</td></tr>
+          <tr data-view="segment"><th scope="row">Segments</th><td><a href="#t-totals">Totals split by week</a></td><td>Results by device, new vs returning, and <span class="term" tabindex="0" data-term="acquisition channel" data-en="acquisition channel (paid, owned, referral, direct)" data-def="The way a user arrived. Paid is advertising and owned is your own channels. Referral is other sites and shared links, and direct is traffic with no known source.">acquisition channel</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card" data-roles="all">
+    <h3>More data by role</h3>
+    <div class="table-wrap">
+      <table class="roles-need">
+        <thead><tr><th scope="col">Role</th><th scope="col">Analysis wanted</th><th scope="col">Data needed</th><th scope="col">Decision it would change</th></tr></thead>
+        <tbody>
+          <tr data-roles="marketing"><th scope="row">Marketing</th><td>Whether the copy change reaches acquisition cost</td><td>Visits and ad spend by acquisition channel</td><td>Whether to use copy B in ad creatives too</td></tr>
+          <tr data-roles="strategy"><th scope="row">Strategy</th><td>Contribution margin per order</td><td>Average order value, cost of goods, payment fees</td><td>Whether a conversion gap turns into a profit gap</td></tr>
+          <tr data-roles="dev"><th scope="row">Engineering</th><td>Assignment and tracking check</td><td>Assignment logs (user ID, variant, time), missing event counts, deploy history</td><td>Whether the assignment code caused visitors to lean toward B</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="two">
+    <div class="card" data-roles="all">
+      <h3>Empty views</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Frame</th><th scope="col">Filled</th><th scope="col">Empty</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><span class="term" tabindex="0" data-term="AARRR" data-en="acquisition, activation, retention, revenue, referral" data-def="A framework that splits product metrics into five stages: acquisition, activation, retention, revenue and referral.">AARRR</span></th><td>acquisition, <span class="term" tabindex="0" data-term="activation" data-en="" data-def="The state where a signed-up user first experiences the core value of the product. The team defines what counts as activation.">activation</span>, revenue</td><td>No data on retention (repeat purchase) or referral</td></tr>
+            <tr><th scope="row">Test plan</th><td>Allocation ratio, duration</td><td>Unknown whether the goal metric, practical significance boundary and decision rule were set in advance</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <details><summary>Why these must not be empty</summary><p class="note">If you judge by a metric picked after seeing the result, chance is easy to read as an effect. Write down the metric and decision rule before the rerun starts. <a data-src="433" data-m="src" class="cite" href="#src-D11">D11</a> <a data-src="433" data-m="src" class="cite" href="#src-X30">X30</a></p></details>
+    </div>
+    <div class="card" data-roles="all">
+      <h3>Rerun <span class="term" tabindex="0" data-term="sample size" data-en="" data-def="The number of people needed in each variant of an experiment. It follows from the baseline rate and the MDE.">sample size</span></h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Change to detect</th><th scope="col" class="num">Sample per variant</th><th scope="col" class="num">Duration</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><span data-src="441" data-m="ref" data-ref="param">4.8%</span> to <span data-src="441" data-m="ref" data-ref="param">5.28%</span>, relative <span data-src="441" data-m="ref" data-ref="param">10%</span></th><td class="num">32,607 users</td><td class="num">7 weeks</td></tr>
+            <tr><th scope="row"><span data-src="442" data-m="ref" data-ref="param">4.8%</span> to <span data-src="442" data-m="ref" data-ref="param">5.08%</span>, the gap seen this time</th><td class="num">94,025 users</td><td class="num">18 weeks</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <details><summary>Assumptions</summary>
+        <p class="note">10,475 weekly visitors (both variants), with a significance level of 5% and power of 80% (stats.py size). Running only 2 weeks gives an <span class="term" tabindex="0" data-term="MDE" data-en="minimum detectable effect" data-def="The smallest difference the chosen sample size and power can detect. A smaller difference means &quot;not seen&quot;, not &quot;none&quot;.">MDE</span> of <span data-src="447" data-m="ref" data-ref="calc">+0.86%p</span>.</p>
+        <p class="note">The team set no practical significance boundary, so we used a relative <span data-src="448" data-m="ref" data-ref="param">10%</span> for now. We followed the rule that small companies look for gains above <span data-src="448" data-m="ref" data-ref="benchmark">10%</span>. If you do not expect that much from one line of copy, keeping A without a rerun costs less.</p>
+        <p class="note">If it starts on Dec 18, 7 weeks later is 2027-02-05, and the period includes year end and the first week of the new year. <a data-src="449" data-m="src" class="cite" href="#src-X23">X23</a> <a data-src="449" data-m="src" class="cite" href="#src-X50">X50</a> <a data-src="449" data-m="src" class="cite" href="#src-X45">X45</a> <a data-src="449" data-m="src" class="cite" href="#src-D35">D35</a></p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section id="appendix" class="block" data-roles="ux">
+  <h2>Appendix: the first screen in detail</h2>
+  <p class="takeaway">The full explanation behind the shortened <span class="term" tabindex="0" data-term="verdict" data-en="verdict (go, conditional go, stop, hold)" data-def="The conclusion of this report: go, conditional go, stop or hold.">verdict</span>, numbers and decision on the first screen.</p>
+  <dl class="facts">
+    <dt>Verdict</dt><dd>The split was 50:50, but visitors came out A 10,100 and B 10,850. By chance, a gap like this happens about twice in ten million, so the two variants are not under the same conditions.</dd>
+    <dt>B's share</dt><dd>B has 750 more users than designed. How visitors are counted (people or sessions) is not checked yet.</dd>
+    <dt>Reason 1</dt><dd>B's share leans the same way in both weeks. With an <span class="term" tabindex="0" data-term="SRM" data-en="sample ratio mismatch" data-def="The variant sizes in an experiment differ from the planned split. With an SRM, other metrics are not interpreted as effects.">SRM</span>, gaps in other metrics are not read as effects. <a data-src="461" data-m="src" class="cite" href="#src-X04">X04</a></dd>
+    <dt>Reason 2</dt><dd>The purchase <span class="term" tabindex="0" data-term="conversion rate" data-en="conversion rate (CVR)" data-def="Of the users who entered a step, the share who moved on to the next step.">conversion rate</span> difference is <span data-src="462" data-m="d" class="delta" data-from="4.79208" data-to="5.07834">+0.29 pp</span>, and the interval <span data-src="462" data-m="dci" data-ref="ci" data-dci="484/10100>551/10850">−0.30 to +0.87 pp</span> contains 0. Nothing shows B is better. <a data-src="462" data-m="src" class="cite" href="#src-T03">T03</a></dd>
+    <dt>Reason 3</dt><dd>The refund rate is higher, from A <span data-src="463" data-m="rn" class="ratio" data-k="20" data-n="484">4.1% (20/⁠484 orders)</span> to B <span data-src="463" data-m="rn" class="ratio" data-k="41" data-n="551">7.4% (41/⁠551 orders)</span>. Even though copy is easy to roll back, no gain from switching first has been shown. <a data-src="463" data-m="src" class="cite" href="#src-S40">S40</a></dd>
+    <dt>Threshold</dt><dd>5,070 to 5,405 users <span class="term" tabindex="0" data-term="sample size" data-en="" data-def="The number of people needed in each variant of an experiment. It follows from the baseline rate and the MDE.">per variant</span> is the range an SRM test does not flag for the same total of 10,475 (weekly visitors) (stats.py srm --tolerance). Any other result means keeping A. <a data-src="464" data-m="src" class="cite" href="#src-X50">X50</a></dd>
+    <dt>Done when, for next actions</dt><dd>1 is a table of assignment, exposure and counted totals by variant, plus one line on the cause. 2 is a table of purchases and revenue by variant, matched to payment records. 3 is the refund rate for orders whose refund window has closed. 4 is a one-page plan with the metric, <span class="term" tabindex="0" data-term="threshold" data-en="" data-def="A number set in advance. If the value crosses it, the decision changes.">threshold</span>, end date and decision rule.</dd>
+  </dl>
+</section>
+
+<section id="sources" class="block" data-roles="all">
+  <h2>Sources</h2>
+  <p class="takeaway">The principles used for the calls come from papers, official documents and public articles.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">ID</th><th scope="col">Principle</th><th scope="col">Source</th></tr></thead>
+      <tbody>
+        <tr id="src-X04"><th scope="row">X04</th><td>Sample Ratio Mismatch (SRM)</td><td>Aleksander Fabijan, Jayant Gupchup, Somit Gupta et al., &quot;Diagnosing Sample Ratio Mismatch in Online Controlled Experiments: A Taxonomy and Rules of Thumb for Practitioners&quot; (2019), DOI 10.1145/3292500.3330722, <span class="url">https://exp-platform.com/Documents/2019_KDDFabijanGupchupFuptaOmhoverVermeerDmitriev.pdf</span> (accessed 2026-12-05); Pavel Dmitriev, Somit Gupta, Dong Woo Kim et al., &quot;A Dirty Dozen: Twelve Common Metric Interpretation Pitfalls in Online Controlled Experiments&quot; (2017), DOI 10.1145/3097983.3098024, <span class="nw">p.3</span>, <span class="url">https://exp-platform.com/Documents/2017-08%20KDDMetricInterpretationPitfalls.pdf</span> (accessed 2026-12-05)</td></tr>
+        <tr id="src-T03"><th scope="row">T03</th><td>Newcombe interval</td><td>NCSS, &quot;Confidence Intervals for the Difference Between Two Proportions (PASS documentation)&quot;, <span class="url">https://www.ncss.com/wp-content/themes/ncss/pdf/Procedures/PASS/Confidence_Intervals_for_the_Difference_Between_Two_Proportions.pdf</span> (accessed 2026-12-05)</td></tr>
+        <tr id="src-S40"><th scope="row">S40</th><td>Counter-metrics</td><td>Microsoft Experimentation Platform, &quot;Patterns of Trustworthy Experimentation: During-Experiment Stage&quot; (n.d.), <span class="url">https://www.microsoft.com/en-us/research/articles/patterns-of-trustworthy-experimentation-during-experiment-stage/</span> (accessed 2026-12-06); Cedric Chin, Holistics, &quot;Beware What You Measure: The Principle of Pairing Indicators&quot; (2019), <span class="url">https://www.holistics.io/blog/beware-what-you-measure-the-principle-of-pairing-indicators/</span> (accessed 2026-12-05)</td></tr>
+        <tr id="src-D11"><th scope="row">D11</th><td>Pirate metrics (AARRR)</td><td>Amplitude, &quot;AARRR: Come Aboard the Pirate Metrics Framework&quot;, <span class="url">https://amplitude.com/blog/pirate-metrics-framework</span> (accessed 2026-12-05)</td></tr>
+        <tr id="src-X02"><th scope="row">X02</th><td>Guardrail and data quality metrics</td><td>Pavel Dmitriev, Somit Gupta, Dong Woo Kim et al., &quot;A Dirty Dozen: Twelve Common Metric Interpretation Pitfalls in Online Controlled Experiments&quot; (2017), DOI 10.1145/3097983.3098024, <span class="nw">p.3</span>, <span class="url">https://exp-platform.com/Documents/2017-08%20KDDMetricInterpretationPitfalls.pdf</span> (accessed 2026-12-05)</td></tr>
+        <tr id="src-D07"><th scope="row">D07</th><td>Success, guardrail, and quality and debug metrics</td><td>Aleksander Fabijan et al., &quot;The Evolution of Continuous Experimentation in Software Product Development&quot; (2017), <span class="url">https://exp-platform.com/Documents/2017-05%20ICSE2017_EvolutionOfExP.pdf</span> (accessed 2026-12-05); Pavel Dmitriev et al., &quot;A Dirty Dozen: Twelve Common Metric Interpretation Pitfalls in Online Controlled Experiments&quot; (2017), <span class="url">https://exp-platform.com/Documents/2017-08%20KDDMetricInterpretationPitfalls.pdf</span> (accessed 2026-12-05)</td></tr>
+        <tr id="src-X05"><th scope="row">X05</th><td>A/A tests</td><td>Ron Kohavi, Alex Deng, Brian Frasca et al., &quot;Trustworthy online controlled experiments: five puzzling outcomes explained&quot; (2012), DOI 10.1145/2339530.2339653, <span class="nw">p.2-3</span>, <span class="url">https://exp-platform.com/Documents/puzzlingOutcomesInControlledExperiments.pdf</span> (accessed 2026-12-05); Ron Kohavi, Alex Deng, Brian Frasca et al., &quot;Trustworthy online controlled experiments: five puzzling outcomes explained&quot; (2012), DOI 10.1145/2339530.2339653, <span class="nw">p.7</span>, <span class="url">https://exp-platform.com/Documents/puzzlingOutcomesInControlledExperiments.pdf</span> (accessed 2026-12-05) (+1)</td></tr>
+        <tr id="src-X33"><th scope="row">X33</th><td>Decomposing ratio metrics</td><td>Pavel Dmitriev, Somit Gupta, Dong Woo Kim et al., &quot;A Dirty Dozen: Twelve Common Metric Interpretation Pitfalls in Online Controlled Experiments&quot; (2017), DOI 10.1145/3097983.3098024, <span class="nw">p.3-4</span>, <span class="url">https://exp-platform.com/Documents/2017-08%20KDDMetricInterpretationPitfalls.pdf</span> (accessed 2026-12-05); Pavel Dmitriev, Somit Gupta, Dong Woo Kim et al., &quot;A Dirty Dozen: Twelve Common Metric Interpretation Pitfalls in Online Controlled Experiments&quot; (2017), DOI 10.1145/3097983.3098024, <span class="nw">p.3</span>, <span class="url">https://exp-platform.com/Documents/2017-08%20KDDMetricInterpretationPitfalls.pdf</span> (accessed 2026-12-05)</td></tr>
+        <tr id="src-X17"><th scope="row">X17</th><td>Type II error and low power</td><td>Pavel Dmitriev, Somit Gupta, Dong Woo Kim et al., &quot;A Dirty Dozen: Twelve Common Metric Interpretation Pitfalls in Online Controlled Experiments&quot; (2017), DOI 10.1145/3097983.3098024, <span class="nw">p.5</span>, <span class="url">https://exp-platform.com/Documents/2017-08%20KDDMetricInterpretationPitfalls.pdf</span> (accessed 2026-12-05); Pavel Dmitriev, Somit Gupta, Dong Woo Kim et al., &quot;A Dirty Dozen: Twelve Common Metric Interpretation Pitfalls in Online Controlled Experiments&quot; (2017), DOI 10.1145/3097983.3098024, <span class="nw">p.5</span>, <span class="url">https://exp-platform.com/Documents/2017-08%20KDDMetricInterpretationPitfalls.pdf</span> (accessed 2026-12-05) (+1)</td></tr>
+        <tr id="src-X31"><th scope="row">X31</th><td>Borderline p-values</td><td>Ron Kohavi, Alex Deng, Roger Longbotham et al., &quot;Seven rules of thumb for web site experimenters&quot; (2014), DOI 10.1145/2623330.2623341, <span class="nw">p.4</span>, <span class="url">https://exp-platform.com/Documents/2014%20experimentersRulesOfThumb.pdf</span> (accessed 2026-12-05); Pavel Dmitriev, Somit Gupta, Dong Woo Kim et al., &quot;A Dirty Dozen: Twelve Common Metric Interpretation Pitfalls in Online Controlled Experiments&quot; (2017), DOI 10.1145/3097983.3098024, <span class="nw">p.5-6</span>, <span class="url">https://exp-platform.com/Documents/2017-08%20KDDMetricInterpretationPitfalls.pdf</span> (accessed 2026-12-05) (+1)</td></tr>
+        <tr id="src-X25"><th scope="row">X25</th><td>Multiple testing and alpha inflation</td><td>Ron Kohavi, Alex Deng, Brian Frasca et al., &quot;Online controlled experiments at large scale&quot; (2013), DOI 10.1145/2487575.2488217, <span class="nw">p.5</span>, <span class="url">https://exp-platform.com/Documents/2013%20controlledExperimentsAtScale.pdf</span> (accessed 2026-12-05); Pavel Dmitriev, Somit Gupta, Dong Woo Kim et al., &quot;A Dirty Dozen: Twelve Common Metric Interpretation Pitfalls in Online Controlled Experiments&quot; (2017), DOI 10.1145/3097983.3098024, <span class="nw">p.7-8</span>, <span class="url">https://exp-platform.com/Documents/2017-08%20KDDMetricInterpretationPitfalls.pdf</span> (accessed 2026-12-05)</td></tr>
+        <tr id="src-X40"><th scope="row">X40</th><td>Conditional and unconditional success rates</td><td>Pavel Dmitriev, Somit Gupta, Dong Woo Kim et al., &quot;A Dirty Dozen: Twelve Common Metric Interpretation Pitfalls in Online Controlled Experiments&quot; (2017), DOI 10.1145/3097983.3098024, <span class="nw">p.8-9</span>, <span class="url">https://exp-platform.com/Documents/2017-08%20KDDMetricInterpretationPitfalls.pdf</span> (accessed 2026-12-05)</td></tr>
+        <tr id="src-M24"><th scope="row">M24</th><td>Conversion lag</td><td>Uber, &quot;Designing Euclid to Make Uber Engineering Marketing Savvy&quot; (2016), <span class="url">https://www.uber.com/blog/euclid-marketing-engineering/</span> (accessed 2026-12-05); 오늘의집 (Bucketplace), &quot;오늘의집 검색/디스플레이 광고 내재화 프로젝트 #1&quot; (2025), <span class="url">https://www.bucketplace.com/post/2025-12-12-%EA%B2%80%EC%83%89/%EB%94%94%EC%8A%A4%ED%94%8C%EB%A0%88%EC%9D%B4-%EA%B4%91%EA%B3%A0-%EB%82%B4%EC%9E%AC%ED%99%94-%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8/</span> (accessed 2026-12-05)</td></tr>
+        <tr id="src-X18"><th scope="row">X18</th><td>Winner&#x27;s curse</td><td>Pavel Dmitriev, Somit Gupta, Dong Woo Kim et al., &quot;A Dirty Dozen: Twelve Common Metric Interpretation Pitfalls in Online Controlled Experiments&quot; (2017), DOI 10.1145/3097983.3098024, <span class="nw">p.5</span>, <span class="url">https://exp-platform.com/Documents/2017-08%20KDDMetricInterpretationPitfalls.pdf</span> (accessed 2026-12-05)</td></tr>
+        <tr id="src-X03"><th scope="row">X03</th><td>Twyman&#x27;s law</td><td>Pavel Dmitriev, Somit Gupta, Dong Woo Kim et al., &quot;A Dirty Dozen: Twelve Common Metric Interpretation Pitfalls in Online Controlled Experiments&quot; (2017), DOI 10.1145/3097983.3098024, <span class="nw">p.9</span>, <span class="url">https://exp-platform.com/Documents/2017-08%20KDDMetricInterpretationPitfalls.pdf</span> (accessed 2026-12-05); Ron Kohavi, Alex Deng, Roger Longbotham et al., &quot;Seven rules of thumb for web site experimenters&quot; (2014), DOI 10.1145/2623330.2623341, <span class="url">https://exp-platform.com/Documents/2014%20experimentersRulesOfThumb.pdf</span> (accessed 2026-12-05)</td></tr>
+        <tr id="src-D43"><th scope="row">D43</th><td>Standard metric definitions</td><td>Airbnb Engineering (Robert Chang), &quot;How Airbnb achieved metric consistency at scale&quot; (2021), <span class="url">https://medium.com/airbnb-engineering/how-airbnb-achieved-metric-consistency-at-scale-f23cc53dea70</span> (accessed 2026-12-06); Bucketplace (Ohouse), &quot;신뢰할 수 있는 메트릭과 실험 플랫폼&quot; (2026), <span class="url">https://www.bucketplace.com/post/2026-02-06-%EC%8B%A0%EB%A2%B0%ED%95%A0-%EC%88%98-%EC%9E%88%EB%8A%94-%EB%A9%94%ED%8A%B8%EB%A6%AD%EA%B3%BC-%EC%8B%A4%ED%97%98-%ED%94%8C%EB%9E%AB%ED%8F%BC/</span> (accessed 2026-12-05)</td></tr>
+        <tr id="src-X06"><th scope="row">X06</th><td>Telemetry loss bias</td><td>Pavel Dmitriev, Somit Gupta, Dong Woo Kim et al., &quot;A Dirty Dozen: Twelve Common Metric Interpretation Pitfalls in Online Controlled Experiments&quot; (2017), DOI 10.1145/3097983.3098024, <span class="nw">p.5</span>, <span class="url">https://exp-platform.com/Documents/2017-08%20KDDMetricInterpretationPitfalls.pdf</span> (accessed 2026-12-05); Pavel Dmitriev, Somit Gupta, Dong Woo Kim et al., &quot;A Dirty Dozen: Twelve Common Metric Interpretation Pitfalls in Online Controlled Experiments&quot; (2017), DOI 10.1145/3097983.3098024, <span class="nw">p.5</span>, <span class="url">https://exp-platform.com/Documents/2017-08%20KDDMetricInterpretationPitfalls.pdf</span> (accessed 2026-12-05)</td></tr>
+        <tr id="src-X30"><th scope="row">X30</th><td>Pre-registration</td><td>Spotify, Claire Detilleux, &quot;Search Journey Towards Better Experimentation Practices&quot; (2022), <span class="url">https://engineering.atspotify.com/2022/2/search-journey-towards-better-experimentation-practices</span> (accessed 2026-12-05); Ron Kohavi, Roger Longbotham, Dan Sommerfield et al., &quot;Controlled experiments on the web: survey and practical guide&quot; (2009), DOI 10.1007/s10618-008-0114-1, <span class="nw">p.15</span>, <span class="url">https://ai.stanford.edu/~ronnyk/2009controlledExperimentsOnTheWebSurvey.pdf</span> (accessed 2026-12-05)</td></tr>
+        <tr id="src-X23"><th scope="row">X23</th><td>Minimum detectable effect (MDE)</td><td>R Core Team, &quot;power.prop.test: Power Calculations for Two-Sample Test for Proportions&quot; (n.d.), <span class="url">https://stat.ethz.ch/R-manual/R-devel/library/stats/html/power.prop.test.html</span> (accessed 2026-12-05); Pavel Dmitriev, Somit Gupta, Dong Woo Kim et al., &quot;A Dirty Dozen: Twelve Common Metric Interpretation Pitfalls in Online Controlled Experiments&quot; (2017), DOI 10.1145/3097983.3098024, <span class="nw">p.5</span>, <span class="url">https://exp-platform.com/Documents/2017-08%20KDDMetricInterpretationPitfalls.pdf</span> (accessed 2026-12-05)</td></tr>
+        <tr id="src-X50"><th scope="row">X50</th><td>Statistical vs practical significance</td><td>Ronald L. Wasserstein, Nicole A. Lazar, &quot;The ASA Statement on p-Values: Context, Process, and Purpose&quot; (2016), DOI 10.1080/00031305.2016.1154108, <span class="url">https://doi.org/10.1080/00031305.2016.1154108</span> (accessed 2026-12-05); Pavel Dmitriev, Somit Gupta, Dong Woo Kim et al., &quot;A Dirty Dozen: Twelve Common Metric Interpretation Pitfalls in Online Controlled Experiments&quot; (2017), DOI 10.1145/3097983.3098024, <span class="nw">p.5</span>, <span class="url">https://exp-platform.com/Documents/2017-08%20KDDMetricInterpretationPitfalls.pdf</span> (accessed 2026-12-05)</td></tr>
+        <tr id="src-X45"><th scope="row">X45</th><td>Experiment duration</td><td>Ron Kohavi, Roger Longbotham, Dan Sommerfield et al., &quot;Controlled experiments on the web: survey and practical guide&quot; (2009), DOI 10.1007/s10618-008-0114-1, <span class="nw">p.36-37</span>, <span class="url">https://ai.stanford.edu/~ronnyk/2009controlledExperimentsOnTheWebSurvey.pdf</span> (accessed 2026-12-05); Ron Kohavi, Alex Deng, Brian Frasca et al., &quot;Trustworthy online controlled experiments: five puzzling outcomes explained&quot; (2012), DOI 10.1145/2339530.2339653, <span class="nw">p.6</span>, <span class="url">https://exp-platform.com/Documents/puzzlingOutcomesInControlledExperiments.pdf</span> (accessed 2026-12-05)</td></tr>
+        <tr id="src-D35"><th scope="row">D35</th><td>Normalization and seasonality</td><td>Eric Ries, &quot;Vanity Metrics vs. Actionable Metrics&quot; (2009), <span class="url">https://tim.blog/2009/05/19/vanity-metrics-vs-actionable-metrics/</span> (accessed 2026-12-05); Office for National Statistics, &quot;Data visualisation principles&quot; (ONS Service Manual), <span class="url">https://service-manual.ons.gov.uk/data-visualisation/guidance/principles</span> (accessed 2026-12-05)</td></tr>
+        <tr id="src-X49"><th scope="row">X49</th><td>Ship decision rule</td><td>Spotify, &quot;Risk-Aware Product Decisions in A/B Tests with Multiple Metrics&quot; (2024), <span class="url">https://engineering.atspotify.com/2024/03/risk-aware-product-decisions-in-a-b-tests-with-multiple-metrics</span> (accessed 2026-12-05)</td></tr>
+        <tr id="src-T02"><th scope="row">T02</th><td>Wilson interval</td><td>NIST/SEMATECH, &quot;e-Handbook of Statistical Methods 7.2.4.1: Confidence intervals&quot;, <span class="url">https://www.itl.nist.gov/div898/handbook/prc/section2/prc241.htm</span> (accessed 2026-12-05)</td></tr>
+        <tr id="src-T04"><th scope="row">T04</th><td>Sample size for two rates</td><td>NIST/SEMATECH, &quot;e-Handbook of Statistical Methods 7.3.3: How can we determine whether two processes produce the same proportion of defectives?&quot;, <span class="url">https://itl.nist.gov/div898/handbook/prc/section3/prc33.htm</span> (accessed 2026-12-05); Kohavi, R., Longbotham, R., Sommerfield, D., Henne, R. M., &quot;Controlled experiments on the web: survey and practical guide&quot; (2009), DOI 10.1007/s10618-008-0114-1, <span class="url">https://ai.stanford.edu/~ronnyk/2009controlledExperimentsOnTheWebSurvey.pdf</span> (accessed 2026-12-05)</td></tr>
+        <tr id="src-T05"><th scope="row">T05</th><td>Power and sensitivity</td><td>Kohavi, R., Longbotham, R., Sommerfield, D., Henne, R. M., &quot;Controlled experiments on the web: survey and practical guide&quot; (2009), DOI 10.1007/s10618-008-0114-1, <span class="url">https://ai.stanford.edu/~ronnyk/2009controlledExperimentsOnTheWebSurvey.pdf</span> (accessed 2026-12-05)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <details><summary>Where the formulas come from</summary><p class="note">The Wilson interval, the interval for a difference of two rates, and the sample size formula for two rates follow the standard references. These are Wilson (1927, JASA) and Newcombe (1998, Statistics in Medicine), and the textbook formula for sample size. All calculations were done with scripts/stats.py.</p></details>
+</section>
+
+<section id="glossary" class="block" data-roles="all">
+  <h2>Glossary</h2>
+  <details class="glossary-box"><summary>23 terms</summary><dl class="glossary">
+    <dt>driver metric</dt><dd>A metric the team moves directly to push the North Star Metric or a goal metric up. <span class="en">driver metric, input metric</span></dd>
+    <dt>goal metric</dt><dd>The metric the decision is judged on. In an experiment it is set before the start.</dd>
+    <dt>guardrail metric</dt><dd>A metric that must not get worse while the goal metric goes up. If it gets worse, the report warns about it separately from the verdict.</dd>
+    <dt>metric tree</dt><dd>A tree that splits a large metric into products and sums. Use it to find which branch moved.</dd>
+    <dt>AARRR</dt><dd>A framework that splits product metrics into five stages: acquisition, activation, retention, revenue and referral. <span class="en">acquisition, activation, retention, revenue, referral</span></dd>
+    <dt>activation</dt><dd>The state where a signed-up user first experiences the core value of the product. The team defines what counts as activation.</dd>
+    <dt>conversion rate</dt><dd>Of the users who entered a step, the share who moved on to the next step. <span class="en">conversion rate (CVR)</span></dd>
+    <dt>acquisition channel</dt><dd>The way a user arrived. Paid is advertising and owned is your own channels. Referral is other sites and shared links, and direct is traffic with no known source. <span class="en">acquisition channel (paid, owned, referral, direct)</span></dd>
+    <dt>D7 retention</dt><dd>The share of users who came back on day 7 (or within 7 days) after joining. State whether it is N-day, unbounded (any time after that day) or a bracket.</dd>
+    <dt>confidence interval</dt><dd>If you measured the same way many times, 95% of these ranges would contain the true value. All intervals in this report are 95% confidence intervals.</dd>
+    <dt>Wilson interval</dt><dd>A confidence interval for a rate. It never goes below 0, even with a small sample or a rate near 0. <span class="en">Wilson score interval</span></dd>
+    <dt>Newcombe interval</dt><dd>A confidence interval for the difference between two rates. Judge by whether this interval contains 0, not by whether the two separate intervals overlap.</dd>
+    <dt>SRM</dt><dd>The variant sizes in an experiment differ from the planned split. With an SRM, other metrics are not interpreted as effects. <span class="en">sample ratio mismatch</span></dd>
+    <dt>MDE</dt><dd>The smallest difference the chosen sample size and power can detect. A smaller difference means &quot;not seen&quot;, not &quot;none&quot;. <span class="en">minimum detectable effect</span></dd>
+    <dt>practical significance boundary</dt><dd>The difference the team agreed must be reached before it changes a decision. If the team set none, the value is an assumption and is marked &quot;(assumed)&quot;.</dd>
+    <dt>sample size</dt><dd>The number of people needed in each variant of an experiment. It follows from the baseline rate and the MDE.</dd>
+    <dt>threshold</dt><dd>A number set in advance. If the value crosses it, the decision changes.</dd>
+    <dt>contribution margin</dt><dd>Revenue minus the variable costs of each sale, such as cost of goods, fees and shipping.</dd>
+    <dt>seasonality</dt><dd>Ups and downs that repeat by year, month or day of week. A day-of-week index is the average for one day of the week divided by the overall average.</dd>
+    <dt>verdict</dt><dd>The conclusion of this report: go, conditional go, stop or hold. <span class="en">verdict (go, conditional go, stop, hold)</span></dd>
+    <dt>certainty</dt><dd>How sure the report is about one interpretation trap. Confirmed means checked against the data and the calculation. Suspected means there are signs. Possible means it is only a possibility. <span class="en">likelihood wording (confirmed, suspected, possible)</span></dd>
+    <dt>back-calculation</dt><dd>A count worked out backwards from a rate and its numerator (or denominator). It is marked with ≈ in the report.</dd>
+    <dt>assumption</dt><dd>A value set to make a judgment when the data did not include it. It is marked with &quot;(assumed)&quot; in the report.</dd>
+  </dl></details>
+</section>
+
+</main>
+
+<footer>An example built on synthetic data. There are no test dates and no rule for counting visitors, so it does not cover why the assignment drifted. This report is a single file. Opening it sends nothing anywhere.</footer>
+
+</div>
+<script id="l10n">window.__L10N={"theme":"Display","auto":"auto","light":"light","dark":"dark","more_left":"Show more on the left","more_right":"Show more on the right","status_tail":" in view (blocks that any chosen role reads), %n blocks for other roles hidden ","show_all":"Show all","fold_open":"Collapse %n for other roles","fold_closed":"%n for other roles hidden, expand","colon":": "};</script>
+<script>
+(function(){
+  var root=document.documentElement,btn=document.getElementById('theme');
+  var I18=window.__L10N||{},modes=['auto','light','dark'],names={auto:I18.auto||'auto',light:I18.light||'light',dark:I18.dark||'dark'};
+  var mode=(location.hash.match(/theme=(light|dark)/)||[])[1]||'auto';
+  function apply(){
+    if(mode==='auto')root.removeAttribute('data-theme');else root.setAttribute('data-theme',mode);
+    if(btn)btn.textContent=(I18.theme||'Display')+(I18.colon||': ')+names[mode];
+  }
+  apply();
+  if(btn)btn.addEventListener('click',function(){mode=modes[(modes.indexOf(mode)+1)%3];apply();});
+  window.addEventListener('hashchange',function(){var m=(location.hash.match(/theme=(light|dark)/)||[])[1];if(m){mode=m;apply();} });
+  // Period tabs: click or move with arrow keys to show only that grain's panel
+  function pick(btn,focus){
+    var fig=btn.closest('.periods');if(!fig||btn.disabled)return;
+    [].forEach.call(fig.querySelectorAll('.period-tab'),function(b){var on=b===btn;b.setAttribute('aria-selected',on?'true':'false');b.tabIndex=on?0:-1;});
+    [].forEach.call(fig.querySelectorAll('.period-panel'),function(p){p.hidden=p.getAttribute('data-unit')!==btn.getAttribute('data-unit');});
+    if(focus)btn.focus();
+  }
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.period-tab');if(b)pick(b,false);});
+  document.addEventListener('keydown',function(e){
+    var b=e.target.closest&&e.target.closest('.period-tab');if(!b||(e.key!=='ArrowRight'&&e.key!=='ArrowLeft'))return;
+    var all=[].filter.call(b.parentNode.querySelectorAll('.period-tab'),function(x){return !x.disabled;}),i=all.indexOf(b);
+    pick(all[(i+(e.key==='ArrowRight'?1:all.length-1))%all.length],true);e.preventDefault();
+  });
+  window.__periodPick=function(fig,unit){var b=fig.querySelector('.period-tab[data-unit="'+unit+'"]');if(b)pick(b,false);return !!b&&!b.disabled;};
+  // Term tooltips: open on hover, keyboard focus or tap; close on a click elsewhere or Esc
+  var tip=document.createElement('div'),cur=null;
+  tip.id='term-tip';tip.setAttribute('role','tooltip');tip.hidden=true;document.body.appendChild(tip);
+  function place(el){
+    var r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight,vw=document.documentElement.clientWidth,vh=window.innerHeight,m=8;
+    var x=Math.min(Math.max(m,r.left+r.width/2-w/2),vw-w-m),y=r.bottom+6;
+    if(y+h>vh-m&&r.top-6-h>=m)y=r.top-6-h;
+    tip.style.left=Math.round(x+window.scrollX)+'px';tip.style.top=Math.round(y+window.scrollY)+'px';
+  }
+  function show(el){
+    if(cur&&cur!==el)cur.removeAttribute('aria-describedby');
+    cur=el;tip.textContent='';
+    var b=document.createElement('b');b.textContent=el.getAttribute('data-term');tip.appendChild(b);
+    var en=el.getAttribute('data-en');
+    if(en){var s=document.createElement('span');s.className='tip-en';s.textContent=' '+en;tip.appendChild(s);}
+    var p=document.createElement('span');p.className='tip-def';p.textContent=el.getAttribute('data-def');tip.appendChild(p);
+    tip.hidden=false;el.setAttribute('aria-describedby','term-tip');place(el);
+  }
+  function hide(){if(cur)cur.removeAttribute('aria-describedby');cur=null;tip.hidden=true;}
+  var termOf=function(e){return e.target&&e.target.closest?e.target.closest('.term,.role-chip[data-def]'):null;};
+  document.addEventListener('mouseover',function(e){var t=termOf(e);if(t)show(t);});
+  document.addEventListener('mouseout',function(e){var t=termOf(e);if(t&&t===cur&&!(e.relatedTarget&&t.contains(e.relatedTarget))&&document.activeElement!==t)hide();});
+  document.addEventListener('focusin',function(e){var t=termOf(e);if(t)show(t);});
+  document.addEventListener('focusout',function(e){if(e.target===cur)hide();});
+  document.addEventListener('click',function(e){var t=termOf(e);if(t)show(t);else hide();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')hide();});
+  var replace=function(){if(cur)place(cur);};
+  window.addEventListener('resize',replace);document.addEventListener('scroll',replace,true);
+  // Print has no tooltips, so open the glossary at the end
+  var gbox=document.querySelector('.glossary-box'),gwas=false;
+  function printOpen(){
+    hide();
+    // Print keeps only the default grain panel and its table
+    [].forEach.call(document.querySelectorAll('.periods'),function(f){
+      var def=f.getAttribute('data-default');
+      [].forEach.call(f.querySelectorAll('.period-tab'),function(b){if(b.getAttribute('data-unit')===def)pick(b,false);});
+      var dv=f.querySelector('.period-panel:not([hidden]) .table-view');if(dv)dv.open=true;
+    });
+    if(!gbox)return;gwas=gbox.open;gbox.open=true;
+  }
+  window.addEventListener('beforeprint',printOpen);
+  window.addEventListener('afterprint',function(){if(gbox)gbox.open=gwas;});
+  window.__termTip={show:show,hide:hide,el:tip};
+  // Call from the console or Playwright after opening. A 1440x900 window shows about 810px, and the verdict, key numbers and recommendation must fit in it. The bottom of the whole decision block is for reference
+  // Role chips: show only the blocks of the picked roles and fold the rest into one line per section. The pick stays in the address as #roles= (rules in references/roles.md)
+  // While filtering, the status line always shows (mode errors, U73). Several roles form a union, and "all" is never on together with other chips (U74)
+  var roleNav=document.getElementById('roles'),picked=[],roleStatus=document.getElementById('role-status'),
+    roleExtra=document.getElementById('roles-extra'),roleToggle=roleNav&&roleNav.querySelector('.role-extra-toggle'),bar=document.getElementById('bar');
+  var chipName=function(r){var c=roleNav&&roleNav.querySelector('.role-chip[data-role="'+r+'"] .role-name');return c?c.textContent:r;};
+  var scrollers=bar?[].slice.call(bar.querySelectorAll('.scroller')):[];
+  var rolesRow=bar&&bar.querySelector('.bar-roles');
+  // --bar-h is the open bar height. While folded, the chip row height is added
+  function barHeight(){if(!bar)return;var d=document.documentElement,h=bar.getBoundingClientRect().height;
+    d.style.setProperty('--sbw',(window.innerWidth-d.clientWidth)+'px');
+    if(bar.classList.contains('compact'))h+=parseFloat(getComputedStyle(d).getPropertyValue('--roles-h'))||0;
+    d.style.setProperty('--bar-h',Math.ceil(h)+'px');scrollers.forEach(edge);}
+  // Show the bottom border only once stuck. Scrolling down folds the chip row; any scroll up or focus in the bar opens it
+  var lastY=window.scrollY;
+  function compact(on){if(!bar||!rolesRow||bar.classList.contains('compact')===on)return;
+    if(on)document.documentElement.style.setProperty('--roles-h',rolesRow.getBoundingClientRect().height+'px');
+    bar.classList.toggle('compact',on);bar._t=Date.now();}
+  function barScroll(){if(!bar)return;var y=window.scrollY,stuck=y>0&&bar.getBoundingClientRect().top<=0.5;
+    bar.classList.toggle('stuck',stuck);
+    // Scroll anchoring caused by folding and opening does not count as a direction
+    if(Date.now()-(bar._t||0)<150){lastY=y;return;}
+    if(!stuck)compact(false);else if(y>lastY+2&&!bar.querySelector(':focus-visible'))compact(true);else if(y<lastY-1)compact(false);
+    lastY=y;}
+  if(bar)bar.addEventListener('focusin',function(){compact(false);});
+  // Edge marks of a bar row: fade only the side with more, and show only that side's arrow
+  function edge(sc){var max=sc.scrollWidth-sc.clientWidth,l=max>1&&sc.scrollLeft>1,r=max>1&&sc.scrollLeft<max-1;
+    sc.classList.toggle('fade-l',l);sc.classList.toggle('fade-r',r);if(sc._l){sc._l.hidden=!l;sc._r.hidden=!r;} }
+  // Scroll only that row sideways so the element is fully visible (the page does not move)
+  function showIn(sc,el,smooth){if(!sc||!el||!el.getClientRects().length)return;var a=sc.getBoundingClientRect(),b=el.getBoundingClientRect(),pad=40;
+    var d=b.left<a.left+pad?b.left-a.left-pad:b.right>a.right-pad?b.right-a.right+pad:0;
+    if(d)sc.scrollTo({left:sc.scrollLeft+d,behavior:smooth?'smooth':'auto'});}
+  // Sideways rows that scroll by drag, wheel, arrows and keyboard. A click right after a drag is not a press
+  function scroller(sc){
+    var row=sc.parentElement,mk=function(t,lab,dir){var b=document.createElement('button');b.type='button';b.className='scroll-btn';b.textContent=t;
+      b.setAttribute('aria-label',lab);b.tabIndex=-1;b.hidden=true;b.addEventListener('click',function(){sc.scrollBy({left:dir*sc.clientWidth*.8,behavior:'smooth'});});return b;};
+    sc._l=mk('‹',I18.more_left||'Show more on the left',-1);sc._r=mk('›',I18.more_right||'Show more on the right',1);row.insertBefore(sc._l,sc);row.insertBefore(sc._r,sc.nextSibling);
+    sc.addEventListener('scroll',function(){edge(sc);},{passive:true});
+    sc.addEventListener('wheel',function(e){var max=sc.scrollWidth-sc.clientWidth;if(max<2||e.shiftKey||Math.abs(e.deltaX)>=Math.abs(e.deltaY))return;
+      var to=Math.max(0,Math.min(max,sc.scrollLeft+e.deltaY));if(to!==sc.scrollLeft){sc.scrollLeft=to;e.preventDefault();} },{passive:false});
+    var x0=0,l0=0,id=null,moved=false;
+    sc.addEventListener('pointerdown',function(e){if(e.pointerType!=='mouse'||e.button!==0)return;x0=e.clientX;l0=sc.scrollLeft;id=e.pointerId;moved=false;});
+    sc.addEventListener('pointermove',function(e){if(e.pointerId!==id)return;var dx=e.clientX-x0;
+      if(!moved&&Math.abs(dx)>4){moved=true;sc.classList.add('dragging');try{sc.setPointerCapture(id);}catch(_){} }
+      if(moved)sc.scrollLeft=l0-dx;});
+    var end=function(e){if(e.pointerId!==id)return;id=null;sc.classList.remove('dragging');if(moved)sc._drag=Date.now();};
+    sc.addEventListener('pointerup',end);sc.addEventListener('pointercancel',end);
+    sc.addEventListener('click',function(e){if(sc._drag&&Date.now()-sc._drag<300){e.preventDefault();e.stopPropagation();sc._drag=0;} },true);
+    sc.addEventListener('focusin',function(e){showIn(sc,e.target,false);});
+    edge(sc);
+  }
+  scrollers.forEach(scroller);
+  // Mark the section in view on the jump row (aria-current)
+  var spyLinks=bar?[].slice.call(bar.querySelectorAll('.jump a[href^="#"]')):[],spyAt=null;
+  function spy(){if(!spyLinks.length)return;var top=(bar?bar.getBoundingClientRect().bottom:0)+24,cur=null;
+    spyLinks.forEach(function(a){var t=document.getElementById(a.getAttribute('href').slice(1));if(t&&t.getClientRects().length&&t.getBoundingClientRect().top<=top)cur=a;});
+    if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-2){var last=spyLinks.filter(function(a){var t=document.getElementById(a.getAttribute('href').slice(1));return t&&t.getClientRects().length;}).pop();if(last)cur=last;}
+    if(cur===spyAt)return;spyAt=cur;spyLinks.forEach(function(a){if(a===cur)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');});
+    if(cur)showIn(cur.closest('.scroller'),cur,true);}
+  var spyTick=false;window.addEventListener('scroll',function(){if(!spyTick){spyTick=true;requestAnimationFrame(function(){spyTick=false;barScroll();spy();});} },{passive:true});
+  function extraOpen(open){if(!roleExtra)return;roleExtra.hidden=!open;roleToggle.setAttribute('aria-expanded',String(open));barHeight();}
+  function roleApply(){
+    var on=picked.length>0,hidden=0;
+    [].forEach.call(document.querySelectorAll('.role-chip[data-role]'),function(c){var r=c.getAttribute('data-role');c.setAttribute('aria-pressed',String(r?picked.indexOf(r)>=0:!on));});
+    [].forEach.call(document.querySelectorAll('[data-roles]'),function(e){
+      var rs=e.getAttribute('data-roles').split(',');
+      e.classList.toggle('role-off',on&&rs.indexOf('all')<0&&!rs.some(function(r){return picked.indexOf(r)>=0;}));
+    });
+    [].forEach.call(document.querySelectorAll('main .group,main .table-wrap,main .cards,main .two'),function(g){
+      var all=g.querySelectorAll('[data-roles]');g.classList.toggle('role-empty',all.length>0&&g.querySelectorAll('[data-roles]:not(.role-off)').length===0);
+    });
+    [].forEach.call(document.querySelectorAll('main>section'),function(s){
+      var offs=[].filter.call(s.querySelectorAll('.role-off'),function(e){return !e.parentElement.closest('.role-off');}).length,
+        more=s.querySelector(':scope>.role-more'),tagged=s.querySelectorAll('[data-roles]').length;
+      hidden+=offs;
+      if(!offs){if(more)more.remove();s.classList.remove('role-open','role-empty');return;}
+      if(!more){more=document.createElement('button');more.type='button';more.className='role-more';s.appendChild(more);
+        more.addEventListener('click',function(){s.classList.toggle('role-open');roleMore(s,more);roleLead();});}
+      more.setAttribute('data-n',offs);roleMore(s,more);
+      s.classList.toggle('role-empty',tagged===offs);
+    });
+    roleLead();
+    if(roleStatus){
+      roleStatus.textContent='';
+      if(on){
+        var b=document.createElement('b');b.textContent=picked.map(chipName).join(', ');roleStatus.appendChild(b);
+        roleStatus.appendChild(document.createTextNode((I18.status_tail||' in view, %n blocks for other roles hidden ').replace('%n',hidden)));
+        var all=document.createElement('button');all.type='button';all.className='role-all';all.textContent=I18.show_all||'Show all';roleStatus.appendChild(all);
+      }
+    }
+    barHeight();
+    return hidden;
+  }
+  // When every box before this one is hidden, drop that gap too
+  function roleLead(){
+    [].forEach.call(document.querySelectorAll('main .group,main>section'),function(box){
+      var seen=false;[].forEach.call(box.children,function(c){
+        var shown=c.getClientRects().length>0,boxy=!/^(H2|H3|P|BUTTON)$/.test(c.tagName);
+        c.classList.toggle('role-lead',shown&&boxy&&!seen&&!!c.previousElementSibling&&!c.previousElementSibling.getClientRects().length);
+        if(shown&&boxy)seen=true;});
+    });
+  }
+  function roleMore(s,b){var open=s.classList.contains('role-open'),n=b.getAttribute('data-n');
+    b.textContent=(open?(I18.fold_open||'Collapse %n'):(I18.fold_closed||'%n hidden, expand')).replace('%n',n);b.setAttribute('aria-expanded',String(open));}
+  // A link to a hidden block opens its section so the link is never a dead end
+  function reveal(t){
+    if(!t||(!t.closest('.role-off,.role-empty')&&!t.querySelector('.role-off')))return;
+    var s=t.closest('main>section')||t;if(!s.classList.contains('role-open')){s.classList.add('role-open');var m=s.querySelector(':scope>.role-more');if(m)roleMore(s,m);roleLead();}
+  }
+  function roleFromHash(){var m=/^#roles=([\w,-]*)$/.exec(location.hash);if(!m)return false;
+    picked=m[1].split(',').filter(function(r){return r&&roleNav&&roleNav.querySelector('.role-chip[data-role="'+r+'"]');});return true;}
+  function roleSave(){history.replaceState(null,'',picked.length?'#roles='+picked.join(','):location.pathname+location.search);}
+  function rolesReset(){[].forEach.call(document.querySelectorAll('main>section.role-open'),function(s){s.classList.remove('role-open');});}
+  if(roleNav){
+    roleNav.hidden=false;roleFromHash();
+    if(roleExtra&&picked.some(function(r){return roleExtra.querySelector('[data-role="'+r+'"]');}))extraOpen(true);
+    roleApply();
+    roleNav.addEventListener('click',function(e){
+      if(e.target.closest&&e.target.closest('.role-extra-toggle')){extraOpen(roleExtra.hidden);if(!roleExtra.hidden)showIn(roleExtra.closest('.scroller'),roleExtra.lastElementChild,true);return;}
+      var c=e.target.closest&&e.target.closest('.role-chip[data-role]');if(!c)return;
+      var r=c.getAttribute('data-role'),i=picked.indexOf(r);
+      if(!r)picked=[];else if(i>=0)picked.splice(i,1);else picked.push(r);
+      rolesReset();roleApply();roleSave();showIn(c.closest('.scroller'),c,true);});
+    if(roleStatus)roleStatus.addEventListener('click',function(e){if(e.target.closest('.role-all')){picked=[];rolesReset();roleApply();roleSave();} });
+    document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="#"]');if(a&&a.getAttribute('href').length>1)reveal(document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1))));},true);
+    window.addEventListener('hashchange',function(){if(roleFromHash())roleApply();else reveal(document.getElementById(decodeURIComponent(location.hash.slice(1))));});
+    if(location.hash&&!/^#roles=/.test(location.hash))reveal(document.getElementById(decodeURIComponent(location.hash.slice(1))));
+    var pressed=roleNav.querySelector('.role-chip[aria-pressed="true"][data-role]:not([data-role=""])');if(pressed)showIn(pressed.closest('.scroller'),pressed,false);
+  }
+  window.addEventListener('resize',barHeight);barHeight();barScroll();spy();
+  window.__rolePick=function(list){var was=picked.slice();picked=(list||[]).slice();rolesReset();
+    if(roleExtra)extraOpen(picked.some(function(r){return roleExtra.querySelector('[data-role="'+r+'"]');}));
+    roleApply();return was;};
+  // Dead links: visible jumps whose target is missing, or hidden and not opened by a click
+  window.__deadLinks=function(){
+    return [].filter.call(document.querySelectorAll('a[href^="#"]'),function(a){
+      if(!a.getClientRects().length||a.getAttribute('href').length<2||/^#roles=/.test(a.getAttribute('href')))return false;
+      var t=document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)));
+      if(!t)return true;if(t.getClientRects().length)return false;
+      return !(t.closest('.role-off,.role-empty')||t.querySelector('.role-off')||t.closest('details'));
+    }).map(function(a){return a.getAttribute('href');});
+  };
+  // For each bar row: does it scroll sideways when it overflows, do the edge fade and arrow show, is the last item visible when reached by keyboard
+  window.__barCheck=function(){
+    var rows=[],problems=[],act=document.activeElement;
+    scrollers.forEach(function(sc){
+      var name=sc.parentElement.classList.contains('bar-jump')?'jump':'roles',was=sc.scrollLeft,max=sc.scrollWidth-sc.clientWidth,
+        ov=getComputedStyle(sc).overflowX,row={name:name,overflow:Math.max(0,Math.round(max)),scrollable:/auto|scroll/.test(ov)};
+      sc.scrollLeft=0;edge(sc);
+      row.fade=max>1?sc.classList.contains('fade-r')&&!sc._r.hidden:!sc.classList.contains('fade-r')&&sc._r.hidden;
+      var items=[].filter.call(sc.querySelectorAll('a[href],button'),function(e){return e.getClientRects().length;});
+      row.items=items.length;row.unfocusable=items.filter(function(e){return e.tabIndex<0;}).length;
+      var last=items[items.length-1];
+      if(last){last.focus({preventScroll:true});var a=sc.getBoundingClientRect(),b=last.getBoundingClientRect();row.lastVisible=b.left>=a.left-1&&b.right<=a.right+1;}
+      if(max>1&&!row.scrollable)problems.push(name+': overflows but does not scroll');
+      if(!row.fade)problems.push(name+': edge marks are wrong');
+      if(row.unfocusable)problems.push(name+': items not reachable by keyboard '+row.unfocusable);
+      if(last&&!row.lastVisible)problems.push(name+': last item not visible when reached');
+      sc.scrollLeft=was;edge(sc);rows.push(row);
+    });
+    if(act&&act!==document.body&&act.focus)act.focus({preventScroll:true});else if(document.activeElement)document.activeElement.blur();
+    return {rows:rows,problems:problems};
+  };
+  // After each jump, measures whether the target heading hides under the sticky bar. Opened sections and the scroll position are restored
+  window.__anchorCheck=function(){
+    var y=window.scrollY,before=[].slice.call(document.querySelectorAll('main>section.role-open')),seen={},bad=[],n=0;
+    [].forEach.call(document.querySelectorAll('a[href^="#"]'),function(a){
+      var h=a.getAttribute('href');if(h.length<2||/^#roles=/.test(h)||seen[h]||!a.getClientRects().length)return;seen[h]=1;
+      var t=document.getElementById(decodeURIComponent(h.slice(1)));if(!t)return;
+      reveal(t);var dt=t.closest('details'),was=dt&&dt.open;if(dt)dt.open=true;
+      t.scrollIntoView({block:'start',behavior:'instant'});n++;
+      var head=t.matches('h1,h2,h3,h4,dt,summary,tr')?t:(t.querySelector('h2,h3,h4,summary,dt')||t),r=head.getBoundingClientRect(),
+        bb=bar?bar.getBoundingClientRect().bottom:0;
+      if(r.height&&r.top<bb-1)bad.push(h+' '+Math.round(r.top)+'<'+Math.round(bb));
+      if(dt&&!was)dt.open=false;
+    });
+    [].forEach.call(document.querySelectorAll('main>section.role-open'),function(s){
+      if(before.indexOf(s)>=0)return;s.classList.remove('role-open');var m=s.querySelector(':scope>.role-more');if(m)roleMore(s,m);});
+    roleLead();window.scrollTo(0,y);return {checked:n,covered:bad};
+  };
+  window.__reportCheck=function(roles){
+    var rolesWas=roles&&roleNav?window.__rolePick(roles):null;
+    var d=document.documentElement,q=function(s){return document.querySelectorAll(s);};
+    var bottomOf=function(e){return e?Math.round(e.getBoundingClientRect().bottom+window.scrollY):null;};
+    var bottom=bottomOf(document.getElementById('decision')),recoB=bottomOf(document.querySelector('#decision .reco-line')),limit=Math.min(window.innerHeight,810);
+    var wide=[].filter.call(q('body *'),function(e){return !(e.parentElement&&e.parentElement.closest('.table-wrap,.card'))&&e.getBoundingClientRect().right>d.clientWidth+1;})
+      .slice(0,5).map(function(e){return e.tagName.toLowerCase()+(e.id?'#'+e.id:'');});
+    var wrapped=[].filter.call(q('.kpi-delta,.kpi-n,.kpi-conf>span:last-child'),function(e){return e.getBoundingClientRect().height>parseFloat(getComputedStyle(e).lineHeight)*1.5;}).length;
+    var min=99,small=0;
+    [].forEach.call(q('body *'),function(e){
+      if(!e.getClientRects().length||![].some.call(e.childNodes,function(n){return n.nodeType===3&&n.textContent.trim();}))return;
+      var f=parseFloat(getComputedStyle(e).fontSize),svg=e.closest('svg'),vb=svg&&svg.viewBox&&svg.viewBox.baseVal;
+      if(vb&&vb.width)f*=svg.getBoundingClientRect().width/vb.width;
+      if(f<min)min=f;
+      if(f<11.95)small++;
+    });
+    // Text overlap: counts line boxes of different elements that overlap by more than 1px across and 3px down
+    var boxes=[],walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),overlap=[];
+    var clips=new Map(),clipOf=function(e){if(clips.has(e))return clips.get(e);var c=null;
+      for(var p=e.parentElement;p&&p!==document.body;p=p.parentElement)if(getComputedStyle(p).overflowX!=='visible'){c=p.getBoundingClientRect();break;}
+      clips.set(e,c);return c;};
+    while(walk.nextNode()){var tn=walk.currentNode,pe=tn.parentElement;
+      if(!tn.data.trim()||!pe||pe.closest('script,style,details:not([open])>:not(summary)'))continue;
+      var rg=document.createRange();rg.selectNodeContents(tn);
+      var cl=clipOf(pe);
+      [].forEach.call(rg.getClientRects(),function(r){
+        // Text outside a sideways scrolling row (jumps, tables) is not visible, so count only the clipped part
+        if(cl){var L=Math.max(r.left,cl.left),R=Math.min(r.right,cl.right);if(R-L<=1)return;r={left:L,right:R,top:r.top,bottom:r.bottom,width:R-L,height:r.height};}
+        if(r.width>1&&r.height>1)boxes.push({r:r,e:pe,s:tn.data.trim().slice(0,20)});});}
+    boxes.sort(function(a,b){return a.r.top-b.r.top;});
+    for(var i=0;i<boxes.length;i++)for(var j=i+1;j<boxes.length&&boxes[j].r.top<boxes[i].r.bottom-3;j++){var A=boxes[i],B=boxes[j];
+      if(A.e===B.e||A.e.contains(B.e)||B.e.contains(A.e))continue;
+      // The sticky bar lying over scrolled content is not an overlap
+      if(bar&&bar.contains(A.e)!==bar.contains(B.e))continue;
+      if(Math.min(A.r.right,B.r.right)-Math.max(A.r.left,B.r.left)>1&&Math.min(A.r.bottom,B.r.bottom)-Math.max(A.r.top,B.r.top)>3)overlap.push(A.s+' / '+B.s);}
+    // Box spacing: counts neighbors above, below or beside that sit closer than the rule (16 between cards, 12 inside a card)
+    var BOX='.card,.panel,.metric,.kpi,.trap,.facts,.table-wrap,figure,details',tight=[];
+    var bordered=function(e){var s=getComputedStyle(e);return parseFloat(s.borderTopWidth)>0&&parseFloat(s.borderLeftWidth)>0;};
+    var nextBox=function(e,a){var below=null,right=null;
+      [].forEach.call(e.parentElement.children,function(n){
+        if(n===e||!n.getClientRects().length||/^(SCRIPT|STYLE|SUMMARY)$/.test(n.tagName))return;
+        var b=n.getBoundingClientRect(),ox=Math.min(a.right,b.right)-Math.max(a.left,b.left),oy=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);
+        if(ox>4&&b.top>=a.bottom-6&&(!below||b.top<below.r.top))below={n:n,r:b,gap:b.top-a.bottom};
+        if(oy>4&&b.left>=a.right-1&&(!right||b.left<right.r.left))right={n:n,r:b,gap:b.left-a.right};
+      });
+      return [below,right];};
+    [].forEach.call(q(BOX),function(e){
+      if(!e.getClientRects().length||e.closest('td,th'))return;
+      var near=nextBox(e,e.getBoundingClientRect()),inCard=e.parentElement.closest('.card,.panel,.metric,.kpi,.trap');
+      near.forEach(function(x,i){
+        if(!x)return;
+        var need=inCard?12:(bordered(e)&&bordered(x.n)?16:12),gap=Math.round(x.gap);
+        if(gap<need)tight.push((e.id||e.className||e.tagName.toLowerCase())+(i?' x ':' y ')+gap+'<'+need);
+      });
+    });
+    // Spacing inside the bar (8 top and bottom, 8 between rows, 8 between chips, 12 between the label and the first chip) and between the bar and content (8)
+    if(bar&&!bar.classList.contains('compact')){
+      var R=function(e){return e.getBoundingClientRect();},B=R(bar),gapIf=function(name,g,need){g=Math.round(g);if(g<need)tight.push('bar '+name+' '+g+'<'+need);};
+      var chips=[].filter.call(bar.querySelectorAll('.roles-label,.roles .role-chip'),function(e){return e.getClientRects().length;}),
+        jl=[].filter.call(bar.querySelectorAll('.jump a'),function(e){return e.getClientRects().length;});
+      if(chips.length){gapIf('top',R(chips[1]||chips[0]).top-B.top,8);
+        for(var ci=1;ci<chips.length;ci++){var pa=R(chips[ci-1]),pb=R(chips[ci]);if(Math.abs(pa.top-pb.top)<4)gapIf(ci===1?'label to first chip':'between chips',pb.left-pa.right,ci===1?12:8);} }
+      if(jl.length){var jb=R(jl[0]);gapIf('bottom',B.bottom-Math.max(jb.bottom,roleStatus&&roleStatus.getClientRects().length?R(roleStatus).bottom:0),8);
+        if(chips.length)gapIf('between rows',jb.top-R(chips[chips.length-1]).bottom,8);}
+      var first=document.querySelector('main>*:not([hidden])');
+      if(first&&!bar.classList.contains('stuck'))gapIf('to content',R(first).top-B.bottom,8);
+    }
+    // Term tooltips: count wrapped, most underlines per section, empty definitions, tooltips that leave the window when shown
+    var terms=[].slice.call(q('.term')),perSec={},emptyDef=0,tipOut=[],sx=window.scrollX,sy=window.scrollY,
+      inner=[].map.call(q('.table-wrap,.card'),function(e){return [e,e.scrollLeft];});
+    terms.forEach(function(el){
+      var s=el.closest('section,header,footer'),k=s?(s.id||s.tagName.toLowerCase()):'top';perSec[k]=(perSec[k]||0)+1;
+      if(!(el.getAttribute('data-def')||'').trim())emptyDef++;
+      // Terms inside folded blocks are measured by opening them briefly
+      var opened=[];for(var p=el.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS'&&!p.open){p.open=true;opened.push(p);}
+      if(el.getClientRects().length){
+        el.scrollIntoView({block:'center',inline:'nearest'});show(el);
+        var t=tip.getBoundingClientRect();
+        if(t.left<0||t.top<0||t.right>d.clientWidth||t.bottom>window.innerHeight)tipOut.push(el.getAttribute('data-term'));
+      }
+      opened.forEach(function(x){x.open=false;});
+    });
+    hide();window.scrollTo(sx,sy);inner.forEach(function(x){x[0].scrollLeft=x[1];});
+    var maxSec=0;for(var key in perSec)if(perSec[key]>maxSec)maxSec=perSec[key];
+    var emptySec=[].filter.call(q('main>section'),function(s){
+      if(!s.getClientRects().length)return false;
+      return ![].some.call(s.children,function(c){return c.tagName!=='H2'&&c.getClientRects().length;});
+    }).map(function(s){return s.id;});
+    var anchors=window.__anchorCheck();
+    var barChk=window.__barCheck();
+    var roleInfo={picked:picked.slice(),hiddenBlocks:q('.role-off').length,collapsedSections:q('main>section.role-empty').length,emptySections:emptySec,
+      statusShown:!!(roleStatus&&roleStatus.getClientRects().length&&roleStatus.textContent.trim()),statusText:roleStatus?roleStatus.textContent.trim():'',deadLinks:window.__deadLinks?window.__deadLinks():[],
+      barHeight:bar?Math.round(bar.getBoundingClientRect().height):0};
+    if(rolesWas)window.__rolePick(rolesWas);
+    return {roles:roleInfo,bar:barChk,anchorsCovered:anchors.covered,anchorsChecked:anchors.checked,viewport:[window.innerWidth,window.innerHeight],overflowX:d.scrollWidth-d.clientWidth,wide:wide,
+      terms:terms.length,termsPerSectionMax:maxSec,termEmptyDef:emptyDef,tipOut:tipOut.length,tipOutAt:tipOut.slice(0,5),
+      textOverlap:overlap.length,overlapAt:overlap.slice(0,5),tightGaps:tight.length,tightAt:tight.slice(0,5),
+      decisionBottom:bottom,firstScreenLimit:limit,fitsFirstScreen:recoB===null?null:recoB<=limit,
+      recoBottom:recoB,kpiWrapped:wrapped,
+      minTextPx:Math.round(min*10)/10,smallText:small,theme:mode};
+  };
+})();
+</script>
+</body>
+</html>

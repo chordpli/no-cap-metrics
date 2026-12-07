@@ -1,0 +1,761 @@
+date,device,code,count
+2026-09-01,PC,card input validation,1
+2026-09-01,PC,identity verification timeout,1
+2026-09-01,PC,payment gateway error,1
+2026-09-01,PC,other,2
+2026-09-01,mobile,card input validation,3
+2026-09-01,mobile,identity verification timeout,4
+2026-09-01,mobile,payment gateway error,4
+2026-09-01,mobile,other,2
+2026-09-02,PC,card input validation,1
+2026-09-02,PC,identity verification timeout,2
+2026-09-02,PC,payment gateway error,2
+2026-09-02,PC,other,0
+2026-09-02,mobile,card input validation,2
+2026-09-02,mobile,identity verification timeout,4
+2026-09-02,mobile,payment gateway error,3
+2026-09-02,mobile,other,3
+2026-09-03,PC,card input validation,1
+2026-09-03,PC,identity verification timeout,2
+2026-09-03,PC,payment gateway error,2
+2026-09-03,PC,other,1
+2026-09-03,mobile,card input validation,3
+2026-09-03,mobile,identity verification timeout,4
+2026-09-03,mobile,payment gateway error,3
+2026-09-03,mobile,other,3
+2026-09-04,PC,card input validation,1
+2026-09-04,PC,identity verification timeout,2
+2026-09-04,PC,payment gateway error,2
+2026-09-04,PC,other,1
+2026-09-04,mobile,card input validation,3
+2026-09-04,mobile,identity verification timeout,5
+2026-09-04,mobile,payment gateway error,5
+2026-09-04,mobile,other,3
+2026-09-05,PC,card input validation,1
+2026-09-05,PC,identity verification timeout,2
+2026-09-05,PC,payment gateway error,2
+2026-09-05,PC,other,1
+2026-09-05,mobile,card input validation,4
+2026-09-05,mobile,identity verification timeout,5
+2026-09-05,mobile,payment gateway error,4
+2026-09-05,mobile,other,3
+2026-09-06,PC,card input validation,2
+2026-09-06,PC,identity verification timeout,2
+2026-09-06,PC,payment gateway error,2
+2026-09-06,PC,other,2
+2026-09-06,mobile,card input validation,4
+2026-09-06,mobile,identity verification timeout,5
+2026-09-06,mobile,payment gateway error,4
+2026-09-06,mobile,other,5
+2026-09-07,PC,card input validation,1
+2026-09-07,PC,identity verification timeout,1
+2026-09-07,PC,payment gateway error,1
+2026-09-07,PC,other,2
+2026-09-07,mobile,card input validation,3
+2026-09-07,mobile,identity verification timeout,4
+2026-09-07,mobile,payment gateway error,4
+2026-09-07,mobile,other,1
+2026-09-08,PC,card input validation,1
+2026-09-08,PC,identity verification timeout,2
+2026-09-08,PC,payment gateway error,2
+2026-09-08,PC,other,1
+2026-09-08,mobile,card input validation,3
+2026-09-08,mobile,identity verification timeout,4
+2026-09-08,mobile,payment gateway error,4
+2026-09-08,mobile,other,2
+2026-09-09,PC,card input validation,1
+2026-09-09,PC,identity verification timeout,2
+2026-09-09,PC,payment gateway error,1
+2026-09-09,PC,other,1
+2026-09-09,mobile,card input validation,3
+2026-09-09,mobile,identity verification timeout,4
+2026-09-09,mobile,payment gateway error,4
+2026-09-09,mobile,other,3
+2026-09-10,PC,card input validation,1
+2026-09-10,PC,identity verification timeout,2
+2026-09-10,PC,payment gateway error,1
+2026-09-10,PC,other,1
+2026-09-10,mobile,card input validation,2
+2026-09-10,mobile,identity verification timeout,3
+2026-09-10,mobile,payment gateway error,3
+2026-09-10,mobile,other,3
+2026-09-11,PC,card input validation,1
+2026-09-11,PC,identity verification timeout,2
+2026-09-11,PC,payment gateway error,1
+2026-09-11,PC,other,1
+2026-09-11,mobile,card input validation,2
+2026-09-11,mobile,identity verification timeout,4
+2026-09-11,mobile,payment gateway error,3
+2026-09-11,mobile,other,3
+2026-09-12,PC,card input validation,1
+2026-09-12,PC,identity verification timeout,2
+2026-09-12,PC,payment gateway error,1
+2026-09-12,PC,other,2
+2026-09-12,mobile,card input validation,3
+2026-09-12,mobile,identity verification timeout,5
+2026-09-12,mobile,payment gateway error,4
+2026-09-12,mobile,other,4
+2026-09-13,PC,card input validation,1
+2026-09-13,PC,identity verification timeout,2
+2026-09-13,PC,payment gateway error,2
+2026-09-13,PC,other,2
+2026-09-13,mobile,card input validation,4
+2026-09-13,mobile,identity verification timeout,5
+2026-09-13,mobile,payment gateway error,5
+2026-09-13,mobile,other,3
+2026-09-14,PC,card input validation,1
+2026-09-14,PC,identity verification timeout,2
+2026-09-14,PC,payment gateway error,2
+2026-09-14,PC,other,0
+2026-09-14,mobile,card input validation,4
+2026-09-14,mobile,identity verification timeout,5
+2026-09-14,mobile,payment gateway error,4
+2026-09-14,mobile,other,1
+2026-09-15,PC,card input validation,1
+2026-09-15,PC,identity verification timeout,2
+2026-09-15,PC,payment gateway error,2
+2026-09-15,PC,other,1
+2026-09-15,mobile,card input validation,3
+2026-09-15,mobile,identity verification timeout,4
+2026-09-15,mobile,payment gateway error,3
+2026-09-15,mobile,other,1
+2026-09-16,PC,card input validation,1
+2026-09-16,PC,identity verification timeout,1
+2026-09-16,PC,payment gateway error,1
+2026-09-16,PC,other,2
+2026-09-16,mobile,card input validation,2
+2026-09-16,mobile,identity verification timeout,4
+2026-09-16,mobile,payment gateway error,3
+2026-09-16,mobile,other,2
+2026-09-17,PC,card input validation,1
+2026-09-17,PC,identity verification timeout,2
+2026-09-17,PC,payment gateway error,2
+2026-09-17,PC,other,1
+2026-09-17,mobile,card input validation,3
+2026-09-17,mobile,identity verification timeout,3
+2026-09-17,mobile,payment gateway error,4
+2026-09-17,mobile,other,4
+2026-09-18,PC,card input validation,1
+2026-09-18,PC,identity verification timeout,2
+2026-09-18,PC,payment gateway error,1
+2026-09-18,PC,other,1
+2026-09-18,mobile,card input validation,3
+2026-09-18,mobile,identity verification timeout,4
+2026-09-18,mobile,payment gateway error,4
+2026-09-18,mobile,other,5
+2026-09-19,PC,card input validation,1
+2026-09-19,PC,identity verification timeout,2
+2026-09-19,PC,payment gateway error,2
+2026-09-19,PC,other,1
+2026-09-19,mobile,card input validation,4
+2026-09-19,mobile,identity verification timeout,5
+2026-09-19,mobile,payment gateway error,5
+2026-09-19,mobile,other,1
+2026-09-20,PC,card input validation,1
+2026-09-20,PC,identity verification timeout,2
+2026-09-20,PC,payment gateway error,2
+2026-09-20,PC,other,2
+2026-09-20,mobile,card input validation,3
+2026-09-20,mobile,identity verification timeout,4
+2026-09-20,mobile,payment gateway error,3
+2026-09-20,mobile,other,5
+2026-09-21,PC,card input validation,1
+2026-09-21,PC,identity verification timeout,1
+2026-09-21,PC,payment gateway error,1
+2026-09-21,PC,other,2
+2026-09-21,mobile,card input validation,3
+2026-09-21,mobile,identity verification timeout,4
+2026-09-21,mobile,payment gateway error,3
+2026-09-21,mobile,other,3
+2026-09-22,PC,card input validation,1
+2026-09-22,PC,identity verification timeout,1
+2026-09-22,PC,payment gateway error,1
+2026-09-22,PC,other,1
+2026-09-22,mobile,card input validation,3
+2026-09-22,mobile,identity verification timeout,5
+2026-09-22,mobile,payment gateway error,4
+2026-09-22,mobile,other,3
+2026-09-23,PC,card input validation,1
+2026-09-23,PC,identity verification timeout,2
+2026-09-23,PC,payment gateway error,1
+2026-09-23,PC,other,1
+2026-09-23,mobile,card input validation,3
+2026-09-23,mobile,identity verification timeout,4
+2026-09-23,mobile,payment gateway error,3
+2026-09-23,mobile,other,2
+2026-09-24,PC,card input validation,1
+2026-09-24,PC,identity verification timeout,2
+2026-09-24,PC,payment gateway error,1
+2026-09-24,PC,other,1
+2026-09-24,mobile,card input validation,3
+2026-09-24,mobile,identity verification timeout,6
+2026-09-24,mobile,payment gateway error,4
+2026-09-24,mobile,other,2
+2026-09-25,PC,card input validation,1
+2026-09-25,PC,identity verification timeout,2
+2026-09-25,PC,payment gateway error,2
+2026-09-25,PC,other,2
+2026-09-25,mobile,card input validation,4
+2026-09-25,mobile,identity verification timeout,4
+2026-09-25,mobile,payment gateway error,3
+2026-09-25,mobile,other,2
+2026-09-26,PC,card input validation,1
+2026-09-26,PC,identity verification timeout,2
+2026-09-26,PC,payment gateway error,2
+2026-09-26,PC,other,1
+2026-09-26,mobile,card input validation,4
+2026-09-26,mobile,identity verification timeout,5
+2026-09-26,mobile,payment gateway error,4
+2026-09-26,mobile,other,3
+2026-09-27,PC,card input validation,1
+2026-09-27,PC,identity verification timeout,2
+2026-09-27,PC,payment gateway error,2
+2026-09-27,PC,other,1
+2026-09-27,mobile,card input validation,4
+2026-09-27,mobile,identity verification timeout,5
+2026-09-27,mobile,payment gateway error,4
+2026-09-27,mobile,other,3
+2026-09-28,PC,card input validation,2
+2026-09-28,PC,identity verification timeout,2
+2026-09-28,PC,payment gateway error,2
+2026-09-28,PC,other,0
+2026-09-28,mobile,card input validation,3
+2026-09-28,mobile,identity verification timeout,4
+2026-09-28,mobile,payment gateway error,4
+2026-09-28,mobile,other,3
+2026-09-29,PC,card input validation,1
+2026-09-29,PC,identity verification timeout,2
+2026-09-29,PC,payment gateway error,1
+2026-09-29,PC,other,1
+2026-09-29,mobile,card input validation,3
+2026-09-29,mobile,identity verification timeout,4
+2026-09-29,mobile,payment gateway error,4
+2026-09-29,mobile,other,2
+2026-09-30,PC,card input validation,1
+2026-09-30,PC,identity verification timeout,1
+2026-09-30,PC,payment gateway error,1
+2026-09-30,PC,other,2
+2026-09-30,mobile,card input validation,3
+2026-09-30,mobile,identity verification timeout,4
+2026-09-30,mobile,payment gateway error,4
+2026-09-30,mobile,other,3
+2026-10-01,PC,card input validation,1
+2026-10-01,PC,identity verification timeout,1
+2026-10-01,PC,payment gateway error,1
+2026-10-01,PC,other,2
+2026-10-01,mobile,card input validation,3
+2026-10-01,mobile,identity verification timeout,4
+2026-10-01,mobile,payment gateway error,3
+2026-10-01,mobile,other,2
+2026-10-02,PC,card input validation,1
+2026-10-02,PC,identity verification timeout,2
+2026-10-02,PC,payment gateway error,1
+2026-10-02,PC,other,2
+2026-10-02,mobile,card input validation,3
+2026-10-02,mobile,identity verification timeout,4
+2026-10-02,mobile,payment gateway error,3
+2026-10-02,mobile,other,2
+2026-10-03,PC,card input validation,2
+2026-10-03,PC,identity verification timeout,2
+2026-10-03,PC,payment gateway error,2
+2026-10-03,PC,other,1
+2026-10-03,mobile,card input validation,3
+2026-10-03,mobile,identity verification timeout,4
+2026-10-03,mobile,payment gateway error,4
+2026-10-03,mobile,other,3
+2026-10-04,PC,card input validation,1
+2026-10-04,PC,identity verification timeout,2
+2026-10-04,PC,payment gateway error,2
+2026-10-04,PC,other,1
+2026-10-04,mobile,card input validation,4
+2026-10-04,mobile,identity verification timeout,4
+2026-10-04,mobile,payment gateway error,3
+2026-10-04,mobile,other,4
+2026-10-05,PC,card input validation,1
+2026-10-05,PC,identity verification timeout,2
+2026-10-05,PC,payment gateway error,2
+2026-10-05,PC,other,1
+2026-10-05,mobile,card input validation,3
+2026-10-05,mobile,identity verification timeout,4
+2026-10-05,mobile,payment gateway error,4
+2026-10-05,mobile,other,2
+2026-10-06,PC,card input validation,1
+2026-10-06,PC,identity verification timeout,2
+2026-10-06,PC,payment gateway error,2
+2026-10-06,PC,other,1
+2026-10-06,mobile,card input validation,3
+2026-10-06,mobile,identity verification timeout,4
+2026-10-06,mobile,payment gateway error,3
+2026-10-06,mobile,other,2
+2026-10-07,PC,card input validation,1
+2026-10-07,PC,identity verification timeout,2
+2026-10-07,PC,payment gateway error,1
+2026-10-07,PC,other,1
+2026-10-07,mobile,card input validation,2
+2026-10-07,mobile,identity verification timeout,4
+2026-10-07,mobile,payment gateway error,3
+2026-10-07,mobile,other,3
+2026-10-08,PC,card input validation,1
+2026-10-08,PC,identity verification timeout,2
+2026-10-08,PC,payment gateway error,1
+2026-10-08,PC,other,2
+2026-10-08,mobile,card input validation,3
+2026-10-08,mobile,identity verification timeout,4
+2026-10-08,mobile,payment gateway error,4
+2026-10-08,mobile,other,3
+2026-10-09,PC,card input validation,2
+2026-10-09,PC,identity verification timeout,2
+2026-10-09,PC,payment gateway error,1
+2026-10-09,PC,other,1
+2026-10-09,mobile,card input validation,3
+2026-10-09,mobile,identity verification timeout,4
+2026-10-09,mobile,payment gateway error,3
+2026-10-09,mobile,other,4
+2026-10-10,PC,card input validation,1
+2026-10-10,PC,identity verification timeout,2
+2026-10-10,PC,payment gateway error,2
+2026-10-10,PC,other,1
+2026-10-10,mobile,card input validation,5
+2026-10-10,mobile,identity verification timeout,5
+2026-10-10,mobile,payment gateway error,5
+2026-10-10,mobile,other,3
+2026-10-11,PC,card input validation,1
+2026-10-11,PC,identity verification timeout,1
+2026-10-11,PC,payment gateway error,1
+2026-10-11,PC,other,3
+2026-10-11,mobile,card input validation,4
+2026-10-11,mobile,identity verification timeout,5
+2026-10-11,mobile,payment gateway error,5
+2026-10-11,mobile,other,3
+2026-10-12,PC,card input validation,1
+2026-10-12,PC,identity verification timeout,2
+2026-10-12,PC,payment gateway error,1
+2026-10-12,PC,other,2
+2026-10-12,mobile,card input validation,3
+2026-10-12,mobile,identity verification timeout,5
+2026-10-12,mobile,payment gateway error,4
+2026-10-12,mobile,other,3
+2026-10-13,PC,card input validation,1
+2026-10-13,PC,identity verification timeout,2
+2026-10-13,PC,payment gateway error,1
+2026-10-13,PC,other,2
+2026-10-13,mobile,card input validation,2
+2026-10-13,mobile,identity verification timeout,4
+2026-10-13,mobile,payment gateway error,3
+2026-10-13,mobile,other,3
+2026-10-14,PC,card input validation,1
+2026-10-14,PC,identity verification timeout,2
+2026-10-14,PC,payment gateway error,2
+2026-10-14,PC,other,1
+2026-10-14,mobile,card input validation,3
+2026-10-14,mobile,identity verification timeout,4
+2026-10-14,mobile,payment gateway error,3
+2026-10-14,mobile,other,3
+2026-10-15,PC,card input validation,1
+2026-10-15,PC,identity verification timeout,1
+2026-10-15,PC,payment gateway error,1
+2026-10-15,PC,other,2
+2026-10-15,mobile,card input validation,19
+2026-10-15,mobile,identity verification timeout,4
+2026-10-15,mobile,payment gateway error,4
+2026-10-15,mobile,other,6
+2026-10-16,PC,card input validation,2
+2026-10-16,PC,identity verification timeout,2
+2026-10-16,PC,payment gateway error,2
+2026-10-16,PC,other,0
+2026-10-16,mobile,card input validation,22
+2026-10-16,mobile,identity verification timeout,5
+2026-10-16,mobile,payment gateway error,5
+2026-10-16,mobile,other,3
+2026-10-17,PC,card input validation,2
+2026-10-17,PC,identity verification timeout,2
+2026-10-17,PC,payment gateway error,2
+2026-10-17,PC,other,1
+2026-10-17,mobile,card input validation,20
+2026-10-17,mobile,identity verification timeout,5
+2026-10-17,mobile,payment gateway error,5
+2026-10-17,mobile,other,8
+2026-10-18,PC,card input validation,2
+2026-10-18,PC,identity verification timeout,3
+2026-10-18,PC,payment gateway error,2
+2026-10-18,PC,other,1
+2026-10-18,mobile,card input validation,30
+2026-10-18,mobile,identity verification timeout,7
+2026-10-18,mobile,payment gateway error,5
+2026-10-18,mobile,other,1
+2026-10-19,PC,card input validation,1
+2026-10-19,PC,identity verification timeout,2
+2026-10-19,PC,payment gateway error,2
+2026-10-19,PC,other,2
+2026-10-19,mobile,card input validation,21
+2026-10-19,mobile,identity verification timeout,6
+2026-10-19,mobile,payment gateway error,5
+2026-10-19,mobile,other,5
+2026-10-20,PC,card input validation,1
+2026-10-20,PC,identity verification timeout,2
+2026-10-20,PC,payment gateway error,1
+2026-10-20,PC,other,2
+2026-10-20,mobile,card input validation,24
+2026-10-20,mobile,identity verification timeout,6
+2026-10-20,mobile,payment gateway error,5
+2026-10-20,mobile,other,1
+2026-10-21,PC,card input validation,1
+2026-10-21,PC,identity verification timeout,2
+2026-10-21,PC,payment gateway error,1
+2026-10-21,PC,other,1
+2026-10-21,mobile,card input validation,24
+2026-10-21,mobile,identity verification timeout,7
+2026-10-21,mobile,payment gateway error,6
+2026-10-21,mobile,other,3
+2026-10-22,PC,card input validation,1
+2026-10-22,PC,identity verification timeout,2
+2026-10-22,PC,payment gateway error,2
+2026-10-22,PC,other,2
+2026-10-22,mobile,card input validation,26
+2026-10-22,mobile,identity verification timeout,6
+2026-10-22,mobile,payment gateway error,6
+2026-10-22,mobile,other,3
+2026-10-23,PC,card input validation,2
+2026-10-23,PC,identity verification timeout,2
+2026-10-23,PC,payment gateway error,2
+2026-10-23,PC,other,1
+2026-10-23,mobile,card input validation,22
+2026-10-23,mobile,identity verification timeout,6
+2026-10-23,mobile,payment gateway error,5
+2026-10-23,mobile,other,2
+2026-10-24,PC,card input validation,1
+2026-10-24,PC,identity verification timeout,2
+2026-10-24,PC,payment gateway error,2
+2026-10-24,PC,other,1
+2026-10-24,mobile,card input validation,20
+2026-10-24,mobile,identity verification timeout,5
+2026-10-24,mobile,payment gateway error,5
+2026-10-24,mobile,other,5
+2026-10-25,PC,card input validation,1
+2026-10-25,PC,identity verification timeout,2
+2026-10-25,PC,payment gateway error,2
+2026-10-25,PC,other,2
+2026-10-25,mobile,card input validation,30
+2026-10-25,mobile,identity verification timeout,9
+2026-10-25,mobile,payment gateway error,8
+2026-10-25,mobile,other,3
+2026-10-26,PC,card input validation,2
+2026-10-26,PC,identity verification timeout,2
+2026-10-26,PC,payment gateway error,2
+2026-10-26,PC,other,0
+2026-10-26,mobile,card input validation,24
+2026-10-26,mobile,identity verification timeout,5
+2026-10-26,mobile,payment gateway error,5
+2026-10-26,mobile,other,3
+2026-10-27,PC,card input validation,1
+2026-10-27,PC,identity verification timeout,2
+2026-10-27,PC,payment gateway error,2
+2026-10-27,PC,other,1
+2026-10-27,mobile,card input validation,20
+2026-10-27,mobile,identity verification timeout,5
+2026-10-27,mobile,payment gateway error,4
+2026-10-27,mobile,other,7
+2026-10-28,PC,card input validation,1
+2026-10-28,PC,identity verification timeout,1
+2026-10-28,PC,payment gateway error,1
+2026-10-28,PC,other,2
+2026-10-28,mobile,card input validation,21
+2026-10-28,mobile,identity verification timeout,5
+2026-10-28,mobile,payment gateway error,4
+2026-10-28,mobile,other,3
+2026-10-29,PC,card input validation,1
+2026-10-29,PC,identity verification timeout,2
+2026-10-29,PC,payment gateway error,2
+2026-10-29,PC,other,1
+2026-10-29,mobile,card input validation,25
+2026-10-29,mobile,identity verification timeout,6
+2026-10-29,mobile,payment gateway error,5
+2026-10-29,mobile,other,2
+2026-10-30,PC,card input validation,1
+2026-10-30,PC,identity verification timeout,1
+2026-10-30,PC,payment gateway error,2
+2026-10-30,PC,other,1
+2026-10-30,mobile,card input validation,31
+2026-10-30,mobile,identity verification timeout,6
+2026-10-30,mobile,payment gateway error,5
+2026-10-30,mobile,other,0
+2026-10-31,PC,card input validation,1
+2026-10-31,PC,identity verification timeout,2
+2026-10-31,PC,payment gateway error,2
+2026-10-31,PC,other,2
+2026-10-31,mobile,card input validation,27
+2026-10-31,mobile,identity verification timeout,6
+2026-10-31,mobile,payment gateway error,6
+2026-10-31,mobile,other,3
+2026-11-01,PC,card input validation,2
+2026-11-01,PC,identity verification timeout,3
+2026-11-01,PC,payment gateway error,2
+2026-11-01,PC,other,2
+2026-11-01,mobile,card input validation,32
+2026-11-01,mobile,identity verification timeout,6
+2026-11-01,mobile,payment gateway error,6
+2026-11-01,mobile,other,4
+2026-11-02,PC,card input validation,2
+2026-11-02,PC,identity verification timeout,3
+2026-11-02,PC,payment gateway error,2
+2026-11-02,PC,other,1
+2026-11-02,mobile,card input validation,21
+2026-11-02,mobile,identity verification timeout,5
+2026-11-02,mobile,payment gateway error,4
+2026-11-02,mobile,other,1
+2026-11-03,PC,card input validation,2
+2026-11-03,PC,identity verification timeout,3
+2026-11-03,PC,payment gateway error,2
+2026-11-03,PC,other,2
+2026-11-03,mobile,card input validation,20
+2026-11-03,mobile,identity verification timeout,5
+2026-11-03,mobile,payment gateway error,4
+2026-11-03,mobile,other,6
+2026-11-04,PC,card input validation,2
+2026-11-04,PC,identity verification timeout,2
+2026-11-04,PC,payment gateway error,2
+2026-11-04,PC,other,1
+2026-11-04,mobile,card input validation,24
+2026-11-04,mobile,identity verification timeout,5
+2026-11-04,mobile,payment gateway error,4
+2026-11-04,mobile,other,2
+2026-11-05,PC,card input validation,1
+2026-11-05,PC,identity verification timeout,2
+2026-11-05,PC,payment gateway error,1
+2026-11-05,PC,other,3
+2026-11-05,mobile,card input validation,20
+2026-11-05,mobile,identity verification timeout,5
+2026-11-05,mobile,payment gateway error,4
+2026-11-05,mobile,other,4
+2026-11-06,PC,card input validation,2
+2026-11-06,PC,identity verification timeout,2
+2026-11-06,PC,payment gateway error,2
+2026-11-06,PC,other,2
+2026-11-06,mobile,card input validation,25
+2026-11-06,mobile,identity verification timeout,5
+2026-11-06,mobile,payment gateway error,4
+2026-11-06,mobile,other,7
+2026-11-07,PC,card input validation,2
+2026-11-07,PC,identity verification timeout,3
+2026-11-07,PC,payment gateway error,3
+2026-11-07,PC,other,1
+2026-11-07,mobile,card input validation,30
+2026-11-07,mobile,identity verification timeout,7
+2026-11-07,mobile,payment gateway error,5
+2026-11-07,mobile,other,5
+2026-11-08,PC,card input validation,2
+2026-11-08,PC,identity verification timeout,3
+2026-11-08,PC,payment gateway error,2
+2026-11-08,PC,other,2
+2026-11-08,mobile,card input validation,27
+2026-11-08,mobile,identity verification timeout,7
+2026-11-08,mobile,payment gateway error,5
+2026-11-08,mobile,other,3
+2026-11-09,PC,card input validation,2
+2026-11-09,PC,identity verification timeout,3
+2026-11-09,PC,payment gateway error,2
+2026-11-09,PC,other,1
+2026-11-09,mobile,card input validation,19
+2026-11-09,mobile,identity verification timeout,5
+2026-11-09,mobile,payment gateway error,5
+2026-11-09,mobile,other,5
+2026-11-10,PC,card input validation,2
+2026-11-10,PC,identity verification timeout,3
+2026-11-10,PC,payment gateway error,2
+2026-11-10,PC,other,2
+2026-11-10,mobile,card input validation,27
+2026-11-10,mobile,identity verification timeout,5
+2026-11-10,mobile,payment gateway error,1
+2026-11-10,mobile,other,0
+2026-11-11,PC,card input validation,2
+2026-11-11,PC,identity verification timeout,3
+2026-11-11,PC,payment gateway error,2
+2026-11-11,PC,other,1
+2026-11-11,mobile,card input validation,18
+2026-11-11,mobile,identity verification timeout,5
+2026-11-11,mobile,payment gateway error,4
+2026-11-11,mobile,other,5
+2026-11-12,PC,card input validation,2
+2026-11-12,PC,identity verification timeout,2
+2026-11-12,PC,payment gateway error,2
+2026-11-12,PC,other,2
+2026-11-12,mobile,card input validation,23
+2026-11-12,mobile,identity verification timeout,5
+2026-11-12,mobile,payment gateway error,5
+2026-11-12,mobile,other,5
+2026-11-13,PC,card input validation,2
+2026-11-13,PC,identity verification timeout,2
+2026-11-13,PC,payment gateway error,2
+2026-11-13,PC,other,2
+2026-11-13,mobile,card input validation,23
+2026-11-13,mobile,identity verification timeout,5
+2026-11-13,mobile,payment gateway error,5
+2026-11-13,mobile,other,3
+2026-11-14,PC,card input validation,2
+2026-11-14,PC,identity verification timeout,3
+2026-11-14,PC,payment gateway error,2
+2026-11-14,PC,other,1
+2026-11-14,mobile,card input validation,24
+2026-11-14,mobile,identity verification timeout,6
+2026-11-14,mobile,payment gateway error,6
+2026-11-14,mobile,other,4
+2026-11-15,PC,card input validation,2
+2026-11-15,PC,identity verification timeout,3
+2026-11-15,PC,payment gateway error,2
+2026-11-15,PC,other,2
+2026-11-15,mobile,card input validation,23
+2026-11-15,mobile,identity verification timeout,6
+2026-11-15,mobile,payment gateway error,6
+2026-11-15,mobile,other,9
+2026-11-16,PC,card input validation,1
+2026-11-16,PC,identity verification timeout,2
+2026-11-16,PC,payment gateway error,1
+2026-11-16,PC,other,3
+2026-11-16,mobile,card input validation,23
+2026-11-16,mobile,identity verification timeout,7
+2026-11-16,mobile,payment gateway error,5
+2026-11-16,mobile,other,2
+2026-11-17,PC,card input validation,2
+2026-11-17,PC,identity verification timeout,2
+2026-11-17,PC,payment gateway error,3
+2026-11-17,PC,other,1
+2026-11-17,mobile,card input validation,19
+2026-11-17,mobile,identity verification timeout,5
+2026-11-17,mobile,payment gateway error,4
+2026-11-17,mobile,other,4
+2026-11-18,PC,card input validation,2
+2026-11-18,PC,identity verification timeout,2
+2026-11-18,PC,payment gateway error,2
+2026-11-18,PC,other,1
+2026-11-18,mobile,card input validation,23
+2026-11-18,mobile,identity verification timeout,6
+2026-11-18,mobile,payment gateway error,5
+2026-11-18,mobile,other,7
+2026-11-19,PC,card input validation,2
+2026-11-19,PC,identity verification timeout,2
+2026-11-19,PC,payment gateway error,2
+2026-11-19,PC,other,2
+2026-11-19,mobile,card input validation,23
+2026-11-19,mobile,identity verification timeout,5
+2026-11-19,mobile,payment gateway error,5
+2026-11-19,mobile,other,7
+2026-11-20,PC,card input validation,2
+2026-11-20,PC,identity verification timeout,2
+2026-11-20,PC,payment gateway error,2
+2026-11-20,PC,other,2
+2026-11-20,mobile,card input validation,29
+2026-11-20,mobile,identity verification timeout,7
+2026-11-20,mobile,payment gateway error,6
+2026-11-20,mobile,other,2
+2026-11-21,PC,card input validation,2
+2026-11-21,PC,identity verification timeout,3
+2026-11-21,PC,payment gateway error,2
+2026-11-21,PC,other,2
+2026-11-21,mobile,card input validation,21
+2026-11-21,mobile,identity verification timeout,6
+2026-11-21,mobile,payment gateway error,5
+2026-11-21,mobile,other,4
+2026-11-22,PC,card input validation,2
+2026-11-22,PC,identity verification timeout,3
+2026-11-22,PC,payment gateway error,3
+2026-11-22,PC,other,2
+2026-11-22,mobile,card input validation,24
+2026-11-22,mobile,identity verification timeout,7
+2026-11-22,mobile,payment gateway error,6
+2026-11-22,mobile,other,10
+2026-11-23,PC,card input validation,2
+2026-11-23,PC,identity verification timeout,3
+2026-11-23,PC,payment gateway error,2
+2026-11-23,PC,other,1
+2026-11-23,mobile,card input validation,24
+2026-11-23,mobile,identity verification timeout,6
+2026-11-23,mobile,payment gateway error,6
+2026-11-23,mobile,other,3
+2026-11-24,PC,card input validation,1
+2026-11-24,PC,identity verification timeout,2
+2026-11-24,PC,payment gateway error,2
+2026-11-24,PC,other,2
+2026-11-24,mobile,card input validation,21
+2026-11-24,mobile,identity verification timeout,5
+2026-11-24,mobile,payment gateway error,5
+2026-11-24,mobile,other,5
+2026-11-25,PC,card input validation,2
+2026-11-25,PC,identity verification timeout,3
+2026-11-25,PC,payment gateway error,2
+2026-11-25,PC,other,1
+2026-11-25,mobile,card input validation,21
+2026-11-25,mobile,identity verification timeout,6
+2026-11-25,mobile,payment gateway error,4
+2026-11-25,mobile,other,6
+2026-11-26,PC,card input validation,2
+2026-11-26,PC,identity verification timeout,2
+2026-11-26,PC,payment gateway error,2
+2026-11-26,PC,other,2
+2026-11-26,mobile,card input validation,23
+2026-11-26,mobile,identity verification timeout,6
+2026-11-26,mobile,payment gateway error,5
+2026-11-26,mobile,other,3
+2026-11-27,PC,card input validation,3
+2026-11-27,PC,identity verification timeout,4
+2026-11-27,PC,payment gateway error,4
+2026-11-27,PC,other,3
+2026-11-27,mobile,card input validation,42
+2026-11-27,mobile,identity verification timeout,12
+2026-11-27,mobile,payment gateway error,9
+2026-11-27,mobile,other,7
+2026-11-28,PC,card input validation,2
+2026-11-28,PC,identity verification timeout,3
+2026-11-28,PC,payment gateway error,3
+2026-11-28,PC,other,2
+2026-11-28,mobile,card input validation,30
+2026-11-28,mobile,identity verification timeout,9
+2026-11-28,mobile,payment gateway error,7
+2026-11-28,mobile,other,6
+2026-11-29,PC,card input validation,3
+2026-11-29,PC,identity verification timeout,3
+2026-11-29,PC,payment gateway error,3
+2026-11-29,PC,other,4
+2026-11-29,mobile,card input validation,29
+2026-11-29,mobile,identity verification timeout,7
+2026-11-29,mobile,payment gateway error,7
+2026-11-29,mobile,other,9
+2026-11-30,PC,card input validation,3
+2026-11-30,PC,identity verification timeout,3
+2026-11-30,PC,payment gateway error,3
+2026-11-30,PC,other,2
+2026-11-30,mobile,card input validation,25
+2026-11-30,mobile,identity verification timeout,7
+2026-11-30,mobile,payment gateway error,4
+2026-11-30,mobile,other,7
+2026-12-01,PC,card input validation,2
+2026-12-01,PC,identity verification timeout,3
+2026-12-01,PC,payment gateway error,3
+2026-12-01,PC,other,1
+2026-12-01,mobile,card input validation,25
+2026-12-01,mobile,identity verification timeout,6
+2026-12-01,mobile,payment gateway error,2
+2026-12-01,mobile,other,0
+2026-12-02,PC,card input validation,2
+2026-12-02,PC,identity verification timeout,2
+2026-12-02,PC,payment gateway error,2
+2026-12-02,PC,other,2
+2026-12-02,mobile,card input validation,33
+2026-12-02,mobile,identity verification timeout,6
+2026-12-02,mobile,payment gateway error,6
+2026-12-02,mobile,other,3
+2026-12-03,PC,card input validation,2
+2026-12-03,PC,identity verification timeout,3
+2026-12-03,PC,payment gateway error,3
+2026-12-03,PC,other,1
+2026-12-03,mobile,card input validation,19
+2026-12-03,mobile,identity verification timeout,5
+2026-12-03,mobile,payment gateway error,5
+2026-12-03,mobile,other,6
+2026-12-04,PC,card input validation,2
+2026-12-04,PC,identity verification timeout,2
+2026-12-04,PC,payment gateway error,2
+2026-12-04,PC,other,2
+2026-12-04,mobile,card input validation,24
+2026-12-04,mobile,identity verification timeout,8
+2026-12-04,mobile,payment gateway error,5
+2026-12-04,mobile,other,7

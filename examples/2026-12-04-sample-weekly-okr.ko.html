@@ -1,0 +1,1302 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>샘플 메모 앱 주간 지표, 광고를 늘려도 되는가</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f9f9f9;--surface:#ffffff;--inset:#f3f3f3;
+  --ink:#191919;--ink-2:#666666;
+  --line:#e7e7e7;--axis:#8a8a8a;--border:rgba(11,11,11,.10);
+  /* Series and status colors share one OKLCH lightness step (L 0.61, C 0.14, yellow only L 0.66). visual.md section 7 */
+  --s1:#4384d5;--mute:#8a8a8a;--s2:#c5652d;--s3:#0a978b;--s4:#b88a06;--s5:#c05c8c;
+  --good:#269e5f;--warn:#bb7e05;--bad:#b6322d;--hold:#8a8a8a;
+  --shade:12%;--tint:14%;--focus:#257de0;--chip-on:#2f6fbf;--bar-shade:rgba(0,0,0,.14);
+  /* Spacing has six steps in multiples of 4. Between cards 4 (16px), between blocks inside a card 3 (12px). visual.md section 10 */
+  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--space-6:40px;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0b0b0b;--surface:#191919;--inset:#232323;
+    --ink:#efefef;--ink-2:#9c9c9c;
+    --line:#303030;--axis:#757575;--border:rgba(255,255,255,.10);
+    --s1:#5294e6;--mute:#757575;--s2:#d6743d;--s3:#02a99b;--s4:#c39308;--s5:#d16b9b;
+    --good:#54c57a;--warn:#de9c31;--bad:#d9544b;--hold:#8f8f8f;--shade:0%;--tint:20%;--focus:#519ced;--chip-on:#79b0f2;--bar-shade:rgba(0,0,0,.7);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0b0b0b;--surface:#191919;--inset:#232323;
+  --ink:#efefef;--ink-2:#9c9c9c;
+  --line:#303030;--axis:#757575;--border:rgba(255,255,255,.10);
+  --s1:#5294e6;--mute:#757575;--s2:#d6743d;--s3:#02a99b;--s4:#c39308;--s5:#d16b9b;
+  --good:#54c57a;--warn:#de9c31;--bad:#d9544b;--hold:#8f8f8f;--shade:0%;--tint:20%;--focus:#519ced;--chip-on:#79b0f2;--bar-shade:rgba(0,0,0,.7);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Hiragino Sans","Yu Gothic UI","Noto Sans JP","PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;overflow-wrap:anywhere;text-wrap:pretty}
+:lang(ko) body,body:lang(ko){font-family:system-ui,-apple-system,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;word-break:keep-all}
+:lang(ja) body,body:lang(ja){font-family:system-ui,-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo","Noto Sans JP",sans-serif;line-break:strict;word-break:auto-phrase;text-spacing-trim:trim-start}
+:lang(zh) body,body:lang(zh){font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;line-break:strict}
+:lang(de) body,:lang(fr) body,body:lang(de),body:lang(fr){-webkit-hyphens:auto;hyphens:auto}
+.wrap{max-width:1120px;margin:0 auto;padding:8px 24px 64px}
+a{color:inherit;text-underline-offset:2px}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:4px}
+.dim{color:var(--ink-2)}
+b,strong{font-weight:650}
+
+/* Header */
+.top{display:flex;flex-wrap:wrap;gap:0 16px;align-items:center;justify-content:space-between;margin-bottom:2px}
+.top>div:first-child{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px}
+.eyebrow{margin:0;font-size:12px;color:var(--ink-2)}
+h1{margin:0;font-size:20px;line-height:1.3;font-weight:650}
+.top-side{display:flex;align-items:center;gap:var(--space-3) 14px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
+.top-meta{display:flex;flex-wrap:wrap;gap:2px 16px;margin:0;font-size:12px}
+.top-meta div{display:flex;gap:6px}
+.top-meta dt{color:var(--ink-2)}
+.top-meta dd{margin:0}
+.theme{appearance:none;border:1px solid var(--border);background:var(--surface);color:var(--ink);border-radius:6px;font:inherit;font-size:12px;padding:1px 9px;cursor:pointer;white-space:nowrap}
+
+/* States: color, shape and word together */
+[data-status="good"]{--st:var(--good)}
+[data-status="warn"]{--st:var(--warn)}
+[data-status="bad"]{--st:var(--bad)}
+[data-status="hold"]{--st:var(--hold)}
+.badge{display:inline-flex;align-items:center;gap:6px;margin:0;padding:2px 8px 2px 7px;border-radius:4px;font-size:12px;font-weight:650;line-height:1.5;color:var(--ink);white-space:nowrap;background:var(--inset);background:color-mix(in srgb,var(--st) var(--tint),var(--surface))}
+.badge::before{content:"";flex:none;width:9px;height:9px;background:var(--st);background:color-mix(in srgb,var(--st),#000 var(--shade))}
+.badge[data-status="good"]::before{border-radius:50%}
+.badge[data-status="warn"]::before{clip-path:polygon(50% 0,100% 100%,0 100%)}
+.badge[data-status="hold"]::before{background:none;width:8px;height:8px;border:2px solid var(--st);border-color:color-mix(in srgb,var(--st),#000 var(--shade));transform:rotate(45deg)}
+
+/* First screen 1: verdict */
+.verdict{background:var(--surface);border:1px solid var(--border);border-left:6px solid var(--st);border-radius:12px;padding:8px 24px 10px}
+.verdict-line{margin:6px 0 2px;font-size:26px;line-height:1.32;font-weight:700;letter-spacing:-.01em;max-width:34em}
+.verdict-why{margin:0;font-size:15px;max-width:60em}
+.verdict-guard{margin:10px 0 0;padding:4px 10px;border-radius:6px;font-size:14px;background:var(--inset);border-left:3px solid var(--warn)}
+.verdict-guard b{margin-right:6px}
+.glossary{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:0;font-size:14px}
+.glossary dt{font-weight:650}
+.glossary dd{margin:0;color:var(--ink-2)}
+@media (max-width:560px){
+  .glossary{grid-template-columns:1fr}
+  .glossary dd{margin-bottom:6px}
+}
+
+/* First screen 2: key numbers */
+#kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-4);margin-top:10px}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:8px 18px 6px;display:grid;gap:4px;align-content:start}
+.kpi-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.kpi-label{margin:0;font-size:13px;font-weight:650;color:var(--ink-2)}
+.kpi-main{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.kpi-value{margin:0;font-size:32px;line-height:1.15;font-weight:650;letter-spacing:-.02em}
+.kpi-value small{font-size:15px;font-weight:500;letter-spacing:0;color:var(--ink-2);margin-left:4px}
+.kpi-delta,.kpi-n{margin:0;font-size:13px;line-height:1.5}
+.kpi-n{color:var(--ink-2)}
+.kpi-conf{margin:2px 0 0;padding-top:5px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.5;display:flex;gap:8px;align-items:baseline}
+.conf-bars{display:inline-flex;align-items:flex-end;gap:2px;height:11px;flex:none}
+.conf-bars i{display:block;width:4px;border-radius:1px;background:var(--axis)}
+.conf-bars i:nth-child(1){height:5px}.conf-bars i:nth-child(2){height:8px}.conf-bars i:nth-child(3){height:11px}
+[data-level="low"] .conf-bars i:nth-child(1),
+[data-level="mid"] .conf-bars i:nth-child(-n+2),
+[data-level="high"] .conf-bars i{background:var(--ink)}
+
+/* First screen 3: decision and next actions */
+#decision{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:var(--space-4);margin-top:10px}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 20px}
+.panel h2{margin:0 0 4px;font-size:13px;font-weight:650;color:var(--ink-2)}
+.reco-line{margin:0 0 6px;font-size:19px;line-height:1.42;font-weight:650}
+.reco-why{margin:0;padding-left:18px;font-size:14px}
+.reco-why li{margin:2px 0}
+.threshold{margin:var(--space-2) 0 0;padding:8px 12px;border-radius:8px;background:var(--inset);font-size:13.5px}
+.threshold b{display:block;font-size:12px;color:var(--ink-2);margin-bottom:2px}
+.next ol{margin:0;padding:0;list-style:none;counter-reset:step;display:grid;gap:9px}
+.next li{counter-increment:step;display:grid;grid-template-columns:22px minmax(0,1fr);gap:1px 10px;font-size:14px;line-height:1.5}
+.next li::before{content:counter(step);grid-row:1 / span 2;width:22px;height:22px;border-radius:50%;background:var(--inset);font-size:12px;font-weight:650;display:grid;place-items:center}
+.next .what{font-weight:650}
+.next .meta{grid-column:2;font-size:12.5px;color:var(--ink-2);display:flex;flex-wrap:wrap;gap:0 14px}
+.next .meta b{font-weight:500;color:var(--ink)}
+
+/* Lower sections */
+.jump{display:flex;flex-wrap:wrap;gap:6px;margin:22px 0 0}
+.jump a{font-size:13px;padding:3px 11px;border:1px solid var(--border);border-radius:999px;text-decoration:none;background:var(--surface)}
+.block{margin-top:var(--space-6)}
+.block>h2{margin:0;font-size:13px;font-weight:650;color:var(--ink-2)}
+.takeaway{margin:2px 0 14px;font-size:20px;line-height:1.4;font-weight:650;max-width:40em}
+.block p{max-width:46em}
+.note{font-size:13.5px;color:var(--ink-2)}
+.facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 18px;margin:0;padding:14px 18px;background:var(--surface);border:1px solid var(--border);border-radius:12px;font-size:14px}
+.facts dt{color:var(--ink-2);font-size:13px}
+.facts dd{margin:0}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 18px;overflow-x:auto}
+.card>*{margin-top:0;margin-bottom:0}.card>:not(:first-child){margin-top:var(--space-3)}
+.card h3{margin:0;font-size:15px;font-weight:650}
+/* Boxes inside a section always keep 16px apart. Touching cards merge their borders and read as one block */
+:is(.block,.group)>:is(.card,.facts,.table-wrap,.two,.traps,figure,details,.cards)+:is(.card,.facts,.table-wrap,.two,.traps,figure,details,.cards){margin-top:var(--space-4)}
+/* When role chips hide every box before this one, drop that gap too */
+:is(.block,.group)>.role-lead{margin-top:0}
+.cite{font-size:12px;color:var(--ink-2);white-space:nowrap}
+.delta,.nw{white-space:nowrap}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:var(--space-4);align-items:start}
+
+/* Metric cards */
+.group{margin-top:var(--space-5)}
+.group>h3{margin:0 0 8px;font-size:15px;font-weight:650}
+.group>h3 small{font-size:13px;font-weight:400;color:var(--ink-2);margin-left:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:var(--space-4)}
+.metric{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px 16px;display:grid;gap:var(--space-2);align-content:start}
+.metric-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.metric-tag{margin:0;font-size:12px;color:var(--ink-2)}
+.metric h4{margin:0;font-size:15px;font-weight:650}
+.metric-value{margin:0;font-size:24px;line-height:1.25;font-weight:650}
+.metric-value .n{font-size:13px;font-weight:400;color:var(--ink-2);margin-left:6px}
+.metric-read{margin:0;font-size:14px}
+.metric>:is(.chart,.tags,details){margin-top:var(--space-1)}
+.metric-head{order:1}.metric-value{order:2}.metric-read{order:3}.metric>.chart{order:4}.metric>.tags{order:5}.metric>details{order:6}
+@supports (grid-template-rows:subgrid){
+  .metric{grid-row:span 6;grid-template-rows:subgrid;align-content:normal}
+  .metric-head{grid-row:1}.metric-value{grid-row:2}.metric-read{grid-row:3}.metric>.chart{grid-row:4}.metric>.tags{grid-row:5}.metric>details{grid-row:6}
+}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin:0;padding:0;list-style:none}
+.tag{display:inline-block;font-size:12px;line-height:1.5;padding:0 7px;border-radius:4px;border:1px solid var(--border);color:var(--ink-2);text-decoration:none}
+a.tag:hover{color:var(--ink)}
+
+/* Interpretation traps */
+.traps{display:grid;gap:var(--space-4)}
+.trap{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px 16px}
+.trap-head{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--space-3);margin-bottom:8px}
+.trap h3{margin:0;font-size:15px;line-height:1.45;font-weight:650}
+.trap dl{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 24px;font-size:14px}
+.trap dt{font-size:12px;font-weight:650;color:var(--ink-2);margin-bottom:2px}
+.trap dd{margin:0}
+.certainty{flex:none;font-size:12px;line-height:1.5;padding:0 7px;border-radius:4px;background:var(--inset);white-space:nowrap}
+.src{margin:8px 0 0;font-size:12px;color:var(--ink-2)}
+.trap>details,.trap>details+.src{margin-top:var(--space-3)}
+
+/* Tables */
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);font-weight:400;overflow-wrap:break-word;text-wrap:balance}
+tbody tr:last-child>*{border-bottom:none}
+thead th{font-size:12px;font-weight:650;color:var(--ink-2);background:var(--inset);border-bottom:none;white-space:nowrap}
+tbody th{font-weight:650}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td .ratio,td .delta,td [data-ref],th .ratio,th [data-ref]{white-space:nowrap}
+.table-wrap tbody th{white-space:nowrap}
+.table-wrap td{min-width:8.5em}
+.table-wrap td.num{min-width:0}
+/* When scrolled sideways the first column stays put, and a shadow shows when more lies to the right. At the end, the local cover hides the shadow */
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:12px;
+  background:linear-gradient(to left,var(--surface) 55%,transparent) right center/32px 100% no-repeat local,
+  linear-gradient(to left,color-mix(in srgb,var(--ink) 16%,transparent),transparent) right center/14px 100% no-repeat scroll,var(--surface)}
+.table-wrap table{min-width:520px}
+.table-wrap tr>:first-child{position:sticky;left:0;z-index:1;background:var(--surface)}
+.table-wrap thead tr>:first-child{background:var(--inset)}
+code{font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink-2)}
+details summary{cursor:pointer;color:var(--ink-2);font-size:12.5px;width:max-content;max-width:100%}
+details[open] summary{margin-bottom:6px}
+.chart>.table-view{margin-top:var(--space-3)}
+/* Period switch: only grains with data are enabled. visual.md section 12 */
+/* Two-row bar below the header: role chips and view buttons on top, section jumps below. It follows on scroll (visual.md section 13) */
+.bar{position:sticky;top:0;z-index:25;background:var(--bg);padding:var(--space-2) 0;margin-bottom:var(--space-3);
+  /* Background spans the window, content matches the body width (--sbw is the scrollbar width) */
+  --bleed:calc(50vw - 50% - var(--sbw,0px) / 2);margin-left:calc(-1 * var(--bleed));margin-right:calc(-1 * var(--bleed));padding-left:var(--bleed);padding-right:var(--bleed);
+  transition:box-shadow .15s}
+/* Show the bottom border only while content passes underneath */
+.bar.stuck{box-shadow:0 1px 0 var(--line),0 8px 12px -8px var(--bar-shade)}
+/* Scrolling down folds the chip row and keeps only the jump row and status line. Bottom padding grows by the folded height so content does not jump */
+.bar.compact .bar-roles{display:none}
+.bar.compact{margin-bottom:calc(var(--space-3) + var(--roles-h,0px))}
+@media (prefers-reduced-motion:reduce){
+  .bar{transition:none}
+}
+.bar-row{display:flex;flex-wrap:nowrap;align-items:center;gap:var(--space-2);min-width:0}
+.bar .theme{flex:none;margin-left:var(--space-2);padding:5px 10px}
+/* A row that overflows scrolls sideways without wrapping. The scrollbar is hidden; an edge fade and an arrow show there is more */
+.scroller{flex:1 1 auto;min-width:0;display:flex;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;cursor:grab}
+.scroller::-webkit-scrollbar{display:none}
+.scroller.dragging{cursor:grabbing;user-select:none}
+.scroller.fade-r{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent)}
+.scroller.fade-l{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 36px),transparent)}
+.scroller.fade-l.fade-r{-webkit-mask-image:linear-gradient(to right,transparent,#000 36px,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to right,transparent,#000 36px,#000 calc(100% - 36px),transparent)}
+.scroll-btn{flex:none;appearance:none;width:24px;height:24px;padding:0;border:1px solid var(--border);border-radius:50%;background:var(--surface);color:var(--ink-2);font:inherit;font-size:14px;line-height:1;cursor:pointer}
+.scroll-btn[hidden]{display:none}
+.roles{display:flex;flex-wrap:nowrap;align-items:center;gap:var(--space-2);flex:none}
+.roles[hidden]{display:none}
+.roles-extra:not([hidden]){display:contents}
+.roles-label{font-size:12px;color:var(--ink-2);margin-right:var(--space-1)}
+.role-chip{appearance:none;font:inherit;font-size:13px;line-height:20px;padding:6px 12px;border:1px solid var(--border);background:var(--surface);color:var(--ink-2);border-radius:999px;cursor:pointer;white-space:nowrap}
+/* A pressed chip uses only a light fill and a dark border so it does not outshine the verdict band (U10, U12) */
+.role-chip[aria-pressed="true"]{background:color-mix(in srgb,var(--s1) 12%,var(--surface));border-color:var(--chip-on);color:var(--ink);font-weight:650}
+.role-chip[aria-pressed="true"]::before{content:"\2713";margin-right:4px;font-weight:700;color:var(--chip-on)}
+.role-n{margin-left:5px;font-size:12px;font-variant-numeric:tabular-nums;opacity:.75}
+.role-chip.none{opacity:.5}
+.role-chip.none[aria-pressed="true"]{opacity:.8}
+.role-extra-toggle{border-style:dashed}
+.role-extra-toggle[aria-expanded="true"]{color:var(--ink)}
+.role-chip:focus-visible{outline:2px solid var(--s1);outline-offset:-3px}
+.role-status{margin:var(--space-2) 0 0;font-size:13px;line-height:20px;color:var(--ink-2)}
+.role-status:empty{display:none}
+.role-status b{color:var(--ink);font-weight:650}
+.role-all{appearance:none;font:inherit;padding:0;border:0;background:none;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+/* Jumps sit one step below chips: smaller text, borderless tabs, an underline on the current section */
+.bar-roles{padding-bottom:var(--space-2);border-bottom:1px solid var(--line)}
+.bar-jump{padding-top:var(--space-1)}
+.bar .jump{display:flex;flex-wrap:nowrap;gap:var(--space-1);margin:0;flex:none}
+.bar .jump a{flex:none;white-space:nowrap;font-size:12.5px;line-height:18px;padding:4px 8px;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:var(--ink-2)}
+.bar .jump a:hover{color:var(--ink)}
+.bar .jump a[aria-current]{color:var(--ink);font-weight:650;border-bottom-color:var(--ink)}
+.bar .jump a:focus-visible{outline:2px solid var(--s1);outline-offset:-2px}
+/* On wide screens the status line sits right of the jump row so the bar does not grow to three rows */
+@media (min-width:1100px){
+  .bar{display:grid;grid-template-columns:minmax(0,max-content) minmax(540px,1fr);column-gap:16px;align-items:center}
+  .bar-roles{grid-column:1 / -1}
+  .bar-jump{grid-column:1;grid-row:2}
+  .bar .role-status{grid-column:2;grid-row:2;margin:0;padding-top:var(--space-1);text-align:right;font-size:12px}
+}
+main [id],main section,main article,main .card{scroll-margin-top:calc(var(--bar-h,0px) + var(--space-3) + var(--space-2))}
+@media (max-width:640px){
+  .bar .jump a,.role-chip,.role-more{min-height:44px;display:inline-flex;align-items:center;white-space:nowrap}
+  /* Inline links widen only their tap area to 44px without changing the line height */
+  .role-all{padding:12px 4px;margin:-12px -4px}
+  .role-status{font-size:12.5px}
+}
+@media (pointer:coarse){
+  .bar .jump a,.role-chip,.role-more{min-height:44px}
+}
+.role-off{display:none!important}
+.role-open .role-off{display:revert!important}
+.role-open .role-off:is(div,article,section){display:block!important}
+.group.role-empty,.table-wrap.role-empty,.cards.role-empty,.two.role-empty{display:none}
+.role-open :is(.group,.table-wrap).role-empty{display:block}
+.role-open :is(.cards,.two).role-empty{display:grid}
+section.role-empty:not(.role-open)>:not(h2):not(.role-more){display:none}
+.role-more{appearance:none;display:block;font:inherit;font-size:13px;line-height:20px;margin-top:var(--space-3);padding:4px 0;border:0;background:none;color:var(--ink-2);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.role-more:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
+.period-tabs{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2)}
+.period-tab{appearance:none;font:inherit;font-size:13px;line-height:20px;padding:2px 12px;border:1px solid var(--border);background:var(--surface);color:var(--ink-2);border-radius:999px;cursor:pointer}
+.period-tab[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface);font-weight:650}
+.period-tab:disabled{opacity:.45;cursor:not-allowed}
+.period-tab:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
+.period-span{margin-left:auto;font-size:12px;color:var(--ink-2)}
+.period-panel{margin-top:var(--space-3)}
+.period-panel>*+*{margin-top:var(--space-3)}
+.periods .bars-body{max-width:none}
+.period-read{margin-bottom:0;font-size:14px;color:var(--ink-2)}
+.line-body{font-size:12px;line-height:14px}
+.line-plot{position:relative}
+.line-marks{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.c-line{fill:none;stroke:var(--s1);stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.c-line.muted{stroke:var(--mute);stroke-width:1;opacity:.55}
+.c-event{stroke:var(--ink-2);stroke-width:1;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
+.c-evlabel{position:absolute;top:0;transform:translateX(-50%);font-weight:650;color:var(--ink-2)}
+.line-events{display:flex;flex-wrap:wrap;gap:2px var(--space-3);list-style:none;margin:var(--space-2) 0 0;padding:0;color:var(--ink-2)}
+.line-events b{color:var(--ink)}
+.c-ylab{position:absolute;left:0;color:var(--ink-2)}
+.line-x{display:flex;justify-content:space-between;gap:var(--space-2);padding-top:3px;color:var(--ink-2)}
+.line-key i{display:inline-block;width:14px;height:0;border-top:2px solid var(--s1);vertical-align:middle;margin:0 4px 0 8px}
+.line-key i.k-raw{border-top:1px solid var(--mute)}
+.line-key i.k-prev{width:7px;height:7px;border:1.5px solid var(--ink-2);border-radius:50%;box-sizing:border-box}
+.line-key i.k-band{height:8px;border:none;background:var(--s1);opacity:.22}
+.line-key i.k-bar{width:8px;height:10px;border:none;background:var(--s1);border-radius:2px}
+.chart>.line-key{margin:6px 0 0;font-size:12px;color:var(--ink-2)}
+.c-line.prev{stroke:var(--ink-2);stroke-width:1.5;stroke-dasharray:4 3;opacity:.8}
+.c-band{fill:var(--s1);opacity:.16;stroke:none}
+.c-bandcap{stroke:var(--s1);stroke-width:6;opacity:.25}
+.c-pt{position:absolute;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:var(--mute);box-shadow:0 0 0 2px var(--surface)}
+.c-pt.prev{width:7px;height:7px;background:var(--surface);border:1.5px solid var(--ink-2);box-sizing:border-box;box-shadow:none}
+.c-pt.last{width:9px;height:9px;margin:-4.5px 0 0 -4.5px;background:var(--s1)}
+.c-axisnote{margin:4px 0 0;font-size:12px;color:var(--ink-2)}
+.iv .c-link{stroke:var(--mute);stroke-width:3}
+.iv .c-dot.prev{stroke:var(--mute)}
+.db-key{font-size:12px;color:var(--ink-2)}
+.db-key i{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 4px 0 8px;vertical-align:-1px}
+.db-key i:first-child{margin-left:0}
+.db-key .db-a{background:var(--mute)}.db-key .db-b{background:var(--s1)}
+.dumbbell .rows td.num{white-space:normal;width:38%}
+.dumbbell .rows th{min-width:8.5em}
+.slope-body{display:grid;grid-template-columns:max-content minmax(48px,1fr) max-content;column-gap:8px;max-width:420px;font-size:12px;line-height:14px}
+.slope-h{color:var(--ink-2);font-weight:650;padding-bottom:4px}
+.slope-h.left{text-align:right}
+.slope-side{position:relative}
+.slope-side>span{position:absolute;white-space:nowrap}
+.slope-side.left>span{right:0}
+.slope-plot{position:relative}
+.slope-plot svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.c-line.s2{stroke:var(--s2)}.c-line.s3{stroke:var(--s3)}.c-line.s4{stroke:var(--s4)}.c-line.s5{stroke:var(--s5)}
+.table-view table{font-size:13px}
+.table-view th,.table-view td{padding:4px 8px}
+
+/* Charts: text uses the text color, series colors go on marks only. Text sits outside the SVG so it stays 12px at any width */
+.chart{margin:0}
+.chart svg{display:block;max-width:100%}
+.bars-body{display:grid;grid-template-columns:minmax(0,1fr) max-content;column-gap:6px;max-width:360px;font-size:12px;line-height:14px}
+.bars-plot{position:relative;grid-column:1}
+.bars-marks{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+.bars-marks *{vector-effect:non-scaling-stroke}
+.bars-refs{grid-column:2;grid-row:1}
+.bars-x{grid-column:1;display:grid;grid-template-columns:repeat(var(--n,1),minmax(0,1fr));gap:1px 2px;padding-top:3px;text-align:center;color:var(--ink-2)}
+.c-x,.c-n{overflow-wrap:normal}
+.bars-x .at-start,.bars-x .at-end{white-space:nowrap}
+.bars-x .at-start{text-align:left}
+.bars-x .at-end{display:flex;justify-content:flex-end}
+.c-axis{stroke:var(--axis);stroke-width:1}
+.c-bar{fill:var(--s1)}
+.c-bar.muted{fill:var(--mute)}
+.c-none{stroke:var(--axis);stroke-width:2;stroke-linecap:round;fill:none}
+.c-ref line,line.c-ref{stroke:var(--ink-2);stroke-width:1.25}
+.c-ref.floor line,line.c-ref.floor{stroke-dasharray:4 3}
+.c-ref.target line,line.c-ref.target{stroke:var(--ink)}
+.c-val,.c-note{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.c-val{font-weight:650}
+.c-val.at-start{transform:translateX(-6px)}
+.c-val.at-end{transform:translateX(calc(-100% + 6px))}
+.c-val.muted{font-weight:500}
+.c-note{color:var(--ink-2)}
+.c-reflabel{display:block;height:0;position:relative;white-space:nowrap;color:var(--ink-2)}
+.c-reflabel.target{color:var(--ink)}
+.spark{flex:none;overflow:visible}
+.c-sparkline{stroke:var(--ink-2);stroke-width:1;stroke-dasharray:3 2}
+.rows th{font-weight:650}
+.row-note{display:block;font-size:12px;font-weight:400;color:var(--ink-2)}
+.barcell{width:34%;min-width:120px;vertical-align:middle}
+.hbar{display:block;height:14px;min-width:2px;border-radius:0 4px 4px 0}
+.hbar rect{fill:var(--s1)}
+.hbar-ghost{display:flex;height:14px;min-width:12px;border:1.5px dashed var(--axis);border-left:none;border-radius:0 4px 4px 0}
+.hbar-ghost .hbar{height:100%;min-width:0;border-radius:0}
+/* Row name, plot and value share one center line. The value column fits its content; the plot takes the rest */
+.interval .rows tr>*{vertical-align:middle}
+.interval td.plot{width:60%;min-width:170px;padding-left:0;padding-right:0}
+.interval td.num{width:1%;padding-left:var(--space-4)}
+.diffs td.num .ci{white-space:normal;min-width:17em}
+.iv{width:100%;height:24px;overflow:visible}
+.iv *{vector-effect:non-scaling-stroke}
+.iv .c-whisker,.iv .c-cap{stroke:var(--ink);stroke-width:2}
+.iv .c-ring{stroke:var(--surface);stroke-width:15;stroke-linecap:round;fill:none}
+.iv .c-dot{stroke:var(--s1);stroke-width:11;stroke-linecap:round;fill:none}
+.iv-scale{position:relative;height:18px;font-size:12px;line-height:18px;color:var(--ink-2)}
+.iv-mark{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.iv-mark.at-start{transform:none}
+.iv-mark.at-end{transform:translateX(-100%)}
+.iv-head td,.iv-axis td{border-bottom:none;padding-top:0;padding-bottom:0}
+.ci{display:block;font-size:12px;color:var(--ink-2)}
+.stack{display:flex;gap:2px;height:20px;border-radius:4px;overflow:hidden}
+.seg{display:block;height:100%;min-width:3px}
+.seg.s1 rect{fill:var(--s1)}.seg.s2 rect{fill:var(--s2)}.seg.s3 rect{fill:var(--s3)}.seg.s4 rect{fill:var(--s4)}.seg.s5 rect{fill:var(--s5)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.sw.s1{background:var(--s1)}.sw.s2{background:var(--s2)}.sw.s3{background:var(--s3)}.sw.s4{background:var(--s4)}.sw.s5{background:var(--s5)}
+.legend{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:2px 18px;font-size:13px}
+
+/* Terms: a dotted underline at the first use in each section; hover or tap shows the definition. visual.md section 11 */
+.term{text-decoration:underline dotted color-mix(in srgb,var(--ink-2) 75%,transparent);text-decoration-thickness:1px;text-underline-offset:3px;cursor:help;border-radius:2px}
+.term:hover,.term[aria-describedby]{text-decoration-color:var(--ink)}
+#term-tip{position:absolute;z-index:30;left:0;top:0;width:max-content;max-width:min(280px,calc(100vw - 16px));padding:7px 10px 8px;border-radius:8px;
+  background:var(--ink);color:var(--surface);font-size:12.5px;line-height:1.5;font-weight:400;box-shadow:0 4px 14px rgba(0,0,0,.18);pointer-events:none;overflow-wrap:anywhere}
+:lang(ko) #term-tip{word-break:keep-all}
+#term-tip[hidden]{display:none}
+#term-tip b{font-weight:650}
+#term-tip .tip-en{color:color-mix(in srgb,var(--surface) 78%,var(--ink))}
+#term-tip .tip-def{display:block;margin-top:2px}
+.glossary-box>summary{margin-bottom:0}
+.glossary-box[open]>summary{margin-bottom:var(--space-2)}
+
+footer{margin-top:48px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-2)}
+
+@media (max-width:860px){
+  #kpis,#decision{grid-template-columns:minmax(0,1fr)}
+  .verdict{padding:16px 18px 18px}
+  .verdict-line{font-size:22px}
+  .takeaway{font-size:18px}
+  .trap dl{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:560px){
+  .wrap{padding:14px 14px 48px}
+  .top{flex-direction:column;align-items:flex-start}
+  .top-side{justify-content:flex-start}
+  .cards,.two{grid-template-columns:minmax(0,1fr)}
+  .rows thead{display:none}
+  .rows tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:10px 12px;border-bottom:1px solid var(--line)}
+  .rows tbody tr:last-child{border-bottom:none}
+  .rows th,.rows td{border:none;padding:0}
+  .rows td.barcell,.rows td.plot{grid-column:1 / -1;width:auto;min-width:0}
+  .rows td[data-label]{grid-column:1 / -1;text-align:left;font-size:13px;white-space:normal}
+  .rows td.only-wide{display:none}
+  .rows td[data-label]::before{content:attr(data-label) " ";color:var(--ink-2)}
+  .rows tr.iv-head,.rows tr.iv-axis{padding-top:0;padding-bottom:0;border-bottom:none}
+  .rows tr.iv-head td:not(.plot),.rows tr.iv-axis td:not(.plot){display:none}
+  .interval .rows td.num{grid-column:1 / -1;text-align:left;width:auto;padding:0}
+  .diffs td.num .ci{min-width:0}
+}
+@media print{
+  :root,:root[data-theme="dark"]{
+    color-scheme:light;
+    --bg:#ffffff;--surface:#ffffff;--inset:#f3f3f3;--ink:#191919;--ink-2:#555555;
+    --line:#e7e7e7;--axis:#8a8a8a;--border:rgba(11,11,11,.18);
+    --s1:#4384d5;--mute:#8a8a8a;--s2:#c5652d;--s3:#0a978b;--s4:#b88a06;--s5:#c05c8c;
+    --good:#269e5f;--warn:#bb7e05;--bad:#b6322d;--hold:#8a8a8a;--shade:12%;--tint:14%;
+  }
+  .theme,.jump,#term-tip,.period-tabs button,.roles,.role-more{display:none}
+  .bar{position:static;padding:0}
+  .bar-row,.role-all{display:none!important}
+  .role-status:not(:empty){display:block;font-size:12px;margin:0 0 8px}
+  .term{text-decoration:none}
+  .wrap{max-width:none;padding:0}
+  .kpi,.panel,.metric,.trap,.card,figure{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div>
+    <p class="eyebrow">지표 판단 보고서</p>
+    <h1>샘플 메모 앱 주간 지표, 광고를 늘려도 되는가</h1>
+  </div>
+  <div class="top-side">
+    <dl class="top-meta">
+      <div><dt>기간</dt><dd>2026-11-13 ~ 12-03</dd></div>
+      <div><dt>자료</dt><dd>합성 대시보드 표, 12-04 받음</dd></div>
+      <div><dt>작성</dt><dd>2026-12-04</dd></div>
+    </dl>
+  </div>
+</header>
+<div class="bar" id="bar">
+<div class="bar-row bar-roles">
+  <div class="scroller"><div class="roles" id="roles" role="group" aria-label="읽는 직무" hidden>
+    <span class="roles-label">직무</span>
+    <button type="button" class="role-chip" data-role="" aria-pressed="true" data-term="전체" data-def="모든 블록을 보여요"><span class="role-name">전체</span></button>
+    <button type="button" class="role-chip none" data-role="exec" aria-pressed="false" data-term="경영진" data-def="이 자료로는 볼 블록이 없어요. 빈 곳 절에 필요한 자료가 있어요"><span class="role-name">경영진</span><span class="role-n">0</span></button>
+    <button type="button" class="role-chip" data-role="marketing" aria-pressed="false" data-term="마케팅" data-def="어느 채널에 돈을 더 넣고 어디서 뺄지"><span class="role-name">마케팅</span><span class="role-n">6</span></button>
+    <button type="button" class="role-chip" data-role="pm" aria-pressed="false" data-term="프로덕트 기획(PM)" data-def="사용자가 어디서 막히고 무엇을 고치면 지표가 움직일지"><span class="role-name">프로덕트 기획(PM)</span><span class="role-n">6</span></button>
+    <button type="button" class="role-chip none" data-role="strategy" aria-pressed="false" data-term="전략기획" data-def="이 자료로는 볼 블록이 없어요. 빈 곳 절에 필요한 자료가 있어요"><span class="role-name">전략기획</span><span class="role-n">0</span></button>
+    <button type="button" class="role-chip role-extra-toggle" aria-expanded="false" aria-controls="roles-extra">다른 직무 5</button>
+    <span class="roles-extra" id="roles-extra" hidden>
+      <button type="button" class="role-chip none" data-role="finance" aria-pressed="false" data-term="재무" data-def="이 자료로는 볼 블록이 없어요. 빈 곳 절에 필요한 자료가 있어요"><span class="role-name">재무</span><span class="role-n">0</span></button>
+      <button type="button" class="role-chip" data-role="data" aria-pressed="false" data-term="데이터 분석" data-def="이 숫자를 믿어도 되는지, 비교가 공정한지"><span class="role-name">데이터 분석</span><span class="role-n">4</span></button>
+      <button type="button" class="role-chip" data-role="ux" aria-pressed="false" data-term="UX 디자인" data-def="화면 어디서 사람들이 멈추고 왜 멈추는지"><span class="role-name">UX 디자인</span><span class="role-n">1</span></button>
+      <button type="button" class="role-chip none" data-role="dev" aria-pressed="false" data-term="개발" data-def="이 자료로는 볼 블록이 없어요. 빈 곳 절에 필요한 자료가 있어요"><span class="role-name">개발</span><span class="role-n">0</span></button>
+      <button type="button" class="role-chip none" data-role="cs" aria-pressed="false" data-term="CS와 운영" data-def="이 자료로는 볼 블록이 없어요. 빈 곳 절에 필요한 자료가 있어요"><span class="role-name">CS와 운영</span><span class="role-n">0</span></button>
+    </span>
+  </div></div>
+  <button class="theme" id="theme" type="button">화면: 자동</button>
+</div>
+<p class="role-status" id="role-status" aria-live="polite"></p>
+<div class="bar-row bar-jump">
+  <div class="scroller"><nav class="jump" aria-label="아래 절로 가기">
+  <a href="#conditions">측정 조건</a>
+  <a href="#funnel">퍼널</a>
+  <a href="#metrics">지표</a>
+  <a href="#traps">해석 함정</a>
+  <a href="#gaps">빈 곳과 다음 실험</a>
+  <a href="#sources">근거</a>
+  <a href="#glossary">용어</a>
+</nav></div>
+</div>
+</div>
+
+
+<main>
+
+<section id="verdict" class="verdict" data-status="warn" aria-label="판정">
+  <p class="badge" data-status="warn">확대 보류</p>
+  <p class="verdict-line">광고비는 지금 수준으로 두고, 광고 가입자가 남는지 한 주 더 본 뒤 늘려요.</p>
+  <p class="verdict-why">광고로 가입한 첫 <span class="term" tabindex="0" data-term="코호트" data-en="cohort" data-def="같은 기간에 들어온 사용자 묶음이에요. 리텐션은 코호트별로 따라가요">코호트</span> 40명 가운데 7일 뒤 돌아온 사람이 없어요. 가입은 늘었지만 남는지는 아직 몰라요.</p>
+</section>
+
+<section id="kpis" aria-label="핵심 숫자">
+  <article class="kpi">
+    <div class="kpi-head">
+      <h2 class="kpi-label">광고 가입자 <span class="term" tabindex="0" data-term="D7 리텐션" data-en="D7 retention" data-def="들어온 날로부터 7일째(또는 7일 안)에 다시 온 비율이에요. 정확히 N일째, N일 이후 아무 때나, 정한 구간 중 어느 기준인지 적어요">D7</span> 리텐션</h2>
+      <p class="badge" data-status="bad">하한선 아래</p>
+    </div>
+    <div class="kpi-main">
+      <p class="kpi-value"><span data-src="31" data-m="r" class="ratio" data-k="0" data-n="40">0.0%</span></p>
+    </div>
+    <p class="kpi-delta">광고 밖 가입자는 <span data-src="33" data-m="rn" class="ratio" data-k="29" data-n="204">14.2% (29/⁠204명)</span></p>
+    <p class="kpi-n">0/40명, 많아야 <span data-src="34" data-m="rule3" data-ref="ci" data-bound="rule3">7.5%</span> (3의 법칙, 95% 상한)</p>
+    <p class="kpi-conf" data-level="low"><span class="conf-bars" aria-hidden="true"><i></i><i></i><i></i></span><span><b><span class="term" tabindex="0" data-term="신뢰도" data-en="confidence grade" data-def="핵심 숫자 하나를 얼마나 믿을지예요. 높음은 받은 건수와 정의를 확인한 값, 중간은 역산했거나 정의를 확인하지 못한 값, 낮음은 먼저 의심할 값이에요">신뢰도</span> 낮음</b> 표본이 40명이에요.</span></p>
+  </article>
+  <article class="kpi">
+    <div class="kpi-head">
+      <h2 class="kpi-label">Sign-up <span class="term" tabindex="0" data-term="전환율(CVR)" data-en="conversion rate" data-def="한 단계에 들어온 수 가운데 다음 단계로 넘어간 비율이에요">CVR</span></h2>
+      <p class="badge" data-status="hold">급등, 확인 전</p>
+    </div>
+    <div class="kpi-main">
+      <p class="kpi-value"><span data-src="43" data-m="r" class="ratio" data-k="408" data-n="2400">17.0%</span></p>
+      <svg class="spark" viewBox="0 0 40 26" width="40" height="26" aria-hidden="true"><path class="c-bar muted" d="M0.0 26.0V17.7Q0.0 14.7 3.0 14.7H7.0Q10.0 14.7 10.0 17.7V26.0Z"/><path class="c-bar muted" d="M15.0 26.0V17.7Q15.0 14.7 18.0 14.7H22.0Q25.0 14.7 25.0 17.7V26.0Z"/><path class="c-bar" d="M30.0 26.0V5.0Q30.0 2.0 33.0 2.0H37.0Q40.0 2.0 40.0 5.0V26.0Z"/><line class="c-sparkline" x1="0" y1="17.5" x2="40" y2="17.5"/></svg>
+    </div>
+    <p class="kpi-delta">앞 주보다 <span data-src="46" data-m="d" class="delta" data-from="8" data-to="17">+9.0%p</span></p>
+    <p class="kpi-n">가입 408명/방문 기기 2,400대, 95% <span class="term" tabindex="0" data-term="신뢰구간" data-en="confidence interval" data-def="같은 방법으로 여러 번 재면 95%가 참값을 담는 범위예요. 이 보고서의 구간은 모두 95% 신뢰구간이에요">신뢰구간</span> <span data-src="47" data-m="ci" data-ref="ci" data-ci="408/2400">15.6~18.6%</span></p>
+    <p class="kpi-conf" data-level="low"><span class="conf-bars" aria-hidden="true"><i></i><i></i><i></i></span><span><b>신뢰도 낮음</b> 한 주에 두 배가 된 원인을 몰라요.</span></p>
+  </article>
+  <article class="kpi">
+    <div class="kpi-head">
+      <h2 class="kpi-label"><span class="term" tabindex="0" data-term="주간 활성 사용자(WAU)" data-en="weekly active users" data-def="한 주 동안 한 번 이상 활동한 사용자 수예요. 무엇을 활동으로 셀지 함께 적어요">WAU</span> 가운데 <span class="term" tabindex="0" data-term="신규, 유지, 복귀" data-en="new, retained, resurrected" data-def="활성 사용자를 이번 기간에 처음 온 사람, 지난 기간에도 온 사람, 쉬었다 돌아온 사람으로 나눈 것이에요">신규</span></h2>
+      <p class="badge" data-status="warn">신규가 대부분</p>
+    </div>
+    <div class="kpi-main">
+      <p class="kpi-value"><span data-src="56" data-m="r" class="ratio" data-k="290" data-n="520">55.8%</span></p>
+      <svg class="spark" viewBox="0 0 40 26" width="40" height="26" aria-hidden="true"><path class="c-bar muted" d="M0.0 26.0V10.1Q0.0 7.1 3.0 7.1H7.0Q10.0 7.1 10.0 10.1V26.0Z"/><path class="c-bar muted" d="M15.0 26.0V11.9Q15.0 8.9 18.0 8.9H22.0Q25.0 8.9 25.0 11.9V26.0Z"/><path class="c-bar" d="M30.0 26.0V5.0Q30.0 2.0 33.0 2.0H37.0Q40.0 2.0 40.0 5.0V26.0Z"/></svg>
+    </div>
+    <p class="kpi-delta">WAU는 앞 주보다 <span data-src="59" data-m="d" class="delta" data-from="430" data-to="520">+20.9%</span></p>
+    <p class="kpi-n">신규 290명/WAU 520명, 95% 신뢰구간 <span data-src="60" data-m="ci" data-ref="ci" data-ci="290/520">51.5~60.0%</span></p>
+    <p class="kpi-conf" data-level="mid"><span class="conf-bars" aria-hidden="true"><i></i><i></i><i></i></span><span><b>신뢰도 중간</b> 활성의 정의는 확인 전이에요.</span></p>
+  </article>
+</section>
+
+<section id="decision" aria-label="결정과 다음 행동">
+  <div class="panel reco">
+    <h2>결정</h2>
+    <p class="reco-line">광고비를 늘리지 않고 12/10에 광고 <span class="term" tabindex="0" data-term="코호트" data-en="cohort" data-def="같은 기간에 들어온 사용자 묶음이에요. 리텐션은 코호트별로 따라가요">코호트</span>의 <span class="term" tabindex="0" data-term="D7 리텐션" data-en="D7 retention" data-def="들어온 날로부터 7일째(또는 7일 안)에 다시 온 비율이에요. 정확히 N일째, N일 이후 아무 때나, 정한 구간 중 어느 기준인지 적어요">D7</span> 리텐션으로 다시 정해요.</p>
+    <ul class="reco-why">
+      <li>광고 가입자는 <span data-src="70" data-m="rn" class="ratio" data-k="0" data-n="40">0.0% (0/⁠40명)</span>⁠만 돌아왔어요. <a data-src="70" data-m="src" class="cite" href="#src-T01">T01</a></li>
+      <li>가입 급등은 방문 기기가 줄 때 일어났어요. 집계부터 의심해요. <a data-src="71" data-m="src" class="cite" href="#src-X06">X06</a></li>
+      <li><span class="term" tabindex="0" data-term="주간 활성 사용자(WAU)" data-en="weekly active users" data-def="한 주 동안 한 번 이상 활동한 사용자 수예요. 무엇을 활동으로 셀지 함께 적어요">주간 활성 사용자</span>(WAU) 증가분은 대부분 <span class="term" tabindex="0" data-term="신규, 유지, 복귀" data-en="new, retained, resurrected" data-def="활성 사용자를 이번 기간에 처음 온 사람, 지난 기간에도 온 사람, 쉬었다 돌아온 사람으로 나눈 것이에요">신규</span>예요. 남는 사람은 늘지 않았어요. <a data-src="72" data-m="src" class="cite" href="#src-T13">T13</a></li>
+    </ul>
+    <p class="threshold"><b>결정을 바꾸는 <span class="term" tabindex="0" data-term="기준선" data-en="threshold" data-def="이 값을 넘거나 밑돌면 결정을 바꾸겠다고 미리 정한 숫자예요">기준선</span></b>12/10에 광고 가입자 210명의 D7을 광고 밖(<span data-src="74" data-m="rn" class="ratio" data-k="29" data-n="204">14.2% (29/⁠204명)</span>)⁠과 비교해요. 46명 이상이면 유지 사용자당 비용을 안 뒤에만 광고를 늘리고, 17명 이하면 줄여요. 그 사이면 한 주 더 봐요. <a data-src="74" data-m="src" class="cite" href="#src-D16">D16</a> <a data-src="74" data-m="src" class="cite" href="#src-M11">M11</a></p>
+  </div>
+  <div class="panel next">
+    <h2>다음 행동</h2>
+    <ol>
+      <li><span class="what">광고 가입자를 이후 접속 기록과 맞춰 재방문이 집계되는지 확인해요</span><span class="meta"><span>담당 <b>개발 담당(지정 필요)</b></span><span>기한 <b>12/8</b></span><span>완료 기준 <b>광고 가입자 40명 중 가입 뒤 접속 기록이 있는 비율</b></span></span></li>
+      <li><span class="what">광고 가입자 210명의 D7 리텐션을 집계해 광고 밖 가입자와 비교해요</span><span class="meta"><span>담당 <b>데이터 담당(지정 필요)</b></span><span>기한 <b>12/10</b></span><span>완료 기준 <b>돌아온 사람 수와 차이의 <span class="term" tabindex="0" data-term="신뢰구간" data-en="confidence interval" data-def="같은 방법으로 여러 번 재면 95%가 참값을 담는 범위예요. 이 보고서의 구간은 모두 95% 신뢰구간이에요">신뢰구간</span></b></span></span></li>
+      <li><span class="what">방문 기기 수가 줄어든 까닭을 집계 기준에서 찾아요</span><span class="meta"><span>담당 <b>개발 담당(지정 필요)</b></span><span>기한 <b>12/8</b></span><span>완료 기준 <b>바뀐 기준이 있는지 한 줄</b></span></span></li>
+      <li><span class="what">WAU를 신규, 유지, 복귀로 나눠 대시보드에 올려요</span><span class="meta"><span>담당 <b>기획 담당(지정 필요)</b></span><span>기한 <b>12/12</b></span><span>완료 기준 <b>세 칸이 주마다 보임</b></span></span></li>
+      <li><span class="what">11/24~12/3 광고비를 받아 유지 사용자당 비용을 계산해요</span><span class="meta"><span>담당 <b>마케팅 담당(지정 필요)</b></span><span>기한 <b>12/10</b></span><span>완료 기준 <b>광고비, 가입, 돌아온 사람을 한 줄로</b></span></span></li>
+    </ol>
+  </div>
+</section>
+
+<section id="conditions" class="block" data-roles="all">
+  <h2>측정 조건</h2>
+  <p class="takeaway">받은 건수로 다시 계산했어요. 첫 주 방문 기기만 <span class="term" tabindex="0" data-term="역산" data-en="back-calculation" data-def="비율과 분자(또는 분모)로 나머지 수를 거꾸로 구한 것이에요. 화면에 ≈로 표시해요">역산</span>이에요.</p>
+  <dl class="facts">
+    <dt>도울 결정</dt><dd>광고비를 늘릴지예요(가정).</dd>
+    <dt>대상</dt><dd>합성 데이터로 만든 메모 앱의 웹 가입자예요.</dd>
+    <dt>기간</dt><dd>세 주(11/13~19, 11/20~26, 11/27~12/3)⁠예요. 광고는 11/24에 시작했어요. 마지막 주 가입 408명 가운데 광고 가입이 210명, 광고 밖 가입이 198명이에요.</dd>
+    <dt>기간 단위</dt><dd>자료는 주 단위 세 칸이에요. 월 단위로 묶기엔 짧아 <span class="term" tabindex="0" data-term="앞 기간 대비" data-en="DoD, WoW, MoM, QoQ" data-def="바로 앞 날, 주, 달, 분기와 견준 변화예요. 길이와 요일 구성이 같은지 함께 봐요">앞 주 대비</span>(WoW)⁠만 봤어요.</dd>
+    <dt>집계 단위</dt><dd>방문은 기기, 가입과 활성은 사람이에요.</dd>
+    <dt>자료</dt><dd>첫 주 방문 기기 약 3,200대는 Sign-up <span class="term" tabindex="0" data-term="전환율(CVR)" data-en="conversion rate" data-def="한 단계에 들어온 수 가운데 다음 단계로 넘어간 비율이에요">CVR</span>(가입 전환율) <span data-src="107" data-m="rn" class="ratio" data-k="256" data-n="3200" data-approx="n">8.0% (256명/⁠≈3,200대)</span>⁠에서 역산했어요. 0명의 상한은 3의 법칙(한쪽 95% 상한 3/n)⁠으로 적었어요.</dd>
+    <dt>빠진 것</dt><dd>광고비와 노출 수, 활성의 정의, 광고 가입자와 이후 접속 기록의 연결 확인, 11/27~12/3 <span class="term" tabindex="0" data-term="코호트" data-en="cohort" data-def="같은 기간에 들어온 사용자 묶음이에요. 리텐션은 코호트별로 따라가요">코호트</span>의 <span class="term" tabindex="0" data-term="D7 리텐션" data-en="D7 retention" data-def="들어온 날로부터 7일째(또는 7일 안)에 다시 온 비율이에요. 정확히 N일째, N일 이후 아무 때나, 정한 구간 중 어느 기준인지 적어요">D7</span> 결과가 없어요.</dd>
+  </dl>
+  <details><summary>신뢰도와 확신도 읽는 법</summary><p class="note">점선 밑줄 친 용어는 마우스를 올리거나 누르면 뜻이 떠요. 전체 목록은 맨 끝 용어 절에 있어요.</p></details>
+</section>
+
+<section id="funnel" class="block">
+  <h2><span class="term" tabindex="0" data-term="퍼널" data-en="funnel" data-def="방문에서 가입, 활성화, 구매로 이어지는 단계와 단계마다 남는 비율이에요">퍼널</span></h2>
+  <p class="takeaway">방문에서 가입까지가 가장 많이 잃는 단계예요.</p>
+  <div class="card" data-roles="pm,ux">
+    <figure class="chart funnel">
+  <table class="rows" aria-label="11/27~12/3 퍼널">
+    <thead><tr><th scope="col">단계</th><th scope="col" class="num">수</th><th scope="col">크기</th><th scope="col" class="num">앞 단계 대비</th><th scope="col" class="num">첫 단계 대비</th></tr></thead>
+    <tbody>
+      <tr>
+        <th scope="row">방문<span class="row-note">획득</span></th>
+        <td class="num">2,400대</td>
+        <td class="barcell"><svg class="hbar c-bar" style="width:100.00%" viewBox="0 0 10 10" preserveAspectRatio="none" aria-hidden="true"><rect width="10" height="10"/><title>방문 2,400대</title></svg></td>
+        <td class="num only-wide" data-label="앞 단계 대비"><span class="dim">시작</span></td>
+        <td class="num only-wide" data-label="첫 단계 대비"><span class="dim">기준</span></td>
+      </tr>
+      <tr>
+        <th scope="row">가입<span class="row-note">획득</span></th>
+        <td class="num">408명</td>
+        <td class="barcell"><svg class="hbar c-bar" style="width:17.00%" viewBox="0 0 10 10" preserveAspectRatio="none" aria-hidden="true"><rect width="10" height="10"/><title>가입 408명</title></svg></td>
+        <td class="num" data-label="앞 단계 대비"><span class="ratio" data-k="408" data-n="2400">17.0% (408/2,400)</span></td>
+        <td class="num" data-label="첫 단계 대비"><span class="ratio" data-k="408" data-n="2400">17.0% (408/2,400)</span></td>
+      </tr>
+      <tr>
+        <th scope="row">가입한 날 사용<span class="row-note">활성화</span></th>
+        <td class="num">290명</td>
+        <td class="barcell"><svg class="hbar c-bar" style="width:12.08%" viewBox="0 0 10 10" preserveAspectRatio="none" aria-hidden="true"><rect width="10" height="10"/><title>가입한 날 사용 290명</title></svg></td>
+        <td class="num" data-label="앞 단계 대비"><span class="ratio" data-k="290" data-n="408">71.1% (290/408)</span></td>
+        <td class="num" data-label="첫 단계 대비"><span class="ratio" data-k="290" data-n="2400">12.1% (290/2,400)</span></td>
+      </tr>
+    </tbody>
+  </table>
+</figure>
+  </div>
+  <p>가입한 사람의 <span data-src="125" data-m="rn" class="ratio" data-k="290" data-n="408">71.1% (290/⁠408명)</span>⁠이 그날 썼어요. 앞 주(<span data-src="125" data-m="rn" class="ratio" data-k="171" data-n="244">70.1% (171/⁠244명)</span>)⁠와 같은 수준이에요.</p>
+  <details><summary>계산</summary><p class="note">두 주의 차이는 <span data-src="126" data-m="d" class="delta" data-from="70.082" data-to="71.0784">+1.0%p</span>, <span class="term" tabindex="0" data-term="뉴컴 구간" data-en="Newcombe interval" data-def="두 비율의 차이에 대한 신뢰구간이에요. 각 구간이 겹치는지가 아니라 이 구간이 0을 포함하는지로 판단해요">차이 구간</span>은 <span data-src="126" data-m="dci" data-ref="ci" data-dci="171/244>290/408">-6.1~+8.3%p</span>로 0을 포함해요.</p></details>
+</section>
+
+<section id="metrics" class="block">
+  <h2>지표</h2>
+  <p class="takeaway">가입은 늘었지만, 남는 사람이 늘었다는 근거는 없어요.</p>
+  <div class="card" data-roles="marketing">
+    <h3>광고 가입자는 아무도 돌아오지 않았고, 광고 밖 가입자는 하한선 근처예요</h3>
+    <figure class="chart interval">
+  <table class="rows" aria-label="11/20~26 가입 코호트의 D7 리텐션과 95% 신뢰구간">
+    <tbody>
+      <tr class="iv-head" aria-hidden="true"><td></td><td class="plot"><div class="iv-scale"><span class="iv-mark" style="left:33.33%" data-ref="floor">하한선 10%</span><span class="iv-mark" style="left:66.67%" data-ref="target">목표 20%</span></div></td><td></td></tr>
+      <tr>
+        <th scope="row">광고 밖 가입</th>
+        <td class="plot"><svg class="iv" viewBox="0 0 100 24" preserveAspectRatio="none" role="img" aria-label="광고 밖 가입: 14.2%, 95% 신뢰구간 10.1~19.7%"><line class="c-ref floor" x1="33.33" y1="0" x2="33.33" y2="24"/><line class="c-ref target" x1="66.67" y1="0" x2="66.67" y2="24"/><line class="c-whisker" x1="33.61" y1="12" x2="65.57" y2="12"/><line class="c-cap" x1="33.61" y1="7" x2="33.61" y2="17"/><line class="c-cap" x1="65.57" y1="7" x2="65.57" y2="17"/><path class="c-ring" d="M47.39 12h0.01"/><path class="c-dot" d="M47.39 12h0.01"/></svg></td>
+        <td class="num"><span class="ratio" data-k="29" data-n="204"><b>14.2%</b> (29/204명)<span class="ci">95% 신뢰구간 10.1~19.7%</span></span></td>
+      </tr>
+      <tr>
+        <th scope="row">광고 가입</th>
+        <td class="plot"><svg class="iv" viewBox="0 0 100 24" preserveAspectRatio="none" role="img" aria-label="광고 가입: 0.0%, 95% 신뢰구간 0.0~8.8%"><line class="c-ref floor" x1="33.33" y1="0" x2="33.33" y2="24"/><line class="c-ref target" x1="66.67" y1="0" x2="66.67" y2="24"/><line class="c-whisker" x1="0.00" y1="12" x2="29.21" y2="12"/><line class="c-cap" x1="0.00" y1="7" x2="0.00" y2="17"/><line class="c-cap" x1="29.21" y1="7" x2="29.21" y2="17"/><path class="c-ring" d="M0.00 12h0.01"/><path class="c-dot" d="M0.00 12h0.01"/></svg></td>
+        <td class="num"><span class="ratio" data-k="0" data-n="40"><b>0.0%</b> (0/40명)<span class="ci">95% 신뢰구간 0.0~8.8%, 3의 법칙 상한 7.5%</span></span></td>
+      </tr>
+      <tr class="iv-axis" aria-hidden="true"><td></td><td class="plot"><div class="iv-scale"><span class="iv-mark at-start" style="left:0.00%" data-ref="axis">0%</span><span class="iv-mark" style="left:33.33%" data-ref="axis">10%</span><span class="iv-mark" style="left:66.67%" data-ref="axis">20%</span><span class="iv-mark at-end" style="left:100.00%" data-ref="axis">30%</span></div></td><td></td></tr>
+    </tbody>
+  </table>
+</figure>
+    <p>광고 가입자의 상한 <span data-src="140" data-m="rule3" data-ref="ci" data-bound="rule3">7.5%</span>⁠도 하한선 <span data-src="140" data-m="ref" data-ref="floor">10%</span> 아래예요.</p>
+  </div>
+  <div class="group">
+    <h3>획득<small>가입이 늘었는가</small></h3>
+    <div class="cards">
+      <article class="metric" id="m-signup" data-roles="pm">
+        <div class="metric-head">
+          <div>
+            <p class="metric-tag"><span class="term" tabindex="0" data-term="드라이버 지표" data-en="driver metric, input metric" data-def="팀이 직접 움직여 North Star Metric이나 목표 지표를 끌어올리는 지표예요">드라이버 지표</span>, 획득</p>
+            <h4>Sign-up <span class="term" tabindex="0" data-term="전환율(CVR)" data-en="conversion rate" data-def="한 단계에 들어온 수 가운데 다음 단계로 넘어간 비율이에요">CVR</span></h4>
+          </div>
+          <p class="badge" data-status="hold">급등, 확인 전</p>
+        </div>
+        <p class="metric-value"><span data-src="153" data-m="r" class="ratio" data-k="408" data-n="2400">17.0%</span><span class="n">가입 408명/방문 기기 2,400대</span></p>
+        <p class="metric-read">한 주에 두 배가 됐어요. 방문 기기가 줄었는데 가입이 늘었어요.</p>
+        <figure class="chart bars line-ci">
+  <div class="bars-body" role="img" aria-label="Sign-up CVR: 목표 15%, 하한선 6%, 11/13~19 8.0% (95% 신뢰구간 7.1~9.0%), 11/20~26 8.0% (95% 신뢰구간 7.1~9.0%), 11/27~12/3 17.0% (95% 신뢰구간 15.6~18.6%)">
+    <div class="bars-plot" style="height:122px">
+      <svg class="bars-marks" viewBox="0 0 220 122" preserveAspectRatio="none" aria-hidden="true"><line class="c-ref target" x1="0" y1="54.5" x2="220" y2="54.5"/><line class="c-ref floor" x1="0" y1="112.3" x2="220" y2="112.3"/><polygon class="c-band" points="36.7,93.1 110.0,92.9 183.3,31.7 183.3,51.0 110.0,105.3 36.7,105.2"/><polyline class="c-line" points="36.7,99.5 110.0,99.5 183.3,41.7"/></svg>
+      <span class="c-pt" style="left:16.67%;top:99.5px"></span><span class="c-val muted" data-k="256" data-n="3200" style="left:16.67%;top:76.1px">8.0%</span><span class="c-pt" style="left:50.00%;top:99.5px"></span><span class="c-pt last" style="left:83.33%;top:41.7px"></span><span class="c-val" data-k="408" data-n="2400" style="left:83.33%;top:14.7px">17.0%</span>
+    </div>
+    <div class="bars-refs"><span class="c-reflabel target" data-ref="target" style="top:47.5px">목표 15%</span><span class="c-reflabel floor" data-ref="floor" style="top:105.3px">하한선 6%</span></div>
+    <div class="bars-x" style="--n:3"><span class="c-x">11/13~<wbr>19</span><span class="c-x">11/20~<wbr>26</span><span class="c-x">11/27~<wbr>12/3</span><span class="c-n">n≈3,200</span><span class="c-n">n=3,050</span><span class="c-n">n=2,400</span></div>
+  </div>
+  <p class="line-key"><i class="k-ma"></i>값<i class="k-band"></i>95% 신뢰구간</p><p class="c-axisnote">세로축은 <span data-ref="axis">4.5%</span>⁠부터예요.</p>
+  <details class="table-view"><summary>표로 보기</summary>
+    <table>
+      <tr><th scope="col">기간</th><th scope="col">값</th><th scope="col">95% 신뢰구간</th></tr>
+      <tr><th scope="row">11/13~19</th><td><span class="ratio" data-k="256" data-n="3200" data-approx="n">8.0% (256/≈3,200)</span> 분모 역산</td><td><span data-ref="ci">7.1~9.0%</span></td></tr>
+      <tr><th scope="row">11/20~26</th><td><span class="ratio" data-k="244" data-n="3050">8.0% (244/3,050)</span></td><td><span data-ref="ci">7.1~9.0%</span></td></tr>
+      <tr><th scope="row">11/27~12/3</th><td><span class="ratio" data-k="408" data-n="2400">17.0% (408/2,400)</span></td><td><span data-ref="ci">15.6~18.6%</span></td></tr>
+      <tr><th scope="row">하한선</th><td><span data-ref="floor">6%</span></td><td></td></tr>
+      <tr><th scope="row">목표</th><td><span data-ref="target">15%</span></td><td></td></tr>
+    </table>
+  </details>
+</figure>
+        <ul class="tags">
+          <li><a class="tag" href="#t-spike">급등은 먼저 의심</a></li>
+        </ul>
+        <details><summary>계산과 정의</summary><p class="note">가입 수를 방문 기기 수로 나눴어요. 앞 주와의 차이 <span data-src="162" data-m="d" class="delta" data-from="8" data-to="17">+9.0%p</span>, <span class="term" tabindex="0" data-term="뉴컴 구간" data-en="Newcombe interval" data-def="두 비율의 차이에 대한 신뢰구간이에요. 각 구간이 겹치는지가 아니라 이 구간이 0을 포함하는지로 판단해요">차이 구간</span> <span data-src="162" data-m="dci" data-ref="ci" data-dci="244/3050>408/2400">+7.2~+10.8%p</span>이에요. 첫 주 분모는 <span class="term" tabindex="0" data-term="역산" data-en="back-calculation" data-def="비율과 분자(또는 분모)로 나머지 수를 거꾸로 구한 것이에요. 화면에 ≈로 표시해요">역산</span>이에요.</p></details>
+      </article>
+      <article class="metric" id="m-wau" data-roles="marketing,pm">
+        <div class="metric-head">
+          <div>
+            <p class="metric-tag"><span class="term" tabindex="0" data-term="목표 지표" data-en="goal metric" data-def="판정의 기준이 되는 지표예요. 실험에서는 시작 전에 정해요">목표 지표</span>, 활성</p>
+            <h4><span class="term" tabindex="0" data-term="주간 활성 사용자(WAU)" data-en="weekly active users" data-def="한 주 동안 한 번 이상 활동한 사용자 수예요. 무엇을 활동으로 셀지 함께 적어요">WAU</span></h4>
+          </div>
+          <p class="badge" data-status="warn">하한 위, 대부분 신규</p>
+        </div>
+        <p class="metric-value">520명<span class="n">신규 290명, 유지와 복귀 230명</span></p>
+        <p class="metric-read">하한선 450명을 넘었어요. 늘어난 90명은 모두 <span class="term" tabindex="0" data-term="신규, 유지, 복귀" data-en="new, retained, resurrected" data-def="활성 사용자를 이번 기간에 처음 온 사람, 지난 기간에도 온 사람, 쉬었다 돌아온 사람으로 나눈 것이에요">신규</span>예요.</p>
+        <figure class="chart bars">
+  <div class="bars-body" role="img" aria-label="WAU: 하한선 450, 11/13~19 410, 11/20~26 430, 11/27~12/3 520">
+    <div class="bars-plot" style="height:122px">
+      <svg class="bars-marks" viewBox="0 0 220 122" preserveAspectRatio="none" aria-hidden="true"><line class="c-axis" x1="0" y1="122" x2="220" y2="122"/><line class="c-ref floor" x1="0" y1="41.9" x2="220" y2="41.9"/><path class="c-bar muted" d="M26.7 122.0V53.0Q26.7 49.0 30.7 49.0H42.7Q46.7 49.0 46.7 53.0V122.0Z"><title>11/13~19 410</title></path><path class="c-bar muted" d="M100.0 122.0V49.4Q100.0 45.4 104.0 45.4H116.0Q120.0 45.4 120.0 49.4V122.0Z"><title>11/20~26 430</title></path><path class="c-bar" d="M173.3 122.0V33.4Q173.3 29.4 177.3 29.4H189.3Q193.3 29.4 193.3 33.4V122.0Z"><title>11/27~12/3 520</title></path></svg>
+      <span class="c-val muted" style="left:16.67%;top:24.9px">410</span><span class="c-val muted" style="left:50.00%;top:24.9px">430</span><span class="c-val" style="left:83.33%;top:12.4px">520</span>
+    </div>
+    <div class="bars-refs"><span class="c-reflabel floor" data-ref="floor" style="top:34.9px">하한선 450</span></div>
+    <div class="bars-x" style="--n:3"><span class="c-x">11/13~<wbr>19</span><span class="c-x">11/20~<wbr>26</span><span class="c-x">11/27~<wbr>12/3</span></div>
+  </div>
+  <details class="table-view"><summary>표로 보기</summary>
+    <table>
+      <tr><th scope="row">11/13~19</th><td>410명</td></tr>
+      <tr><th scope="row">11/20~26</th><td>430명</td></tr>
+      <tr><th scope="row">11/27~12/3</th><td>520명</td></tr>
+      <tr><th scope="row">하한선</th><td><span data-ref="floor">450명</span></td></tr>
+    </table>
+  </details>
+</figure>
+        <ul class="tags">
+          <li><a class="tag" href="#t-wau">신규가 대부분</a></li>
+        </ul>
+        <details><summary>계산과 정의</summary><p class="note">앞 주보다 <span data-src="181" data-m="d" class="delta" data-from="430" data-to="520">+20.9%</span> 늘었어요. 유지와 복귀는 259명에서 230명으로 줄었어요.</p></details>
+      </article>
+    </div>
+  </div>
+  <div class="group">
+    <h3>유지<small>들어온 사람이 남는가</small></h3>
+    <div class="cards">
+      <article class="metric" id="m-d7" data-roles="marketing,pm">
+        <div class="metric-head">
+          <div>
+            <p class="metric-tag">목표 지표, 유지</p>
+            <h4><span class="term" tabindex="0" data-term="D7 리텐션" data-en="D7 retention" data-def="들어온 날로부터 7일째(또는 7일 안)에 다시 온 비율이에요. 정확히 N일째, N일 이후 아무 때나, 정한 구간 중 어느 기준인지 적어요">D7</span> 리텐션</h4>
+          </div>
+          <p class="badge" data-status="warn">하한선 근처</p>
+        </div>
+        <p class="metric-value"><span data-src="196" data-m="r" class="ratio" data-k="29" data-n="244">11.9%</span><span class="n">11/20~26 가입 244명 중 29명</span></p>
+        <p class="metric-read">앞 <span class="term" tabindex="0" data-term="코호트" data-en="cohort" data-def="같은 기간에 들어온 사용자 묶음이에요. 리텐션은 코호트별로 따라가요">코호트</span>보다 낮지만, 차이가 우연인지 가리지 못했어요.</p>
+        <figure class="chart bars line-ci">
+  <div class="bars-body" role="img" aria-label="가입 주별 D7 리텐션: 목표 20%, 하한선 10%, 11/13~19 16.0% (95% 신뢰구간 12.0~21.0%), 11/20~26 11.9% (95% 신뢰구간 8.4~16.5%)">
+    <div class="bars-plot" style="height:122px">
+      <svg class="bars-marks" viewBox="0 0 220 122" preserveAspectRatio="none" aria-hidden="true"><line class="c-ref target" x1="0" y1="38.1" x2="220" y2="38.1"/><line class="c-ref floor" x1="0" y1="102.1" x2="220" y2="102.1"/><polygon class="c-band" points="55.0,31.7 165.0,60.2 165.0,112.3 55.0,89.1"/><polyline class="c-line" points="55.0,63.6 165.0,90.0"/></svg>
+      <span class="c-pt" style="left:25.00%;top:63.6px"></span><span class="c-val muted" data-k="41" data-n="256" style="left:25.00%;top:14.7px">16.0%</span><span class="c-pt last" style="left:75.00%;top:90.0px"></span><span class="c-val" data-k="29" data-n="244" style="left:75.00%;top:43.2px">11.9%</span>
+    </div>
+    <div class="bars-refs"><span class="c-reflabel target" data-ref="target" style="top:31.1px">목표 20%</span><span class="c-reflabel floor" data-ref="floor" style="top:95.1px">하한선 10%</span></div>
+    <div class="bars-x" style="--n:2"><span class="c-x">11/13~<wbr>19</span><span class="c-x">11/20~<wbr>26</span><span class="c-n">n=256</span><span class="c-n">n=244</span></div>
+  </div>
+  <p class="line-key"><i class="k-ma"></i>값<i class="k-band"></i>95% 신뢰구간</p><p class="c-axisnote">세로축은 <span data-ref="axis">6.9%</span>⁠부터예요.</p>
+  <details class="table-view"><summary>표로 보기</summary>
+    <table>
+      <tr><th scope="col">기간</th><th scope="col">값</th><th scope="col">95% 신뢰구간</th></tr>
+      <tr><th scope="row">11/13~19</th><td><span class="ratio" data-k="41" data-n="256">16.0% (41/256)</span></td><td><span data-ref="ci">12.0~21.0%</span></td></tr>
+      <tr><th scope="row">11/20~26</th><td><span class="ratio" data-k="29" data-n="244">11.9% (29/244)</span></td><td><span data-ref="ci">8.4~16.5%</span></td></tr>
+      <tr><th scope="row">하한선</th><td><span data-ref="floor">10%</span></td><td></td></tr>
+      <tr><th scope="row">목표</th><td><span data-ref="target">20%</span></td><td></td></tr>
+    </table>
+  </details>
+</figure>
+        <ul class="tags">
+          <li><a class="tag" href="#t-zero">광고 코호트 0명</a></li>
+        </ul>
+        <details><summary>계산과 정의</summary><p class="note">가입 7일째에 앱을 연 사람의 비율이에요. 앞 코호트와의 차이 <span data-src="205" data-m="d" class="delta" data-from="16.0156" data-to="11.8852">-4.1%p</span>, 차이 구간 <span data-src="205" data-m="dci" data-ref="ci" data-dci="41/256>29/244">-10.2~+2.0%p</span>로 0을 포함해요.</p></details>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="traps" class="block">
+  <h2>해석 함정</h2>
+  <p class="takeaway">좋아 보이는 두 숫자는 집계와 구성에 기대요.</p>
+  <div class="traps">
+    <article class="trap" id="t-spike" data-roles="pm,data">
+      <div class="trap-head">
+        <h3>Sign-up <span class="term" tabindex="0" data-term="전환율(CVR)" data-en="conversion rate" data-def="한 단계에 들어온 수 가운데 다음 단계로 넘어간 비율이에요">CVR</span> 두 배: 집계부터 의심해요</h3>
+        <span class="certainty">의심</span>
+      </div>
+      <dl>
+        <div><dt>보이는 것</dt><dd>Sign-up CVR이 <span data-src="221" data-m="rn" class="ratio" data-k="244" data-n="3050">8.0% (244명/⁠3,050대)</span>⁠에서 <span data-src="221" data-m="rn" class="ratio" data-k="408" data-n="2400">17.0% (408명/⁠2,400대)</span>⁠가 됐어요.</dd></div>
+        <div><dt>말할 수 있는 것</dt><dd>방문 기기는 650대 줄고 가입은 164명 늘었어요. 분모가 줄어 비율이 커졌어요.</dd></div>
+        <div><dt>확인하는 법</dt><dd>방문 기기를 세는 기준이 11/24 전후로 같은지 봐요.</dd></div>
+      </dl>
+      <p class="src">근거 <a data-src="225" data-m="src" class="cite" href="#src-X06">X06</a> <a data-src="225" data-m="src" class="cite" href="#src-X03">X03</a></p>
+    </article>
+    <article class="trap" id="t-zero" data-roles="marketing,data">
+      <div class="trap-head">
+        <h3>광고 <span class="term" tabindex="0" data-term="코호트" data-en="cohort" data-def="같은 기간에 들어온 사용자 묶음이에요. 리텐션은 코호트별로 따라가요">코호트</span> 0명: 상한도 하한선 아래예요</h3>
+        <span class="certainty">확인</span>
+      </div>
+      <dl>
+        <div><dt>보이는 것</dt><dd>광고로 가입한 40명 가운데 7일째 돌아온 사람이 없어요.</dd></div>
+        <div><dt>말할 수 있는 것</dt><dd>참값은 많아야 <span data-src="234" data-m="rule3" data-ref="ci" data-bound="rule3">7.5%</span>⁠예요. 광고 밖 가입자(<span data-src="234" data-m="rn" class="ratio" data-k="29" data-n="204">14.2% (29/⁠204명)</span>)⁠보다 낮아요.</dd></div>
+        <div><dt>확인하는 법</dt><dd>먼저 광고 가입자가 이후 접속 기록과 맞춰지는지 확인해요. 0명은 집계 누락일 수도 있어요. 11/27~12/3 광고 가입자 210명의 결과는 12/10에 나와요.</dd></div>
+      </dl>
+      <p class="src">근거 <a data-src="237" data-m="src" class="cite" href="#src-T01">T01</a> <a data-src="237" data-m="src" class="cite" href="#src-V09">V09</a> <a data-src="237" data-m="src" class="cite" href="#src-X06">X06</a></p>
+    </article>
+    <article class="trap" id="t-season" data-roles="marketing,data">
+      <div class="trap-head">
+        <h3>첫 광고 코호트는 사흘치이고 연휴 주간이에요</h3>
+        <span class="certainty">추측</span>
+      </div>
+      <dl>
+        <div><dt>보이는 것</dt><dd>첫 광고 코호트는 11/24~26 사흘뿐이고, 다음 코호트는 추수감사절 다음 주예요.</dd></div>
+        <div><dt>말할 수 있는 것</dt><dd>추측: 연휴 가입자와 캠페인 첫 며칠의 가입자는 평소보다 덜 남을 수 있어서, 한 코호트만으로는 광고 효과를 낮게도 높게도 볼 수 있어요.</dd></div>
+        <div><dt>확인하는 법</dt><dd>예산을 늘리기 전에 12/17에 나오는 12/4~10 코호트의 <span class="term" tabindex="0" data-term="D7 리텐션" data-en="D7 retention" data-def="들어온 날로부터 7일째(또는 7일 안)에 다시 온 비율이에요. 정확히 N일째, N일 이후 아무 때나, 정한 구간 중 어느 기준인지 적어요">D7</span>도 기다려요. 12/10에 줄이는 결정은 기다리지 않아요.</dd></div>
+      </dl>
+      <p class="src">근거 <a data-src="249" data-m="src" class="cite" href="#src-D35">D35</a> <a data-src="249" data-m="src" class="cite" href="#src-X46">X46</a></p>
+    </article>
+    <article class="trap" id="t-wau" data-roles="marketing,pm,data">
+      <div class="trap-head">
+        <h3><span class="term" tabindex="0" data-term="주간 활성 사용자(WAU)" data-en="weekly active users" data-def="한 주 동안 한 번 이상 활동한 사용자 수예요. 무엇을 활동으로 셀지 함께 적어요">WAU</span> 증가: <span class="term" tabindex="0" data-term="신규, 유지, 복귀" data-en="new, retained, resurrected" data-def="활성 사용자를 이번 기간에 처음 온 사람, 지난 기간에도 온 사람, 쉬었다 돌아온 사람으로 나눈 것이에요">신규</span>가 끌어올렸어요</h3>
+        <span class="certainty">추측</span>
+      </div>
+      <dl>
+        <div><dt>보이는 것</dt><dd>WAU가 <span data-src="257" data-m="d" class="delta" data-from="430" data-to="520">+20.9%</span> 늘었어요.</dd></div>
+        <div><dt>말할 수 있는 것</dt><dd>신규가 <span data-src="258" data-m="rn" class="ratio" data-k="290" data-n="520">55.8% (290/⁠520명)</span>⁠이에요. 추측: 광고를 멈추면 WAU도 함께 줄 수 있어요.</dd></div>
+        <div><dt>확인하는 법</dt><dd>WAU를 신규, 유지, 복귀로 나눠 주마다 봐요.</dd></div>
+      </dl>
+      <p class="src">근거 <a data-src="261" data-m="src" class="cite" href="#src-T13">T13</a> <a data-src="261" data-m="src" class="cite" href="#src-X43">X43</a></p>
+    </article>
+  </div>
+</section>
+
+<section id="gaps" class="block">
+  <h2>빈 곳과 다음 실험</h2>
+  <p class="takeaway">온보딩 실험으로 <span class="term" tabindex="0" data-term="D7 리텐션" data-en="D7 retention" data-def="들어온 날로부터 7일째(또는 7일 안)에 다시 온 비율이에요. 정확히 N일째, N일 이후 아무 때나, 정한 구간 중 어느 기준인지 적어요">D7</span>을 <span data-src="268" data-m="ref" data-ref="param">18%</span>⁠까지 올렸는지 보려면 9주가 걸려요.</p>
+  <div class="card" data-roles="all">
+    <h3>관점 다섯</h3>
+    <div class="table-wrap">
+      <table class="views">
+        <thead><tr><th scope="col">관점</th><th scope="col">이 보고서에서 본 곳</th><th scope="col">보려면 필요한 것</th></tr></thead>
+        <tbody>
+          <tr data-view="acquisition"><th scope="row">획득과 비용</th><td><a href="#m-signup">Sign-up CVR</a></td><td>광고비와 노출 수(<span class="term" tabindex="0" data-term="CAC" data-en="customer acquisition cost" data-def="새 고객 한 명을 데려오는 데 쓴 광고비예요. paid CAC는 광고로 온 고객 수로만, blended CAC는 모든 신규 고객 수로 나눠요">CAC</span>와 광고 채널별 효율)</td></tr>
+          <tr data-view="experience"><th scope="row">경험과 행동</th><td><a href="#m-d7">D7 리텐션</a></td><td><span class="term" tabindex="0" data-term="활성화" data-en="activation" data-def="가입한 사람이 서비스의 핵심 가치를 처음 경험한 상태예요. 무엇을 하면 활성화인지 팀이 정해요">활성화</span>의 정의, 온보딩 단계별 이탈, 사용자 인터뷰나 문의</td></tr>
+          <tr data-view="business"><th scope="row">사업과 전략</th><td>없음</td><td>매출이나 유료 전환, 사용자 한 명당 비용, <span class="term" tabindex="0" data-term="North Star Metric" data-en="" data-def="고객이 얻는 가치와 사업 성과를 함께 담는, 팀이 맞추는 지표 하나예요">North Star</span>와 <span class="term" tabindex="0" data-term="지표 트리" data-en="metric tree" data-def="큰 지표를 곱과 합으로 쪼갠 나무예요. 어느 가지가 움직였는지 찾을 때 써요">지표 트리</span></td></tr>
+          <tr data-view="trust"><th scope="row">실험과 신뢰</th><td><a href="#t-spike">Sign-up CVR 두 배의 집계 의심</a>, <a href="#t-zero">0명의 상한</a></td><td>실험 배정과 <span class="term" tabindex="0" data-term="표본 비율 불일치(SRM)" data-en="sample ratio mismatch" data-def="실험 집단의 크기 비율이 설계와 다른 것이에요. SRM이면 다른 지표를 효과로 읽지 않아요">표본 비율 불일치</span>(SRM) 검정(지금은 실험이 아니에요)</td></tr>
+          <tr data-view="segment"><th scope="row">나누는 기준</th><td><a href="#m-d7">광고 코호트와 광고 밖 코호트</a></td><td>기기, 지역, <span class="term" tabindex="0" data-term="유입 채널" data-en="acquisition channel(paid, owned, referral, direct)" data-def="사용자가 들어온 길이에요. paid는 광고, owned는 자체 채널이에요. referral은 다른 사이트와 공유 링크, direct는 출처를 모르는 유입이에요">유입 채널</span>별 가입과 D7</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card" data-roles="all">
+    <h3>직무별로 더 볼 자료</h3>
+    <div class="table-wrap">
+      <table class="roles-need">
+        <thead><tr><th scope="col">직무</th><th scope="col">보려는 분석</th><th scope="col">필요한 자료</th><th scope="col">있으면 바뀔 판단</th></tr></thead>
+        <tbody>
+          <tr data-roles="exec"><th scope="row">경영진</th><td>North Star와 맞바꾸는 비용</td><td>매출이나 유료 전환, 주별 광고비</td><td>가입이 두 배가 된 주에 광고를 늘릴지</td></tr>
+          <tr data-roles="strategy"><th scope="row">전략기획</th><td>유닛 이코노믹스와 지표 트리</td><td>사용자 한 명당 매출과 비용, 지표 트리 정의</td><td>어느 가지(가입, 활성, 유지)⁠에 먼저 투자할지</td></tr>
+          <tr data-roles="finance"><th scope="row">재무</th><td>광고비 <span class="term" tabindex="0" data-term="CAC 회수 기간" data-en="CAC payback period" data-def="고객 한 명이 남긴 공헌이익으로 CAC를 되찾는 데 걸리는 달 수예요">회수 기간</span></td><td>주별 광고비, 결제 매출, 환불</td><td>광고 <span class="term" tabindex="0" data-term="코호트" data-en="cohort" data-def="같은 기간에 들어온 사용자 묶음이에요. 리텐션은 코호트별로 따라가요">코호트</span>의 유지가 광고비를 돌려주는지</td></tr>
+          <tr data-roles="dev"><th scope="row">개발</th><td>가입 이벤트 계측 점검</td><td>가입 이벤트 로그, 앱 버전, 배포 기록</td><td>Sign-up <span class="term" tabindex="0" data-term="전환율(CVR)" data-en="conversion rate" data-def="한 단계에 들어온 수 가운데 다음 단계로 넘어간 비율이에요">CVR</span> 두 배가 계측 변화인지 실제 변화인지</td></tr>
+          <tr data-roles="cs"><th scope="row">CS와 운영</th><td>가입과 온보딩 문의</td><td>주별 문의 유형과 건수</td><td>온보딩에서 사람들이 막히는 곳</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="two">
+    <div class="card" data-roles="all">
+      <h3>비어 있는 관점</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">틀</th><th scope="col">있는 것</th><th scope="col">빈 것</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><span class="term" tabindex="0" data-term="AARRR" data-en="acquisition, activation, retention, revenue, referral" data-def="획득, 활성화, 유지, 매출, 추천 다섯 단계로 서비스 지표를 나누는 틀이에요">AARRR</span></th><td>획득, 활성화, 유지</td><td>매출과 추천</td></tr>
+            <tr><th scope="row"><span class="term" tabindex="0" data-term="성장 회계" data-en="growth accounting" data-def="활성 사용자나 매출의 변화를 새로 들어온 몫, 늘어난 몫, 잃은 몫으로 나눠 적는 것이에요">성장 회계</span></th><td>WAU, 신규</td><td>유지와 복귀를 나눈 수</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card" data-roles="all">
+      <h3>실험 표본 크기</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">잡으려는 변화</th><th scope="col" class="num">군당 표본</th><th scope="col" class="num">기간</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">D7 <span data-src="318" data-m="ref" data-ref="param">14.2%</span>⁠에서 <span data-src="318" data-m="ref" data-ref="param">18.0%</span></th><td class="num">1,468명</td><td class="num">9주</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <details><summary>가정</summary><p class="note">주 가입 400명을 둘로 나눈다고 가정했어요. 유의수준 5%, 검정력 80%⁠예요. 모집에 7.3주, 마지막 가입자의 D7까지 7일을 더하면 8.3주라 9주예요.</p></details>
+    </div>
+  </div>
+</section>
+
+<section id="sources" class="block" data-roles="all">
+  <h2>근거</h2>
+  <p class="takeaway">판단에 쓴 원칙은 논문, 공식 문서, 공개 글에서 왔어요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">번호</th><th scope="col">원칙</th><th scope="col">출처</th></tr></thead>
+      <tbody>
+        <tr id="src-T01"><th scope="row">T01</th><td>Rule of three</td><td>Eypasch, E., Lefering, R., Kum, C. K., Troidl, H., &quot;Probability of adverse events that have not yet occurred: a statistical reminder&quot; (1995), BMJ 311(7005), 619-620, DOI 10.1136/bmj.311.7005.619, <span class="url">https://pmc.ncbi.nlm.nih.gov/articles/PMC2550668/</span> (accessed 2026-12-05)</td></tr>
+        <tr id="src-X06"><th scope="row">X06</th><td>Telemetry loss bias</td><td>Pavel Dmitriev, Somit Gupta, Dong Woo Kim et al., &quot;A Dirty Dozen: Twelve Common Metric Interpretation Pitfalls in Online Controlled Experiments&quot; (2017), DOI 10.1145/3097983.3098024, <span class="nw">p.5</span>, <span class="url">https://exp-platform.com/Documents/2017-08%20KDDMetricInterpretationPitfalls.pdf</span> (accessed 2026-12-05); Pavel Dmitriev, Somit Gupta, Dong Woo Kim et al., &quot;A Dirty Dozen: Twelve Common Metric Interpretation Pitfalls in Online Controlled Experiments&quot; (2017), DOI 10.1145/3097983.3098024, <span class="nw">p.5</span>, <span class="url">https://exp-platform.com/Documents/2017-08%20KDDMetricInterpretationPitfalls.pdf</span> (accessed 2026-12-05)</td></tr>
+        <tr id="src-T13"><th scope="row">T13</th><td>Growth accounting and quick ratio</td><td>Hsu, J., &quot;Diligence at Social Capital Part 1: Accounting for User Growth (The Startup, Medium)&quot; (2015), <span class="url">https://medium.com/swlh/diligence-at-social-capital-part-1-accounting-for-user-growth-4a8a449fddfc</span> (accessed 2026-12-05)</td></tr>
+        <tr id="src-D16"><th scope="row">D16</th><td>Draw the line first</td><td>Spotify, &quot;Search Journey Towards Better Experimentation Practices&quot; (2022), <span class="url">https://engineering.atspotify.com/2022/2/search-journey-towards-better-experimentation-practices</span> (accessed 2026-12-05)</td></tr>
+        <tr id="src-X03"><th scope="row">X03</th><td>Twyman&#x27;s law</td><td>Pavel Dmitriev, Somit Gupta, Dong Woo Kim et al., &quot;A Dirty Dozen: Twelve Common Metric Interpretation Pitfalls in Online Controlled Experiments&quot; (2017), DOI 10.1145/3097983.3098024, <span class="nw">p.9</span>, <span class="url">https://exp-platform.com/Documents/2017-08%20KDDMetricInterpretationPitfalls.pdf</span> (accessed 2026-12-05); Ron Kohavi, Alex Deng, Roger Longbotham et al., &quot;Seven rules of thumb for web site experimenters&quot; (2014), DOI 10.1145/2623330.2623341, <span class="url">https://exp-platform.com/Documents/2014%20experimentersRulesOfThumb.pdf</span> (accessed 2026-12-05)</td></tr>
+        <tr id="src-V09"><th scope="row">V09</th><td>Cohort retention</td><td>Andreessen Horowitz, &quot;16 More Startup Metrics&quot; (2015), <span class="url">https://a16z.com/16-more-startup-metrics/</span> (accessed 2026-12-06); Kakao Ventures, &quot;스타트업 지표, 투자자는 어떻게 볼까? [VC가 들려주는 지표 이야기]&quot; (2025), <span class="url">https://www.kakao.vc/blog/vc-metrics-series-ep1-investor-perspective</span> (accessed 2026-12-05)</td></tr>
+        <tr id="src-X43"><th scope="row">X43</th><td>Mix shift</td><td>Diane Tang, Ashish Agarwal, Deirdre O&#x27;Brien et al., &quot;Overlapping experiment infrastructure: more, better, faster experimentation&quot; (2010), DOI 10.1145/1835804.1835810, <span class="nw">p.8</span>, <span class="url">https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/36500.pdf</span> (accessed 2026-12-05)</td></tr>
+        <tr id="src-T02"><th scope="row">T02</th><td>Wilson interval</td><td>NIST/SEMATECH, &quot;e-Handbook of Statistical Methods 7.2.4.1: Confidence intervals&quot;, <span class="url">https://www.itl.nist.gov/div898/handbook/prc/section2/prc241.htm</span> (accessed 2026-12-05)</td></tr>
+        <tr id="src-T03"><th scope="row">T03</th><td>Newcombe interval</td><td>NCSS, &quot;Confidence Intervals for the Difference Between Two Proportions (PASS documentation)&quot;, <span class="url">https://www.ncss.com/wp-content/themes/ncss/pdf/Procedures/PASS/Confidence_Intervals_for_the_Difference_Between_Two_Proportions.pdf</span> (accessed 2026-12-05)</td></tr>
+        <tr id="src-M11"><th scope="row">M11</th><td>CAC (customer acquisition cost)</td><td>Andreessen Horowitz, &quot;16 Startup Metrics&quot; (2015), <span class="url">https://a16z.com/16-startup-metrics/</span> (accessed 2026-12-05)</td></tr>
+        <tr id="src-D35"><th scope="row">D35</th><td>Normalization and seasonality</td><td>Eric Ries, &quot;Vanity Metrics vs. Actionable Metrics&quot; (2009), <span class="url">https://tim.blog/2009/05/19/vanity-metrics-vs-actionable-metrics/</span> (accessed 2026-12-05); Office for National Statistics, &quot;Data visualisation principles&quot; (ONS Service Manual), <span class="url">https://service-manual.ons.gov.uk/data-visualisation/guidance/principles</span> (accessed 2026-12-05)</td></tr>
+        <tr id="src-X46"><th scope="row">X46</th><td>Primacy and novelty effects</td><td>Pavel Dmitriev, Somit Gupta, Dong Woo Kim et al., &quot;A Dirty Dozen: Twelve Common Metric Interpretation Pitfalls in Online Controlled Experiments&quot; (2017), DOI 10.1145/3097983.3098024, <span class="nw">p.8</span>, <span class="url">https://exp-platform.com/Documents/2017-08%20KDDMetricInterpretationPitfalls.pdf</span> (accessed 2026-12-05); Ron Kohavi, Alex Deng, Brian Frasca et al., &quot;Trustworthy online controlled experiments: five puzzling outcomes explained&quot; (2012), DOI 10.1145/2339530.2339653, <span class="nw">p.4-5</span>, <span class="url">https://exp-platform.com/Documents/puzzlingOutcomesInControlledExperiments.pdf</span> (accessed 2026-12-05) (+1)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">구간은 윌슨 구간(T02), 차이 구간은 뉴컴 구간(T03)⁠이에요.</p>
+</section>
+
+<section id="glossary" class="block" data-roles="all">
+  <h2>용어</h2>
+  <details class="glossary-box"><summary>용어 30개</summary><dl class="glossary">
+    <dt>North Star Metric</dt><dd>고객이 얻는 가치와 사업 성과를 함께 담는, 팀이 맞추는 지표 하나예요</dd>
+    <dt>드라이버 지표</dt><dd>팀이 직접 움직여 North Star Metric이나 목표 지표를 끌어올리는 지표예요 <span class="en">driver metric, input metric</span></dd>
+    <dt>목표 지표</dt><dd>판정의 기준이 되는 지표예요. 실험에서는 시작 전에 정해요 <span class="en">goal metric</span></dd>
+    <dt>지표 트리</dt><dd>큰 지표를 곱과 합으로 쪼갠 나무예요. 어느 가지가 움직였는지 찾을 때 써요 <span class="en">metric tree</span></dd>
+    <dt>퍼널</dt><dd>방문에서 가입, 활성화, 구매로 이어지는 단계와 단계마다 남는 비율이에요 <span class="en">funnel</span></dd>
+    <dt>AARRR</dt><dd>획득, 활성화, 유지, 매출, 추천 다섯 단계로 서비스 지표를 나누는 틀이에요 <span class="en">acquisition, activation, retention, revenue, referral</span></dd>
+    <dt>활성화</dt><dd>가입한 사람이 서비스의 핵심 가치를 처음 경험한 상태예요. 무엇을 하면 활성화인지 팀이 정해요 <span class="en">activation</span></dd>
+    <dt>전환율(CVR)</dt><dd>한 단계에 들어온 수 가운데 다음 단계로 넘어간 비율이에요 <span class="en">conversion rate</span></dd>
+    <dt>유입 채널</dt><dd>사용자가 들어온 길이에요. paid는 광고, owned는 자체 채널이에요. referral은 다른 사이트와 공유 링크, direct는 출처를 모르는 유입이에요 <span class="en">acquisition channel(paid, owned, referral, direct)</span></dd>
+    <dt>주간 활성 사용자(WAU)</dt><dd>한 주 동안 한 번 이상 활동한 사용자 수예요. 무엇을 활동으로 셀지 함께 적어요 <span class="en">weekly active users</span></dd>
+    <dt>신규, 유지, 복귀</dt><dd>활성 사용자를 이번 기간에 처음 온 사람, 지난 기간에도 온 사람, 쉬었다 돌아온 사람으로 나눈 것이에요 <span class="en">new, retained, resurrected</span></dd>
+    <dt>퀵 레이쇼</dt><dd>(신규 + 복귀) / 이탈이에요. 1보다 크면 들어오는 사람이 나가는 사람보다 많아요 <span class="en">quick ratio</span></dd>
+    <dt>코호트</dt><dd>같은 기간에 들어온 사용자 묶음이에요. 리텐션은 코호트별로 따라가요 <span class="en">cohort</span></dd>
+    <dt>D7 리텐션</dt><dd>들어온 날로부터 7일째(또는 7일 안)⁠에 다시 온 비율이에요. 정확히 N일째, N일 이후 아무 때나, 정한 구간 중 어느 기준인지 적어요 <span class="en">D7 retention</span></dd>
+    <dt>신뢰구간</dt><dd>같은 방법으로 여러 번 재면 95%⁠가 참값을 담는 범위예요. 이 보고서의 구간은 모두 95% 신뢰구간이에요 <span class="en">confidence interval</span></dd>
+    <dt>윌슨 구간</dt><dd>비율의 신뢰구간이에요. 표본이 작거나 비율이 0에 가까워도 범위가 0 아래로 내려가지 않아요 <span class="en">Wilson score interval</span></dd>
+    <dt>뉴컴 구간</dt><dd>두 비율의 차이에 대한 신뢰구간이에요. 각 구간이 겹치는지가 아니라 이 구간이 0을 포함하는지로 판단해요 <span class="en">Newcombe interval</span></dd>
+    <dt>3의 법칙</dt><dd>0건일 때 95% 상한을 3/n으로 어림하는 법이에요 <span class="en">rule of three</span></dd>
+    <dt>표본 비율 불일치(SRM)</dt><dd>실험 집단의 크기 비율이 설계와 다른 것이에요. SRM이면 다른 지표를 효과로 읽지 않아요 <span class="en">sample ratio mismatch</span></dd>
+    <dt>검정력</dt><dd>실제로 차이가 있을 때 실험이 그 차이를 잡을 확률이에요. 보통 80%⁠로 정해요 <span class="en">statistical power</span></dd>
+    <dt>표본 크기</dt><dd>실험 한 집단에 필요한 사람 수예요. 기준 비율과 MDE로 정해요 <span class="en">sample size</span></dd>
+    <dt>기준선</dt><dd>이 값을 넘거나 밑돌면 결정을 바꾸겠다고 미리 정한 숫자예요 <span class="en">threshold</span></dd>
+    <dt>CAC</dt><dd>새 고객 한 명을 데려오는 데 쓴 광고비예요. paid CAC는 광고로 온 고객 수로만, blended CAC는 모든 신규 고객 수로 나눠요 <span class="en">customer acquisition cost</span></dd>
+    <dt>CAC 회수 기간</dt><dd>고객 한 명이 남긴 공헌이익으로 CAC를 되찾는 데 걸리는 달 수예요 <span class="en">CAC payback period</span></dd>
+    <dt>앞 기간 대비</dt><dd>바로 앞 날, 주, 달, 분기와 견준 변화예요. 길이와 요일 구성이 같은지 함께 봐요 <span class="en">DoD, WoW, MoM, QoQ</span></dd>
+    <dt>성장 회계</dt><dd>활성 사용자나 매출의 변화를 새로 들어온 몫, 늘어난 몫, 잃은 몫으로 나눠 적는 것이에요 <span class="en">growth accounting</span></dd>
+    <dt>신뢰도</dt><dd>핵심 숫자 하나를 얼마나 믿을지예요. 높음은 받은 건수와 정의를 확인한 값, 중간은 역산했거나 정의를 확인하지 못한 값, 낮음은 먼저 의심할 값이에요 <span class="en">confidence grade</span></dd>
+    <dt>확신도</dt><dd>해석 함정 하나를 얼마나 확신하는지예요. 확인은 자료와 계산으로 확인한 것, 의심은 정황이 있는 것, 추측은 가능성만 있는 것이에요 <span class="en">likelihood wording(confirmed, suspected, possible)</span></dd>
+    <dt>역산</dt><dd>비율과 분자(또는 분모)⁠로 나머지 수를 거꾸로 구한 것이에요. 화면에 ≈로 표시해요 <span class="en">back-calculation</span></dd>
+    <dt>가정</dt><dd>받지 않은 값을 판단에 쓰려고 정해 둔 값이에요. 화면에 &quot;(가정)&quot;으로 표시해요 <span class="en">assumption</span></dd>
+  </dl></details>
+</section>
+
+</main>
+
+<footer>합성 데이터로 만든 예시예요. 한 파일로 된 보고서라 열어도 밖으로 아무것도 보내지 않아요.</footer>
+
+</div>
+<script id="l10n">window.__L10N={"theme":"화면","auto":"자동","light":"밝게","dark":"어둡게","more_left":"왼쪽으로 더 보기","more_right":"오른쪽으로 더 보기","status_tail":" 기준으로 보는 중(고른 직무 중 하나라도 읽는 블록), 다른 직무용 블록 %n개 숨김 ","show_all":"전체 보기","fold_open":"다른 직무용 %n개 접기","fold_closed":"다른 직무용 %n개 숨김, 펼치기","colon":": "};</script>
+<script>
+(function(){
+  var root=document.documentElement,btn=document.getElementById('theme');
+  var I18=window.__L10N||{},modes=['auto','light','dark'],names={auto:I18.auto||'auto',light:I18.light||'light',dark:I18.dark||'dark'};
+  var mode=(location.hash.match(/theme=(light|dark)/)||[])[1]||'auto';
+  function apply(){
+    if(mode==='auto')root.removeAttribute('data-theme');else root.setAttribute('data-theme',mode);
+    if(btn)btn.textContent=(I18.theme||'Display')+(I18.colon||': ')+names[mode];
+  }
+  apply();
+  if(btn)btn.addEventListener('click',function(){mode=modes[(modes.indexOf(mode)+1)%3];apply();});
+  window.addEventListener('hashchange',function(){var m=(location.hash.match(/theme=(light|dark)/)||[])[1];if(m){mode=m;apply();} });
+  // Period tabs: click or move with arrow keys to show only that grain's panel
+  function pick(btn,focus){
+    var fig=btn.closest('.periods');if(!fig||btn.disabled)return;
+    [].forEach.call(fig.querySelectorAll('.period-tab'),function(b){var on=b===btn;b.setAttribute('aria-selected',on?'true':'false');b.tabIndex=on?0:-1;});
+    [].forEach.call(fig.querySelectorAll('.period-panel'),function(p){p.hidden=p.getAttribute('data-unit')!==btn.getAttribute('data-unit');});
+    if(focus)btn.focus();
+  }
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.period-tab');if(b)pick(b,false);});
+  document.addEventListener('keydown',function(e){
+    var b=e.target.closest&&e.target.closest('.period-tab');if(!b||(e.key!=='ArrowRight'&&e.key!=='ArrowLeft'))return;
+    var all=[].filter.call(b.parentNode.querySelectorAll('.period-tab'),function(x){return !x.disabled;}),i=all.indexOf(b);
+    pick(all[(i+(e.key==='ArrowRight'?1:all.length-1))%all.length],true);e.preventDefault();
+  });
+  window.__periodPick=function(fig,unit){var b=fig.querySelector('.period-tab[data-unit="'+unit+'"]');if(b)pick(b,false);return !!b&&!b.disabled;};
+  // Term tooltips: open on hover, keyboard focus or tap; close on a click elsewhere or Esc
+  var tip=document.createElement('div'),cur=null;
+  tip.id='term-tip';tip.setAttribute('role','tooltip');tip.hidden=true;document.body.appendChild(tip);
+  function place(el){
+    var r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight,vw=document.documentElement.clientWidth,vh=window.innerHeight,m=8;
+    var x=Math.min(Math.max(m,r.left+r.width/2-w/2),vw-w-m),y=r.bottom+6;
+    if(y+h>vh-m&&r.top-6-h>=m)y=r.top-6-h;
+    tip.style.left=Math.round(x+window.scrollX)+'px';tip.style.top=Math.round(y+window.scrollY)+'px';
+  }
+  function show(el){
+    if(cur&&cur!==el)cur.removeAttribute('aria-describedby');
+    cur=el;tip.textContent='';
+    var b=document.createElement('b');b.textContent=el.getAttribute('data-term');tip.appendChild(b);
+    var en=el.getAttribute('data-en');
+    if(en){var s=document.createElement('span');s.className='tip-en';s.textContent=' '+en;tip.appendChild(s);}
+    var p=document.createElement('span');p.className='tip-def';p.textContent=el.getAttribute('data-def');tip.appendChild(p);
+    tip.hidden=false;el.setAttribute('aria-describedby','term-tip');place(el);
+  }
+  function hide(){if(cur)cur.removeAttribute('aria-describedby');cur=null;tip.hidden=true;}
+  var termOf=function(e){return e.target&&e.target.closest?e.target.closest('.term,.role-chip[data-def]'):null;};
+  document.addEventListener('mouseover',function(e){var t=termOf(e);if(t)show(t);});
+  document.addEventListener('mouseout',function(e){var t=termOf(e);if(t&&t===cur&&!(e.relatedTarget&&t.contains(e.relatedTarget))&&document.activeElement!==t)hide();});
+  document.addEventListener('focusin',function(e){var t=termOf(e);if(t)show(t);});
+  document.addEventListener('focusout',function(e){if(e.target===cur)hide();});
+  document.addEventListener('click',function(e){var t=termOf(e);if(t)show(t);else hide();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')hide();});
+  var replace=function(){if(cur)place(cur);};
+  window.addEventListener('resize',replace);document.addEventListener('scroll',replace,true);
+  // Print has no tooltips, so open the glossary at the end
+  var gbox=document.querySelector('.glossary-box'),gwas=false;
+  function printOpen(){
+    hide();
+    // Print keeps only the default grain panel and its table
+    [].forEach.call(document.querySelectorAll('.periods'),function(f){
+      var def=f.getAttribute('data-default');
+      [].forEach.call(f.querySelectorAll('.period-tab'),function(b){if(b.getAttribute('data-unit')===def)pick(b,false);});
+      var dv=f.querySelector('.period-panel:not([hidden]) .table-view');if(dv)dv.open=true;
+    });
+    if(!gbox)return;gwas=gbox.open;gbox.open=true;
+  }
+  window.addEventListener('beforeprint',printOpen);
+  window.addEventListener('afterprint',function(){if(gbox)gbox.open=gwas;});
+  window.__termTip={show:show,hide:hide,el:tip};
+  // Call from the console or Playwright after opening. A 1440x900 window shows about 810px, and the verdict, key numbers and recommendation must fit in it. The bottom of the whole decision block is for reference
+  // Role chips: show only the blocks of the picked roles and fold the rest into one line per section. The pick stays in the address as #roles= (rules in references/roles.md)
+  // While filtering, the status line always shows (mode errors, U73). Several roles form a union, and "all" is never on together with other chips (U74)
+  var roleNav=document.getElementById('roles'),picked=[],roleStatus=document.getElementById('role-status'),
+    roleExtra=document.getElementById('roles-extra'),roleToggle=roleNav&&roleNav.querySelector('.role-extra-toggle'),bar=document.getElementById('bar');
+  var chipName=function(r){var c=roleNav&&roleNav.querySelector('.role-chip[data-role="'+r+'"] .role-name');return c?c.textContent:r;};
+  var scrollers=bar?[].slice.call(bar.querySelectorAll('.scroller')):[];
+  var rolesRow=bar&&bar.querySelector('.bar-roles');
+  // --bar-h is the open bar height. While folded, the chip row height is added
+  function barHeight(){if(!bar)return;var d=document.documentElement,h=bar.getBoundingClientRect().height;
+    d.style.setProperty('--sbw',(window.innerWidth-d.clientWidth)+'px');
+    if(bar.classList.contains('compact'))h+=parseFloat(getComputedStyle(d).getPropertyValue('--roles-h'))||0;
+    d.style.setProperty('--bar-h',Math.ceil(h)+'px');scrollers.forEach(edge);}
+  // Show the bottom border only once stuck. Scrolling down folds the chip row; any scroll up or focus in the bar opens it
+  var lastY=window.scrollY;
+  function compact(on){if(!bar||!rolesRow||bar.classList.contains('compact')===on)return;
+    if(on)document.documentElement.style.setProperty('--roles-h',rolesRow.getBoundingClientRect().height+'px');
+    bar.classList.toggle('compact',on);bar._t=Date.now();}
+  function barScroll(){if(!bar)return;var y=window.scrollY,stuck=y>0&&bar.getBoundingClientRect().top<=0.5;
+    bar.classList.toggle('stuck',stuck);
+    // Scroll anchoring caused by folding and opening does not count as a direction
+    if(Date.now()-(bar._t||0)<150){lastY=y;return;}
+    if(!stuck)compact(false);else if(y>lastY+2&&!bar.querySelector(':focus-visible'))compact(true);else if(y<lastY-1)compact(false);
+    lastY=y;}
+  if(bar)bar.addEventListener('focusin',function(){compact(false);});
+  // Edge marks of a bar row: fade only the side with more, and show only that side's arrow
+  function edge(sc){var max=sc.scrollWidth-sc.clientWidth,l=max>1&&sc.scrollLeft>1,r=max>1&&sc.scrollLeft<max-1;
+    sc.classList.toggle('fade-l',l);sc.classList.toggle('fade-r',r);if(sc._l){sc._l.hidden=!l;sc._r.hidden=!r;} }
+  // Scroll only that row sideways so the element is fully visible (the page does not move)
+  function showIn(sc,el,smooth){if(!sc||!el||!el.getClientRects().length)return;var a=sc.getBoundingClientRect(),b=el.getBoundingClientRect(),pad=40;
+    var d=b.left<a.left+pad?b.left-a.left-pad:b.right>a.right-pad?b.right-a.right+pad:0;
+    if(d)sc.scrollTo({left:sc.scrollLeft+d,behavior:smooth?'smooth':'auto'});}
+  // Sideways rows that scroll by drag, wheel, arrows and keyboard. A click right after a drag is not a press
+  function scroller(sc){
+    var row=sc.parentElement,mk=function(t,lab,dir){var b=document.createElement('button');b.type='button';b.className='scroll-btn';b.textContent=t;
+      b.setAttribute('aria-label',lab);b.tabIndex=-1;b.hidden=true;b.addEventListener('click',function(){sc.scrollBy({left:dir*sc.clientWidth*.8,behavior:'smooth'});});return b;};
+    sc._l=mk('‹',I18.more_left||'Show more on the left',-1);sc._r=mk('›',I18.more_right||'Show more on the right',1);row.insertBefore(sc._l,sc);row.insertBefore(sc._r,sc.nextSibling);
+    sc.addEventListener('scroll',function(){edge(sc);},{passive:true});
+    sc.addEventListener('wheel',function(e){var max=sc.scrollWidth-sc.clientWidth;if(max<2||e.shiftKey||Math.abs(e.deltaX)>=Math.abs(e.deltaY))return;
+      var to=Math.max(0,Math.min(max,sc.scrollLeft+e.deltaY));if(to!==sc.scrollLeft){sc.scrollLeft=to;e.preventDefault();} },{passive:false});
+    var x0=0,l0=0,id=null,moved=false;
+    sc.addEventListener('pointerdown',function(e){if(e.pointerType!=='mouse'||e.button!==0)return;x0=e.clientX;l0=sc.scrollLeft;id=e.pointerId;moved=false;});
+    sc.addEventListener('pointermove',function(e){if(e.pointerId!==id)return;var dx=e.clientX-x0;
+      if(!moved&&Math.abs(dx)>4){moved=true;sc.classList.add('dragging');try{sc.setPointerCapture(id);}catch(_){} }
+      if(moved)sc.scrollLeft=l0-dx;});
+    var end=function(e){if(e.pointerId!==id)return;id=null;sc.classList.remove('dragging');if(moved)sc._drag=Date.now();};
+    sc.addEventListener('pointerup',end);sc.addEventListener('pointercancel',end);
+    sc.addEventListener('click',function(e){if(sc._drag&&Date.now()-sc._drag<300){e.preventDefault();e.stopPropagation();sc._drag=0;} },true);
+    sc.addEventListener('focusin',function(e){showIn(sc,e.target,false);});
+    edge(sc);
+  }
+  scrollers.forEach(scroller);
+  // Mark the section in view on the jump row (aria-current)
+  var spyLinks=bar?[].slice.call(bar.querySelectorAll('.jump a[href^="#"]')):[],spyAt=null;
+  function spy(){if(!spyLinks.length)return;var top=(bar?bar.getBoundingClientRect().bottom:0)+24,cur=null;
+    spyLinks.forEach(function(a){var t=document.getElementById(a.getAttribute('href').slice(1));if(t&&t.getClientRects().length&&t.getBoundingClientRect().top<=top)cur=a;});
+    if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-2){var last=spyLinks.filter(function(a){var t=document.getElementById(a.getAttribute('href').slice(1));return t&&t.getClientRects().length;}).pop();if(last)cur=last;}
+    if(cur===spyAt)return;spyAt=cur;spyLinks.forEach(function(a){if(a===cur)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');});
+    if(cur)showIn(cur.closest('.scroller'),cur,true);}
+  var spyTick=false;window.addEventListener('scroll',function(){if(!spyTick){spyTick=true;requestAnimationFrame(function(){spyTick=false;barScroll();spy();});} },{passive:true});
+  function extraOpen(open){if(!roleExtra)return;roleExtra.hidden=!open;roleToggle.setAttribute('aria-expanded',String(open));barHeight();}
+  function roleApply(){
+    var on=picked.length>0,hidden=0;
+    [].forEach.call(document.querySelectorAll('.role-chip[data-role]'),function(c){var r=c.getAttribute('data-role');c.setAttribute('aria-pressed',String(r?picked.indexOf(r)>=0:!on));});
+    [].forEach.call(document.querySelectorAll('[data-roles]'),function(e){
+      var rs=e.getAttribute('data-roles').split(',');
+      e.classList.toggle('role-off',on&&rs.indexOf('all')<0&&!rs.some(function(r){return picked.indexOf(r)>=0;}));
+    });
+    [].forEach.call(document.querySelectorAll('main .group,main .table-wrap,main .cards,main .two'),function(g){
+      var all=g.querySelectorAll('[data-roles]');g.classList.toggle('role-empty',all.length>0&&g.querySelectorAll('[data-roles]:not(.role-off)').length===0);
+    });
+    [].forEach.call(document.querySelectorAll('main>section'),function(s){
+      var offs=[].filter.call(s.querySelectorAll('.role-off'),function(e){return !e.parentElement.closest('.role-off');}).length,
+        more=s.querySelector(':scope>.role-more'),tagged=s.querySelectorAll('[data-roles]').length;
+      hidden+=offs;
+      if(!offs){if(more)more.remove();s.classList.remove('role-open','role-empty');return;}
+      if(!more){more=document.createElement('button');more.type='button';more.className='role-more';s.appendChild(more);
+        more.addEventListener('click',function(){s.classList.toggle('role-open');roleMore(s,more);roleLead();});}
+      more.setAttribute('data-n',offs);roleMore(s,more);
+      s.classList.toggle('role-empty',tagged===offs);
+    });
+    roleLead();
+    if(roleStatus){
+      roleStatus.textContent='';
+      if(on){
+        var b=document.createElement('b');b.textContent=picked.map(chipName).join(', ');roleStatus.appendChild(b);
+        roleStatus.appendChild(document.createTextNode((I18.status_tail||' in view, %n blocks for other roles hidden ').replace('%n',hidden)));
+        var all=document.createElement('button');all.type='button';all.className='role-all';all.textContent=I18.show_all||'Show all';roleStatus.appendChild(all);
+      }
+    }
+    barHeight();
+    return hidden;
+  }
+  // When every box before this one is hidden, drop that gap too
+  function roleLead(){
+    [].forEach.call(document.querySelectorAll('main .group,main>section'),function(box){
+      var seen=false;[].forEach.call(box.children,function(c){
+        var shown=c.getClientRects().length>0,boxy=!/^(H2|H3|P|BUTTON)$/.test(c.tagName);
+        c.classList.toggle('role-lead',shown&&boxy&&!seen&&!!c.previousElementSibling&&!c.previousElementSibling.getClientRects().length);
+        if(shown&&boxy)seen=true;});
+    });
+  }
+  function roleMore(s,b){var open=s.classList.contains('role-open'),n=b.getAttribute('data-n');
+    b.textContent=(open?(I18.fold_open||'Collapse %n'):(I18.fold_closed||'%n hidden, expand')).replace('%n',n);b.setAttribute('aria-expanded',String(open));}
+  // A link to a hidden block opens its section so the link is never a dead end
+  function reveal(t){
+    if(!t||(!t.closest('.role-off,.role-empty')&&!t.querySelector('.role-off')))return;
+    var s=t.closest('main>section')||t;if(!s.classList.contains('role-open')){s.classList.add('role-open');var m=s.querySelector(':scope>.role-more');if(m)roleMore(s,m);roleLead();}
+  }
+  function roleFromHash(){var m=/^#roles=([\w,-]*)$/.exec(location.hash);if(!m)return false;
+    picked=m[1].split(',').filter(function(r){return r&&roleNav&&roleNav.querySelector('.role-chip[data-role="'+r+'"]');});return true;}
+  function roleSave(){history.replaceState(null,'',picked.length?'#roles='+picked.join(','):location.pathname+location.search);}
+  function rolesReset(){[].forEach.call(document.querySelectorAll('main>section.role-open'),function(s){s.classList.remove('role-open');});}
+  if(roleNav){
+    roleNav.hidden=false;roleFromHash();
+    if(roleExtra&&picked.some(function(r){return roleExtra.querySelector('[data-role="'+r+'"]');}))extraOpen(true);
+    roleApply();
+    roleNav.addEventListener('click',function(e){
+      if(e.target.closest&&e.target.closest('.role-extra-toggle')){extraOpen(roleExtra.hidden);if(!roleExtra.hidden)showIn(roleExtra.closest('.scroller'),roleExtra.lastElementChild,true);return;}
+      var c=e.target.closest&&e.target.closest('.role-chip[data-role]');if(!c)return;
+      var r=c.getAttribute('data-role'),i=picked.indexOf(r);
+      if(!r)picked=[];else if(i>=0)picked.splice(i,1);else picked.push(r);
+      rolesReset();roleApply();roleSave();showIn(c.closest('.scroller'),c,true);});
+    if(roleStatus)roleStatus.addEventListener('click',function(e){if(e.target.closest('.role-all')){picked=[];rolesReset();roleApply();roleSave();} });
+    document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="#"]');if(a&&a.getAttribute('href').length>1)reveal(document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1))));},true);
+    window.addEventListener('hashchange',function(){if(roleFromHash())roleApply();else reveal(document.getElementById(decodeURIComponent(location.hash.slice(1))));});
+    if(location.hash&&!/^#roles=/.test(location.hash))reveal(document.getElementById(decodeURIComponent(location.hash.slice(1))));
+    var pressed=roleNav.querySelector('.role-chip[aria-pressed="true"][data-role]:not([data-role=""])');if(pressed)showIn(pressed.closest('.scroller'),pressed,false);
+  }
+  window.addEventListener('resize',barHeight);barHeight();barScroll();spy();
+  window.__rolePick=function(list){var was=picked.slice();picked=(list||[]).slice();rolesReset();
+    if(roleExtra)extraOpen(picked.some(function(r){return roleExtra.querySelector('[data-role="'+r+'"]');}));
+    roleApply();return was;};
+  // Dead links: visible jumps whose target is missing, or hidden and not opened by a click
+  window.__deadLinks=function(){
+    return [].filter.call(document.querySelectorAll('a[href^="#"]'),function(a){
+      if(!a.getClientRects().length||a.getAttribute('href').length<2||/^#roles=/.test(a.getAttribute('href')))return false;
+      var t=document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)));
+      if(!t)return true;if(t.getClientRects().length)return false;
+      return !(t.closest('.role-off,.role-empty')||t.querySelector('.role-off')||t.closest('details'));
+    }).map(function(a){return a.getAttribute('href');});
+  };
+  // For each bar row: does it scroll sideways when it overflows, do the edge fade and arrow show, is the last item visible when reached by keyboard
+  window.__barCheck=function(){
+    var rows=[],problems=[],act=document.activeElement;
+    scrollers.forEach(function(sc){
+      var name=sc.parentElement.classList.contains('bar-jump')?'jump':'roles',was=sc.scrollLeft,max=sc.scrollWidth-sc.clientWidth,
+        ov=getComputedStyle(sc).overflowX,row={name:name,overflow:Math.max(0,Math.round(max)),scrollable:/auto|scroll/.test(ov)};
+      sc.scrollLeft=0;edge(sc);
+      row.fade=max>1?sc.classList.contains('fade-r')&&!sc._r.hidden:!sc.classList.contains('fade-r')&&sc._r.hidden;
+      var items=[].filter.call(sc.querySelectorAll('a[href],button'),function(e){return e.getClientRects().length;});
+      row.items=items.length;row.unfocusable=items.filter(function(e){return e.tabIndex<0;}).length;
+      var last=items[items.length-1];
+      if(last){last.focus({preventScroll:true});var a=sc.getBoundingClientRect(),b=last.getBoundingClientRect();row.lastVisible=b.left>=a.left-1&&b.right<=a.right+1;}
+      if(max>1&&!row.scrollable)problems.push(name+': overflows but does not scroll');
+      if(!row.fade)problems.push(name+': edge marks are wrong');
+      if(row.unfocusable)problems.push(name+': items not reachable by keyboard '+row.unfocusable);
+      if(last&&!row.lastVisible)problems.push(name+': last item not visible when reached');
+      sc.scrollLeft=was;edge(sc);rows.push(row);
+    });
+    if(act&&act!==document.body&&act.focus)act.focus({preventScroll:true});else if(document.activeElement)document.activeElement.blur();
+    return {rows:rows,problems:problems};
+  };
+  // After each jump, measures whether the target heading hides under the sticky bar. Opened sections and the scroll position are restored
+  window.__anchorCheck=function(){
+    var y=window.scrollY,before=[].slice.call(document.querySelectorAll('main>section.role-open')),seen={},bad=[],n=0;
+    [].forEach.call(document.querySelectorAll('a[href^="#"]'),function(a){
+      var h=a.getAttribute('href');if(h.length<2||/^#roles=/.test(h)||seen[h]||!a.getClientRects().length)return;seen[h]=1;
+      var t=document.getElementById(decodeURIComponent(h.slice(1)));if(!t)return;
+      reveal(t);var dt=t.closest('details'),was=dt&&dt.open;if(dt)dt.open=true;
+      t.scrollIntoView({block:'start',behavior:'instant'});n++;
+      var head=t.matches('h1,h2,h3,h4,dt,summary,tr')?t:(t.querySelector('h2,h3,h4,summary,dt')||t),r=head.getBoundingClientRect(),
+        bb=bar?bar.getBoundingClientRect().bottom:0;
+      if(r.height&&r.top<bb-1)bad.push(h+' '+Math.round(r.top)+'<'+Math.round(bb));
+      if(dt&&!was)dt.open=false;
+    });
+    [].forEach.call(document.querySelectorAll('main>section.role-open'),function(s){
+      if(before.indexOf(s)>=0)return;s.classList.remove('role-open');var m=s.querySelector(':scope>.role-more');if(m)roleMore(s,m);});
+    roleLead();window.scrollTo(0,y);return {checked:n,covered:bad};
+  };
+  window.__reportCheck=function(roles){
+    var rolesWas=roles&&roleNav?window.__rolePick(roles):null;
+    var d=document.documentElement,q=function(s){return document.querySelectorAll(s);};
+    var bottomOf=function(e){return e?Math.round(e.getBoundingClientRect().bottom+window.scrollY):null;};
+    var bottom=bottomOf(document.getElementById('decision')),recoB=bottomOf(document.querySelector('#decision .reco-line')),limit=Math.min(window.innerHeight,810);
+    var wide=[].filter.call(q('body *'),function(e){return !(e.parentElement&&e.parentElement.closest('.table-wrap,.card'))&&e.getBoundingClientRect().right>d.clientWidth+1;})
+      .slice(0,5).map(function(e){return e.tagName.toLowerCase()+(e.id?'#'+e.id:'');});
+    var wrapped=[].filter.call(q('.kpi-delta,.kpi-n,.kpi-conf>span:last-child'),function(e){return e.getBoundingClientRect().height>parseFloat(getComputedStyle(e).lineHeight)*1.5;}).length;
+    var min=99,small=0;
+    [].forEach.call(q('body *'),function(e){
+      if(!e.getClientRects().length||![].some.call(e.childNodes,function(n){return n.nodeType===3&&n.textContent.trim();}))return;
+      var f=parseFloat(getComputedStyle(e).fontSize),svg=e.closest('svg'),vb=svg&&svg.viewBox&&svg.viewBox.baseVal;
+      if(vb&&vb.width)f*=svg.getBoundingClientRect().width/vb.width;
+      if(f<min)min=f;
+      if(f<11.95)small++;
+    });
+    // Text overlap: counts line boxes of different elements that overlap by more than 1px across and 3px down
+    var boxes=[],walk=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),overlap=[];
+    var clips=new Map(),clipOf=function(e){if(clips.has(e))return clips.get(e);var c=null;
+      for(var p=e.parentElement;p&&p!==document.body;p=p.parentElement)if(getComputedStyle(p).overflowX!=='visible'){c=p.getBoundingClientRect();break;}
+      clips.set(e,c);return c;};
+    while(walk.nextNode()){var tn=walk.currentNode,pe=tn.parentElement;
+      if(!tn.data.trim()||!pe||pe.closest('script,style,details:not([open])>:not(summary)'))continue;
+      var rg=document.createRange();rg.selectNodeContents(tn);
+      var cl=clipOf(pe);
+      [].forEach.call(rg.getClientRects(),function(r){
+        // Text outside a sideways scrolling row (jumps, tables) is not visible, so count only the clipped part
+        if(cl){var L=Math.max(r.left,cl.left),R=Math.min(r.right,cl.right);if(R-L<=1)return;r={left:L,right:R,top:r.top,bottom:r.bottom,width:R-L,height:r.height};}
+        if(r.width>1&&r.height>1)boxes.push({r:r,e:pe,s:tn.data.trim().slice(0,20)});});}
+    boxes.sort(function(a,b){return a.r.top-b.r.top;});
+    for(var i=0;i<boxes.length;i++)for(var j=i+1;j<boxes.length&&boxes[j].r.top<boxes[i].r.bottom-3;j++){var A=boxes[i],B=boxes[j];
+      if(A.e===B.e||A.e.contains(B.e)||B.e.contains(A.e))continue;
+      // The sticky bar lying over scrolled content is not an overlap
+      if(bar&&bar.contains(A.e)!==bar.contains(B.e))continue;
+      if(Math.min(A.r.right,B.r.right)-Math.max(A.r.left,B.r.left)>1&&Math.min(A.r.bottom,B.r.bottom)-Math.max(A.r.top,B.r.top)>3)overlap.push(A.s+' / '+B.s);}
+    // Box spacing: counts neighbors above, below or beside that sit closer than the rule (16 between cards, 12 inside a card)
+    var BOX='.card,.panel,.metric,.kpi,.trap,.facts,.table-wrap,figure,details',tight=[];
+    var bordered=function(e){var s=getComputedStyle(e);return parseFloat(s.borderTopWidth)>0&&parseFloat(s.borderLeftWidth)>0;};
+    var nextBox=function(e,a){var below=null,right=null;
+      [].forEach.call(e.parentElement.children,function(n){
+        if(n===e||!n.getClientRects().length||/^(SCRIPT|STYLE|SUMMARY)$/.test(n.tagName))return;
+        var b=n.getBoundingClientRect(),ox=Math.min(a.right,b.right)-Math.max(a.left,b.left),oy=Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);
+        if(ox>4&&b.top>=a.bottom-6&&(!below||b.top<below.r.top))below={n:n,r:b,gap:b.top-a.bottom};
+        if(oy>4&&b.left>=a.right-1&&(!right||b.left<right.r.left))right={n:n,r:b,gap:b.left-a.right};
+      });
+      return [below,right];};
+    [].forEach.call(q(BOX),function(e){
+      if(!e.getClientRects().length||e.closest('td,th'))return;
+      var near=nextBox(e,e.getBoundingClientRect()),inCard=e.parentElement.closest('.card,.panel,.metric,.kpi,.trap');
+      near.forEach(function(x,i){
+        if(!x)return;
+        var need=inCard?12:(bordered(e)&&bordered(x.n)?16:12),gap=Math.round(x.gap);
+        if(gap<need)tight.push((e.id||e.className||e.tagName.toLowerCase())+(i?' x ':' y ')+gap+'<'+need);
+      });
+    });
+    // Spacing inside the bar (8 top and bottom, 8 between rows, 8 between chips, 12 between the label and the first chip) and between the bar and content (8)
+    if(bar&&!bar.classList.contains('compact')){
+      var R=function(e){return e.getBoundingClientRect();},B=R(bar),gapIf=function(name,g,need){g=Math.round(g);if(g<need)tight.push('bar '+name+' '+g+'<'+need);};
+      var chips=[].filter.call(bar.querySelectorAll('.roles-label,.roles .role-chip'),function(e){return e.getClientRects().length;}),
+        jl=[].filter.call(bar.querySelectorAll('.jump a'),function(e){return e.getClientRects().length;});
+      if(chips.length){gapIf('top',R(chips[1]||chips[0]).top-B.top,8);
+        for(var ci=1;ci<chips.length;ci++){var pa=R(chips[ci-1]),pb=R(chips[ci]);if(Math.abs(pa.top-pb.top)<4)gapIf(ci===1?'label to first chip':'between chips',pb.left-pa.right,ci===1?12:8);} }
+      if(jl.length){var jb=R(jl[0]);gapIf('bottom',B.bottom-Math.max(jb.bottom,roleStatus&&roleStatus.getClientRects().length?R(roleStatus).bottom:0),8);
+        if(chips.length)gapIf('between rows',jb.top-R(chips[chips.length-1]).bottom,8);}
+      var first=document.querySelector('main>*:not([hidden])');
+      if(first&&!bar.classList.contains('stuck'))gapIf('to content',R(first).top-B.bottom,8);
+    }
+    // Term tooltips: count wrapped, most underlines per section, empty definitions, tooltips that leave the window when shown
+    var terms=[].slice.call(q('.term')),perSec={},emptyDef=0,tipOut=[],sx=window.scrollX,sy=window.scrollY,
+      inner=[].map.call(q('.table-wrap,.card'),function(e){return [e,e.scrollLeft];});
+    terms.forEach(function(el){
+      var s=el.closest('section,header,footer'),k=s?(s.id||s.tagName.toLowerCase()):'top';perSec[k]=(perSec[k]||0)+1;
+      if(!(el.getAttribute('data-def')||'').trim())emptyDef++;
+      // Terms inside folded blocks are measured by opening them briefly
+      var opened=[];for(var p=el.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS'&&!p.open){p.open=true;opened.push(p);}
+      if(el.getClientRects().length){
+        el.scrollIntoView({block:'center',inline:'nearest'});show(el);
+        var t=tip.getBoundingClientRect();
+        if(t.left<0||t.top<0||t.right>d.clientWidth||t.bottom>window.innerHeight)tipOut.push(el.getAttribute('data-term'));
+      }
+      opened.forEach(function(x){x.open=false;});
+    });
+    hide();window.scrollTo(sx,sy);inner.forEach(function(x){x[0].scrollLeft=x[1];});
+    var maxSec=0;for(var key in perSec)if(perSec[key]>maxSec)maxSec=perSec[key];
+    var emptySec=[].filter.call(q('main>section'),function(s){
+      if(!s.getClientRects().length)return false;
+      return ![].some.call(s.children,function(c){return c.tagName!=='H2'&&c.getClientRects().length;});
+    }).map(function(s){return s.id;});
+    var anchors=window.__anchorCheck();
+    var barChk=window.__barCheck();
+    var roleInfo={picked:picked.slice(),hiddenBlocks:q('.role-off').length,collapsedSections:q('main>section.role-empty').length,emptySections:emptySec,
+      statusShown:!!(roleStatus&&roleStatus.getClientRects().length&&roleStatus.textContent.trim()),statusText:roleStatus?roleStatus.textContent.trim():'',deadLinks:window.__deadLinks?window.__deadLinks():[],
+      barHeight:bar?Math.round(bar.getBoundingClientRect().height):0};
+    if(rolesWas)window.__rolePick(rolesWas);
+    return {roles:roleInfo,bar:barChk,anchorsCovered:anchors.covered,anchorsChecked:anchors.checked,viewport:[window.innerWidth,window.innerHeight],overflowX:d.scrollWidth-d.clientWidth,wide:wide,
+      terms:terms.length,termsPerSectionMax:maxSec,termEmptyDef:emptyDef,tipOut:tipOut.length,tipOutAt:tipOut.slice(0,5),
+      textOverlap:overlap.length,overlapAt:overlap.slice(0,5),tightGaps:tight.length,tightAt:tight.slice(0,5),
+      decisionBottom:bottom,firstScreenLimit:limit,fitsFirstScreen:recoB===null?null:recoB<=limit,
+      recoBottom:recoB,kpiWrapped:wrapped,
+      minTextPx:Math.round(min*10)/10,smallText:small,theme:mode};
+  };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+date,service,change
+2026-09-24,web,lazy loading for product detail images
+2026-10-15,mobile-checkout,"checkout merged into one page, card number field auto-split"
+2026-11-02,web,PC campaign banner
+2026-11-19,api,order lookup cache

@@ -1,0 +1,15 @@
+{
+  "name": "chordpli",
+  "description": "Skills by chordpli. no-cap-metrics: metric data in, one HTML decision report out.",
+  "owner": {
+    "name": "chordpli",
+    "url": "https://github.com/chordpli"
+  },
+  "plugins": [
+    {
+      "name": "no-cap-metrics",
+      "source": "./",
+      "description": "One HTML report that recomputes your metrics, states a verdict and a recommendation, and lists next actions with cited evidence."
+    }
+  ]
+}

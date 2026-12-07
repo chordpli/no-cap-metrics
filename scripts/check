@@ -1,0 +1,1208 @@
+#!/usr/bin/env python3
+"""Checks an HTML report made by no-cap-metrics. Standard library only.
+
+Usage:
+  python3 -I scripts/check <report.html> [--strict] [--allow-formal] [--against=<previous.html>]
+
+The report language comes from <html lang>. Fixed labels, number format and writing rules follow locales/<code>/strings.json;
+numbers are read back to one plain form first (l10n.canon), so the arithmetic checks are the same in every language.
+
+What it checks (failures exit 1, warnings only exit 0, --strict fails on warnings too):
+  single file   no outside resources (link, script src, img, iframe, @import, url(), fetch and the like), no placeholders left
+  first screen  verdict (#verdict), three key number cards (#kpis) and decision with next actions (#decision) come first, in that
+                order, with every field filled. Estimates from line widths whether the verdict, the three numbers and the
+                recommendation fit the visible height of a 1440x900 window (about 810px)
+  sections      measurement conditions, metric cards, interpretation traps and sources exist. Every chart has a table or legend,
+                and a card holding a chart has a sentence as its title
+  states        data-status is good, warn, bad or hold and carries a word. Dark mode values exist. role=img has a name;
+                no text set below 12px and no SVG text that shrinks with width
+  writing       no em dash, ellipsis, arrows, three items joined by middle dots, banned words of the language, formal Korean
+                endings (ko), or lists longer than five
+  rates         every % is explained by a numerator and denominator (data-k, data-n), before and after values
+                (data-from, data-to) or a reference value (data-ref). Recomputed values match the shown ones, and the
+                denominator is visible in the same card or paragraph
+  certainty     (warning) a back-calculated big number with high confidence, "guess:" inside a confirmed card, a confirmed
+                card resting only on back-calculated numbers, back-calculation or the rule of three not stated in the conditions
+  body words    (warning) long sentences and lines with two or more glosses in the main text, the adverbs and habit patterns
+                of the language, glossary words to avoid, long direct quotes, Korean particles cut off after a parenthesis
+  makeup        (warning) minimum content per data type. An A/B comparison has an SRM test, difference intervals, guardrails,
+                a funnel, three traps, a re-test sample size and next actions
+  previous      (warning, --against) content units of the previous version (metrics, data, analysis, interpretation,
+                conditions, actions, sources) that went missing
+  sources       IDs in the sources table exist in references/knowledge
+"""
+import pathlib
+import re
+import sys
+from html.parser import HTMLParser
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script folder off the path
+from charts import PLOT_MIN, text_width  # noqa: E402
+from fill import wrap_terms  # noqa: E402
+import l10n  # noqa: E402
+from stats import newcombe, wilson  # noqa: E402
+
+SKILL = pathlib.Path(__file__).resolve().parent.parent
+
+VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
+STATUS = {"good", "warn", "bad", "hold"}
+LEVELS = ("high", "mid", "low")
+REFS = {"target", "floor", "benchmark", "ci", "calc", "level", "param", "axis", "quote", "reported", "example"}
+SEP = {"text", "tspan", "td", "th", "tr", "li", "p", "div", "dt", "dd", "br", "h1", "h2", "h3", "h4", "figcaption", "summary", "article", "section"}
+BLOCK = {"p", "li", "tr", "dd", "dt", "figcaption", "summary", "h1", "h2", "h3", "h4", "h5", "h6", "blockquote", "caption"}
+CARD_CLASS = {"kpi", "metric", "trap", "verdict", "panel", "card", "chart", "threshold"}
+CARD_TAG = {"article", "figure"}
+STOP_TAG = {"section", "main", "body", "html"}
+NUM = r"[+\-−]?\d[\d,]*(?:\.\d+)?"
+PCT = re.compile(rf"(?<![\w.])({NUM})\s?%(p|포인트)?")
+TIMES = re.compile(rf"(?<![\w.])({NUM})\s?(?:배|x)(?![A-Za-z])")
+PLAIN = re.compile(rf"(?<![\w.])({NUM})")
+QUOTED = re.compile(r'"[^"\n]*"|\'[^\'\n]*\'|“[^”\n]*”|「[^」\n]*」')
+EMOJI = re.compile("[\U0001F300-\U0001FAFF☀-➿⭐⭕]")
+
+
+def V(key):
+    """Check vocabulary of the report language (locales/<code>/strings.json, "check")."""
+    return l10n.load()["check"].get(key)
+
+
+def SK(key):
+    """A fixed label of the report language (locales/<code>/strings.json, "sk")."""
+    return l10n.load()["sk"].get(key, key)
+
+
+NET_JS = re.compile(r"\b(fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon|importScripts)\b|\bimport\s*\(")
+LIMIT_NAMES = {"verdict-line": "verdict line", "verdict-why": "verdict reason", "kpi-label": "key number name",
+               "reco-line": "recommendation", "threshold": "decision threshold", "what": "next action line"}
+
+# First screen height estimate. The sizes (px) were measured from the CSS of assets/template.html at 1440x900; update them when the template changes
+FIRST_SCREEN_PX = 810  # visible height of a 1440x900 window without the address bar and tabs
+SLACK = 1.03  # the width estimate runs wider than the real text, so allow that much
+KPI_LINE = 311  # inner width of a key number card
+MIN_FONT = 12  # smallest text size drawn on screen
+
+
+class Node:
+    __slots__ = ("tag", "attrs", "children", "parent", "line")
+
+    def __init__(self, tag, attrs, parent, line):
+        self.tag, self.attrs, self.children, self.parent, self.line = tag, attrs, [], parent, line
+
+    @property
+    def classes(self):
+        return set((self.attrs.get("class") or "").split())
+
+    def walk(self):
+        for c in self.children:
+            if isinstance(c, Node):
+                yield c
+                yield from c.walk()
+
+    def ancestors(self):
+        n = self.parent
+        while n is not None and n.tag != "#root":
+            yield n
+            n = n.parent
+
+    def in_svg(self):
+        return any(a.tag == "svg" for a in self.ancestors())
+
+    def texts(self, lint=False):
+        """List of (text, line). Leaves out script and style. SVG titles, which are not shown, are added only for lint."""
+        out = []
+        for c in self.children:
+            if isinstance(c, Node):
+                if c.tag in ("script", "style", "template"):
+                    continue
+                if c.tag in ("title", "desc") and c.in_svg() and not lint:
+                    continue
+                out += c.texts(lint)
+                if c.tag in SEP:
+                    out.append((" ", c.line, self))
+            else:
+                out.append((c[0], c[1], self))
+        return out
+
+    def text(self):
+        return re.sub(r"\s+", " ", "".join(t[0] for t in self.texts())).strip()
+
+
+class Builder(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.root = Node("#root", {}, None, 0)
+        self.cur = self.root
+
+    def handle_starttag(self, tag, attrs):
+        node = Node(tag, {k: (v if v is not None else "") for k, v in attrs}, self.cur, self.getpos()[0])
+        self.cur.children.append(node)
+        if tag not in VOID:
+            self.cur = node
+
+    def handle_startendtag(self, tag, attrs):
+        self.cur.children.append(Node(tag, {k: (v if v is not None else "") for k, v in attrs}, self.cur, self.getpos()[0]))
+
+    def handle_endtag(self, tag):
+        n = self.cur
+        while n is not None and n.tag != tag:
+            n = n.parent
+        if n is not None and n.parent is not None:
+            self.cur = n.parent
+
+    def handle_data(self, data):
+        self.cur.children.append((l10n.canon(data), self.getpos()[0]))
+
+
+class Report:
+    def __init__(self):
+        self.errors, self.warns, self.notes = [], [], []
+
+    def err(self, area, line, msg):
+        self.errors.append((area, line, msg))
+
+    def warn(self, area, line, msg):
+        self.warns.append((area, line, msg))
+
+
+def tonum(s):
+    try:
+        return float(str(s).replace(",", "").replace("−", "-"))
+    except ValueError:
+        return None
+
+
+def decimals(tok):
+    return len(tok.split(".")[1]) if "." in tok else 0
+
+
+def close(shown_tok, expected):
+    shown = tonum(shown_tok)
+    return shown is not None and abs(shown - expected) <= 0.5 * 10 ** (-decimals(shown_tok)) + 1e-9
+
+
+def has_number(text, n):
+    want = f"{n:.0f}" if float(n).is_integer() else f"{n:g}"
+    return want in re.findall(r"\d+(?:\.\d+)?", text.replace(",", ""))
+
+
+def first(root, pred):
+    return next((n for n in root.walk() if pred(n)), None)
+
+
+def allof(root, pred):
+    return [n for n in root.walk() if pred(n)]
+
+
+def has_class(name):
+    return lambda n: name in n.classes
+
+
+def check_one_file(root, raw, rep):
+    if re.search(r"\{\{|\}\}|\[\[|\]\]", re.sub(r"<!--.*?-->", "", raw, flags=re.S)):
+        for i, line in enumerate(re.sub(r"<!--.*?-->", lambda m: re.sub(r"[^\n]", " ", m.group(0)), raw, flags=re.S).splitlines(), 1):
+            if "{{" in line or "}}" in line or "[[" in line or "]]" in line:
+                rep.err("single file", i, f"a placeholder is left: {line.strip()[:60]}")
+    html = first(root, lambda n: n.tag == "html")
+    if html is None or not html.attrs.get("lang"):
+        rep.err("single file", 1, '<html lang="..."> is missing')
+    metas = allof(root, lambda n: n.tag == "meta")
+    if not any("charset" in m.attrs for m in metas):
+        rep.err("single file", 1, '<meta charset="utf-8"> is missing')
+    if not any(m.attrs.get("name") == "viewport" for m in metas):
+        rep.err("single file", 1, "viewport meta is missing (the page breaks on narrow screens)")
+    title = first(root, lambda n: n.tag == "title" and not n.in_svg())
+    if title is None or not "".join(t[0] for t in title.texts(True)).strip():
+        rep.err("single file", 1, "<title> is empty")
+    local = lambda v: v.strip().startswith(("data:", "#")) or not v.strip()
+    outlinks = 0
+    for n in root.walk():
+        a = n.attrs
+        if n.tag in ("iframe", "frame", "object", "embed", "base"):
+            rep.err("single file", n.line, f"do not use <{n.tag}>")
+        if n.tag == "form" and a.get("action"):
+            rep.err("single file", n.line, "<form action> sends data out. Remove it")
+        if n.tag == "meta" and (a.get("http-equiv") or "").lower() == "refresh":
+            rep.err("single file", n.line, "do not use meta refresh")
+        if n.tag == "link" and a.get("href") and not local(a["href"]):
+            rep.err("single file", n.line, f"<link href> loads an outside file: {a['href'][:50]}")
+        if n.tag == "script" and a.get("src"):
+            rep.err("single file", n.line, f"<script src> loads an outside file: {a['src'][:50]}")
+        if n.tag in ("img", "source", "video", "audio", "track", "input"):
+            for key in ("src", "srcset", "poster"):
+                if a.get(key) and not local(a[key]):
+                    rep.err("single file", n.line, f"<{n.tag} {key}> loads an outside file. Embed it as data: or draw it as SVG")
+            if n.tag == "img" and "alt" not in a:
+                rep.err("states", n.line, "<img> has no alt")
+        if n.tag in ("image", "use", "feimage"):
+            for key in ("href", "xlink:href"):
+                if a.get(key) and not local(a[key]):
+                    rep.err("single file", n.line, f"SVG <{n.tag}> loads an outside file")
+        if n.tag == "a" and a.get("href"):
+            h = a["href"].strip()
+            if re.match(r"https?://", h):
+                outlinks += 1
+            elif not h.startswith(("#", "mailto:")):
+                rep.warn("single file", n.line, f"a link points to another file: {h[:50]}")
+        css = a.get("style", "")
+        if n.tag == "style":
+            css += "".join(c[0] for c in n.children if not isinstance(c, Node))
+        if css:
+            if "@import" in css:
+                rep.err("single file", n.line, "CSS @import loads an outside file")
+            for m in re.finditer(r"url\(\s*['\"]?([^'\")]+)", css):
+                if not local(m.group(1)):
+                    rep.err("single file", n.line, f"CSS url() loads an outside file: {m.group(1)[:50]}")
+        if n.tag == "script":
+            js = "".join(c[0] for c in n.children if not isinstance(c, Node))
+            m = NET_JS.search(js)
+            if m:
+                rep.err("single file", n.line, f"a script can use the network: {m.group(0)}")
+    if outlinks:
+        rep.notes.append(f"{outlinks} outbound links (they open only when clicked)")
+    if len(raw.encode("utf-8")) > 1_500_000:
+        rep.warn("single file", 1, "the file is over 1.5MB")
+    styles = "".join(c[0] for n in root.walk() if n.tag == "style" for c in n.children if not isinstance(c, Node))
+    if "prefers-color-scheme" not in styles or 'data-theme="dark"' not in styles:
+        rep.err("states", 1, 'dark mode values are missing (need both @media (prefers-color-scheme: dark) and [data-theme="dark"])')
+
+
+def wrap_lines(text, width, px, bold=False):
+    """Estimated line count when lines are filled word by word. The template uses word-break: keep-all, so words never break inside."""
+    text = text.replace("\u2060", "")
+    if not text:
+        return 0
+    if l10n.lang() in ("ja", "zh"):
+        # Japanese and Chinese break between any two characters
+        return max(1, -(-int(text_width(text, px, bold)) // int(width * SLACK)))
+    width *= SLACK
+    gap = text_width(" ", px)
+    lines, used = 1, 0.0
+    for word in text.split():
+        w = text_width(word, px, bold)
+        if used and used + gap + w > width:
+            lines, used = lines + 1, 0.0
+        used += (gap if used else 0) + w
+        while used > width:
+            lines, used = lines + 1, used - width
+    return lines
+
+
+def own_text(node, skip):
+    """Text of node without its children of tag skip (such as field names)."""
+    parts = []
+    for c in node.children:
+        if isinstance(c, Node):
+            if c.tag != skip:
+                parts.append("".join(t[0] for t in c.texts()))
+        else:
+            parts.append(c[0])
+    return re.sub(r"\s+", " ", "".join(parts)).strip()
+
+
+def estimate_first_screen(root, v, k, d):
+    """Estimated bottom edge (px) of the recommendation (reco-line) and of the decision block (#decision) at 1440x900, and the list of wrapped lines."""
+    said = []
+    cell = lambda scope, cls: first(scope, has_class(cls)) if scope is not None else None
+    text = lambda scope, cls: cell(scope, cls).text() if cell(scope, cls) is not None else ""
+    head = 26.0
+    top = first(root, has_class("top"))
+    if top is not None:
+        h1 = first(top, lambda n: n.tag == "h1")
+        meta = cell(top, "top-meta")
+        items = [c.text() for c in meta.children if isinstance(c, Node)] if meta is not None else []
+        left = text_width(text(top, "eyebrow"), 12) + 10 + text_width(h1.text() if h1 is not None else "", 20, True)
+        right = sum(text_width(t, 12) + 6 for t in items) + 16 * max(0, len(items) - 1)  # the view buttons moved to the bar
+        if left + 16 + right > 1072 * SLACK:
+            head = 49.2
+            said.append("the header wraps to two lines (a shorter title or data name saves 23px)")
+    verdict = (52.5 + 34.32 * wrap_lines(text(v, "verdict-line"), 884, 26, True) + 24 * wrap_lines(text(v, "verdict-why"), 900, 15)
+               + (40.9 if cell(v, "verdict-guard") is not None else 0))
+    kpis, wrapped = 0.0, []
+    for c in (allof(k, has_class("kpi")) if k is not None else []):
+        rows = [(what, cell(c, cls), width, px) for what, cls, width, px in
+                (("change", "kpi-delta", KPI_LINE, 13), ("sample", "kpi-n", KPI_LINE, 13), ("confidence", "kpi-conf", KPI_LINE - 24, 12.5))]
+        counts = []
+        for what, n, width, px in rows:
+            lines = wrap_lines(n.text(), width, px) if n is not None else 0
+            counts.append(lines)
+            if lines > 1:
+                wrapped.append((n, what, text_width(n.text(), px), width))
+        kpis = max(kpis, 98.85 + 19.5 * (counts[0] + counts[1]) + 18.75 * counts[2])
+    reco = nxt = 0.0
+    if d is not None:
+        why = cell(d, "reco-why")
+        items = [c for c in why.children if isinstance(c, Node) and c.tag == "li"] if why is not None else []
+        th = cell(d, "threshold")
+        th_lines = wrap_lines(own_text(th, "b"), 416, 13.5) if th is not None else 0
+        reco = (98 + 26.98 * wrap_lines(text(d, "reco-line"), 440, 19, True) + sum(22.4 * wrap_lines(c.text(), 422, 14) for c in items)
+                + 2 * max(0, len(items) - 1) + 21.6 * th_lines)
+        if th_lines > 4:
+            said.append(f"the threshold takes {th_lines} lines (4 at most)")
+        steps = [c for ol in allof(d, lambda n: n.tag == "ol") for c in ol.children if isinstance(c, Node) and c.tag == "li"]
+        nxt = 44.8 + 9 * max(0, len(steps) - 1)
+        for st in steps:
+            meta = cell(st, "meta")
+            lines, used = (1, 0.0) if meta is not None else (0, 0.0)
+            for t in ([c.text() for c in meta.children if isinstance(c, Node)] if meta is not None else []):
+                w = text_width(t, 12.5)
+                if used and used + 14 + w > 504 * SLACK:
+                    lines, used = lines + 1, 0.0
+                used += (14 if used else 0) + w
+                extra = wrap_lines(t, 504, 12.5) - 1
+                if extra > 0:
+                    lines, used = lines + extra, 504.0
+            nxt += 21 * wrap_lines(text(st, "what"), 504, 14, True) + 1 + 18.75 * lines
+    # 8 above the header, 2 below, 92 for the bar (chip row and jump row), 12 below the bar. The recommendation starts 35.8 below the top of the decision block
+    pre = 8 + head + 2 + 92 + 12
+    lines = wrap_lines(text(d, "reco-line"), 440, 19, True) if d is not None else 0
+    reco_bottom = pre + verdict + 10 + kpis + 10 + 35.8 + 26.98 * lines
+    return reco_bottom, pre + verdict + 10 + kpis + 10 + max(reco, nxt), said, wrapped
+
+
+def need_text(rep, area, scope, cls, what, required=True):
+    n = first(scope, has_class(cls))
+    if n is None or not n.text():
+        (rep.err if required else rep.warn)(area, scope.line, f"the {what} field ({cls}) is empty")
+        return None
+    return n
+
+
+def check_first_screen(root, rep):
+    main = first(root, lambda n: n.tag == "main")
+    if main is None:
+        rep.err("first screen", 1, "<main> is missing")
+        return
+    order = [c.attrs.get("id") for c in main.children if isinstance(c, Node) and c.tag == "section"][:3]
+    if order != ["verdict", "kpis", "decision"]:
+        rep.err("first screen", main.line, f"the first three sections of main must be verdict, kpis, decision in that order (now {order})")
+    v = first(root, lambda n: n.attrs.get("id") == "verdict")
+    if v is None:
+        rep.err("first screen", main.line, "the verdict (#verdict) is missing")
+    else:
+        if v.attrs.get("data-status") not in STATUS:
+            rep.err("first screen", v.line, "the verdict has no data-status (good, warn, bad, hold)")
+        badge = first(v, has_class("badge"))
+        if badge is None or not badge.text():
+            rep.err("first screen", v.line, "the verdict word (badge) is missing. Color alone must not carry the verdict")
+        need_text(rep, "first screen", v, "verdict-line", "verdict line")
+        need_text(rep, "first screen", v, "verdict-why", "verdict reason", required=False)
+    k = first(root, lambda n: n.attrs.get("id") == "kpis")
+    if k is None:
+        rep.err("first screen", main.line, "the key numbers (#kpis) are missing")
+    else:
+        cards = allof(k, has_class("kpi"))
+        if len(cards) != 3:
+            rep.err("first screen", k.line, f"there must be 3 key number cards (now {len(cards)})")
+        for c in cards:
+            for cls, what in (("kpi-label", "name"), ("kpi-value", "value"), ("kpi-delta", "change"), ("kpi-n", "n")):
+                need_text(rep, "first screen", c, cls, f"key number {what}")
+            conf = first(c, has_class("kpi-conf"))
+            if conf is None or conf.attrs.get("data-level") not in LEVELS:
+                rep.err("first screen", c.line, "the confidence field (kpi-conf) has no data-level (high, mid, low)")
+            else:
+                word = SK({"high": "conf_high", "mid": "conf_mid", "low": "conf_low"}[conf.attrs["data-level"]])
+                if word.lower() not in conf.text().lower():
+                    rep.err("first screen", conf.line, f'the confidence word does not match data-level ("{SK("conf")} {word}" must show)')
+    d = first(root, lambda n: n.attrs.get("id") == "decision")
+    if d is None:
+        rep.err("first screen", main.line, "the decision and next actions (#decision) are missing")
+    else:
+        lines = [n for n in allof(d, has_class("reco-line")) if n.text()]
+        if len(lines) != 1:
+            rep.err("first screen", d.line, f"there must be exactly one recommendation (reco-line) (now {len(lines)})")
+        why = first(d, has_class("reco-why"))
+        items = [c for c in why.children if isinstance(c, Node) and c.tag == "li"] if why else []
+        if not items:
+            rep.warn("first screen", d.line, "the recommendation has no reasons (reco-why)")
+        if len(items) > 3:
+            rep.err("first screen", why.line, f"the recommendation takes at most 3 reasons (now {len(items)})")
+        need_text(rep, "first screen", d, "threshold", "threshold that changes the decision")
+        nxt = first(d, has_class("next"))
+        steps = [c for ol in (allof(nxt, lambda n: n.tag == "ol") if nxt else []) for c in ol.children if isinstance(c, Node) and c.tag == "li"]
+        if not 1 <= len(steps) <= 5:
+            rep.err("first screen", d.line, f"next actions must number 1 to 5 (now {len(steps)})")
+        for s in steps:
+            t = s.text()
+            if first(s, has_class("what")) is None:
+                rep.err("first screen", s.line, "a next action has no task (what)")
+            for word in (SK("owner"), SK("due")):
+                if word not in t:
+                    rep.warn("first screen", s.line, f"the next action has no {word} field: {t[:30]}")
+    size = sum(len(re.sub(r"\s+", "", n.text())) for n in (v, k, d) if n is not None)
+    bottom, whole, said, wrapped = estimate_first_screen(root, v, k, d)
+    rep.notes.append(f"first screen: the bottom of the recommendation is estimated at about {bottom:.0f}px (a 1440x900 window shows about {FIRST_SCREEN_PX}px; the first three sections hold {size:,} characters). "
+                     f"The whole decision block ends at about {whole:.0f}px (for reference). Fonts shift this by a line or two, so __reportCheck() in the browser has the final word")
+    if bottom > FIRST_SCREEN_PX:
+        more = " ".join(said + (["Shorten the key number lines that wrapped first"] if wrapped else ["Shorten the verdict reason or move it to a lower section"]))
+        rep.warn("first screen", main.line, f"the first screen is estimated at about {bottom:.0f}px. A 1440x900 window shows about {FIRST_SCREEN_PX}px, so the recommendation is cut off. {more}")
+        for n, what, width, line in wrapped:
+            rep.warn("first screen", n.line, f"the {what} line of a key number card will likely wrap (estimate {width:.0f}px, one line holds {line}px). "
+                     f"When one card wraps, all three grow by about 20px: {n.text()[:30]}")
+    elif wrapped:
+        rep.notes.append(f"{len(wrapped)} lines in the key number cards will likely wrap (lines {', '.join(str(n.line) for n, *_ in wrapped)}). "
+                         "They still fit in the first screen")
+    for cls, limit in V("limits").items():
+        for n in allof(root, has_class(cls)):
+            size = len(n.text())
+            if size > limit:
+                rep.warn("first screen", n.line, f"the {LIMIT_NAMES.get(cls, cls)} is {size} characters (keep it within {limit}): {n.text()[:30]}")
+
+
+def check_sections(root, rep):
+    ids = {}
+    for n in root.walk():
+        i = n.attrs.get("id")
+        if i:
+            if i in ids:
+                rep.err("sections", n.line, f"duplicate id: {i}")
+            ids[i] = n
+    for n in root.walk():
+        h = n.attrs.get("href", "")
+        if n.tag == "a" and h.startswith("#") and len(h) > 1 and h[1:] not in ids:
+            rep.err("sections", n.line, f"the link target does not exist: {h}")
+    facts = first(ids["conditions"], has_class("facts")) if "conditions" in ids else None
+    if facts is None:
+        rep.err("sections", 1, "the measurement conditions (dl.facts inside #conditions) are missing")
+    else:
+        rows = [n for n in facts.walk() if n.tag in ("dt", "dd")]
+        said = any(a.tag == "dt" and SK("c_decision") in a.text() and b.tag == "dd" and b.text() for a, b in zip(rows, rows[1:]))
+        if not said:
+            rep.err("sections", facts.line, "the conditions do not name the decision this report supports. Write in one line the choice the team makes with it, and mark it as an assumption if the user did not say")
+    m = ids.get("metrics")
+    metrics = allof(m, has_class("metric")) if m else []
+    if not metrics:
+        rep.err("sections", 1, "the metric cards (.metric inside #metrics) are missing")
+    for c in metrics:
+        badge = first(c, lambda n: "badge" in n.classes and n.attrs.get("data-status"))
+        if badge is None or not badge.text():
+            rep.err("sections", c.line, "a metric card has no status word (badge)")
+        need_text(rep, "sections", c, "metric-value", "metric value")
+        need_text(rep, "sections", c, "metric-read", "metric reading")
+    for g in (allof(m, has_class("cards")) if m else []):
+        count = len([c for c in g.children if isinstance(c, Node) and "metric" in c.classes])
+        if count > 5:
+            rep.warn("sections", g.line, f"one group holds {count} metric cards (split into groups of 5 at most)")
+    t = ids.get("traps")
+    traps = allof(t, has_class("trap")) if t else []
+    if t is None:
+        rep.err("sections", 1, "the interpretation traps (#traps) are missing")
+    elif not traps and not any(w in t.text().lower() for w in V("none_words")):
+        rep.err("sections", t.line, "the interpretation traps are empty. If there are none, say so in one line")
+    for c in traps:
+        cert = first(c, has_class("certainty"))
+        if cert is None or cert.text().strip().lower() not in {SK(k).lower() for k in ("cert_confirmed", "cert_suspected", "cert_possible")}:
+            rep.err("sections", c.line, "give each trap a certainty (confirmed, suspected or guess)")
+        if len(allof(c, lambda n: n.tag == "dt")) < 3:
+            rep.warn("sections", c.line, "a trap card has three fields: what shows, what it can mean, how to check")
+    if "sources" not in ids:
+        rep.err("sections", 1, "the sources (#sources) are missing")
+    check_profile(root, ids, traps, rep)
+    for f in allof(root, lambda n: n.tag == "figure" and "chart" in n.classes):
+        if first(f, lambda n: n.tag == "table" or "legend" in n.classes) is None:
+            rep.err("sections", f.line, "a chart has no table or legend. The values must also be readable as text")
+        if "bars" in f.classes and "line-ci" not in f.classes and first(f, lambda n: "c-val" in n.classes and "data-k" in n.attrs) is not None:
+            rep.warn("chart", f.line, "a rate trend is drawn as bars. Bars start at 0, flatten small changes and cannot show intervals. Use line_ci (points, line, 95% confidence band) instead (references/visual.md section 5)")
+    charted = [c for c in allof(root, lambda n: n.tag == "div" and "card" in n.classes)
+               if first(c, lambda n: n.tag == "figure" and "chart" in n.classes) is not None]
+    for c in charted:
+        h = first(c, lambda n: n.tag == "h3")
+        if h is None or sum(1 for o in charted if o.parent is c.parent) > 1:  # side-by-side charts of the same kind use their titles as panel names
+            continue
+        title = own_text(h, "small")
+        if not re.search(V("title_sentence"), title):
+            rep.warn("sections", h.line, f"the title of a card holding a chart is a label. Write what the chart says as one sentence (put the name inside the sentence): {title[:30]}")
+    for s in allof(root, lambda n: n.attrs.get("role") == "img"):
+        titled = s.tag == "svg" and any(isinstance(c, Node) and c.tag == "title" for c in s.children)
+        if not (s.attrs.get("aria-label") or s.attrs.get("aria-labelledby") or titled):
+            rep.err("states", s.line, f"<{s.tag}> with role=img has no aria-label")
+    if len(allof(root, lambda n: n.tag == "h1")) != 1:
+        rep.warn("sections", 1, "use only one <h1>")
+
+
+def check_profile(root, ids, traps, rep):
+    """Minimum content per data type. Sentences can be cut, these units cannot (references/writing.md section 3-1)."""
+    body = root.text()
+    stages = {s for c in allof(root, has_class("metric-tag")) for s in V("stages") if s.lower() in c.text().lower()}
+    tags = " ".join(c.text() for c in allof(root, has_class("metric-tag")))
+    gaps = ids.get("gaps")
+    cond = ids.get("conditions")
+    dts = " ".join(d.text() for d in allof(cond, lambda n: n.tag == "dt")) if cond is not None else ""
+    common = [
+        ("3 or more interpretation traps (if none, one line on what was checked and why there are none)", len(traps) >= 3 or (ids.get("traps") is not None and not traps)),
+        ("a funnel section (the metrics span two or more funnel stages)", len(stages) < 2 or "funnel" in ids),
+        ("a gaps and next experiments section (#gaps)", gaps is not None),
+        ("the period and missing fields in the conditions", SK("period") in dts and SK("c_missing") in dts),
+        ("next actions", first(root, has_class("what")) is not None),
+        ("the time grain in the conditions (smallest grain and regrouped grains)", SK("c_grain") in dts),
+    ]
+    check_views(root, ids, rep)
+    check_periods(root, ids, rep)
+    check_roles(root, ids, rep)
+    if first(root, lambda n: n.tag == "figure" and "diffs" in n.classes) is not None:
+        kind, need = "variant comparison (A/B)", common + [
+            ("a funnel section (per variant, stage by stage)", "funnel" in ids),
+            ("an SRM test (chi-square and p value)", "SRM" in body and V("chi_square").lower() in body.lower()),
+            ("difference intervals per metric", len({n.attrs["data-dci"] for n in allof(root, lambda n: "data-dci" in n.attrs)}) >= 2),
+            ("guardrail metric cards", any(w.lower() in tags.lower() for w in ["guardrail"] + (V("guardrail") or []))),
+            ("a re-test sample size (per arm)", gaps is not None and V("per_arm").lower() in gaps.text().lower()),
+        ]
+    elif first(root, lambda n: n.tag == "figure" and "bars" in n.classes) is not None:
+        kind, need = "period trend", common + [
+            ("a difference interval against the previous period", first(root, lambda n: "data-dci" in n.attrs) is not None),
+            ("a guardrail or floor", any(w.lower() in tags.lower() for w in ["guardrail"] + (V("guardrail") or [])) or V("floor").lower() in body.lower()),
+        ]
+    else:
+        kind, need = "metric report", common
+    for what, ok in need:
+        if not ok:
+            rep.warn("makeup", 1, f"the minimum content of a {kind} report is missing {what}. Sentences can be cut, content units must stay")
+
+
+VIEWS = {"acquisition": "acquisition and cost", "experience": "experience and behavior", "business": "business and strategy", "trust": "experiments and trust", "segment": "segments"}
+
+
+def check_views(root, ids, rep):
+    """The five views (references/writing.md section 3-2). A covered view links to its group in the metrics section; an uncovered view says what data would show it."""
+    gaps = ids.get("gaps")
+    table = first(gaps, lambda n: n.tag == "table" and "views" in n.classes) if gaps is not None else None
+    if table is None:
+        rep.warn("views", gaps.line if gaps is not None else 1, "the gaps section has no five views table (table.views). Add rows for acquisition and cost, experience and behavior, business and strategy, experiments and trust, and segments")
+        return
+    rows = {r.attrs.get("data-view"): r for r in allof(table, lambda n: n.tag == "tr" and n.attrs.get("data-view"))}
+    for key, name in VIEWS.items():
+        r = rows.get(key)
+        if r is None:
+            rep.warn("views", table.line, f"the views table has no '{name}' row (data-view=\"{key}\"). If there is no data, keep the row and say what data would show it")
+            continue
+        cells = [c for c in r.children if isinstance(c, Node) and c.tag in ("td", "th")]
+        links = [a.attrs.get("href", "")[1:] for a in allof(r, lambda n: n.tag == "a" and n.attrs.get("href", "").startswith("#"))]
+        seen = [x for x in links if x in ids]
+        need = cells[-1].text().strip() if len(cells) >= 3 else ""
+        if not seen and len(need) < 6:
+            rep.warn("views", r.line, f"the '{name}' row has neither a covered place (a link to the metrics section) nor what is needed to see it")
+        for x in links:
+            if x not in ids:
+                rep.err("views", r.line, f"the link #{x} in the '{name}' row is not in the report")
+    for g in allof(ids.get("metrics") or root, lambda n: n.attrs.get("data-view")):
+        if g.attrs["data-view"] not in VIEWS:
+            rep.err("views", g.line, f"unknown view: data-view=\"{g.attrs['data-view']}\" (allowed: {', '.join(VIEWS)})")
+
+
+def check_roles(root, ids, rep):
+    """Role chips (references/roles.md). Every block has data-roles, only known roles are used, and every role shows something when picked."""
+    nav = ids.get("roles")
+    if nav is None:
+        return
+    known = [b.attrs.get("data-role") for b in allof(nav, lambda n: n.tag == "button" and "role-chip" in n.classes)]
+    known = [k for k in known if k]
+    main = first(root, lambda n: n.tag == "main") or root
+    tagged = allof(main, lambda n: "data-roles" in n.attrs)
+    blocks = allof(main, lambda n: (n.tag in ("article", "div") and n.classes & {"metric", "trap", "card"}) or (n.tag == "section" and "block" in n.classes))
+    for b in blocks:
+        if "data-roles" in b.attrs or first(b, lambda n: n is not b and "data-roles" in n.attrs) is not None:
+            continue
+        up = b.parent
+        while isinstance(up, Node) and "data-roles" not in up.attrs:
+            up = up.parent
+        if isinstance(up, Node):
+            continue
+        head = first(b, lambda n: n.tag in ("h2", "h3", "h4"))
+        rep.warn("roles", b.line, f"a block matches no role ({head.text().strip()[:30] if head is not None else b.tag}). Add a word to references/roles.md section 1 or set data-roles")
+    count = {k: 0 for k in known}
+    for n in tagged:
+        for r in n.attrs["data-roles"].split(","):
+            r = r.strip()
+            if r == "all":
+                continue
+            if r not in count:
+                rep.err("roles", n.line, f"unknown role: '{r}' in data-roles (allowed: {', '.join(known)}, all)")
+                continue
+            count[r] += 1
+    for k, c in count.items():
+        if c == 0:
+            rep.warn("roles", nav.line, f"picking the '{k}' chip shows nothing beyond the always-shown blocks. Add an analysis for that role, or put a 'data this role needs' row (tr data-roles=\"{k}\") in the gaps section")
+
+
+def check_periods(root, ids, rep):
+    """Period switch charts (charts.py periods). Only grains with data are enabled, and only the default grain panel shows at first."""
+    names = {u: l10n.t("periods.names." + u) for u in ("day", "week", "month", "quarter", "year")}
+    cond = ids.get("conditions")
+    grain_text = ""
+    if cond is not None:
+        for dt_ in allof(cond, lambda n: n.tag == "dt"):
+            if SK("c_grain") in dt_.text():
+                after = dt_.parent.children[dt_.parent.children.index(dt_) + 1:]
+                dd = next((c for c in after if isinstance(c, Node) and c.tag in ("dd", "dt")), None)
+                grain_text = dd.text()[:200] if dd is not None and dd.tag == "dd" else ""
+    for f in allof(root, lambda n: n.tag == "figure" and "periods" in n.classes):
+        units = f.attrs.get("data-units", "").split()
+        grain, default = f.attrs.get("data-grain", ""), f.attrs.get("data-default", "")
+        if grain not in names or default not in units:
+            rep.err("periods", f.line, f"the data grain ({grain}) or default grain ({default}) of a period chart is wrong. Rebuild it with charts.py periods")
+            continue
+        tabs = allof(f, has_class("period-tab"))
+        panels = allof(f, has_class("period-panel"))
+        shown = [p for p in panels if "hidden" not in p.attrs]
+        if len(tabs) != 5:
+            rep.err("periods", f.line, "there are five period tabs: day, week, month, quarter, year. Disable grains without data, do not remove them")
+        for b in tabs:
+            u = b.attrs.get("data-unit")
+            if (u in units) == ("disabled" in b.attrs):
+                rep.err("periods", b.line, f"the '{names.get(u, u)}' tab is {'disabled' if 'disabled' in b.attrs else 'enabled'}, which does not match the data")
+        if len(shown) != 1 or shown[0].attrs.get("data-unit") != default:
+            rep.err("periods", f.line, "the panel shown at first must be the default grain only")
+        if names[grain].lower() not in grain_text.lower():
+            rep.warn("periods", cond.line if cond is not None else f.line, f"write the data grain '{names[grain]}' in the time grain line of the conditions")
+
+
+
+
+UNITS = ("metrics", "data", "analysis", "interpretation", "conditions", "actions", "sources")
+SPAN = re.compile(r"[-+]?\d[\d.,]*%?p?\s*~\s*[-+]?\d[\d.,]*%p?")
+
+
+def inventory(root):
+    """Content units. Sentences can be cut, these units cannot (references/writing.md section 3-1)."""
+    ids = {n.attrs["id"]: n for n in root.walk() if n.attrs.get("id")}
+    inv = {u: set() for u in UNITS}
+    for n in allof(root, has_class("kpi-label")):
+        inv["metrics"].add("key number: " + n.text())
+    for c in allof(root, has_class("metric")):
+        h = first(c, lambda n: n.tag == "h4")
+        inv["metrics"].add("metric card: " + (h.text() if h is not None else c.attrs.get("id", "")))
+        if first(c, has_class("metric-read")) is not None:
+            inv["interpretation"].add("metric reading: " + (h.text() if h is not None else ""))
+    for f in allof(root, lambda n: n.tag == "figure" and "funnel" in n.classes):
+        for th in allof(f, lambda n: n.tag == "th" and n.attrs.get("scope") == "row"):
+            name = "".join(c[0] for c in th.children if not isinstance(c, Node)).strip()
+            inv["metrics"].add("funnel stage: " + f.attrs.get("aria-label", "") + name)
+    for n in allof(root, lambda n: "data-k" in n.attrs and "data-n" in n.attrs):
+        inv["data"].add(f"rate {n.attrs['data-k']}/{n.attrs['data-n']}".replace("~", ""))
+    for n in allof(root, lambda n: "data-from" in n.attrs):
+        inv["data"].add(f"change {n.attrs['data-from']}>{n.attrs.get('data-to')}")
+    for n in allof(root, lambda n: n.attrs.get("data-ref") == "ci"):
+        for m in SPAN.findall(n.text()):
+            inv["analysis"].add("interval " + re.sub(r"\s+", "", m))
+    for n in allof(root, lambda n: n.attrs.get("data-ref") == "calc"):
+        inv["analysis"].add("computed " + n.text())
+    body = root.text()
+    for word, label in ((V("chi_square"), "SRM test"), ("MDE", "MDE"), ("p ", "p value"), (V("per_arm"), "sample size")):
+        if word.lower() in body.lower():
+            inv["analysis"].add(label)
+    for c in allof(root, has_class("trap")):
+        h = first(c, lambda n: n.tag == "h3")
+        inv["interpretation"].add("trap: " + (c.attrs.get("id") or (h.text() if h is not None else "")))
+    cond = ids.get("conditions")
+    for dt in (allof(cond, lambda n: n.tag == "dt") if cond is not None else []):
+        inv["conditions"].add(dt.text())
+    for i, w in enumerate(allof(root, has_class("what")), 1):
+        inv["actions"].add(f"next action {i}")
+    if first(root, has_class("threshold")) is not None:
+        inv["actions"].add("threshold that changes the decision")
+    gaps = ids.get("gaps")
+    for th in (allof(gaps, lambda n: n.tag == "th" and n.attrs.get("scope") == "row") if gaps is not None else []):
+        inv["actions"].add("gaps and next experiments: " + th.text())
+    for n in allof(root, lambda n: n.tag == "tr" and (n.attrs.get("id") or "").startswith("src-")):
+        inv["sources"].add(n.attrs["id"][4:])
+    return inv
+
+
+def check_against(root, old_path, rep):
+    """Checks whether content units of the previous version went missing. Compares units, not character counts."""
+    b = Builder()
+    b.feed(pathlib.Path(old_path).read_text(encoding="utf-8"))
+    b.close()
+    old, new = inventory(b.root), inventory(root)
+
+    def key(s):
+        # treat units as the same despite different rounding, spacing or a name suffix (" B")
+        s = re.sub(r"\d+\.\d+", lambda m: f"{float(m.group(0)):.1f}", s)
+        return re.sub(r"\s+|B$", "", s)
+
+    def kept(u, s):
+        head, _, k = key(s).rpartition(":")
+        for x in new[u]:
+            h, _, o = key(x).rpartition(":")
+            if h == head and (k == o or (len(o) > 3 and (k in o or o in k))):
+                return True
+        return False
+
+    rows = []
+    for u in UNITS:
+        gone = sorted(s for s in old[u] if not kept(u, s))
+        rows.append(f"{u} {len(old[u])} > {len(new[u])}")
+        if gone:
+            more = f" and {len(gone) - 5} more" if len(gone) > 5 else ""
+            rep.warn("previous", 1, f"{len(gone)} {u} units of the previous version went missing: {', '.join(gone[:5])}{more}. Sentences can be cut, but keep the units in a folded block or an appendix")
+    rep.notes.append("content units against the previous version: " + ", ".join(rows))
+
+
+TERM_SPAN = re.compile(r'<span class="term"[^>]*>(.*?)</span>', re.S)
+
+
+def check_terms(shown, rep):
+    """Term tooltips: empty definitions, and terms not wrapped at their first use in a section. __reportCheck() checks tooltips that leave the window."""
+    for m in re.finditer(r'<span class="term"([^>]*)>', shown):
+        attrs = m.group(1)
+        line = shown.count("\n", 0, m.start()) + 1
+        if not re.search(r'data-def="[^"]*\S[^"]*"', attrs) or not re.search(r'data-term="[^"]+"', attrs):
+            rep.err("terms", line, "a term tooltip has an empty definition (data-def) or name (data-term). Rebuild with fill.py")
+        if 'tabindex="0"' not in attrs:
+            rep.err("terms", line, "a term tooltip has no tabindex=\"0\". It cannot be opened with the keyboard")
+    again, added = wrap_terms(shown)
+    if added:
+        missed = re.findall(r'data-term="([^"]*)"', again)
+        have = re.findall(r'data-term="([^"]*)"', shown)
+        for name in have:
+            if name in missed:
+                missed.remove(name)
+        rep.warn("terms", 1, f"{added} terms at their first use in a section are not wrapped in a tooltip: {', '.join(sorted(set(missed))[:5])}. Rebuild with fill.py")
+
+
+def check_layout(root, raw, rep):
+    """Checks that spacing tokens exist and that reference line labels of interval charts do not overlap in the narrowest plot. __reportCheck() in the browser measures drawn overlaps."""
+    if not re.search(r"--space-4\s*:", raw):
+        rep.err("layout", 1, "the spacing tokens (--space-1 to --space-6) are missing. Do not remove :root from the template")
+    for scale in allof(root, has_class("iv-scale")):
+        tr = scale.parent.parent if scale.parent is not None else None
+        if tr is not None and "iv-axis" in tr.classes:
+            continue
+        rows = {}
+        for m in scale.children:
+            if not isinstance(m, Node) or "iv-mark" not in m.classes:
+                continue
+            st = m.attrs.get("style") or ""
+            left, top = re.search(r"left:\s*([\d.]+)%", st), re.search(r"top:\s*([\d.]+)px", st)
+            if not left:
+                continue
+            x, w = PLOT_MIN * float(left.group(1)) / 100, text_width(m.text(), 12)
+            cls = m.classes
+            lo, hi = (x, x + w) if "at-start" in cls else (x - w, x) if "at-end" in cls else (x - w / 2, x + w / 2)
+            row = rows.setdefault(top.group(1) if top else "0", [])
+            for o_lo, o_hi, o_text in row:
+                if lo < o_hi and o_lo < hi:
+                    rep.err("layout", m.line, f"reference line labels overlap (in a {PLOT_MIN}px plot): '{o_text}' and '{m.text()[:20]}'. Move one down a row (top:18px) or into the legend")
+            row.append((lo, hi, m.text()[:20]))
+
+
+def check_type_size(root, rep):
+    """Text set below 12px, and text inside SVG that scales with width. __reportCheck() in the browser measures drawn sizes."""
+    size = re.compile(r"font(?:-size)?\s*:[^;{}]*?(?<![\w.-])(\d+(?:\.\d+)?)px")
+    for n in root.walk():
+        if n.tag == "style":
+            for text, line in (c for c in n.children if not isinstance(c, Node)):
+                for m in size.finditer(text):
+                    if float(m.group(1)) < MIN_FONT:
+                        rep.err("states", line + text.count("\n", 0, m.start()), f"text is smaller than {MIN_FONT}px: {m.group(0)[:40]}")
+        for m in size.finditer(n.attrs.get("style", "")):
+            if float(m.group(1)) < MIN_FONT:
+                rep.err("states", n.line, f"text is smaller than {MIN_FONT}px: <{n.tag} style=\"{m.group(0)[:40]}\">")
+        fixed = n.attrs.get("width", "").replace("px", "").isdigit()
+        if n.tag == "svg" and n.attrs.get("viewbox") and not fixed and first(n, lambda t: t.tag == "text"):  # the parser lowercases attribute names
+            rep.err("states", n.line, "an SVG that shrinks with width holds <text>. It drops below 12px on narrow screens, so put the text outside the SVG")
+
+
+def check_status(root, rep):
+    for n in root.walk():
+        s = n.attrs.get("data-status")
+        if s is None:
+            continue
+        if s not in STATUS:
+            rep.err("states", n.line, f'data-status="{s}" is not a valid value (good, warn, bad, hold)')
+        if "badge" in n.classes and not n.text():
+            rep.err("states", n.line, "a status has no word. Color and shape alone must not carry it")
+
+
+def check_text(root, rep, allow_formal):
+    body = first(root, lambda n: n.tag == "body") or root
+    chunks = [(t, line, parent) for t, line, parent in body.texts(lint=True)]
+    for n in body.walk():
+        for key in ("aria-label", "title", "alt"):
+            if n.attrs.get(key):
+                chunks.append((n.attrs[key], n.line, n))
+    for text, line, parent in chunks:
+        for off, row in enumerate(text.split("\n")):
+            if not row.strip():
+                continue
+            at = line + off
+            show = row.strip()[:50]
+            if "—" in row:
+                rep.err("writing", at, f"do not use an em dash. Use a comma or a period: {show}")
+            if "…" in row:
+                rep.err("writing", at, f"do not use an ellipsis. Write a sentence: {show}")
+            if re.search(r"[^\s·|]+·[^\s·|]+·[^\s·|]+", row):
+                rep.err("writing", at, f"do not join three items with middle dots. Use commas: {show}")
+            if re.search(r"[→⇒➜➔➝⟶←↔]|->|=>", row):
+                rep.err("writing", at, f"do not use an arrow in place of a sentence: {show}")
+            for w in V("banned"):
+                if re.search(rf"(?<![\w]){re.escape(w)}(?![\w])" if re.match(r"[A-Za-zÀ-ÿ]", w) else re.escape(w), row, re.I if re.match(r"[A-Za-zÀ-ÿ]", w) else 0):
+                    rep.err("writing", at, f"banned word '{w}': {show}")
+            quoted = any(a.tag in ("q", "blockquote", "cite") for a in [parent] + list(parent.ancestors()))
+            if V("formal") and not allow_formal and not quoted and re.search(V("formal"), QUOTED.sub(" ", row)):
+                rep.err("writing", at, f"formal ending (hamnida style). Use the haeyo style: {show}")
+            if "!" in row and not quoted:
+                rep.warn("writing", at, f"do not use exclamation marks: {show}")
+            if EMOJI.search(row):
+                rep.warn("writing", at, f"do not use emoji: {show}")
+    for n in body.walk():
+        if n.tag in ("ul", "ol"):
+            count = len([c for c in n.children if isinstance(c, Node) and c.tag == "li"])
+            if count > 5:
+                rep.err("writing", n.line, f"a list has {count} items. Split it into groups of 5 at most or use a table")
+        if n.tag in ("p", "li", "dd") and not n.in_svg():
+            for sent in re.split(V("sentence_split") or r"(?<=[.?!])\s+", n.text()):
+                if len(sent) > V("sentence"):
+                    rep.warn("writing", n.line, f"a sentence of {len(sent)} characters. Split it in two: {sent[:30]}")
+
+
+def lint_lists():
+    """Adverbs and habit patterns of the report language (locales/<code>/strings.json) and the avoid words of its glossary."""
+    adverbs = list(V("adverbs") or [])
+    patterns = []
+    for rx, fix in V("patterns") or []:
+        try:
+            patterns.append((re.compile(rx, re.I if re.match(r"\\b|[A-Za-z]", rx) else 0), fix))
+        except re.error:
+            pass
+    avoid = []
+    for g in l10n.glossary_rows():
+        avoid += [(x, g["term"]) for x in g["avoid"]]
+    return adverbs, patterns, avoid
+
+
+MAIN_ZONES = {"verdict", "kpis", "decision"}
+MAIN_CLASSES = {"takeaway", "metric-read", "reco-line", "verdict-line", "verdict-why"}
+
+
+def in_main_text(n):
+    """Is this in the first three sections, a section lead line (takeaway) or a visible conclusion line of a card? Leaves out details, notes, glossary and sources."""
+    chain = [n] + list(n.ancestors())
+    if any(a.tag in ("details", "svg", "q", "blockquote") or a.classes & {"note", "src"} for a in chain):
+        return False
+    if any(a.attrs.get("id") in MAIN_ZONES for a in chain):
+        return True
+    return any(a.classes & MAIN_CLASSES for a in chain)
+
+
+def check_style(root, raw, rep):
+    """Warnings only: sentence length and glosses in the main text, degree adverbs, habit patterns, words to avoid, long direct quotes, Korean particles cut off after a parenthesis."""
+    body = first(root, lambda n: n.tag == "body") or root
+    adverbs, patterns, avoid = lint_lists()
+    long_n, gloss_n = 0, 0
+    for n in body.walk():
+        is_what = "what" in n.classes
+        if (n.tag not in ("p", "li", "dd", "h1", "h2", "h3", "h4") and not is_what) or not in_main_text(n):
+            continue
+        if n.tag == "li" and first(n, has_class("what")) is not None:
+            continue
+        text = n.text()
+        for sent in re.split(V("sentence_split") or r"(?<=[.?!])\s+", text):
+            if len(sent) > V("body_sentence"):
+                long_n += 1
+                rep.warn("body", n.line, f"a main text sentence has {len(sent)} characters. Keep the conclusion and numbers, move calculations, assumptions and definitions to details or a footnote: {sent[:30]}")
+        glosses = [g for g in re.findall(V("gloss"), text) if len(g.strip()) >= 6]
+        if len(glosses) >= 2:
+            gloss_n += 1
+            rep.warn("body", n.line, f"one line has {len(glosses)} glosses in parentheses. Move glosses to the glossary or details and keep only the mark in the text: ({glosses[0][:20]})")
+    lint_nodes = [n for n in body.walk() if not any(a.attrs.get("id") in ("glossary", "sources") or a.tag in ("q", "blockquote", "svg", "script", "style")
+                                                    for a in [n] + list(n.ancestors()))]
+    seen_text = []
+    for n in lint_nodes:
+        for c in n.children:
+            if not isinstance(c, Node) and c[0].strip():
+                seen_text.append((c[0], c[1]))
+    def report(label, rx, fix):
+        hits = [(line) for text, line in seen_text for _ in rx.finditer(text)]
+        if hits:
+            rep.warn("words", hits[0], f"{label} {len(hits)} times (first at line {hits[0]}). {fix}")
+    for w in adverbs:
+        # word boundaries only for scripts written with spaces; Japanese and Chinese run words together
+        bounded = re.match(r"[A-Za-zÀ-ÿ가-힣]", w)
+        rx = rf"(?<![가-힣\w]){re.escape(w)}(?![가-힣\w])" if bounded else re.escape(w)
+        report(f"degree adverb '{w}'", re.compile(rx, re.I), "cut it if the meaning stays, and state the degree as a number (references/writing.md section 9)")
+    for rx, fix in patterns:
+        report(f"habit pattern /{rx.pattern[:24]}/", rx, fix)
+    for word, term in avoid:
+        report(f"'{word}'", re.compile(re.escape(word)), f"use the term '{term}' (glossary of the report language)")
+    check_mixed_terms(seen_text, rep)
+    if V("particle_spacing"):
+        spaced = re.compile(KO_SPACED_PARTICLE)
+        hits = [(line, m.group(0)) for text, line in seen_text for m in spaced.finditer(text)]
+        if hits:
+            rep.warn("words", hits[0][0], f"a space before a Korean particle {len(hits)} times (first at line {hits[0][0]}: '{hits[0][1].strip()}'). Attach the particle: SRM으로, 2예요, 13.6%가")
+    for n in body.walk():
+        if n.tag in ("q", "blockquote") or n.attrs.get("data-ref") == "quote":
+            q = n.text()
+            cjk = re.search(r"[가-힣\u3040-\u30ff\u4e00-\u9fff]", q)
+            size = len(re.sub(r"\s+", "", q)) if cjk else len(q.split())
+            limit, unit = (30, "characters") if cjk else (15, "words")
+            if size > limit:
+                rep.warn("quote", n.line, f"a direct quote of {size} {unit} (at most {limit}). Shorten or summarize it and cite the source: {q[:30]}")
+    clean = re.sub(r"<(script|style)\b.*?</\1>|<!--.*?-->", lambda m: re.sub(r"[^\n]", " ", m.group(0)), raw, flags=re.S)
+    for m in (re.finditer(r"[)%](?:</(?:span|a|b|strong|em)>)*[가-힣]", clean) if V("particle_glue") else []):
+        line = clean.count("\n", 0, m.start()) + 1
+        rep.warn("line break", line, f"a particle right after a parenthesis or % can fall to the next line. Rebuilding with fill.py keeps it attached: {m.group(0)[:20]}")
+    if long_n or gloss_n:
+        rep.notes.append(f"main text: {long_n} long sentences, {gloss_n} lines with two or more glosses")
+
+
+def term_rx(w):
+    """A glossary word as a pattern. Latin words need word edges; Korean, Japanese and Chinese do not use spaces."""
+    if re.search(r"[A-Za-zÀ-ÿ0-9]$", w) and re.match(r"[A-Za-zÀ-ÿ0-9]", w):
+        return re.compile(rf"(?<![A-Za-zÀ-ÿ0-9]){re.escape(w)}(?![A-Za-zÀ-ÿ0-9])")
+    return re.compile(re.escape(w))
+
+
+KO_SPACED_PARTICLE = (r"[A-Za-z0-9%)\]]\s+(?:은|는|을|를|으로|로|와|과|예요|이에요|에서|에게|에는|의|이라|이고)(?=[\s.,!?)\]:;]|$)")
+
+
+def check_mixed_terms(seen_text, rep):
+    """One concept, one name: warn when a report uses the preferred term and one of its avoid words for the same concept."""
+    for g in l10n.glossary_rows():
+        good = [w for w in [g["term"]] + g["find"] if w]
+        used_good = next(((w, line) for w in good for text, line in seen_text if term_rx(w).search(text)), None)
+        used_bad = [(w, line) for w in g["avoid"] for text, line in seen_text if term_rx(w).search(text)]
+        if used_good and used_bad:
+            w, line = used_bad[0]
+            rep.warn("words", line, f"two names for one concept: '{used_good[0]}' and '{w}'. Use '{g['term']}' throughout (glossary of the report language)")
+
+
+def scope_has_n(node, n):
+    """Is the denominator visible near the rate? Looks at the node itself, the nearest paragraph or table row, and up to the card."""
+    if has_number(node.text(), n):
+        return True
+    for a in node.ancestors():
+        if a.tag in STOP_TAG:
+            return False
+        card = a.tag in CARD_TAG or a.classes & CARD_CLASS
+        if (a.tag in BLOCK or card) and has_number(a.text(), n):
+            return True
+        if card:
+            return False
+    return False
+
+
+def hint(n):
+    """Macro name and body source line left by fill.py, so the place to fix can be found in the body source."""
+    for a in [n] + list(n.ancestors()):
+        if a.attrs.get("data-src"):
+            return f"[body source line {a.attrs['data-src']}, macro {a.attrs.get('data-m', '')}] "
+    return ""
+
+
+RANGE = re.compile(r"([+\-−]?\d+(?:\.\d+)?)\s*%?p?\s*~\s*([+\-−]?\d+(?:\.\d+)?)")
+
+
+def check_intervals(n, rep):
+    """Recomputes intervals from the numerators and denominators left by the ci and dci macros."""
+    a = n.attrs
+    m = RANGE.search(n.text())
+    if not m:
+        rep.err("rates", n.line, hint(n) + f"could not read the interval (low~high): {n.text()[:30]}")
+        return
+    try:
+        if "data-ci" in a:
+            k, d = (float(x) for x in a["data-ci"].split("/"))
+            lo, hi = wilson(k, d)
+        else:
+            (k1, d1), (k2, d2) = ((float(x) for x in s.split("/")) for s in a["data-dci"].split(">"))
+            lo, hi = newcombe(k1, d1, k2, d2)
+    except (ValueError, ZeroDivisionError):
+        rep.err("rates", n.line, hint(n) + "could not read the numerators and denominators of the interval")
+        return
+    if not (close(m.group(1), 100 * lo) and close(m.group(2), 100 * hi)):
+        rep.err("rates", n.line, hint(n) + f"the shown interval {m.group(1)}~{m.group(2)} differs from the recomputed {100 * lo:.2f}~{100 * hi:.2f}")
+    if "data-dci" in a:
+        block = next((x for x in n.ancestors() if x.tag in BLOCK or x.classes & CARD_CLASS), None)
+        if block is not None:
+            for d in block.walk():
+                if "data-from" in d.attrs:
+                    pm = PCT.search(d.text())
+                    if pm and pm.group(2) and decimals(pm.group(1)) != decimals(m.group(1)):
+                        rep.warn("rates", n.line, hint(n) + f"the difference {pm.group(1)}%p and its interval {m.group(1)}~{m.group(2)} use different decimal places. Use the same number of decimals")
+
+
+def check_ratios(root, rep):
+    body = first(root, lambda n: n.tag == "body") or root
+    counts = {"ratio": 0, "change": 0, "ref": 0}
+    for n in body.walk():
+        a = n.attrs
+        if "data-k" in a or "data-n" in a:
+            k, d = tonum(a.get("data-k")), tonum(a.get("data-n"))
+            text = n.text()
+            if k is None or d is None:
+                rep.err("rates", n.line, hint(n) + f"data-k and data-n must be numbers: {text[:30]}")
+                continue
+            m = PCT.search(text)
+            if d == 0:
+                if m:
+                    rep.err("rates", n.line, hint(n) + "with a denominator of 0, do not show a rate. Write 'no sample'")
+                continue
+            if k < 0 or d < 0 or k > d:
+                rep.err("rates", n.line, hint(n) + f"the numerator must be between 0 and the denominator: {a['data-k']}/{a['data-n']}. A value that can exceed 100% is not a measured rate")
+                continue
+            if not m or m.group(2):
+                rep.err("rates", n.line, hint(n) + f"the first number inside data-k / data-n must be a rate (%): {text[:30]}")
+                continue
+            if not close(m.group(1), 100 * k / d):
+                rep.err("rates", n.line, hint(n) + f"the shown value {m.group(1)}% differs from {a['data-k']}/{a['data-n']} = {100 * k / d:.2f}%")
+            if not scope_has_n(n, d):
+                rep.err("rates", n.line, hint(n) + f"the denominator {a['data-n']} of {m.group(1)}% is not visible in the same card or paragraph. Add (numerator/denominator)")
+            counts["ratio"] += 1
+        if "data-from" in a or "data-to" in a:
+            x, y = tonum(a.get("data-from")), tonum(a.get("data-to"))
+            text = n.text()
+            if x is None or y is None:
+                rep.err("rates", n.line, hint(n) + f"data-from and data-to must be numbers: {text[:30]}")
+                continue
+            checked = False
+            for m in PCT.finditer(text):
+                tok, is_pp = m.group(1), bool(m.group(2))
+                if not is_pp and x == 0:
+                    rep.err("rates", n.line, hint(n) + "with a base of 0, do not show a percent change. Show the actual counts")
+                    checked = True
+                    continue
+                exp = (y - x) if is_pp else 100 * (y - x) / x
+                if not close(tok, exp) or (tonum(tok) < 0) != (round(exp, 6) < 0):
+                    rep.err("rates", n.line, hint(n) + f"the shown change {tok}{'%p' if is_pp else '%'} differs from {exp:+.2f} computed from {a['data-from']} to {a['data-to']}")
+                checked = True
+            for m in TIMES.finditer(text):
+                if x == 0 or not close(m.group(1), y / x):
+                    rep.err("rates", n.line, hint(n) + f"the shown multiple {m.group(1)}x differs from {a['data-to']}/{a['data-from']}")
+                checked = True
+            if not checked:
+                m = PLAIN.search(text)
+                if not m or not close(m.group(1), y - x):
+                    rep.err("rates", n.line, hint(n) + f"the shown change differs from {y - x:+g} computed from {a['data-from']} to {a['data-to']}: {text[:30]}")
+            counts["change"] += 1
+        if "data-ci" in a or "data-dci" in a:
+            check_intervals(n, rep)
+            counts["interval"] = counts.get("interval", 0) + 1
+        if "data-ref" in a:
+            if a["data-ref"] not in REFS:
+                rep.err("rates", n.line, f'data-ref="{a["data-ref"]}" is not a valid value ({", ".join(sorted(REFS))})')
+            if a["data-ref"] == "reported":
+                scope = next((x for x in [n] + list(n.ancestors()) if x.tag in BLOCK or x.tag in CARD_TAG or x.tag == "svg" or x.classes & CARD_CLASS), n)
+                if l10n.t("charts.n_unknown").lower() not in scope.text().lower():
+                    rep.err("rates", n.line, hint(n) + f"a rate received without a denominator (reported) must say '{l10n.t('charts.n_unknown')}'")
+                rep.warn("rates", n.line, f"the denominator of this rate is unknown. Get the numerator and denominator and recompute: {n.text()[:30]}")
+            counts["ref"] += 1
+    for text, line, parent in body.texts():
+        chain = [parent] + list(parent.ancestors())
+        if any(a.attrs.get("id") in ("glossary", "sources") or a.tag == "code" for a in chain):
+            continue  # glossary text and bibliography (such as %28 in URLs) are not report figures
+        explained = any(("data-k" in a.attrs and "data-n" in a.attrs) or ("data-from" in a.attrs and "data-to" in a.attrs)
+                        or "data-ref" in a.attrs for a in chain)
+        if explained:
+            continue
+        const = [m.span() for m in re.finditer(V("stat_const"), text)]
+        for m in PCT.finditer(text):
+            if any(s <= m.start() < e for s, e in const):
+                continue
+            ctx = re.sub(r"\s+", " ", text[max(0, m.start() - 18):m.end() + 8]).strip()
+            if m.group(2):
+                rep.warn("rates", line, f"a %p difference has no before and after values. In the body source, write it with the d before>after %p or dci macro: {ctx}")
+            else:
+                rep.err("rates", line, "a rate without n. In the body source, write it with a macro"
+                        f" (measured values with rn numerator/denominator, changes with d before>after %, reference numbers such as targets or assumptions with ref kind value): {ctx}")
+    rep.notes.append(f"recomputed {counts['ratio']} rates, {counts['change']} changes and {counts.get('interval', 0)} intervals; {counts['ref']} reference numbers")
+
+
+def check_grounds(root, rep):
+    """Checks that claims resting on values not received as data are not written as certain. The rules are in references/stats-checklist.md section 9."""
+    body = first(root, lambda n: n.tag == "body") or root
+    cond = first(root, lambda n: n.attrs.get("id") == "conditions")
+    said = cond.text() if cond is not None else ""
+    approx = allof(body, lambda n: bool(n.attrs.get("data-approx")))
+    if approx and V("back_calc").lower() not in said.lower():
+        rep.warn("certainty", approx[0].line, f"there are back-calculated numbers (≈) but the conditions do not say '{V('back_calc')}'. State in one sentence on the data line what was back-calculated and how")
+    rule3 = allof(body, lambda n: n.attrs.get("data-bound") == "rule3")
+    if rule3 and V("rule3").lower() not in said.lower():
+        rep.warn("certainty", rule3[0].line, f"an upper bound for zero events uses the rule of three, but the conditions do not say so ('{V('rule3')}'). State on the calculation line that it is a one-sided 95% upper bound")
+    for c in allof(body, has_class("kpi")):
+        conf, val = first(c, has_class("kpi-conf")), first(c, has_class("kpi-value"))
+        if conf is None or val is None or conf.attrs.get("data-level") != "high":
+            continue
+        if first(val, lambda n: bool(n.attrs.get("data-approx"))) is not None:
+            rep.warn("certainty", conf.line, "a big number is back-calculated (≈) but its confidence is high. Back-calculated values go up to mid only")
+    for c in allof(body, has_class("trap")):
+        cert = first(c, has_class("certainty"))
+        if cert is None or cert.text().strip().lower() != SK("cert_confirmed").lower():
+            continue
+        if re.search(rf"{re.escape(SK('cert_possible'))}\s*:", c.text(), re.I):
+            rep.warn("certainty", c.line, f"a confirmed card holds a '{SK('cert_possible')}:' sentence. Split the card or lower its certainty")
+        nums = [n for n in c.walk() if "data-k" in n.attrs or "data-from" in n.attrs or n.attrs.get("data-ref") == "ci"]
+        if nums and all(n.attrs.get("data-approx") for n in nums):
+            rep.warn("certainty", c.line, "every calculation in a confirmed card rests on back-calculated numbers (≈). Without values computed from received counts, mark it as suspected")
+
+
+def check_sources(root, rep):
+    """Checks that the item IDs in the sources table exist in the knowledge files."""
+    kdir = pathlib.Path(__file__).resolve().parent.parent / "references" / "knowledge"
+    known_items = set()
+    for p in [*kdir.glob("*.md"), *(kdir.parent / "knowledge-local").glob("*.md")]:
+        t = p.read_text(encoding="utf-8")
+        known_items |= set(re.findall(r"^### ([A-Z]\d{2})\.", t, flags=re.M))
+    src = first(root, lambda n: n.attrs.get("id") == "sources")
+    if src is None:
+        return
+    rows = [n for n in root.walk() if n.attrs.get("id", "").startswith("src-")]
+    if not rows and not re.search(V("no_source"), src.text(), re.I):
+        rep.err("sources", src.line, "the sources table has no rows. Add them with the cite macro, or if no principle was used, say there is no source")
+    if not known_items:
+        rep.warn("sources", src.line, "could not find references/knowledge, so item IDs were not checked")
+        return
+    for n in rows:
+        i = n.attrs["id"][4:]
+        if i not in known_items:
+            rep.err("sources", n.line, f"{i} is not an item ID in the knowledge files")
+    rep.notes.append(f"checked the item IDs of {len(rows)} source rows against the knowledge files")
+
+
+def main(argv):
+    args = [a for a in argv if not a.startswith("--")]
+    if len(args) != 1:
+        print(__doc__)
+        return 2
+    path = pathlib.Path(args[0])
+    shown = path.read_text(encoding="utf-8")
+    m = re.search(r'<html[^>]*\slang="([^"]+)"', shown)
+    l10n.use(m.group(1) if m else "en")
+    rep = Report()
+    check_terms(shown, rep)
+    # term underlines (span.term) are part of the text, so unwrap them before the other checks. The tags sit on one line, so line numbers stay the same
+    raw = TERM_SPAN.sub(lambda m: m.group(1), shown)
+    builder = Builder()
+    builder.feed(raw)
+    builder.close()
+    root = builder.root
+    check_one_file(root, raw, rep)
+    check_first_screen(root, rep)
+    check_sections(root, rep)
+    check_type_size(root, rep)
+    check_layout(root, raw, rep)
+    check_status(root, rep)
+    check_text(root, rep, "--allow-formal" in argv)
+    check_ratios(root, rep)
+    check_grounds(root, rep)
+    check_sources(root, rep)
+    check_style(root, raw, rep)
+    against = [a.split("=", 1)[1] for a in argv if a.startswith("--against=")]
+    if against:
+        check_against(root, against[0], rep)
+    strict = "--strict" in argv
+    for title, rows in (("failures", rep.errors), ("warnings", rep.warns)):
+        if rows:
+            print(f"{len(rows)} {title}")
+            for area, line, msg in sorted(rows, key=lambda r: (r[1], r[0])):
+                print(f"- [{area}] line {line}: {msg}")
+            print()
+    for n in rep.notes:
+        print(f"note: {n}")
+    failed = bool(rep.errors) or (strict and bool(rep.warns))
+    print(f"\n{'Fail' if failed else 'Pass'}: {path.name} ({len(rep.errors)} failures, {len(rep.warns)} warnings)")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

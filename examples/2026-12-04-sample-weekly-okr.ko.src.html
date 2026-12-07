@@ -1,0 +1,350 @@
+<header class="top">
+  <div>
+    <p class="eyebrow">지표 판단 보고서</p>
+    <h1>샘플 메모 앱 주간 지표, 광고를 늘려도 되는가</h1>
+  </div>
+  <div class="top-side">
+    <dl class="top-meta">
+      <div><dt>기간</dt><dd>2026-11-13 ~ 12-03</dd></div>
+      <div><dt>자료</dt><dd>합성 대시보드 표, 12-04 받음</dd></div>
+      <div><dt>작성</dt><dd>2026-12-04</dd></div>
+    </dl>
+    <button class="theme" id="theme" type="button">화면: 자동</button>
+  </div>
+</header>
+
+<main>
+
+<section id="verdict" class="verdict" data-status="warn" aria-label="판정">
+  <p class="badge" data-status="warn">확대 보류</p>
+  <p class="verdict-line">광고비는 지금 수준으로 두고, 광고 가입자가 남는지 한 주 더 본 뒤 늘려요.</p>
+  <p class="verdict-why">광고로 가입한 첫 코호트 40명 가운데 7일 뒤 돌아온 사람이 없어요. 가입은 늘었지만 남는지는 아직 몰라요.</p>
+</section>
+
+<section id="kpis" aria-label="핵심 숫자">
+  <article class="kpi">
+    <div class="kpi-head">
+      <h2 class="kpi-label">광고 가입자 D7 리텐션</h2>
+      <p class="badge" data-status="bad">하한선 아래</p>
+    </div>
+    <div class="kpi-main">
+      <p class="kpi-value">{{r 0/40}}</p>
+    </div>
+    <p class="kpi-delta">광고 밖 가입자는 {{rn 29/204 명}}</p>
+    <p class="kpi-n">0/40명, 많아야 {{rule3 40}} (3의 법칙, 95% 상한)</p>
+    <p class="kpi-conf" data-level="low"><span class="conf-bars" aria-hidden="true"><i></i><i></i><i></i></span><span><b>신뢰도 낮음</b> 표본이 40명이에요.</span></p>
+  </article>
+  <article class="kpi">
+    <div class="kpi-head">
+      <h2 class="kpi-label">Sign-up CVR</h2>
+      <p class="badge" data-status="hold">급등, 확인 전</p>
+    </div>
+    <div class="kpi-main">
+      <p class="kpi-value">{{r 408/2400}}</p>
+      <script type="application/json" data-chart="spark">{"values":[8.0,8.0,17.0],"line":6}</script>
+    </div>
+    <p class="kpi-delta">앞 주보다 {{d 244/3050>408/2400 %p}}</p>
+    <p class="kpi-n">가입 408명/방문 기기 2,400대, 95% 신뢰구간 {{ci 408/2400}}</p>
+    <p class="kpi-conf" data-level="low"><span class="conf-bars" aria-hidden="true"><i></i><i></i><i></i></span><span><b>신뢰도 낮음</b> 한 주에 두 배가 된 원인을 몰라요.</span></p>
+  </article>
+  <article class="kpi">
+    <div class="kpi-head">
+      <h2 class="kpi-label">WAU 가운데 신규</h2>
+      <p class="badge" data-status="warn">신규가 대부분</p>
+    </div>
+    <div class="kpi-main">
+      <p class="kpi-value">{{r 290/520}}</p>
+      <script type="application/json" data-chart="spark">{"values":[43.9,39.8,55.8]}</script>
+    </div>
+    <p class="kpi-delta">WAU는 앞 주보다 {{d 430>520 %}}</p>
+    <p class="kpi-n">신규 290명/WAU 520명, 95% 신뢰구간 {{ci 290/520}}</p>
+    <p class="kpi-conf" data-level="mid"><span class="conf-bars" aria-hidden="true"><i></i><i></i><i></i></span><span><b>신뢰도 중간</b> 활성의 정의는 확인 전이에요.</span></p>
+  </article>
+</section>
+
+<section id="decision" aria-label="결정과 다음 행동">
+  <div class="panel reco">
+    <h2>결정</h2>
+    <p class="reco-line">광고비를 늘리지 않고 12/10에 광고 코호트의 D7 리텐션으로 다시 정해요.</p>
+    <ul class="reco-why">
+      <li>광고 가입자는 {{rn 0/40 명}}만 돌아왔어요. {{src T01}}</li>
+      <li>가입 급등은 방문 기기가 줄 때 일어났어요. 집계부터 의심해요. {{src X06}}</li>
+      <li>주간 활성 사용자(WAU) 증가분은 대부분 신규예요. 남는 사람은 늘지 않았어요. {{src T13}}</li>
+    </ul>
+    <p class="threshold"><b>결정을 바꾸는 기준선</b>12/10에 광고 가입자 210명의 D7을 광고 밖({{rn 29/204 명}})과 비교해요. 46명 이상이면 유지 사용자당 비용을 안 뒤에만 광고를 늘리고, 17명 이하면 줄여요. 그 사이면 한 주 더 봐요. {{src D16}} {{src M11}}</p>
+  </div>
+  <div class="panel next">
+    <h2>다음 행동</h2>
+    <ol>
+      <li><span class="what">광고 가입자를 이후 접속 기록과 맞춰 재방문이 집계되는지 확인해요</span><span class="meta"><span>담당 <b>개발 담당(지정 필요)</b></span><span>기한 <b>12/8</b></span><span>완료 기준 <b>광고 가입자 40명 중 가입 뒤 접속 기록이 있는 비율</b></span></span></li>
+      <li><span class="what">광고 가입자 210명의 D7 리텐션을 집계해 광고 밖 가입자와 비교해요</span><span class="meta"><span>담당 <b>데이터 담당(지정 필요)</b></span><span>기한 <b>12/10</b></span><span>완료 기준 <b>돌아온 사람 수와 차이의 신뢰구간</b></span></span></li>
+      <li><span class="what">방문 기기 수가 줄어든 까닭을 집계 기준에서 찾아요</span><span class="meta"><span>담당 <b>개발 담당(지정 필요)</b></span><span>기한 <b>12/8</b></span><span>완료 기준 <b>바뀐 기준이 있는지 한 줄</b></span></span></li>
+      <li><span class="what">WAU를 신규, 유지, 복귀로 나눠 대시보드에 올려요</span><span class="meta"><span>담당 <b>기획 담당(지정 필요)</b></span><span>기한 <b>12/12</b></span><span>완료 기준 <b>세 칸이 주마다 보임</b></span></span></li>
+      <li><span class="what">11/24~12/3 광고비를 받아 유지 사용자당 비용을 계산해요</span><span class="meta"><span>담당 <b>마케팅 담당(지정 필요)</b></span><span>기한 <b>12/10</b></span><span>완료 기준 <b>광고비, 가입, 돌아온 사람을 한 줄로</b></span></span></li>
+    </ol>
+  </div>
+</section>
+
+<nav class="jump" aria-label="아래 절로 가기">
+  <a href="#conditions">측정 조건</a>
+  <a href="#funnel">퍼널</a>
+  <a href="#metrics">지표</a>
+  <a href="#traps">해석 함정</a>
+  <a href="#gaps">빈 곳과 다음 실험</a>
+  <a href="#sources">근거</a>
+  <a href="#glossary">용어</a>
+</nav>
+
+<section id="conditions" class="block">
+  <h2>측정 조건</h2>
+  <p class="takeaway">받은 건수로 다시 계산했어요. 첫 주 방문 기기만 역산이에요.</p>
+  <dl class="facts">
+    <dt>도울 결정</dt><dd>광고비를 늘릴지예요(가정).</dd>
+    <dt>대상</dt><dd>합성 데이터로 만든 메모 앱의 웹 가입자예요.</dd>
+    <dt>기간</dt><dd>세 주(11/13~19, 11/20~26, 11/27~12/3)예요. 광고는 11/24에 시작했어요. 마지막 주 가입 408명 가운데 광고 가입이 210명, 광고 밖 가입이 198명이에요.</dd>
+    <dt>기간 단위</dt><dd>자료는 주 단위 세 칸이에요. 월 단위로 묶기엔 짧아 앞 주 대비(WoW)만 봤어요.</dd>
+    <dt>집계 단위</dt><dd>방문은 기기, 가입과 활성은 사람이에요.</dd>
+    <dt>자료</dt><dd>첫 주 방문 기기 약 3,200대는 Sign-up CVR(가입 전환율) {{rn 256/~3200 명/대}}에서 역산했어요. 0명의 상한은 3의 법칙(한쪽 95% 상한 3/n)으로 적었어요.</dd>
+    <dt>빠진 것</dt><dd>광고비와 노출 수, 활성의 정의, 광고 가입자와 이후 접속 기록의 연결 확인, 11/27~12/3 코호트의 D7 결과가 없어요.</dd>
+  </dl>
+  <details><summary>신뢰도와 확신도 읽는 법</summary><p class="note">점선 밑줄 친 용어는 마우스를 올리거나 누르면 뜻이 떠요. 전체 목록은 맨 끝 용어 절에 있어요.</p></details>
+</section>
+
+<section id="funnel" class="block">
+  <h2>퍼널</h2>
+  <p class="takeaway">방문에서 가입까지가 가장 많이 잃는 단계예요.</p>
+  <div class="card">
+    <script type="application/json" data-chart="funnel">
+    {"label":"11/27~12/3 퍼널","steps":[
+      {"name":"방문","value":2400,"unit":"대","note":"획득"},
+      {"name":"가입","value":408,"unit":"명","note":"획득"},
+      {"name":"가입한 날 사용","value":290,"unit":"명","note":"활성화"}
+    ]}
+    </script>
+  </div>
+  <p>가입한 사람의 {{rn 290/408 명}}이 그날 썼어요. 앞 주({{rn 171/244 명}})와 같은 수준이에요.</p>
+  <details><summary>계산</summary><p class="note">두 주의 차이는 {{d 171/244>290/408 %p}}, 차이 구간은 {{dci 171/244>290/408}}로 0을 포함해요.</p></details>
+</section>
+
+<section id="metrics" class="block">
+  <h2>지표</h2>
+  <p class="takeaway">가입은 늘었지만, 남는 사람이 늘었다는 근거는 없어요.</p>
+  <div class="card">
+    <h3>광고 가입자는 아무도 돌아오지 않았고, 광고 밖 가입자는 하한선 근처예요</h3>
+    <script type="application/json" data-chart="interval">
+    {"label":"11/20~26 가입 코호트의 D7 리텐션과 95% 신뢰구간","rows":[
+      {"name":"광고 밖 가입","k":29,"n":204,"unit":"명"},
+      {"name":"광고 가입","k":0,"n":40,"unit":"명"}
+    ],"lines":[{"label":"하한선","value":10,"kind":"floor"},{"label":"목표","value":20,"kind":"target"}],"max":30}
+    </script>
+    <p>광고 가입자의 상한 {{rule3 40}}도 하한선 {{ref floor 10%}} 아래예요.</p>
+  </div>
+  <div class="group">
+    <h3>획득<small>가입이 늘었는가</small></h3>
+    <div class="cards">
+      <article class="metric" id="m-signup">
+        <div class="metric-head">
+          <div>
+            <p class="metric-tag">드라이버 지표, 획득</p>
+            <h4>Sign-up CVR</h4>
+          </div>
+          <p class="badge" data-status="hold">급등, 확인 전</p>
+        </div>
+        <p class="metric-value">{{r 408/2400}}<span class="n">가입 408명/방문 기기 2,400대</span></p>
+        <p class="metric-read">한 주에 두 배가 됐어요. 방문 기기가 줄었는데 가입이 늘었어요.</p>
+        <script type="application/json" data-chart="line_ci">
+        {"label":"Sign-up CVR","unit":"%","points":[{"x":"11/13~19","value":8.0,"k":256,"n":3200,"approx":"n"},{"x":"11/20~26","k":244,"n":3050},{"x":"11/27~12/3","k":408,"n":2400}],
+         "lines":[{"label":"하한선","value":6,"kind":"floor"},{"label":"목표","value":15,"kind":"target"}]}
+        </script>
+        <ul class="tags">
+          <li><a class="tag" href="#t-spike">급등은 먼저 의심</a></li>
+        </ul>
+        <details><summary>계산과 정의</summary><p class="note">가입 수를 방문 기기 수로 나눴어요. 앞 주와의 차이 {{d 244/3050>408/2400 %p}}, 차이 구간 {{dci 244/3050>408/2400}}이에요. 첫 주 분모는 역산이에요.</p></details>
+      </article>
+      <article class="metric" id="m-wau">
+        <div class="metric-head">
+          <div>
+            <p class="metric-tag">목표 지표, 활성</p>
+            <h4>WAU</h4>
+          </div>
+          <p class="badge" data-status="warn">하한 위, 대부분 신규</p>
+        </div>
+        <p class="metric-value">520명<span class="n">신규 290명, 유지와 복귀 230명</span></p>
+        <p class="metric-read">하한선 450명을 넘었어요. 늘어난 90명은 모두 신규예요.</p>
+        <script type="application/json" data-chart="bars">
+        {"label":"WAU","unit":"명","points":[{"x":"11/13~19","value":410},{"x":"11/20~26","value":430},{"x":"11/27~12/3","value":520}],
+         "lines":[{"label":"하한선","value":450,"kind":"floor"}]}
+        </script>
+        <ul class="tags">
+          <li><a class="tag" href="#t-wau">신규가 대부분</a></li>
+        </ul>
+        <details><summary>계산과 정의</summary><p class="note">앞 주보다 {{d 430>520 %}} 늘었어요. 유지와 복귀는 259명에서 230명으로 줄었어요.</p></details>
+      </article>
+    </div>
+  </div>
+  <div class="group">
+    <h3>유지<small>들어온 사람이 남는가</small></h3>
+    <div class="cards">
+      <article class="metric" id="m-d7">
+        <div class="metric-head">
+          <div>
+            <p class="metric-tag">목표 지표, 유지</p>
+            <h4>D7 리텐션</h4>
+          </div>
+          <p class="badge" data-status="warn">하한선 근처</p>
+        </div>
+        <p class="metric-value">{{r 29/244}}<span class="n">11/20~26 가입 244명 중 29명</span></p>
+        <p class="metric-read">앞 코호트보다 낮지만, 차이가 우연인지 가리지 못했어요.</p>
+        <script type="application/json" data-chart="line_ci">
+        {"label":"가입 주별 D7 리텐션","unit":"%","points":[{"x":"11/13~19","k":41,"n":256},{"x":"11/20~26","k":29,"n":244}],
+         "lines":[{"label":"하한선","value":10,"kind":"floor"},{"label":"목표","value":20,"kind":"target"}]}
+        </script>
+        <ul class="tags">
+          <li><a class="tag" href="#t-zero">광고 코호트 0명</a></li>
+        </ul>
+        <details><summary>계산과 정의</summary><p class="note">가입 7일째에 앱을 연 사람의 비율이에요. 앞 코호트와의 차이 {{d 41/256>29/244 %p}}, 차이 구간 {{dci 41/256>29/244}}로 0을 포함해요.</p></details>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="traps" class="block">
+  <h2>해석 함정</h2>
+  <p class="takeaway">좋아 보이는 두 숫자는 집계와 구성에 기대요.</p>
+  <div class="traps">
+    <article class="trap" id="t-spike">
+      <div class="trap-head">
+        <h3>Sign-up CVR 두 배: 집계부터 의심해요</h3>
+        <span class="certainty">의심</span>
+      </div>
+      <dl>
+        <div><dt>보이는 것</dt><dd>Sign-up CVR이 {{rn 244/3050 명/대}}에서 {{rn 408/2400 명/대}}가 됐어요.</dd></div>
+        <div><dt>말할 수 있는 것</dt><dd>방문 기기는 650대 줄고 가입은 164명 늘었어요. 분모가 줄어 비율이 커졌어요.</dd></div>
+        <div><dt>확인하는 법</dt><dd>방문 기기를 세는 기준이 11/24 전후로 같은지 봐요.</dd></div>
+      </dl>
+      <p class="src">근거 {{src X06}} {{src X03}}</p>
+    </article>
+    <article class="trap" id="t-zero">
+      <div class="trap-head">
+        <h3>광고 코호트 0명: 상한도 하한선 아래예요</h3>
+        <span class="certainty">확인</span>
+      </div>
+      <dl>
+        <div><dt>보이는 것</dt><dd>광고로 가입한 40명 가운데 7일째 돌아온 사람이 없어요.</dd></div>
+        <div><dt>말할 수 있는 것</dt><dd>참값은 많아야 {{rule3 40}}예요. 광고 밖 가입자({{rn 29/204 명}})보다 낮아요.</dd></div>
+        <div><dt>확인하는 법</dt><dd>먼저 광고 가입자가 이후 접속 기록과 맞춰지는지 확인해요. 0명은 집계 누락일 수도 있어요. 11/27~12/3 광고 가입자 210명의 결과는 12/10에 나와요.</dd></div>
+      </dl>
+      <p class="src">근거 {{src T01}} {{src V09}} {{src X06}}</p>
+    </article>
+    <article class="trap" id="t-season">
+      <div class="trap-head">
+        <h3>첫 광고 코호트는 사흘치이고 연휴 주간이에요</h3>
+        <span class="certainty">추측</span>
+      </div>
+      <dl>
+        <div><dt>보이는 것</dt><dd>첫 광고 코호트는 11/24~26 사흘뿐이고, 다음 코호트는 추수감사절 다음 주예요.</dd></div>
+        <div><dt>말할 수 있는 것</dt><dd>추측: 연휴 가입자와 캠페인 첫 며칠의 가입자는 평소보다 덜 남을 수 있어서, 한 코호트만으로는 광고 효과를 낮게도 높게도 볼 수 있어요.</dd></div>
+        <div><dt>확인하는 법</dt><dd>예산을 늘리기 전에 12/17에 나오는 12/4~10 코호트의 D7도 기다려요. 12/10에 줄이는 결정은 기다리지 않아요.</dd></div>
+      </dl>
+      <p class="src">근거 {{src D35}} {{src X46}}</p>
+    </article>
+    <article class="trap" id="t-wau">
+      <div class="trap-head">
+        <h3>WAU 증가: 신규가 끌어올렸어요</h3>
+        <span class="certainty">추측</span>
+      </div>
+      <dl>
+        <div><dt>보이는 것</dt><dd>WAU가 {{d 430>520 %}} 늘었어요.</dd></div>
+        <div><dt>말할 수 있는 것</dt><dd>신규가 {{rn 290/520 명}}이에요. 추측: 광고를 멈추면 WAU도 함께 줄 수 있어요.</dd></div>
+        <div><dt>확인하는 법</dt><dd>WAU를 신규, 유지, 복귀로 나눠 주마다 봐요.</dd></div>
+      </dl>
+      <p class="src">근거 {{src T13}} {{src X43}}</p>
+    </article>
+  </div>
+</section>
+
+<section id="gaps" class="block">
+  <h2>빈 곳과 다음 실험</h2>
+  <p class="takeaway">온보딩 실험으로 D7을 {{ref param 18%}}까지 올렸는지 보려면 9주가 걸려요.</p>
+  <div class="card">
+    <h3>관점 다섯</h3>
+    <div class="table-wrap">
+      <table class="views">
+        <thead><tr><th scope="col">관점</th><th scope="col">이 보고서에서 본 곳</th><th scope="col">보려면 필요한 것</th></tr></thead>
+        <tbody>
+          <tr data-view="acquisition"><th scope="row">획득과 비용</th><td><a href="#m-signup">Sign-up CVR</a></td><td>광고비와 노출 수(CAC와 광고 채널별 효율)</td></tr>
+          <tr data-view="experience"><th scope="row">경험과 행동</th><td><a href="#m-d7">D7 리텐션</a></td><td>활성화의 정의, 온보딩 단계별 이탈, 사용자 인터뷰나 문의</td></tr>
+          <tr data-view="business"><th scope="row">사업과 전략</th><td>없음</td><td>매출이나 유료 전환, 사용자 한 명당 비용, North Star와 지표 트리</td></tr>
+          <tr data-view="trust"><th scope="row">실험과 신뢰</th><td><a href="#t-spike">Sign-up CVR 두 배의 집계 의심</a>, <a href="#t-zero">0명의 상한</a></td><td>실험 배정과 표본 비율 불일치(SRM) 검정(지금은 실험이 아니에요)</td></tr>
+          <tr data-view="segment"><th scope="row">나누는 기준</th><td><a href="#m-d7">광고 코호트와 광고 밖 코호트</a></td><td>기기, 지역, 유입 채널별 가입과 D7</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card">
+    <h3>직무별로 더 볼 자료</h3>
+    <div class="table-wrap">
+      <table class="roles-need">
+        <thead><tr><th scope="col">직무</th><th scope="col">보려는 분석</th><th scope="col">필요한 자료</th><th scope="col">있으면 바뀔 판단</th></tr></thead>
+        <tbody>
+          <tr data-roles="exec"><th scope="row">경영진</th><td>North Star와 맞바꾸는 비용</td><td>매출이나 유료 전환, 주별 광고비</td><td>가입이 두 배가 된 주에 광고를 늘릴지</td></tr>
+          <tr data-roles="strategy"><th scope="row">전략기획</th><td>유닛 이코노믹스와 지표 트리</td><td>사용자 한 명당 매출과 비용, 지표 트리 정의</td><td>어느 가지(가입, 활성, 유지)에 먼저 투자할지</td></tr>
+          <tr data-roles="finance"><th scope="row">재무</th><td>광고비 회수 기간</td><td>주별 광고비, 결제 매출, 환불</td><td>광고 코호트의 유지가 광고비를 돌려주는지</td></tr>
+          <tr data-roles="dev"><th scope="row">개발</th><td>가입 이벤트 계측 점검</td><td>가입 이벤트 로그, 앱 버전, 배포 기록</td><td>Sign-up CVR 두 배가 계측 변화인지 실제 변화인지</td></tr>
+          <tr data-roles="cs"><th scope="row">CS와 운영</th><td>가입과 온보딩 문의</td><td>주별 문의 유형과 건수</td><td>온보딩에서 사람들이 막히는 곳</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="two">
+    <div class="card">
+      <h3>비어 있는 관점</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">틀</th><th scope="col">있는 것</th><th scope="col">빈 것</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">AARRR</th><td>획득, 활성화, 유지</td><td>매출과 추천</td></tr>
+            <tr><th scope="row">성장 회계</th><td>WAU, 신규</td><td>유지와 복귀를 나눈 수</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <h3>실험 표본 크기</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">잡으려는 변화</th><th scope="col" class="num">군당 표본</th><th scope="col" class="num">기간</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">D7 {{ref param 14.2%}}에서 {{ref param 18.0%}}</th><td class="num">1,468명</td><td class="num">9주</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <details><summary>가정</summary><p class="note">주 가입 400명을 둘로 나눈다고 가정했어요. 유의수준 5%, 검정력 80%예요. 모집에 7.3주, 마지막 가입자의 D7까지 7일을 더하면 8.3주라 9주예요.</p></details>
+    </div>
+  </div>
+</section>
+
+<section id="sources" class="block">
+  <h2>근거</h2>
+  <p class="takeaway">판단에 쓴 원칙은 논문, 공식 문서, 공개 글에서 왔어요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">번호</th><th scope="col">원칙</th><th scope="col">출처</th></tr></thead>
+      <tbody>
+        {{cite T01 X06 T13 D16 X03 V09 X43 T02 T03 M11 D35 X46}}
+      </tbody>
+    </table>
+  </div>
+  <p class="note">구간은 윌슨 구간(T02), 차이 구간은 뉴컴 구간(T03)이에요.</p>
+</section>
+
+<section id="glossary" class="block">
+  <h2>용어</h2>
+  <dl class="glossary">
+    {{glossary}}
+  </dl>
+</section>
+
+</main>
+
+<footer>합성 데이터로 만든 예시예요. 한 파일로 된 보고서라 열어도 밖으로 아무것도 보내지 않아요.</footer>

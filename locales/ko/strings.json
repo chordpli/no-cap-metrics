@@ -1,0 +1,451 @@
+{
+ "name": "한국어",
+ "number": {
+  "decimal": ".",
+  "group": ",",
+  "minus": "-",
+  "pct": "%",
+  "pp": "%p",
+  "times": "배",
+  "range": "~",
+  "ci": "95% 신뢰구간",
+  "money": {
+   "KRW": [
+    {
+     "min": 100000000.0,
+     "div": 100000000.0,
+     "d": 2,
+     "fmt": "{n}억 원"
+    },
+    {
+     "min": 0,
+     "div": 10000.0,
+     "d": 0,
+     "fmt": "{n}만 원"
+    }
+   ]
+  },
+  "range_signed": "~"
+ },
+ "dates": {
+  "md": "{m}/{d}",
+  "week": "{date} 주",
+  "month": "{y}년 {m}월",
+  "quarter": "{y}년 {q}분기",
+  "year": "{y}년",
+  "months": [
+   "1월",
+   "2월",
+   "3월",
+   "4월",
+   "5월",
+   "6월",
+   "7월",
+   "8월",
+   "9월",
+   "10월",
+   "11월",
+   "12월"
+  ],
+  "weekdays": [
+   "월",
+   "화",
+   "수",
+   "목",
+   "금",
+   "토",
+   "일"
+  ],
+  "month_short": "{yy}.{m}",
+  "quarter_short": "{yy}Q{q}",
+  "week_short": "{a}~{b}"
+ },
+ "font": "system-ui,-apple-system,\"Segoe UI\",\"Apple SD Gothic Neo\",\"Malgun Gothic\",\"Noto Sans KR\",sans-serif",
+ "sk": {
+  "eyebrow": "지표 판단 보고서",
+  "period": "기간",
+  "data": "자료",
+  "written": "작성",
+  "theme_auto_label": "화면: 자동",
+  "verdict": "판정",
+  "guard_worse": "나빠진 가드레일 지표",
+  "kpis": "핵심 숫자",
+  "ci95": "95% 신뢰구간",
+  "conf": "신뢰도",
+  "conf_high": "높음",
+  "conf_mid": "중간",
+  "conf_low": "낮음",
+  "decision_aria": "결정과 다음 행동",
+  "decision": "결정",
+  "threshold": "결정을 바꾸는 기준선",
+  "next": "다음 행동",
+  "owner": "담당",
+  "due": "기한",
+  "done_when": "완료 기준",
+  "jump_aria": "아래 절로 가기",
+  "conditions": "측정 조건",
+  "funnel": "퍼널",
+  "metrics": "지표",
+  "traps": "해석 함정",
+  "gaps": "빈 곳과 다음 실험",
+  "sources": "근거",
+  "glossary": "용어",
+  "c_decision": "도울 결정",
+  "c_scope": "대상",
+  "c_grain": "기간 단위",
+  "c_unit": "집계 단위",
+  "c_missing": "빠진 것",
+  "conf_note": "신뢰도 높음은 받은 건수와 정의를 확인한 값이에요. 중간은 정의나 계측을 확인하지 못했거나 분자나 분모를 역산한 값이에요. 낮음은 구간이 기준선에 걸치거나, 정확히 0 이거나 한 기간에 두 배가 된 것처럼 먼저 의심할 값을 아직 확인하지 못한 값이에요.",
+  "definition": "정의",
+  "cert_confirmed": "확인",
+  "cert_suspected": "의심",
+  "cert_possible": "추측",
+  "t_seen": "보이는 것",
+  "t_can_say": "말할 수 있는 것",
+  "t_check": "확인하는 법",
+  "grounds": "근거",
+  "cert_note": "꼬리표는 확신도예요. 확인은 받은 자료와 계산으로 확인한 것, 의심은 정황이 있는 것, 추측은 가능성만 있는 것이에요.",
+  "five_views": "관점 다섯",
+  "v_view": "관점",
+  "v_seen": "이 보고서에서 본 곳",
+  "v_need": "보려면 필요한 것",
+  "view_acquisition": "획득과 비용",
+  "view_experience": "경험과 행동",
+  "view_business": "사업과 전략",
+  "view_trust": "실험과 신뢰",
+  "view_segment": "나누는 기준",
+  "sources_takeaway": "판단에 쓴 원칙은 논문, 공식 문서, 공개 글에서 왔어요.",
+  "col_id": "번호",
+  "col_principle": "원칙",
+  "col_source": "출처",
+  "footer_tail": "한 파일로 된 보고서예요. 열어도 밖으로 아무것도 보내지 않아요."
+ },
+ "js": {
+  "theme": "화면",
+  "auto": "자동",
+  "light": "밝게",
+  "dark": "어둡게",
+  "more_left": "왼쪽으로 더 보기",
+  "more_right": "오른쪽으로 더 보기",
+  "status_tail": " 기준으로 보는 중(고른 직무 중 하나라도 읽는 블록), 다른 직무용 블록 %n개 숨김 ",
+  "show_all": "전체 보기",
+  "fold_open": "다른 직무용 %n개 접기",
+  "fold_closed": "다른 직무용 %n개 숨김, 펼치기"
+ },
+ "fill": {
+  "roles_label": "직무",
+  "roles_aria": "읽는 직무",
+  "all": "전체",
+  "all_tip": "모든 블록을 보여요",
+  "none_tip": "이 자료로는 볼 블록이 없어요. 빈 곳 절에 필요한 자료가 있어요",
+  "more_roles": "다른 직무 {n}",
+  "glossary_box": "용어 {n}개",
+  "glossary_empty_dt": "용어",
+  "glossary_empty_dd": "풀이할 용어가 없어요",
+  "unknown_n": "n 미상"
+ },
+ "roles": [
+  [
+   "exec",
+   "경영진",
+   "그래서 할지 말지, 무엇을 내주고 무엇을 얻는지",
+   "North Star, 판정, 맞바꾸, 매출, 성장, 목표, 핵심",
+   "view:business, sec:periods"
+  ],
+  [
+   "marketing",
+   "마케팅",
+   "어느 채널에 돈을 더 넣고 어디서 뺄지",
+   "CAC, ROAS, LTV, 광고, 채널, 소셜, 유입, 획득, 캠페인, 홀드아웃, 기여, 신규, 재구매, CRM, 가입",
+   "view:acquisition, view:segment"
+  ],
+  [
+   "pm",
+   "프로덕트 기획(PM)",
+   "사용자가 어디서 막히고 무엇을 고치면 지표가 움직일지",
+   "퍼널, 전환, CVR, 활성화, 활성, 기능, 리텐션, 재사용, 재방문, 실험, MDE, 세그먼트, 기기, WAU",
+   "view:experience, view:segment, sec:funnel"
+  ],
+  [
+   "strategy",
+   "전략기획",
+   "사업 전략, 경영 기획, BizOps: 이 사업이 단위당 남는지, 어디에 먼저 투자할지",
+   "지표 트리, 유닛 이코노믹스, unit economics, 공헌이익, 시장, 경쟁, 단계, 우선순위, 투자, 맞바꾸, 성장",
+   "view:business"
+  ],
+  [
+   "finance",
+   "재무",
+   "이 매출이 이익과 현금으로 언제 얼마나 남는지",
+   "공헌이익, 이익, 마진, 환불, 매출, 예산, 비용, 현금, 회수, payback, 민감도, 가정, CAC",
+   "view:business"
+  ],
+  [
+   "data",
+   "데이터 분석",
+   "이 숫자를 믿어도 되는지, 비교가 공정한지",
+   "SRM, 표본, 검정력, 신뢰구간, 계측, 정의, 결측, 역산, 심슨, 구성, 분해, 착시, 계절, 기여",
+   "view:segment, sec:traps"
+  ],
+  [
+   "ux",
+   "UX 디자인",
+   "화면 어디서 사람들이 멈추고 왜 멈추는지",
+   "화면, 이탈, 오류, 사용성, 결제 완료, 단계, 퍼널, 인터뷰",
+   "view:experience, sec:funnel"
+  ],
+  [
+   "dev",
+   "개발",
+   "계측과 시스템이 숫자를 망가뜨리지 않았는지, 언제 무엇이 배포됐는지",
+   "계측, 이벤트, 오류, 에러, 지연, latency, 성능, 배포, 로그, 결제 오류",
+   ""
+  ],
+  [
+   "cs",
+   "CS와 운영",
+   "고객이 무엇 때문에 문의하고 얼마나 빨리 해결되는지",
+   "문의, CS, 환불, 처리 시간, 불만, 고객 지원",
+   ""
+  ]
+ ],
+ "charts": {
+  "table_view": "표로 보기",
+  "table_14": "최근 14일 표로 보기",
+  "period": "기간",
+  "this_year": "올해",
+  "last_year": "작년 같은 기간",
+  "values_by_period": "기간별 값",
+  "no_sample": "표본 없음",
+  "n_unknown": "n 미상",
+  "no_value": "값 없음",
+  "value": "값",
+  "start": "시작",
+  "base": "기준",
+  "other_cohort": "다른 코호트",
+  "vs_prev_step": "앞 단계 대비",
+  "vs_first_step": "첫 단계 대비",
+  "step": "단계",
+  "count": "수",
+  "size": "크기",
+  "funnel": "퍼널",
+  "rule3_upper": "3의 법칙 상한 {v}",
+  "ratio_ci": "비율과 95% 신뢰구간",
+  "no_diff": "차이 없음",
+  "practical": "실질적 유의성 기준",
+  "assumed": "(가정)",
+  "all_above": "구간 전체가 0 위",
+  "all_below": "구간 전체가 0 아래",
+  "includes_zero": "구간이 0을 포함",
+  "beyond_practical": ", 실질적 유의성 기준도 넘음",
+  "within_practical": ", 실질적 유의성 기준 안",
+  "practical_unknown": ", 실질적 유의성 기준은 미확인",
+  "diff": "차이",
+  "diff_ci": "차이와 95% 신뢰구간",
+  "parts": "구성",
+  "parts_change": "구성 변화",
+  "part": "조각",
+  "compare_two": "두 값 견주기",
+  "before": "앞",
+  "after": "뒤",
+  "from_to": "{a}에서 {b}",
+  "approx_n": "분모 역산",
+  "approx_k": "분자 역산",
+  "approx_kn": "분자와 분모 역산",
+  "axis_from": "세로축은 {v}부터예요.",
+  "ma7": "7일 이동평균",
+  "daily": "하루 값",
+  "date": "날짜",
+  "day_value": "하루",
+  "daily_aria": "{label} 일 단위, {a}부터 {b}까지. 7일 이동평균 마지막 값 {v}",
+  "clipped": "축 위로 넘친 날은 위 끝에 붙였어요: {list}",
+  "more": " 외",
+  "tabs_aria": "기간 단위",
+  "span": "자료 {grain} 단위, {a}~{b}",
+  "cannot": "자료가 {grain} 단위라 만들 수 없어요",
+  "weekday_idx": "요일 지수는 {hi}요일이 가장 높고({hv}) {lo}요일이 가장 낮아요({lv}, 평균 1).",
+  "outliers": "이상치는 {n}일이에요. 큰 것부터 {list}.",
+  "expected": "기대 {v}",
+  "keep_recent": "{what} 표는 최근 {n}{unit}(전체 {total}칸).",
+  "what_chart": "그림과",
+  "what_bars": "막대와",
+  "unit_weeks": "주예요",
+  "unit_cells": "칸이에요",
+  "bar_unit": "막대 숫자는 {u} 단위예요.",
+  "prev_dots": "속이 빈 회색 점은 작년 같은 기간이에요.",
+  "grain_name": "{label} {unit} 단위",
+  "no_complete": "완결된 기간이 없어 그리지 않았어요.",
+  "prev7": "앞 7일",
+  "yago7": "1년 전 같은 요일의 7일",
+  "last7": "최근 7일 {cur}, {name} {old} 대비 {d}.",
+  "yoy_name": "전년 대비",
+  "cmp_line": "{name}: {a} {av}에서 {b} {bv}, {d}.",
+  "yoy_line": "같은 기간 대비(YoY): {a} {av}에서 {d}.",
+  "mix_month": "두 달의 요일 구성이 달라요.",
+  "mix_period": "두 기간의 요일 구성이 달라요.",
+  "no_yago": "1년 전 같은 기간 자료가 없어 계절성을 걸러 내지 못해요.",
+  "short_data": "{label}: 자료가 {have}/{need}칸뿐이라 {what}에서 뺐어요.",
+  "in_progress": "{label}: 진행 중({have}/{need}칸)이라 {what}에서 뺐어요.",
+  "prev_period": "앞 기간",
+  "year_ago": "1년 전",
+  "cmp_same_days": "{name} {md}부터 {n}일 {old} 대비 {d}",
+  "same_days": " 같은 날 수끼리 견줬어요. ",
+  "no_same_days": " 1년 전 같은 날짜 자료가 없어 견주지 못해요.",
+  "too_many_parts": "조각이 5개를 넘어요. 작은 것은 '그 밖'으로 묶어요.",
+  "drop_chart": "그림",
+  "drop_bars": "막대",
+  "paren": "{a}({b})"
+ },
+ "periods": {
+  "names": {
+   "day": "일",
+   "week": "주",
+   "month": "월",
+   "quarter": "분기",
+   "year": "연"
+  },
+  "tab": {
+   "day": "일",
+   "week": "주",
+   "month": "월",
+   "quarter": "분기",
+   "year": "연"
+  }
+ },
+ "check": {
+  "none_words": [
+   "없"
+  ],
+  "chi_square": "카이제곱",
+  "per_arm": "군당 표본",
+  "floor": "하한선",
+  "stages": [
+   "acquisition",
+   "activation",
+   "retention",
+   "revenue",
+   "referral",
+   "획득",
+   "활성",
+   "유지",
+   "매출",
+   "추천"
+  ],
+  "back_calc": "역산",
+  "rule3": "3의 법칙",
+  "no_source": "원문 출처 없음|표준 문헌",
+  "title_sentence": "(요|다|까)[.?]?$",
+  "stat_const": "\\d+(?:\\.\\d+)?\\s?%\\s*(?:윌슨\\s*|뉴컴\\s*|신뢰\\s*)?(신뢰구간|구간|신뢰수준|상한|하한)|(신뢰수준|검정력|유의수준|한쪽|양쪽)\\s*\\d+(?:\\.\\d+)?\\s?%",
+  "banned": [
+   "매우",
+   "정말",
+   "결국",
+   "사실상",
+   "는 뜻이다",
+   "핵심을 찌른다",
+   "정확히 짚는다",
+   "정곡을",
+   "가장 정직한",
+   "단순히",
+   "을 넘어",
+   "진정한",
+   "뛰어난",
+   "훌륭한",
+   "여기까지가"
+  ],
+  "formal": "(니다|십시오)(?=[.!?,)\\]]|\\s|$)",
+  "adverbs": [
+   "굉장히",
+   "아주",
+   "무척",
+   "상당히",
+   "대단히",
+   "몹시",
+   "너무",
+   "엄청",
+   "엄청나게",
+   "꽤",
+   "퍽",
+   "되게",
+   "극히",
+   "지극히",
+   "현저히",
+   "훨씬",
+   "다소",
+   "약간",
+   "참으로",
+   "가히"
+  ],
+  "patterns": [
+   [
+    "(?<![가-힣])(?!목적|흔적|지적|기적|실적|업적|누적|적)[가-힣]{1,5}적(?:인|으로)(?![가-힣])",
+    "'-적'을 빼거나 무엇이 어떤지 풀어 써요"
+   ],
+   [
+    "에\\s?대(?:해|한|하여)",
+    "'~를' 이나 동사로 써요(W61)"
+   ],
+   [
+    "[을를]\\s?통(?:해|하여)",
+    "'~로', '~에서'로 써요(W61)"
+   ],
+   [
+    "(?:에|함에)\\s?있어(?:서)?\\s",
+    "'~에서', '~에'로 써요(W61)"
+   ],
+   [
+    "에\\s?관(?:한|하여|해서)",
+    "'~를' 이나 동사로 써요(W61)"
+   ],
+   [
+    "것이(?:다|에요|예요)(?![가-힣])",
+    "'것'을 빼고 동사로 맺어요"
+   ],
+   [
+    "(?:되어|보여|쓰여|모여|읽혀|잊혀|불리워)\\s?(?:지|진|져|졌)",
+    "이중 피동이에요. '되다', '보이다'로 써요(W60)"
+   ],
+   [
+    "에\\s?의(?:해|하여|한)",
+    "행위자를 주어로 세워 능동으로 써요(W32)"
+   ],
+   [
+    "하게\\s?(?:되었|됐|돼요|된다)",
+    "'했어요'로 줄여요(W36)"
+   ],
+   [
+    "(?:을|를)\\s?(?:가지고|갖고)\\s?있",
+    "'~이 있어요'로 써요(W45)"
+   ],
+   [
+    "에\\s?다름\\s?아니",
+    "'~이에요'로 써요(W61)"
+   ],
+   [
+    "가장[^.?!\\n]{0,20}중\\s?(?:하나|한)",
+    "'가장'은 하나에만 써요"
+   ],
+   [
+    "모든\\s?[가-힣]{1,6}들(?=[이을의은과도에]|\\s|$|[.,])",
+    "'모든' 뒤에는 '-들'을 붙이지 않아요(W59)"
+   ]
+  ],
+  "gloss": "\\(([^()0-9]*[가-힣][^()0-9]*)\\)",
+  "limits": {
+   "verdict-line": 60,
+   "verdict-why": 170,
+   "kpi-label": 22,
+   "reco-line": 80,
+   "threshold": 210,
+   "what": 60
+  },
+  "body_sentence": 70,
+  "sentence": 110,
+  "particle_glue": true,
+  "quote_unit": "chars",
+  "guardrail": [
+   "가드레일"
+  ],
+  "particle_spacing": true
+ }
+}

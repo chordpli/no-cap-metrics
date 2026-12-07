@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.DS_Store
+examples-private/
+.omc/
+evals/results/
+.playwright-mcp/
+scratch/
+*.scratch.*
+decisions.jsonl
+references/knowledge-local/

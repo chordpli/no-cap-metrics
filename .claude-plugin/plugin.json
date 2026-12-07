@@ -1,0 +1,25 @@
+{
+  "name": "no-cap-metrics",
+  "description": "No cap: bring the metrics, leave with the decision. Turns metric data (dashboard captures, CSV, SQL results, OKR status) into one HTML decision report: numbers recomputed with numerators, denominators, and 95% intervals, a verdict, three key numbers, a recommendation, and next actions on the first screen, each claim tied to a cited principle.",
+  "version": "1.0.0",
+  "author": {
+    "name": "chordpli",
+    "url": "https://github.com/chordpli"
+  },
+  "homepage": "https://github.com/chordpli/no-cap-metrics",
+  "repository": "https://github.com/chordpli/no-cap-metrics",
+  "documentationUrl": "https://github.com/chordpli/no-cap-metrics#readme",
+  "supportUrl": "https://github.com/chordpli/no-cap-metrics/issues",
+  "privacyPolicyUrl": "https://github.com/chordpli/no-cap-metrics#privacy",
+  "license": "MIT",
+  "keywords": [
+    "metrics",
+    "analytics",
+    "ab-test",
+    "okr",
+    "confidence-interval",
+    "funnel",
+    "retention",
+    "decision-report"
+  ]
+}

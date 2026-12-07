@@ -1,0 +1,391 @@
+{
+ "name": "English",
+ "number": {
+  "decimal": ".",
+  "group": ",",
+  "minus": "−",
+  "pct": "%",
+  "pp": " pp",
+  "times": "×",
+  "range": "–",
+  "ci": "95% CI",
+  "money": {
+   "KRW": [
+    {
+     "min": 1000000000.0,
+     "div": 1000000000.0,
+     "d": 2,
+     "fmt": "₩{n}B"
+    },
+    {
+     "min": 1000000.0,
+     "div": 1000000.0,
+     "d": 1,
+     "fmt": "₩{n}M"
+    },
+    {
+     "min": 0,
+     "div": 1,
+     "fmt": "₩{n}"
+    }
+   ]
+  },
+  "range_signed": " to "
+ },
+ "dates": {
+  "md": "{m}/{d}",
+  "week": "week of {date}",
+  "month": "{mon} {y}",
+  "quarter": "Q{q} {y}",
+  "year": "{y}",
+  "months": [
+   "Jan",
+   "Feb",
+   "Mar",
+   "Apr",
+   "May",
+   "Jun",
+   "Jul",
+   "Aug",
+   "Sep",
+   "Oct",
+   "Nov",
+   "Dec"
+  ],
+  "weekdays": [
+   "Mon",
+   "Tue",
+   "Wed",
+   "Thu",
+   "Fri",
+   "Sat",
+   "Sun"
+  ],
+  "month_short": "{mon} {yy}",
+  "quarter_short": "Q{q} {yy}"
+ },
+ "font": "system-ui,-apple-system,\"Segoe UI\",Roboto,\"Helvetica Neue\",Arial,sans-serif",
+ "sk": {
+  "eyebrow": "Metric decision report",
+  "period": "Period",
+  "data": "Data",
+  "written": "Written",
+  "theme_auto_label": "Display: auto",
+  "verdict": "Verdict",
+  "guard_worse": "Guardrail metric that got worse",
+  "kpis": "Key numbers",
+  "ci95": "95% CI",
+  "conf": "Confidence",
+  "conf_high": "high",
+  "conf_mid": "medium",
+  "conf_low": "low",
+  "decision_aria": "Decision and next actions",
+  "decision": "Decision",
+  "threshold": "What would change the decision",
+  "next": "Next actions",
+  "owner": "Owner",
+  "due": "Due",
+  "done_when": "Done when",
+  "jump_aria": "Jump to a section",
+  "conditions": "Measurement conditions",
+  "funnel": "Funnel",
+  "metrics": "Metrics",
+  "traps": "Interpretation traps",
+  "gaps": "Gaps and next experiments",
+  "sources": "Sources",
+  "glossary": "Glossary",
+  "c_decision": "Decision served",
+  "c_scope": "Scope",
+  "c_grain": "Time grain",
+  "c_unit": "Unit of count",
+  "c_missing": "Missing",
+  "conf_note": "High confidence means the counts and definitions were checked. Medium means a definition or tracking was not checked, or the numerator or denominator was back-calculated. Low means the interval straddles the baseline, or a value that should raise doubt first (exactly zero, doubled in one period) has not been checked yet.",
+  "definition": "Definition",
+  "cert_confirmed": "confirmed",
+  "cert_suspected": "suspected",
+  "cert_possible": "possible",
+  "t_seen": "What it shows",
+  "t_can_say": "What we can say",
+  "t_check": "How to check",
+  "grounds": "Source",
+  "cert_note": "The tag is the certainty. Confirmed means checked against the data and the calculation, suspected means there are signs, possible means it is only a possibility.",
+  "five_views": "Five views",
+  "v_view": "View",
+  "v_seen": "Seen in this report",
+  "v_need": "Needed to see it",
+  "view_acquisition": "Acquisition and cost",
+  "view_experience": "Experience and behavior",
+  "view_business": "Business and strategy",
+  "view_trust": "Experiments and trust",
+  "view_segment": "Segments",
+  "sources_takeaway": "The principles used for the decisions come from papers, official documents and public articles.",
+  "col_id": "ID",
+  "col_principle": "Principle",
+  "col_source": "Source",
+  "footer_tail": "This report is a single file. Opening it sends nothing anywhere."
+ },
+ "js": {
+  "theme": "Display",
+  "auto": "auto",
+  "light": "light",
+  "dark": "dark",
+  "more_left": "Show more on the left",
+  "more_right": "Show more on the right",
+  "status_tail": " in view (blocks that any chosen role reads), %n blocks for other roles hidden ",
+  "show_all": "Show all",
+  "fold_open": "Collapse %n for other roles",
+  "fold_closed": "%n for other roles hidden, expand"
+ },
+ "fill": {
+  "roles_label": "Roles",
+  "roles_aria": "Roles reading this",
+  "all": "All",
+  "all_tip": "Shows every block",
+  "none_tip": "This data has nothing for this role to see. The gaps section lists what is needed",
+  "more_roles": "Other roles {n}",
+  "glossary_box": "{n} terms",
+  "glossary_empty_dt": "Terms",
+  "glossary_empty_dd": "No terms to explain",
+  "unknown_n": "n unknown"
+ },
+ "roles": [
+  [
+   "exec",
+   "Leadership",
+   "Go or not, and what is traded for what",
+   "North Star,verdict,trade-off,revenue,growth,goal,key",
+   "view:business,sec:periods"
+  ],
+  [
+   "marketing",
+   "Marketing",
+   "Which channel gets more money and which gets less",
+   "CAC,ROAS,LTV,ad,channel,social,traffic,acquisition,campaign,holdout,attribution,new,repeat,CRM,sign-up",
+   "view:acquisition,view:segment"
+  ],
+  [
+   "pm",
+   "Product (PM)",
+   "Where users get stuck and what fix would move the metric",
+   "funnel,conversion,CVR,activation,feature,retention,reuse,return,experiment,MDE,segment,device,WAU",
+   "view:experience,view:segment,sec:funnel"
+  ],
+  [
+   "strategy",
+   "Strategy",
+   "Business strategy, planning, BizOps: does each unit earn, and where to invest first",
+   "metric tree,unit economics,contribution margin,market,competition,stage,priority,investment,trade-off,growth",
+   "view:business"
+  ],
+  [
+   "finance",
+   "Finance",
+   "When and how much of this revenue stays as profit and cash",
+   "contribution margin,profit,margin,refund,revenue,budget,cost,cash,payback,sensitivity,assumption,CAC",
+   "view:business"
+  ],
+  [
+   "data",
+   "Data analysis",
+   "Can these numbers be trusted, and is the comparison fair",
+   "SRM,sample,power,confidence interval,tracking,definition,missing,back-calculated,Simpson,mix,decomposition,illusion,season,attribution",
+   "view:segment,sec:traps"
+  ],
+  [
+   "ux",
+   "UX design",
+   "Where on screen people stop, and why",
+   "screen,drop-off,error,usability,checkout completion,step,funnel,interview",
+   "view:experience,sec:funnel"
+  ],
+  [
+   "dev",
+   "Engineering",
+   "Did tracking or systems break the numbers, and what shipped when",
+   "tracking,event,error,latency,performance,deploy,release,log,payment error",
+   ""
+  ],
+  [
+   "cs",
+   "CS and operations",
+   "What customers contact support about, and how fast it is solved",
+   "inquiry,ticket,support,CS,refund,handling time,complaint,customer support",
+   ""
+  ]
+ ],
+ "charts": {
+  "table_view": "Show as table",
+  "table_14": "Last 14 days as a table",
+  "period": "Period",
+  "this_year": "This year",
+  "last_year": "Same period last year",
+  "values_by_period": "Values by period",
+  "no_sample": "No sample",
+  "n_unknown": "n unknown",
+  "no_value": "No value",
+  "value": "Value",
+  "start": "Start",
+  "base": "Base",
+  "other_cohort": "Other cohort",
+  "vs_prev_step": "vs previous step",
+  "vs_first_step": "vs first step",
+  "step": "Step",
+  "count": "Count",
+  "size": "Size",
+  "funnel": "Funnel",
+  "rule3_upper": "rule-of-three upper bound {v}",
+  "ratio_ci": "Rate and 95% CI",
+  "no_diff": "No difference",
+  "practical": "Practical significance boundary",
+  "assumed": " (assumed)",
+  "all_above": "whole interval above 0",
+  "all_below": "whole interval below 0",
+  "includes_zero": "interval includes 0",
+  "beyond_practical": ", beyond the practical significance boundary",
+  "within_practical": ", within the practical significance boundary",
+  "practical_unknown": ", practical significance boundary not set",
+  "diff": "difference",
+  "diff_ci": "Difference and 95% CI",
+  "parts": "Composition",
+  "parts_change": "Change in composition",
+  "part": "Part",
+  "compare_two": "Two values compared",
+  "before": "Before",
+  "after": "After",
+  "from_to": "{a} to {b}",
+  "approx_n": "denominator back-calculated",
+  "approx_k": "numerator back-calculated",
+  "approx_kn": "numerator and denominator back-calculated",
+  "axis_from": "The vertical axis starts at {v}.",
+  "ma7": "7-day moving average",
+  "daily": "Daily value",
+  "date": "Date",
+  "day_value": "Day",
+  "daily_aria": "{label} by day, {a} to {b}. Last 7-day moving average {v}",
+  "clipped": "Days above the axis are pinned to the top: {list}",
+  "more": " and more",
+  "tabs_aria": "Time grain",
+  "span": "Data by {grain}, {a} to {b}",
+  "cannot": "The data is by {grain}, so this grain cannot be built",
+  "weekday_idx": "The day-of-week index is highest on {hi} ({hv}) and lowest on {lo} ({lv}, average 1).",
+  "outliers": "{n} outlier days. Largest first: {list}.",
+  "expected": "expected {v}",
+  "keep_recent": "The {what} and the table show the last {n} {unit} ({total} in all).",
+  "what_chart": "chart",
+  "what_bars": "bars",
+  "unit_weeks": "weeks",
+  "unit_cells": "periods",
+  "bar_unit": "Bar numbers are in {u}.",
+  "prev_dots": "Hollow grey dots are the same period last year.",
+  "grain_name": "{label} by {unit}",
+  "no_complete": "No complete period, so nothing is drawn.",
+  "prev7": "previous 7 days",
+  "yago7": "same 7 days of the week a year ago",
+  "last7": "Last 7 days {cur}, vs {name} {old}: {d}.",
+  "yoy_name": "vs last year",
+  "cmp_line": "{name}: {a} {av} to {b} {bv}, {d}.",
+  "yoy_line": "Same period last year (YoY): {a} {av}, {d}.",
+  "mix_month": "The two months have a different mix of days of the week.",
+  "mix_period": "The two periods have a different mix of days of the week.",
+  "no_yago": "No data for the same period a year ago, so seasonality is not removed.",
+  "short_data": "{label}: only {have}/{need} periods of data, left out of the {what}.",
+  "in_progress": "{label}: in progress ({have}/{need}), left out of the {what}.",
+  "prev_period": "previous period",
+  "year_ago": "a year ago",
+  "cmp_same_days": "{name} from {md}, {n} days {old}: {d}",
+  "same_days": " Compared over the same number of days. ",
+  "no_same_days": " No data for the same dates a year ago, so no comparison.",
+  "too_many_parts": "More than 5 parts. Group the small ones as 'other'.",
+  "drop_chart": "chart",
+  "drop_bars": "bars",
+  "paren": "{a} ({b})"
+ },
+ "periods": {
+  "names": {
+   "day": "day",
+   "week": "week",
+   "month": "month",
+   "quarter": "quarter",
+   "year": "year"
+  },
+  "tab": {
+   "day": "Day",
+   "week": "Week",
+   "month": "Month",
+   "quarter": "Quarter",
+   "year": "Year"
+  }
+ },
+ "check": {
+  "none_words": [
+   "none",
+   "no "
+  ],
+  "chi_square": "chi-square",
+  "per_arm": "per variant",
+  "floor": "floor",
+  "stages": [
+   "acquisition",
+   "activation",
+   "retention",
+   "revenue",
+   "referral"
+  ],
+  "back_calc": "back-calculated",
+  "rule3": "rule of three",
+  "no_source": "no source|standard reference",
+  "title_sentence": "[.?!]$|\\w$",
+  "stat_const": "\\d+(?:\\.\\d+)?%\\s*(?:Wilson\\s*|Newcombe\\s*)?(?:CI|confidence interval|interval|confidence level|upper bound|lower bound)|(?:confidence level|power|significance level|one-sided|two-sided)\\s*(?:of\\s*)?\\d+(?:\\.\\d+)?%",
+  "banned": [
+   "very",
+   "really",
+   "truly",
+   "basically",
+   "game-changer",
+   "game changer"
+  ],
+  "formal": "",
+  "adverbs": [
+   "very",
+   "extremely",
+   "really",
+   "quite",
+   "significantly",
+   "dramatically",
+   "hugely"
+  ],
+  "patterns": [
+   [
+    "\\bin order to\\b",
+    "Use 'to'."
+   ],
+   [
+    "\\bit is (important|worth) (to note|noting) that\\b",
+    "Cut the lead-in and state the point."
+   ],
+   [
+    "\\bdue to the fact that\\b",
+    "Use 'because'."
+   ],
+   [
+    "\\bin terms of\\b",
+    "Name the thing directly."
+   ]
+  ],
+  "gloss": "\\(([^()0-9]*[A-Za-z][^()0-9]*)\\)",
+  "limits": {
+   "verdict-line": 110,
+   "verdict-why": 300,
+   "kpi-label": 40,
+   "reco-line": 150
+  },
+  "body_sentence": 130,
+  "sentence": 200,
+  "particle_glue": false,
+  "quote_unit": "words",
+  "guardrail": [
+   "guardrail"
+  ],
+  "particle_spacing": false
+ }
+}

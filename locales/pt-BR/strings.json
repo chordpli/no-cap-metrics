@@ -1,0 +1,389 @@
+{
+ "name": "Português (Brasil)",
+ "number": {
+  "decimal": ",",
+  "group": ".",
+  "minus": "−",
+  "pct": "%",
+  "pp": " p.p.",
+  "times": "×",
+  "range": "–",
+  "range_signed": " a ",
+  "ci": "IC de 95%",
+  "money": {
+   "KRW": [
+    {
+     "min": 1000000000.0,
+     "div": 1000000000.0,
+     "d": 2,
+     "fmt": "{n} bi KRW"
+    },
+    {
+     "min": 1000000.0,
+     "div": 1000000.0,
+     "d": 1,
+     "fmt": "{n} mi KRW"
+    },
+    {
+     "min": 0,
+     "div": 1,
+     "fmt": "{n} KRW"
+    }
+   ]
+  }
+ },
+ "dates": {
+  "md": "{d}/{m}",
+  "week": "semana de {date}",
+  "month": "{mon} {y}",
+  "month_short": "{mon}/{yy}",
+  "quarter": "{q}º tri. {y}",
+  "quarter_short": "{q}T{yy}",
+  "year": "{y}",
+  "months": [
+   "jan.",
+   "fev.",
+   "mar.",
+   "abr.",
+   "mai.",
+   "jun.",
+   "jul.",
+   "ago.",
+   "set.",
+   "out.",
+   "nov.",
+   "dez."
+  ],
+  "weekdays": [
+   "seg.",
+   "ter.",
+   "qua.",
+   "qui.",
+   "sex.",
+   "sáb.",
+   "dom."
+  ]
+ },
+ "sk": {
+  "eyebrow": "Relatório de decisão sobre métricas",
+  "period": "Período",
+  "data": "Dados",
+  "written": "Elaborado em",
+  "theme_auto_label": "Tema: auto",
+  "verdict": "Veredito",
+  "guard_worse": "Métrica de guardrail que piorou",
+  "kpis": "Números-chave",
+  "ci95": "IC de 95%",
+  "conf": "Confiança",
+  "conf_high": "alta",
+  "conf_mid": "média",
+  "conf_low": "baixa",
+  "decision_aria": "Decisão e próximas ações",
+  "decision": "Decisão",
+  "threshold": "O que mudaria a decisão",
+  "next": "Próximas ações",
+  "owner": "Responsável",
+  "due": "Prazo",
+  "done_when": "Concluído quando",
+  "jump_aria": "Ir para uma seção",
+  "conditions": "Condições de medição",
+  "funnel": "Funil",
+  "metrics": "Métricas",
+  "traps": "Armadilhas de interpretação",
+  "gaps": "Lacunas e próximos testes",
+  "sources": "Fontes",
+  "glossary": "Glossário",
+  "c_decision": "Decisão apoiada",
+  "c_scope": "Escopo",
+  "c_grain": "Granularidade de tempo",
+  "c_unit": "Unidade de contagem",
+  "c_missing": "O que falta",
+  "conf_note": "Confiança alta: as contagens e as definições foram conferidas. Média: uma definição ou o rastreamento não foi conferido, ou o numerador ou o denominador foi inferido. Baixa: o intervalo cruza a linha de referência, ou um valor que deveria levantar dúvida primeiro (exatamente zero, dobrou em um período) ainda não foi conferido.",
+  "definition": "Definição",
+  "cert_confirmed": "confirmado",
+  "cert_suspected": "suspeito",
+  "cert_possible": "possível",
+  "t_seen": "O que aparece",
+  "t_can_say": "O que dá para afirmar",
+  "t_check": "Como conferir",
+  "grounds": "Fonte",
+  "cert_note": "A etiqueta indica a certeza. Confirmado: conferido com os dados e o cálculo. Suspeito: há indícios. Possível: é só uma possibilidade.",
+  "five_views": "Cinco perspectivas",
+  "v_view": "Perspectiva",
+  "v_seen": "Visto neste relatório",
+  "v_need": "Necessário para ver",
+  "view_acquisition": "Aquisição e custo",
+  "view_experience": "Experiência e comportamento",
+  "view_business": "Negócio e estratégia",
+  "view_trust": "Testes e confiabilidade",
+  "view_segment": "Segmentos",
+  "sources_takeaway": "Os princípios usados vêm de artigos científicos, documentos oficiais e textos públicos.",
+  "col_id": "Nº",
+  "col_principle": "Princípio",
+  "col_source": "Fonte",
+  "footer_tail": "Este relatório é um único arquivo. Abri-lo não envia nada para lugar nenhum."
+ },
+ "js": {
+  "theme": "Tema",
+  "auto": "auto",
+  "light": "claro",
+  "dark": "escuro",
+  "more_left": "Ver mais à esquerda",
+  "more_right": "Ver mais à direita",
+  "status_tail": " em exibição (blocos lidos por pelo menos um dos papéis escolhidos), %n blocos de outros papéis ocultos ",
+  "show_all": "Mostrar tudo",
+  "fold_open": "Recolher %n de outros papéis",
+  "fold_closed": "%n de outros papéis ocultos, expandir"
+ },
+ "fill": {
+  "roles_label": "Papéis",
+  "roles_aria": "Papéis que leem",
+  "all": "Todos",
+  "all_tip": "Mostra todos os blocos",
+  "none_tip": "Estes dados não mostram nada para este papel. A seção de lacunas diz o que falta",
+  "more_roles": "Outros papéis {n}",
+  "glossary_box": "{n} termos",
+  "glossary_empty_dt": "Termos",
+  "glossary_empty_dd": "Nenhum termo a explicar",
+  "unknown_n": "n desconhecido"
+ },
+ "roles": [
+  [
+   "exec",
+   "Diretoria",
+   "Seguir ou não, e o que se troca pelo quê",
+   "North Star,veredito,trade-off,receita,crescimento,meta,chave",
+   "view:business,sec:periods"
+  ],
+  [
+   "marketing",
+   "Marketing",
+   "Qual canal recebe mais verba e qual recebe menos",
+   "CAC,ROAS,LTV,anúncio,mídia,canal,social,tráfego,aquisição,campanha,holdout,atribuição,novos,recompra,CRM,cadastro",
+   "view:acquisition,view:segment"
+  ],
+  [
+   "pm",
+   "Produto (PM)",
+   "Onde os usuários travam e que correção moveria a métrica",
+   "funil,conversão,CVR,ativação,funcionalidade,retenção,reuso,retorno,teste,MDE,segmento,dispositivo,WAU",
+   "view:experience,view:segment,sec:funnel"
+  ],
+  [
+   "strategy",
+   "Estratégia",
+   "Estratégia, planejamento, BizOps: cada unidade dá lucro, e onde investir primeiro",
+   "árvore de métricas,unit economics,margem de contribuição,mercado,concorrência,estágio,prioridade,investimento,trade-off,crescimento",
+   "view:business"
+  ],
+  [
+   "finance",
+   "Finanças",
+   "Quando e quanto desta receita fica como lucro e caixa",
+   "margem de contribuição,lucro,margem,reembolso,receita,orçamento,custo,caixa,payback,sensibilidade,premissa,CAC",
+   "view:business"
+  ],
+  [
+   "data",
+   "Análise de dados",
+   "Dá para confiar nestes números, a comparação é justa",
+   "SRM,amostra,poder,intervalo de confiança,rastreamento,definição,ausente,inferido,Simpson,composição,decomposição,ilusão,sazonal,atribuição",
+   "view:segment,sec:traps"
+  ],
+  [
+   "ux",
+   "Design de UX",
+   "Onde as pessoas param na tela, e por quê",
+   "tela,abandono,erro,usabilidade,conclusão do pagamento,etapa,funil,entrevista",
+   "view:experience,sec:funnel"
+  ],
+  [
+   "dev",
+   "Engenharia",
+   "O rastreamento ou os sistemas distorceram os números, e o que foi lançado quando",
+   "rastreamento,evento,erro,latência,desempenho,deploy,lançamento,log,erro de pagamento",
+   ""
+  ],
+  [
+   "cs",
+   "Atendimento e operações",
+   "Por que os clientes procuram o atendimento e com que rapidez é resolvido",
+   "chamado,ticket,atendimento,SAC,reembolso,tempo de resolução,reclamação,suporte",
+   ""
+  ]
+ ],
+ "charts": {
+  "table_view": "Ver como tabela",
+  "table_14": "Últimos 14 dias em tabela",
+  "period": "Período",
+  "this_year": "Este ano",
+  "last_year": "Mesmo período do ano anterior",
+  "values_by_period": "Valores por período",
+  "no_sample": "Sem amostra",
+  "n_unknown": "n desconhecido",
+  "no_value": "Sem valor",
+  "value": "Valor",
+  "start": "Início",
+  "base": "Base",
+  "other_cohort": "Outra coorte",
+  "vs_prev_step": "vs etapa anterior",
+  "vs_first_step": "vs primeira etapa",
+  "step": "Etapa",
+  "count": "Quantidade",
+  "size": "Tamanho",
+  "funnel": "Funil",
+  "rule3_upper": "limite superior pela regra do 3 {v}",
+  "ratio_ci": "Taxa e IC de 95%",
+  "no_diff": "Sem diferença",
+  "practical": "Limite de significância prática",
+  "assumed": " (premissa)",
+  "all_above": "intervalo inteiro acima de 0",
+  "all_below": "intervalo inteiro abaixo de 0",
+  "includes_zero": "o intervalo inclui 0",
+  "beyond_practical": ", além do limite de significância prática",
+  "within_practical": ", dentro do limite de significância prática",
+  "practical_unknown": ", limite de significância prática não definido",
+  "diff": "diferença",
+  "diff_ci": "Diferença e IC de 95%",
+  "parts": "Composição",
+  "parts_change": "Mudança na composição",
+  "part": "Parte",
+  "compare_two": "Dois valores comparados",
+  "before": "Antes",
+  "after": "Depois",
+  "from_to": "de {a} para {b}",
+  "approx_n": "denominador inferido",
+  "approx_k": "numerador inferido",
+  "approx_kn": "numerador e denominador inferidos",
+  "axis_from": "O eixo vertical começa em {v}.",
+  "ma7": "Média móvel de 7 dias",
+  "daily": "Valor diário",
+  "date": "Data",
+  "day_value": "Dia",
+  "daily_aria": "{label} por dia, de {a} a {b}. Última média móvel de 7 dias {v}",
+  "clipped": "Dias acima do eixo ficaram presos no topo: {list}",
+  "more": " e outros",
+  "tabs_aria": "Granularidade de tempo",
+  "span": "Dados por {grain}, de {a} a {b}",
+  "cannot": "Os dados são por {grain}, então esta granularidade não pode ser montada",
+  "weekday_idx": "O índice de dia da semana é mais alto na {hi} ({hv}) e mais baixo na {lo} ({lv}, média 1).",
+  "outliers": "{n} outliers. Do maior para o menor: {list}.",
+  "expected": "esperado {v}",
+  "keep_recent": "O {what} e a tabela mostram os últimos {n} {unit} ({total} no total).",
+  "what_chart": "gráfico",
+  "what_bars": "gráfico de barras",
+  "unit_weeks": "semanas",
+  "unit_cells": "períodos",
+  "bar_unit": "Os números das barras estão em {u}.",
+  "prev_dots": "Os pontos cinza vazados são o mesmo período do ano anterior.",
+  "grain_name": "{label} por {unit}",
+  "no_complete": "Nenhum período completo, então nada foi desenhado.",
+  "prev7": "7 dias anteriores",
+  "yago7": "mesmos 7 dias da semana um ano antes",
+  "last7": "Últimos 7 dias {cur}, vs {name} {old}: {d}.",
+  "yoy_name": "vs ano anterior",
+  "cmp_line": "{name}: de {a} {av} para {b} {bv}, {d}.",
+  "yoy_line": "Mesmo período do ano anterior (YoY): {a} {av}, {d}.",
+  "mix_month": "Os dois meses têm uma composição de dias da semana diferente.",
+  "mix_period": "Os dois períodos têm uma composição de dias da semana diferente.",
+  "no_yago": "Sem dados do mesmo período um ano antes, então a sazonalidade não foi removida.",
+  "short_data": "{label}: só {have}/{need} períodos de dados, fora do {what}.",
+  "in_progress": "{label}: em andamento ({have}/{need}), fora do {what}.",
+  "prev_period": "período anterior",
+  "year_ago": "um ano antes",
+  "cmp_same_days": "{name} a partir de {md}, {n} dias {old}: {d}",
+  "same_days": " Comparado com o mesmo número de dias. ",
+  "no_same_days": " Sem dados das mesmas datas um ano antes, então não há comparação.",
+  "too_many_parts": "Mais de 5 partes. Agrupe as pequenas como 'outros'.",
+  "drop_chart": "gráfico",
+  "drop_bars": "gráfico de barras",
+  "paren": "{a} ({b})"
+ },
+ "periods": {
+  "names": {
+   "day": "dia",
+   "week": "semana",
+   "month": "mês",
+   "quarter": "trimestre",
+   "year": "ano"
+  },
+  "tab": {
+   "day": "Dia",
+   "week": "Semana",
+   "month": "Mês",
+   "quarter": "Trimestre",
+   "year": "Ano"
+  }
+ },
+ "check": {
+  "none_words": [
+   "nenhum",
+   "nenhuma",
+   "não há"
+  ],
+  "chi_square": "qui-quadrado",
+  "per_arm": "por grupo",
+  "floor": "piso",
+  "stages": [
+   "aquisição",
+   "ativação",
+   "retenção",
+   "receita",
+   "indicação",
+   "acquisition",
+   "activation",
+   "retention",
+   "revenue",
+   "referral"
+  ],
+  "back_calc": "inferido",
+  "rule3": "regra do 3",
+  "no_source": "sem fonte|referência padrão",
+  "title_sentence": "(\\S+\\s+){3,}\\S+",
+  "stat_const": "(?:IC|intervalo de confiança)\\s*(?:de\\s*Wilson\\s*|de\\s*Newcombe\\s*)?(?:de\\s*)?\\d+(?:\\.\\d+)?%|\\d+(?:\\.\\d+)?%\\s*(?:de\\s*)?(?:confiança|limite superior|limite inferior)|(?:nível de confiança|poder|nível de significância|unilateral|bilateral)\\s*(?:de\\s*)?\\d+(?:\\.\\d+)?%",
+  "banned": [
+   "realmente",
+   "verdadeiramente",
+   "revolucionário",
+   "incrível",
+   "no final das contas"
+  ],
+  "formal": "",
+  "adverbs": [
+   "muito",
+   "extremamente",
+   "bastante",
+   "enormemente",
+   "significativamente"
+  ],
+  "patterns": [
+   [
+    "\\ba fim de\\b",
+    "Escreva \"para\"."
+   ],
+   [
+    "\\bno que diz respeito a\\b",
+    "Nomeie a coisa diretamente."
+   ],
+   [
+    "\\bé importante (notar|destacar) que\\b",
+    "Corte a introdução e diga o fato."
+   ]
+  ],
+  "gloss": "\\(([^()0-9]*[A-Za-zÀ-ÿ][^()0-9]*)\\)",
+  "limits": {
+   "verdict-line": 125,
+   "verdict-why": 330,
+   "kpi-label": 44,
+   "reco-line": 165
+  },
+  "body_sentence": 145,
+  "sentence": 220,
+  "particle_glue": false,
+  "quote_unit": "words",
+  "guardrail": [
+   "guardrail"
+  ],
+  "particle_spacing": false
+ }
+}
