@@ -40,7 +40,8 @@ git clone https://github.com/chordpli/no-cap-metrics.git ~/.claude/skills/no-cap
 
 `-g` installs it at user level, for every project. Leave it out to install into the current project only. Restart Claude Code after installing.
 
-Then ask in plain words and attach the data.
+Then ask in plain words and attach the data, or attach nothing.
+Before anything else, the skill looks for data already within reach: files in the folder, connected tools (MCP servers such as analytics, warehouses, sheets, ad platforms, issue trackers) and signed-in command-line tools. It asks once which decision, period and sources to use, then pulls them read-only and aggregated, and lists each pull in the data table.
 
 ```text
 Analyze these metrics and tell me what to do

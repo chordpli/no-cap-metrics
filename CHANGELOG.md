@@ -44,6 +44,10 @@ The first public release. It builds on the first internal version and adds what 
 - A status line always says which roles are on and how many blocks are hidden, on screen, for a shared link, and in print.
 - Role chips and section links sit on a sticky two-row bar under the header. Each row scrolls sideways when it overflows, by drag, wheel, swipe, keyboard, or arrow buttons, with fades at the edges. The current section is marked as you scroll. Scrolling down collapses the chip row, and scrolling up or focusing the bar expands it.
 
+### Gathering the data
+
+- Step 0 runs before every report. The skill first looks for data within reach without asking: attachments, data files in the working folder, connectors (MCP servers, including deferred tools), signed-in command-line tools such as `bq` and `psql`, context sources (issue trackers, chat, release notes) and the ledger. It then asks one round of questions (decision, period, sources to pull, grouped by kind) and pulls the chosen sources read-only, aggregated at the source, with the comparison period and one before it. Each pull is recorded in the "Sources" section of the data table. A source that needs sign-in is reported and skipped. `references/sources.md` holds the procedure.
+
 ### Checks
 
 - `scripts/check` checks role tags and period tabs. `scripts/selftest.py` covers chips, the bar, periods, and the new charts.

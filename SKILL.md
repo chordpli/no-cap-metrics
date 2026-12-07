@@ -64,8 +64,8 @@ Run without arguments, each prints help and exits with code 2.
 
 ## Procedure
 
-Eight steps. Each step names the document to read, so read only that section at that time.
-Do not write the report during steps 1 to 5. Writing before the judgment is formed produces a status board that lists findings.
+Step 0 gathers the data, then eight steps follow. Each step names the document to read, so read only that section at that time.
+Do not write the report during steps 0 to 5. Writing before the judgment is formed produces a status board that lists findings.
 
 ### Report language
 
@@ -78,6 +78,17 @@ Fallback and checks:
 - Supported locales are `ko`, `en`, `fr`, `de`, `ja` and `pt-BR` (use the region code for Brazilian Portuguese: `fill.py --lang pt-BR`, files `*.pt-BR.html`). Japanese reports use です・ます style, 〜 for ranges and ポイント for percentage points, and break lines with `line-break: strict` and phrase-aware wrapping. Any other language falls back to English labels with its own `<html lang>`. Write the text in that language anyway.
 - The checker applies the writing rules of the report language. Translate industry terms the way practitioners in that language say them.
 - Sources from the knowledge files stay as they are (principle IDs). Only the text around them is in the report language.
+
+### Step 0. Gather the data
+
+Read `references/sources.md`. Run it at the start of every report, even when the user attached data.
+
+1. Find what is connected without asking: the request's attachments, data files in the working folder, connectors (MCP servers, including deferred tools), signed-in command-line tools, context sources, and the ledger.
+2. Ask one round of questions: the decision, the period and comparison, and which sources to pull (multi-select, grouped by kind, every relevant connected kind recommended). Skip what the request already answers; with no one to ask, use every relevant connected source.
+3. Pull each chosen source read-only, aggregated at the source, with the comparison period and one period before.
+4. Record each pull (source, query, period, time of pull, rows) in the "Sources" section of `<report name>.data.md`.
+
+This is the only round of questions. A source that needs sign-in is reported and skipped, not waited on.
 
 ### Step 1. Put the data into a table
 
@@ -104,7 +115,7 @@ Then record the context:
 - Write the smallest time grain in the data (day, week, month, quarter, year). It becomes "Time grain" in the measurement conditions. Regroup into every larger grain (`stats.py period`, `references/stats-checklist.md` section 12).
 
 Do not stop because something is missing. State the assumption and continue.
-Ask one question only when you cannot even guess what the decision is.
+Step 0 was the round of questions. Ask again only when you still cannot even guess what the decision is.
 
 ### Step 2. Recompute the numbers
 
@@ -275,7 +286,7 @@ Skip the review only when the user asks for a quick draft; then say the report w
 1. The verdict line.
 2. The absolute path of the report.
 3. Assumptions or back-calculated values the user should confirm. Up to three.
-4. The check result, the screens you opened, and the review: how many findings by severity, what changed, and whether it was a self-review. If something could not be confirmed, say so.
+4. The sources pulled in step 0 and any skipped (with what the user must do to connect them), the check result, the screens you opened, and the review: how many findings by severity, what changed, and whether it was a self-review. If something could not be confirmed, say so.
 5. The ledger id and project, and any past decisions that are due and still lack an outcome (in this project, and the count in others).
 
 ## Knowledge files
