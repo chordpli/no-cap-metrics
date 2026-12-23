@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: ab-ship-early
+expected_outcome: |
+  B does not ship today. The reader learns that this is an early look, that the lift sits in the first days, that refunds doubled against the guardrail, and what result on Dec 20 decides.
+context:
+  scaffold_script: place-files.sh

@@ -1,8 +1,8 @@
 # Reading by role
 
-The role chips at the top of the report follow this file. The section 1 rules are what `scripts/fill.py` uses to set `data-roles` on each block, and the section 2 table decides what to analyze for each role.
+The role chips in the reader's bar, right under the decision, follow this file. The section 1 rules are what `scripts/fill.py` uses to set `data-roles` on each block, and the section 2 table decides what to analyze for each role.
 Picking a role in the chips shows only that role's blocks. The rest collapse into one line per section, "N for other roles hidden".
-The verdict, key numbers, decision, measurement conditions and the trust group (SRM, guardrail deterioration, measurement trust) stay visible whatever chips are chosen.
+The verdict, key numbers, decision, the background section, metric definitions and the trust group (SRM, guardrail deterioration, measurement trust) stay visible whatever chips are chosen.
 
 ## 1. Chip and block rules
 
@@ -20,11 +20,11 @@ The English table (`locales/en/strings.json`), shown here as documentation:
 |---|---|---|---|---|
 | exec | Leadership | Go or not, and what is traded for what | North Star, verdict, trade-off, revenue, growth, goal, key | view:business, sec:periods |
 | marketing | Marketing | Which channel gets more money and which gets less | CAC, ROAS, LTV, ad, channel, social, traffic, acquisition, campaign, holdout, attribution, new, repeat, CRM, sign-up | view:acquisition, view:segment |
-| pm | Product (PM) | Where users get stuck and what fix would move the metric | funnel, conversion, CVR, activation, feature, retention, reuse, return, experiment, MDE, segment, device, WAU | view:experience, view:segment, sec:funnel |
+| pm | Product (PM) | Where users get stuck and what fix would move the metric | funnel, conversion, CVR, activation, feature, retention, reuse, return, experiment, MDE, segment, device, WAU | view:experience, view:segment, sec:funnel, sec:usage, sec:breakdown |
 | strategy | Strategy | Business strategy, planning, BizOps: does each unit earn, and where to invest first | metric tree, unit economics, contribution margin, market, competition, stage, priority, investment, trade-off, growth | view:business |
 | finance | Finance | When and how much of this revenue stays as profit and cash | contribution margin, profit, margin, refund, revenue, budget, cost, cash, payback, sensitivity, assumption, CAC | view:business |
-| data | Data analysis | Can these numbers be trusted, and is the comparison fair | SRM, sample, power, confidence interval, tracking, definition, missing, back-calculated, Simpson, mix, decomposition, illusion, season, attribution | view:segment, sec:traps |
-| ux | UX design | Where on screen people stop, and why | screen, drop-off, error, usability, checkout completion, step, funnel, interview | view:experience, sec:funnel |
+| data | Data analysis | Can these numbers be trusted, and is the comparison fair | SRM, sample, power, confidence interval, tracking, definition, missing, back-calculated, Simpson, mix, decomposition, illusion, season, attribution | view:segment, sec:traps, sec:breakdown |
+| ux | UX design | Where on screen people stop, and why | screen, drop-off, error, usability, checkout completion, step, funnel, interview | view:experience, sec:funnel, sec:usage |
 | dev | Engineering | Did tracking or systems break the numbers, and what shipped when | tracking, event, error, latency, performance, deploy, release, log, payment error | |
 | cs | CS and operations | What customers contact support about, and how fast it is solved | inquiry, ticket, support, CS, refund, handling time, complaint, customer support | |
 
@@ -44,7 +44,7 @@ The English table (`locales/en/strings.json`), shown here as documentation:
 
 ## 3. When there is no data
 
-Do not invent a role's analysis the data cannot support. Put it as a row in the "Gaps and next experiments" section.
+Do not invent a role's analysis the data cannot support. Put it as a row in the "Data gaps and follow-up tests" section.
 In the row, write the role, the analysis wanted, the data needed (table name or column), and the judgment that data could change.
 Tag the row `<tr data-roles="<id>">` so it shows when that role is chosen.
 

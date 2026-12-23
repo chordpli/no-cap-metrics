@@ -1,7 +1,7 @@
 <header class="top">
   <div>
     <p class="eyebrow">Metric decision report</p>
-    <h1>Sample notes app weekly metrics: should we spend more on ads?</h1>
+    <h1>Sample notes app weekly metrics and the ad spend decision</h1>
   </div>
   <div class="top-side">
     <dl class="top-meta">
@@ -9,16 +9,16 @@
       <div><dt>Data</dt><dd>Synthetic dashboard table, received Dec 4</dd></div>
       <div><dt>Written</dt><dd>2026-12-04</dd></div>
     </dl>
-    <button class="theme" id="theme" type="button">Display: auto</button>
   </div>
 </header>
 
 <main>
 
 <section id="verdict" class="verdict" data-status="warn" aria-label="Verdict">
-  <p class="badge" data-status="warn">Hold the increase</p>
-  <p class="verdict-line">Keep ad spend where it is. Watch one more week to see if ad sign-ups stay, then increase.</p>
-  <p class="verdict-why">Of the first ad cohort of 40 users, none came back after 7 days. Sign-ups went up, but we do not know yet if they stay.</p>
+  <p class="badge" data-status="warn">Hold spend</p>
+  <p class="verdict-line">Keep the three ad campaigns at today's budget as a learning budget. Add no spend before the Dec 10 count.</p>
+  <p class="verdict-why">Of the first ad cohort of 40 users, none came back after 7 days. The data has no revenue, so the spend buys learning, not return.</p>
+  <p class="verdict-trust"><a href="#traps">Data trustworthiness</a> Two caveats. The sign-up jump is not yet checked against the counting rules. The ad cohort at zero is not yet matched to later sessions.</p>
 </section>
 
 <section id="kpis" aria-label="Key numbers">
@@ -37,7 +37,7 @@
   <article class="kpi">
     <div class="kpi-head">
       <h2 class="kpi-label">Sign-up conversion rate</h2>
-      <p class="badge" data-status="hold">Spike, unchecked</p>
+      <p class="badge" data-status="hold">Unvalidated spike</p>
     </div>
     <div class="kpi-main">
       <p class="kpi-value">{{r 408/2400}}</p>
@@ -50,7 +50,7 @@
   <article class="kpi">
     <div class="kpi-head">
       <h2 class="kpi-label">New users in weekly active users (WAU)</h2>
-      <p class="badge" data-status="warn">Mostly new</p>
+      <p class="badge" data-status="warn">Driven by new users</p>
     </div>
     <div class="kpi-main">
       <p class="kpi-value">{{r 290/520}}</p>
@@ -62,73 +62,410 @@
   </article>
 </section>
 
-<section id="decision" aria-label="Decision and next actions">
+<section id="decision" aria-label="Decision and action items">
   <div class="panel reco">
     <h2>Decision</h2>
-    <p class="reco-line">Do not raise ad spend. Decide again on Dec 10 with the D7 retention of the ad cohort.</p>
+    <p class="reco-line">Do not raise ad spend or add campaigns. Start the D7 count of the 210 ad sign-ups now and decide on Dec 10.</p>
     <ul class="reco-why">
       <li>Only {{rn 0/40 users}} of ad sign-ups came back. {{src T01}}</li>
       <li>The sign-up spike came while visiting devices fell. Suspect the counting first. {{src X06}}</li>
-      <li>Most of the WAU gain is new users. The users who stay did not grow. {{src T13}}</li>
+      <li>WAU rose by 90 against Nov 20–26: new users +119, retained users −29. {{src T13}}</li>
     </ul>
-    <p class="threshold"><b>What would change the decision</b>On Dec 10, compare the D7 of 210 ad sign-ups with non-ad sign-ups ({{rn 29/204 users}}). With 46 or more, raise ad spend only once the cost per retained user is known. With 17 or fewer, cut it. In between, watch one more week. {{src D16}} {{src M11}}</p>
+    <p class="threshold" data-owner="Growth lead"><b>Decision threshold</b>On Dec 10, compare the D7 of 210 ad sign-ups with non-ad sign-ups ({{rn 29/204 users}}). With 46 or more, raise ad spend only once the cost per retained user is known. With 17 or fewer, stop the three campaigns: the first ad cohort is below the floor even at its upper bound of {{rule3 40}}. In between, keep the budget and add the Dec 4 to 10 cohort. {{src D16}} {{src M11}}</p>
   </div>
   <div class="panel next">
     <h2>Next actions</h2>
     <ol>
-      <li><span class="what">Match ad sign-ups to their later sessions to confirm return visits are tracked</span><span class="meta"><span>Owner <b>Engineering owner (to be assigned)</b></span><span>Due <b>Dec 8</b></span><span>Done when <b>Share of the 40 ad sign-ups with a session record after sign-up</b></span></span></li>
-      <li><span class="what">Count D7 retention for the 210 ad sign-ups and compare with non-ad</span><span class="meta"><span>Owner <b>Data owner (to be assigned)</b></span><span>Due <b>Dec 10</b></span><span>Done when <b>Returning count and the interval of the difference</b></span></span></li>
-      <li><span class="what">Find in the counting rules why visiting devices fell</span><span class="meta"><span>Owner <b>Engineering owner (to be assigned)</b></span><span>Due <b>Dec 8</b></span><span>Done when <b>One line on whether a rule changed</b></span></span></li>
-      <li><span class="what">Split WAU into new, retained and resurrected on the dashboard</span><span class="meta"><span>Owner <b>Product owner (to be assigned)</b></span><span>Due <b>Dec 12</b></span><span>Done when <b>All three show every week</b></span></span></li>
-      <li><span class="what">Get ad spend from Nov 24 to Dec 3 and compute the cost per retained user</span><span class="meta"><span>Owner <b>Marketing owner (to be assigned)</b></span><span>Due <b>Dec 10</b></span><span>Done when <b>Spend, sign-ups and returning users in one row</b></span></span></li>
+      <li><span class="what">Match ad sign-ups to their later sessions to confirm return visits are tracked</span><span class="meta"><span>Owner <b>Data engineer</b></span><span>Due <b>Dec 8</b></span><span>Done when <b>Share of the 40 ad sign-ups with a session record after sign-up</b></span></span></li>
+      <li><span class="what">Count D7 retention for the 210 ad sign-ups and compare with non-ad</span><span class="meta"><span>Owner <b>Data analyst</b></span><span>Due <b>Dec 10</b></span><span>Done when <b>Returning count and the interval of the difference</b></span></span></li>
+      <li><span class="what">Find in the counting rules why visiting devices fell</span><span class="meta"><span>Owner <b>Data engineer</b></span><span>Due <b>Dec 8</b></span><span>Done when <b>One line on whether a rule changed</b></span></span></li>
+      <li><span class="what" data-metric="D7 retention">Start the onboarding checklist test on non-ad sign-ups (goal: D7 retention)</span><span class="meta"><span>Owner <b>Product manager</b></span><span>Due <b>Dec 18</b></span><span>Done when <b>Both arms enrolling, sample ratio checked</b></span></span></li>
+      <li><span class="what">Get ad spend from Nov 24 to Dec 3 and compute the cost per retained user</span><span class="meta"><span>Owner <b>Marketing manager</b></span><span>Due <b>Dec 10</b></span><span>Done when <b>Spend, sign-ups and returning users in one row</b></span></span></li>
     </ol>
   </div>
 </section>
 
 <nav class="jump" aria-label="Jump to a section">
-  <a href="#conditions">Measurement conditions</a>
-  <a href="#funnel">Funnel</a>
+  <a href="#context">Background</a>
+  <a href="#summary">Scorecard</a>
+  <a href="#signals">Variation signals</a>
+  <a href="#pace">Pacing to target</a>
   <a href="#metrics">Metrics</a>
-  <a href="#traps">Interpretation traps</a>
-  <a href="#gaps">Gaps and next experiments</a>
-  <a href="#sources">Sources</a>
+  <a href="#funnel">Funnel drop-off</a>
+  <a href="#usage">Churn after sign-up</a>
+  <a href="#cohort">Cohorts</a>
+  <a href="#breakdown">Channel breakdown</a>
+  <a href="#segments">Campaign decisions</a>
+  <a href="#events">Change log and impact</a>
+  <a href="#experiments">Experiment portfolio</a>
+  <a href="#conditions">Metric definitions</a>
+  <a href="#traps">Caveats</a>
+  <a href="#gaps">Data gaps and follow-up tests</a>
+  <a href="#sources">References</a>
   <a href="#glossary">Glossary</a>
 </nav>
 
-<section id="conditions" class="block">
-  <h2>Measurement conditions</h2>
-  <p class="takeaway">We recalculated from the counts received. Only the first week's visiting devices are back-calculated.</p>
-  <dl class="facts">
-    <dt>Decision served</dt><dd>Whether to raise ad spend (assumed).</dd>
-    <dt>Scope</dt><dd>Web sign-ups of a notes app built on synthetic data.</dd>
-    <dt>Period</dt><dd>Three weeks (Nov 13 to 19, Nov 20 to 26, Nov 27 to Dec 3). Ads started on Nov 24. Of the 408 sign-ups in the last week, 210 came from ads and 198 did not.</dd>
-    <dt>Time grain</dt><dd>The data has three weekly cells. That is too short to group by month, so we only compared week over week (WoW).</dd>
-    <dt>Unit of count</dt><dd>Visits are devices. Sign-ups and active users are people.</dd>
-    <dt>Data</dt><dd>About 3,200 visiting devices in the first week were back-calculated from Sign-up conversion rate {{rn 256/~3200 users/devices}}. The upper bound for zero uses the rule of three (one-sided 95% upper bound 3/n).</dd>
-    <dt>Missing</dt><dd>No ad spend, no impressions, no definition of active, no check that ad sign-ups are matched to later sessions, and no D7 result for the Nov 27 to Dec 3 cohort.</dd>
-  </dl>
-  <details><summary>How to read confidence and certainty</summary><p class="note">Terms with a dotted underline show their meaning when you hover or tap. The full list is in the glossary at the end.</p></details>
+<section id="context" class="block" data-roles="all">
+  <h2>Background</h2>
+  <p class="takeaway">Paid ads can drive sign-ups. A notes app only delivers value when users return, so the metric to watch now is D7 retention of the ad sign-ups.</p>
+  <div class="two">
+    <div class="card">
+      <h3>The service</h3>
+      <dl class="facts ctx">
+        <dt>Target customers</dt><dd>People who take notes often (synthetic data).</dd>
+        <dt>Core value moment</dt><dd>Saving a note and coming back to it days later (assumed).</dd>
+        <dt>Revenue model</dt><dd>The data has no revenue, so this report does not judge revenue.</dd>
+        <dt>Current initiative</dt><dd>Ads that started on Nov 24, assumed to aim at more sign-ups.</dd>
+      </dl>
+    </div>
+    <div class="card">
+      <h3>Priority metrics</h3>
+      <ol class="ctx-focus">
+        <li><a href="#m-d7">D7 retention</a>: without a return visit a sign-up is only a count. None of the 40 users in the ad cohort returned.</li>
+        <li><a href="#m-signup">Sign-up conversion rate</a>: it doubled in a week. Validate tracking before trusting a favorable spike.</li>
+        <li>Hypothesis: non-ad sign-ups sit near the floor for D7 retention, so the product retains some segments. Identifying the retained segment would let the ads target it.</li>
+      </ol>
+    </div>
+  </div>
 </section>
 
-<section id="funnel" class="block">
-  <h2>Funnel</h2>
-  <p class="takeaway">Visit to sign-up is the step that loses the most.</p>
+<section id="summary" class="block" data-q="now" data-chip="2 signals">
+  <h2>Scorecard</h2>
+  <p class="takeaway">No key result is below its floor, but two carry a signal, and D7 retention decides the verdict.</p>
+  <dl class="sowhat">
+    <div class="sw-see"><dt>Observation</dt><dd>Sign-up conversion rate is {{rn 408/2400 users/devices}}, above its limits. D7 retention is {{rn 29/244 users}}, below its limits.</dd></div>
+    <div class="sw-judge"><dt>Implication</dt><dd><p class="sw-call"><span class="badge" data-status="warn">Hold spend</span><span class="certainty">confirmed</span></p><p>The metric that rose is sign-up and the one that fell is retention. A case for more ad spend has to rest on retention.</p></dd></div>
+    <div class="sw-act"><dt>Action</dt><dd data-next="2">Review on Dec 10</dd></div>
+  </dl>
   <div class="card">
+    <h3>No key result is below its floor, but the two that rose cannot be trusted yet.</h3>
+    <script type="application/json" data-chart="scorecard">
+    {"label":"Key results, last three weeks","periods":["Nov 13–19","Nov 20–26","Nov 27–Dec 3"],"groups":[
+      {"name":"Objective: grow retained users","rows":[
+        {"code":"KR1","metric":"wau","neutral":true,"role":"context","history":[395,402,388,410,399,415,405,410,430,520],"name":"WAU","values":[410,430,520],"floor":450,"why":"New users +119, retained −29 vs Nov 20–26"},
+        {"code":"KR2","metric":"signup","role":"input","history":[{"k":240,"n":3100},{"k":251,"n":3180},{"k":236,"n":3050},{"k":249,"n":3120},{"k":244,"n":3010},{"k":255,"n":3150},{"k":248,"n":3090},{"k":256,"n":3200,"approx":"n"},{"k":244,"n":3050},{"k":408,"n":2400}],"target_basis":"Set in the Q4 plan (synthetic)","name":"Sign-up conversion rate","values":[{"k":256,"n":3200,"approx":"n"},{"k":244,"n":3050},{"k":408,"n":2400}],"floor":6,"target":15,"why":"Doubled in a week; tracking not yet checked"},
+        {"code":"KR3","metric":"d7","role":"north_star","okr":"committed","history":[{"k":38,"n":250},{"k":44,"n":262},{"k":40,"n":248},{"k":36,"n":240},{"k":43,"n":255},{"k":39,"n":251},null,{"k":41,"n":256},{"k":29,"n":244},null],"target_basis":"Set in the Q4 plan (synthetic)","name":"D7 retention","values":[{"k":41,"n":256},{"k":29,"n":244},null],"floor":10,"target":20}
+      ]}]}
+    </script>
+  </div>
+</section>
+
+<section id="signals" class="block" data-q="now" data-chip="1 concern">
+  <h2>Variation signals</h2>
+  <p class="takeaway">Five metrics moved beyond common cause variation, and only D7 retention moved in the unfavorable direction.</p>
+  <dl class="sowhat">
+    <div class="sw-see"><dt>Observation</dt><dd>D7 retention is below its limits and sign-up conversion rate above. WAU and sign-ups rose, and visiting devices fell.</dd></div>
+    <div class="sw-judge"><dt>Implication</dt><dd><p class="sw-call"><span class="badge" data-status="warn">1 concern</span><span class="certainty">confirmed</span></p><p>WAU and sign-ups rose in the week ads started. They are counts that spend can buy, so they do not count as improvements. A signal says something changed, not why.</p></dd></div>
+    <div class="sw-act"><dt>Action</dt><dd data-next="3">Review on Dec 8</dd></div>
+  </dl>
+  <div class="card">
+    <h3>Only D7 retention moved outside its limits in the unfavorable direction.</h3>
+    <script type="application/json" data-chart="signals">
+    {"label": "Signals", "x": ["Sep 25–Oct 1", "Oct 2–8", "Oct 9–15", "Oct 16–22", "Oct 23–29", "Oct 30–Nov 5", "Nov 6–12", "Nov 13–19", "Nov 20–26", "Nov 27–Dec 3"], "sub": "Sample notes app, ten weekly points, Sep 25 to Dec 3. Limits from the first nine weeks, the last week judged", "source": "Synthetic dashboard table, received Dec 4", "rows": [{"name": "D7 retention", "metric": "d7", "pairs": [[38, 250], [44, 262], [40, 248], [36, 240], [43, 255], [39, 251], null, [41, 256], [29, 244], null], "unit": "users"}, {"name": "Sign-up conversion rate", "metric": "signup", "pairs": [[240, 3100], [251, 3180], [236, 3050], [249, 3120], [244, 3010], [255, 3150], [248, 3090], [256, 3200], [244, 3050], [408, 2400]]}, {"name": "WAU", "metric": "wau", "values": [395, 402, 388, 410, 399, 415, 405, 410, 430, 520], "unit": "users", "neutral": true}, {"name": "Visiting devices", "values": [3100, 3180, 3050, 3120, 3010, 3150, 3090, 3200, 3050, 2400], "unit": "devices", "neutral": true}, {"name": "Sign-ups", "values": [240, 251, 236, 249, 244, 255, 248, 256, 244, 408], "unit": "users", "neutral": true}, {"name": "Use on sign-up day", "pairs": [[168, 240], [178, 251], [163, 236], [176, 249], [170, 244], [181, 255], [172, 248], [180, 256], [171, 244], [290, 408]], "unit": "users"}]}
+    </script>
+  </div>
+</section>
+
+<section id="pace" class="block" data-q="now" data-chip="Short of target">
+  <h2>Pacing to target</h2>
+  <p class="takeaway">At the current trend D7 retention misses the year-end target, and ad sign-ups have no points to judge yet.</p>
+  <dl class="sowhat">
+    <div class="sw-see"><dt>Observation</dt><dd>The latest cohort is at {{rn 29/244 users}} and the target is {{ref target 20%}}. Four sign-up weeks are left.</dd></div>
+    <div class="sw-judge"><dt>Implication</dt><dd><p class="sw-call"><span class="badge" data-status="bad">Short of target</span><span class="certainty">suspected</span></p><p>The trend of eight cohorts does not reach the target. Ad sign-ups have one point, so no trend is stated.</p></dd></div>
+    <div class="sw-act"><dt>Action</dt><dd data-next="2">Review on Dec 10</dd></div>
+  </dl>
+  <div class="card">
+    <h3>D7 retention of all sign-ups must rise {{ref calc 2.0 pp}} a week to reach the target.</h3>
+    <script type="application/json" data-chart="switch">
+    {"label": "Sign-ups", "id": "pace", "sub": "D7 retention by sign-up week, four sign-up weeks left", "options": [{"name": "All sign-ups", "kind": "pace", "spec": {"label": "D7 retention", "metric": "d7", "unit": "%", "target": 20, "left": 4, "target_x": "sign-up week of Dec 18–24", "target_basis": "set in the Q4 plan (synthetic data)", "points": [{"x": "Sep 25–Oct 1", "k": 38, "n": 250}, {"x": "Oct 2–8", "k": 44, "n": 262}, {"x": "Oct 9–15", "k": 40, "n": 248}, {"x": "Oct 16–22", "k": 36, "n": 240}, {"x": "Oct 23–29", "k": 43, "n": 255}, {"x": "Oct 30–Nov 5", "k": 39, "n": 251}, {"x": "Nov 6–12", "value": null}, {"x": "Nov 13–19", "k": 41, "n": 256}, {"x": "Nov 20–26", "k": 29, "n": 244}]}}, {"name": "Ad sign-ups", "kind": "pace", "spec": {"label": "D7 retention of ad sign-ups", "unit": "%", "target": 20, "left": 4, "target_x": "sign-up week of Dec 18–24", "target_basis": "set in the Q4 plan (synthetic data)", "points": [{"x": "Nov 20–26", "k": 0, "n": 40}]}}]}
+    </script>
+  </div>
+</section>
+
+<section id="metrics" class="block" data-q="now">
+  <h2>Metrics</h2>
+  <p class="takeaway">Sign-ups went up, but there is no evidence that retention improved.</p>
+  <dl class="sowhat">
+    <div class="sw-see"><dt>Observation</dt><dd>Sign-up conversion rate doubled and WAU rose by 90 users. D7 retention is lower than the cohort before.</dd></div>
+    <div class="sw-judge"><dt>Implication</dt><dd><p class="sw-call"><span class="badge" data-status="warn">Acquisition-only growth</span><span class="certainty">confirmed</span></p><p>Against Nov 20–26, new users rose by 119 and retained and resurrected users fell by 29. The net gain of 90 is all new, so there is no evidence that retention improved.</p></dd></div>
+    <div class="sw-act"><dt>Action</dt><dd><p class="what">Split WAU into new, retained and resurrected on the dashboard</p><p class="meta"><span>Owner <b>Data analyst</b></span><span>Due <b>Dec 12</b></span></p></dd></div>
+  </dl>
+  <div class="group">
+    <h3>Acquisition<small>Sign-up growth</small></h3>
+    <div class="cards">
+      <article class="metric" id="m-signup" data-metric="signup">
+        <div class="metric-head">
+          <div>
+            <p class="metric-tag">driver metric, acquisition</p>
+            <h4>Sign-up conversion rate</h4>
+          </div>
+          <p class="badge" data-status="hold">Unvalidated spike</p>
+        </div>
+        <p class="metric-value">{{r 408/2400}}<span class="n">408 sign-ups/2,400 visiting devices</span></p>
+        <p class="metric-read">It doubled in one week. Visiting devices fell, yet sign-ups rose.</p>
+        <script type="application/json" data-chart="line_ci">
+        {"label":"Sign-up conversion rate","unit":"%","metric":"signup","points":[{"x":"Nov 13–19","value":8.0,"k":256,"n":3200,"approx":"n"},{"x":"Nov 20–26","k":244,"n":3050},{"x":"Nov 27–Dec 3","k":408,"n":2400}],
+         "lines":[{"label":"Floor","value":6,"kind":"floor"},{"label":"Target","value":15,"kind":"target"}]}
+        </script>
+        <dl class="metric-if">
+          <div><dt>If it rises</dt><dd>Ads bring visitors who sign up. Confirm they retain before spending more.</dd></div>
+          <div><dt>If it falls</dt><dd>The ad traffic signs up less than the earlier visitors did.</dd></div>
+          <div><dt>Action trigger</dt><dd>It doubles again in a week: check tracking before reading it.</dd></div>
+        </dl>
+        <div class="diag">
+          <div class="dg-read" data-call="hold">
+            <p class="dg-norm">Over the last 10 weeks this rate stayed inside its natural process limits of {{ref calc 7.7%}} to {{ref calc 8.3%}}. Ads first raise the denominator, visiting devices. A healthy shape has numerator and denominator rising together.</p>
+            <p class="dg-now">This week it is {{rn 408/2400 users/devices}}, far outside the limits. Sign-ups rose from 244 to 408 while visiting devices fell from 3,050 to 2,400. The denominator moved the wrong way, so the reading is on hold.</p>
+          </div>
+          <div class="dg-hyp" id="h-signup-1" data-conf="mid">
+            <p class="dg-claim">The counting rule for visiting devices changed and shrank the denominator (a measurement error).</p>
+            <p class="dg-for">Visiting devices fell {{d 3050>2400 %}} in the week ads started. Non-ad visits were 1,400 devices, less than half of the back-calculated 3,200 or so of the week before ads. The non-ad conversion rate jumped too, to {{rn 198/1400 users/devices}}.</p>
+            <p class="dg-against">None found. The numerator looks sound: use on sign-up day is {{rn 290/408 users}}, close to last week's {{rn 171/244 users}}.</p>
+            <p class="dg-split">Daily visiting devices from Nov 20 to Dec 3 and the tracking change log. A step on the day a rule changed points to H1.</p>
+          </div>
+          <div class="dg-hyp" id="h-signup-2" data-conf="low">
+            <p class="dg-claim">More high-intent ad visitors arrived, and the conversion rise is real.</p>
+            <p class="dg-for">Ad traffic converts at {{rn 210/1000 users/devices}}, above non-ad at {{rn 198/1400 users/devices}}.</p>
+            <p class="dg-against">Non-ad conversion also jumped, from {{rn 256/~3200 users/devices}} in the week before ads to {{rn 198/1400 users/devices}}. Ad visitors' intent cannot explain that.</p>
+            <p class="dg-split">The non-ad conversion rate recounted on one counting rule.</p>
+          </div>
+          <div class="dg-test" data-hyp="h-signup-1" data-by="2026-12-08" data-next="3">
+            <p class="dg-do">Recount visiting devices for Nov 27 to Dec 3 on the previous counting rule.</p>
+            <p class="dg-predict">The recount gives 3,000 devices or more, and the sign-up conversion rate falls to {{rn 408/3000 users/devices}} or lower. Checked by Dec 8.</p>
+            <p class="dg-kill">A recount of 2,520 devices or fewer (within 120 of today's value) rejects H1.</p>
+            <p class="dg-unclear">A recount of 2,521 to 2,999 devices means the rule explains part of the drop. Then the rate is shown on both counts and the ad decision rests on D7 of ad sign-ups (next action 2).</p>
+            <p class="dg-learn">If rejected, the rise is real. H2 becomes the next hypothesis, and the ad decision moves to D7 of ad sign-ups (next action 2).</p>
+          </div>
+        </div>
+        <ul class="tags">
+          <li><a class="tag" href="#t-spike">Spike pending validation</a></li>
+        </ul>
+        <details><summary>Calculation and definition</summary><p class="note">Sign-ups divided by visiting devices. The difference from last week is {{d 244/3050>408/2400 %p}}, with difference interval {{dci 244/3050>408/2400}}. The first week's denominator is back-calculated.</p>
+          <p class="note"><b>Commonly confused with</b> the sign-up page conversion rate, whose denominator is sign-up page views, not visiting devices.</p>
+          <pre class="query" data-source="sample warehouse, analytics.daily_visits (synthetic)">SELECT DATE_TRUNC(visit_date, WEEK(FRIDAY)) AS week,
+       COUNT(DISTINCT IF(signed_up, user_id, NULL)) AS sign_ups,
+       COUNT(DISTINCT device_id) AS visiting_devices
+FROM analytics.daily_visits
+WHERE visit_date BETWEEN '2026-11-13' AND '2026-12-03'
+GROUP BY week
+ORDER BY week</pre>
+        </details>
+      </article>
+      <article class="metric" id="m-wau" data-metric="wau">
+        <div class="metric-head">
+          <div>
+            <p class="metric-tag">goal metric, activation</p>
+            <h4>WAU</h4>
+          </div>
+          <p class="badge" data-status="warn">Above floor, driven by new users</p>
+        </div>
+        <p class="metric-value">520 users<span class="n">290 new, 230 retained and resurrected</span></p>
+        <p class="metric-read">It passed the floor of 450 users. Against Nov 20–26, new users rose by 119 and retained users fell by 29.</p>
+        <script type="application/json" data-chart="bars">
+        {"label":"WAU","unit":"users","metric":"wau","points":[{"x":"Nov 13–19","value":410},{"x":"Nov 20–26","value":430},{"x":"Nov 27–Dec 3","value":520}],
+         "lines":[{"label":"Floor","value":450,"kind":"floor"}]}
+        </script>
+        <div class="diag">
+          <div class="dg-read" data-call="warn">
+            <p class="dg-norm">WAU and the users active on their sign-up day should drift apart week by week. The gap between the two lines is retained and resurrected users. When earlier sign-ups come back, the gap grows every week.</p>
+            <p class="dg-now">290 of the 520 WAU used the app on their sign-up day. The gap was 230, 259 and 230 users, flat for three weeks. WAU is above the floor, but all 90 extra users are new, so this is a warning.</p>
+          </div>
+          <div class="dg-hyp" id="h-wau-1" data-conf="low">
+            <p class="dg-claim">The active-user definition counts sign-up-day use as new separately, so retained users are counted differently (a definition error).</p>
+            <p class="dg-for">New users inside WAU (180, 171, 290) equal the users active on their sign-up day in all three weeks. The definition of active was not received.</p>
+            <p class="dg-against">None found.</p>
+            <p class="dg-split">The written definition of active, and WAU split into new, retained and resurrected.</p>
+          </div>
+          <div class="dg-hyp" id="h-wau-2" data-conf="mid">
+            <p class="dg-claim">Earlier cohorts do not come back, so retained users do not grow.</p>
+            <p class="dg-for">The gap fell by 29 users, from 259 to 230. In the same weeks D7 fell from {{rn 41/256 users}} to {{rn 29/244 users}}.</p>
+            <p class="dg-against">The interval of the D7 difference, {{dci 41/256>29/244}}, contains 0.</p>
+            <p class="dg-split">Retained users per week, and D7 of the Nov 27 to Dec 3 cohort, due Dec 10.</p>
+          </div>
+          <div class="dg-test" data-hyp="h-wau-2" data-by="2026-12-12">
+            <p class="dg-do">Split WAU into new, retained and resurrected, through the week of Dec 4 to 10.</p>
+            <p class="dg-predict">Retained and resurrected users in the week of Dec 4 to 10 stay at or below 259, the maximum of the last three weeks. Checked on Dec 12.</p>
+            <p class="dg-kill">289 or more retained and resurrected users, more than 259 plus 29 (the largest weekly move of the three weeks), rejects H2.</p>
+            <p class="dg-unclear">260 to 288 users is inside the weekly movement seen so far and decides nothing. Then the split runs one more week, to Dec 17.</p>
+            <p class="dg-learn">If rejected, earlier cohorts are coming back. The D7 dip reads as sampling noise, and the ad decision moves to cost per retained user (next action 5).</p>
+          </div>
+        </div>
+        <ul class="tags">
+          <li><a class="tag" href="#t-wau">Driven by new users</a></li>
+        </ul>
+        <details><summary>Calculation and definition</summary><p class="note">Up {{d 430>520 %}} from last week. Retained and resurrected users fell from 259 to 230.</p></details>
+      </article>
+    </div>
+  </div>
+  <div class="group">
+    <h3>Retention<small>Retention of new users</small></h3>
+    <div class="cards">
+      <article class="metric" id="m-d7" data-metric="d7">
+        <div class="metric-head">
+          <div>
+            <p class="metric-tag">goal metric, retention</p>
+            <h4>D7 retention</h4>
+          </div>
+          <p class="badge" data-status="warn">Near the floor</p>
+        </div>
+        <p class="metric-value">{{r 29/244}}<span class="n">29 of 244 who signed up Nov 20 to 26</span></p>
+        <p class="metric-read">It is lower than the earlier cohort, but the difference is not statistically significant.</p>
+        <script type="application/json" data-chart="line_ci">
+        {"label":"D7 retention by sign-up week","unit":"%","metric":"d7","points":[{"x":"Nov 13–19","k":41,"n":256},{"x":"Nov 20–26","k":29,"n":244}],
+         "lines":[{"label":"Floor","value":10,"kind":"floor"},{"label":"Target","value":20,"kind":"target"}]}
+        </script>
+        <div class="diag">
+          <div class="dg-read" data-call="warn">
+            <p class="dg-norm">D7 by sign-up week should stay inside its natural process limits of {{ref calc 12.8%}} to {{ref calc 19.1%}} even when cohort size changes. With a new acquisition channel mixed in, each channel should still clear the {{ref floor 10%}} floor.</p>
+            <p class="dg-now">The Nov 20 to 26 cohort is at {{rn 29/244 users}}, below the limits. Ad sign-ups are 0 of 40, upper bound {{rule3 40}}. The whole cohort clears the floor, but the ad share is zero, so this is a warning.</p>
+          </div>
+          <div class="dg-hyp" id="h-d7-1" data-conf="low">
+            <p class="dg-claim">Later sessions of ad sign-ups are not matched to their accounts, so they count as zero (a measurement error).</p>
+            <p class="dg-for">The value is exactly 0. Whether ad sign-ups are matched to later sessions was not received.</p>
+            <p class="dg-against">4 of the 40 ad sign-ups came back on day 1, so some sessions are matched to accounts.</p>
+            <p class="dg-split">Session records after sign-up for the 40 ad sign-ups (next action 1).</p>
+          </div>
+          <div class="dg-hyp" id="h-d7-2" data-conf="mid">
+            <p class="dg-claim">Ad sign-ups leave before they build up notes on day one.</p>
+            <p class="dg-for">Day-1 return is {{rn 4/40 users}} for ads against {{rn 81/204 users}} for non-ad. Among Social ads A users, {{rn 14/52 users}} reached the activation event (2 or more notes saved on sign-up day).</p>
+            <p class="dg-against">The non-ad cohort, at {{rn 29/204 users}}, is also below the earlier cohort's {{rn 41/256 users}}.</p>
+            <p class="dg-split">D7 of the 210 ad sign-ups of Nov 27 to Dec 3 (next action 2).</p>
+          </div>
+          <div class="dg-test" data-hyp="h-d7-2" data-by="2026-12-10" data-next="2">
+            <p class="dg-do">Count D7 for the 210 ad sign-ups of Nov 27 to Dec 3 and compare with non-ad.</p>
+            <p class="dg-predict">17 or fewer of the 210 ad sign-ups of Nov 27 to Dec 3 come back ({{rn 17/210 users}} or less), clearly below non-ad at {{rn 29/204 users}}. Checked on Dec 10.</p>
+            <p class="dg-kill">46 or more of the same 210 returning users (higher than non-ad) rejects H2.</p>
+            <p class="dg-unclear">18 to 45 returning users shows no confirmed difference from non-ad at this sample. Then the budget stays, and the Dec 4 to 10 cohort, due Dec 17, is pooled before deciding.</p>
+            <p class="dg-learn">If rejected, ad sign-ups stay better than non-ad. The 0 of 40 was a small sample or tracking (H1), and the spend decision moves to cost per retained user (next action 5).</p>
+          </div>
+        </div>
+        <ul class="tags">
+          <li><a class="tag" href="#t-zero">Zero retention in the ad cohort</a></li>
+        </ul>
+        <details><summary>Calculation and definition</summary><p class="note">The share of users who opened the app on day 7 after sign-up. The difference from the earlier cohort is {{d 41/256>29/244 %p}}. The difference interval {{dci 41/256>29/244}} contains 0.</p></details>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="funnel" class="block" data-q="why" data-chip="1,440 before sign-up" data-design="observational">
+  <h2>Funnel drop-off</h2>
+  <p class="takeaway">The largest drop-off is before the sign-up screen, and the step that declined since last week is saving notes on sign-up day.</p>
+  <dl class="sowhat">
+    <div class="sw-see"><dt>Observation</dt><dd>Of 2,400 visiting devices, {{rn 960/2400 devices}} opened the sign-up screen. Of those who used the app on sign-up day, the share that reached the activation event (2 or more notes saved on sign-up day) fell from {{rn 118/171 users}} to {{rn 150/290 users}}.</dd></div>
+    <div class="sw-judge"><dt>Implication</dt><dd><p class="sw-call"><span class="badge" data-status="warn">Note-save rate down</span><span class="certainty">suspected</span></p><p>Sign-ups rose, but new sign-ups show lower engagement. The table by channel shows whether ad sign-ups are behind it.</p></dd></div>
+    <div class="sw-act"><dt>Action</dt><dd data-next="3">Review on Dec 8</dd></div>
+  </dl>
+  <div class="card">
+    <h3 data-claim></h3>
     <script type="application/json" data-chart="funnel">
-    {"label":"Funnel, Nov 27 to Dec 3","steps":[
+    {"label":"Funnel, Nov 27 to Dec 3","id":"fv","forms":true,"sub":"Sample notes app, from visiting devices to notes saved on sign-up day, Nov 27 to Dec 3","source":"Synthetic dashboard table, received Dec 4","steps":[
       {"name":"Visit","value":2400,"unit":"devices","note":"acquisition"},
+      {"name":"Sign-up screen","value":960,"unit":"devices","note":"acquisition"},
       {"name":"Sign-up","value":408,"unit":"users","note":"acquisition"},
-      {"name":"Used on sign-up day","value":290,"unit":"users","note":"activation"}
+      {"name":"Used on sign-up day","value":290,"unit":"users","note":"activation"},
+      {"name":"Activation event","value":150,"unit":"users","note":"activation, 2 or more notes saved on sign-up day"}
     ]}
     </script>
   </div>
-  <p>Of those who signed up, {{rn 290/408 users}} used the app that day. That is the same level as last week ({{rn 171/244 users}}).</p>
-  <details><summary>Calculation</summary><p class="note">The difference between the two weeks is {{d 171/244>290/408 %p}}. The difference interval {{dci 171/244>290/408}} contains 0.</p></details>
+  <div class="card">
+    <h3 data-claim></h3>
+    <script type="application/json" data-chart="step_change">
+    {"label":"Step conversion against the week before","a_label":"Nov 20–26","b_label":"Nov 27–Dec 3","sub":"The same five steps, share of the step before. Sign-up screen to sign-up mixes devices and users and is left out","source":"Synthetic dashboard table, received Dec 4","steps":[
+      {"name":"Visit","value":2400,"prev":3050,"unit":"devices"},
+      {"name":"Sign-up screen","value":960,"prev":1070,"unit":"devices"},
+      {"name":"Sign-up","value":408,"prev":244,"unit":"users"},
+      {"name":"Used on sign-up day","value":290,"prev":171,"unit":"users"},
+      {"name":"Activation event","value":150,"prev":118,"unit":"users"}
+    ]}
+    </script>
+    <div class="diag">
+      <div class="dg-read" data-call="bad">
+        <p class="dg-norm">When a new channel is added, step conversion after sign-up should hold. A drop in one channel only is a mix shift. A drop in every channel is a product or tracking problem.</p>
+        <p class="dg-now">Reaching the activation event among users active on their sign-up day fell from {{rn 118/171 users}} to {{rn 150/290 users}}. Non-ad is at {{rn 78/146 users}} too, so it is not one channel's problem.</p>
+      </div>
+      <div class="dg-hyp" id="h-fn-1" data-conf="low">
+        <p class="dg-claim">The activation event (note saving) or the definition of use on sign-up day changed around Nov 24 (a measurement error).</p>
+        <p class="dg-for">Non-ad sign-ups dropped in the same week. No tracking change log was received.</p>
+        <p class="dg-against">The change log has one entry only, the ad start.</p>
+        <p class="dg-split">The daily non-ad save rate from Nov 20 to Dec 3. A step on one day points to H1.</p>
+      </div>
+      <div class="dg-hyp" id="h-fn-2" data-conf="low">
+        <p class="dg-claim">Ad sign-ups who write fewer notes pulled the average down (a mix shift).</p>
+        <p class="dg-for">Social ads A is at {{rn 14/52 users}}, search ads at {{rn 50/72 users}}.</p>
+        <p class="dg-against">Non-ad is at {{rn 78/146 users}}, below last week's overall {{rn 118/171 users}}. Last week 204 of the 244 sign-ups were non-ad.</p>
+        <p class="dg-split">Save rates by channel reweighted to last week's mix.</p>
+      </div>
+      <div class="dg-hyp" id="h-fn-3" data-conf="low">
+        <p class="dg-claim">The first session got worse for every sign-up that week (sync, onboarding).</p>
+        <p class="dg-for">Both channels dropped.</p>
+        <p class="dg-against">The change log has no release.</p>
+        <p class="dg-split">App releases and sync failures over the same days.</p>
+      </div>
+      <div class="dg-test" data-hyp="h-fn-1" data-by="2026-12-08">
+        <p class="dg-do">Pull the daily non-ad rate of reaching the activation event from Nov 20 to Dec 3 and look for a breakpoint day.</p>
+        <p class="dg-predict">The averages before and after one day differ by more than {{ref param 10%p}}. Checked by Dec 8.</p>
+        <p class="dg-kill">If the daily rate drifts smoothly over the 14 days and no day splits it by more than {{ref param 10%p}}, H1 is rejected.</p>
+        <p class="dg-learn">If rejected, the drop is real and hits every channel. H3 becomes the next hypothesis, and the onboarding checklist test (next action 4) moves up.</p>
+      </div>
+    </div>
+  </div>
+  <details><summary>Calculation</summary><p class="note">For use on sign-up day the difference between the two weeks is {{d 171/244>290/408 %p}}. The difference interval {{dci 171/244>290/408}} contains 0. The interval in the chart is widened for the three steps compared, so it is wider than this one.</p></details>
 </section>
 
-<section id="metrics" class="block">
-  <h2>Metrics</h2>
-  <p class="takeaway">Sign-ups went up, but nothing shows that more users stay.</p>
+<section id="usage" class="block" data-q="why" data-chip="Use once, then leave">
+  <h2>Churn after sign-up</h2>
+  <p class="takeaway">Most users who sign up use the app once, and more than half of those who churned had saved a note before churning.</p>
+  <dl class="sowhat">
+    <div class="sw-see"><dt>Observation</dt><dd>Of the 244 users who signed up Nov 20 to 26, 190 used the app within 7 days and 96 on two days or more. Of the 148 who churned, {{rn 82/148 users}} had saved a note.</dd></div>
+    <div class="sw-judge"><dt>Implication</dt><dd><p class="sw-call"><span class="badge" data-status="warn">Low repeat engagement</span><span class="certainty">suspected</span></p><p>More users churned after normal use than after an error or a limit. The fix is a reason to open the app again, not a bug.</p></dd></div>
+    <div class="sw-act"><dt>Action</dt><dd><p class="what">Count D7 by notes saved on sign-up day again on the Dec 10 cohort</p><p class="meta"><span>Owner <b>Data analyst</b></span><span>Due <b>Dec 10</b></span></p></dd></div>
+  </dl>
+  <div class="two">
+    <div class="card">
+      <h3 data-claim></h3>
+      <script type="application/json" data-chart="funnel">
+      {"label":"Funnel after sign-up, Nov 20 to 26 cohort","unit":"users","sub":"Sign-ups of Nov 20 to 26, the 7 days after sign-up. Another period than the funnel before sign-up, so drawn apart","source":"Synthetic dashboard table, received Dec 4","steps":[
+        {"name":"Sign-up","value":244},
+        {"name":"Used within 7 days","value":190},
+        {"name":"Used on 2 days or more","value":96}
+      ]}
+      </script>
+    </div>
+    <div class="card">
+      <h3 data-claim></h3>
+      <script type="application/json" data-chart="leavers">
+      {"label":"Last state of sign-ups who did not use the app on a second day","unit":"users","sub":"The 148 sign-ups of Nov 20 to 26 with no second day of use within 7 days, by their last record","source":"Synthetic dashboard table, received Dec 4","parts":[
+        {"name":"Churned after saving a note","value":82,"kind":"ok"},
+        {"name":"No use after sign-up","value":54,"kind":"unused"},
+        {"name":"Last sync failed","value":8,"kind":"failed"},
+        {"name":"Reached the free storage limit","value":4,"kind":"exhausted"}
+      ]}
+      </script>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Of the 73 users who saved no note on sign-up day, only 2 were back on day 7.</h3>
+    <script type="application/json" data-chart="interval">
+    {"label":"D7 retention by notes saved on sign-up day, with 95% confidence intervals","sub":"The 244 sign-ups of Nov 20 to 26, split by notes saved on sign-up day","source":"Synthetic dashboard table, received Dec 4","unit":"users","rows":[
+      {"name":"None saved","k":2,"n":73},
+      {"name":"1 note","k":9,"n":78},
+      {"name":"2 to 4 notes","k":10,"n":60},
+      {"name":"5 or more","k":8,"n":33}
+    ],"lines":[{"label":"Floor","value":10,"kind":"floor"},{"label":"All","value":11.9,"kind":"benchmark"}],"max":45}
+    </script>
+    <p class="note">Users who saved more returned more often, but the intervals overlap. The groups chose themselves, so this is an association, not a cause. Showing that saving causes returns needs a randomized test, such as the onboarding checklist (next action 4).</p>
+  </div>
+</section>
+
+<section id="cohort" class="block" data-q="why" data-chip="Ads 0 of 40">
+  <h2>Cohorts</h2>
+  <p class="takeaway">The ad cohort sits entirely below the floor, and the non-ad cohort sits above it.</p>
+  <dl class="sowhat">
+    <div class="sw-see"><dt>Observation</dt><dd>{{rn 0/40 users}} of the ad sign-ups and {{rn 29/204 users}} of the non-ad sign-ups came back on day 7.</dd></div>
+    <div class="sw-judge"><dt>Implication</dt><dd><p class="sw-call"><span class="badge" data-status="bad">Ad cohort below floor</span><span class="certainty">suspected</span></p><p>Zero may be a tracking gap. Until sessions are matched, the result is not attributed to the ads.</p></dd></div>
+    <div class="sw-act"><dt>Action</dt><dd data-next="1">Review on Dec 8</dd></div>
+  </dl>
   <div class="card">
     <h3>No ad sign-up came back, and non-ad sign-ups sit near the floor.</h3>
     <script type="application/json" data-chart="interval">
@@ -139,124 +476,172 @@
     </script>
     <p>Even the upper bound for ad sign-ups, {{rule3 40}}, is below the floor of {{ref floor 10%}}.</p>
   </div>
-  <div class="group">
-    <h3>Acquisition<small>Did sign-ups grow?</small></h3>
-    <div class="cards">
-      <article class="metric" id="m-signup">
-        <div class="metric-head">
-          <div>
-            <p class="metric-tag">driver metric, acquisition</p>
-            <h4>Sign-up conversion rate</h4>
-          </div>
-          <p class="badge" data-status="hold">Spike, unchecked</p>
-        </div>
-        <p class="metric-value">{{r 408/2400}}<span class="n">408 sign-ups/2,400 visiting devices</span></p>
-        <p class="metric-read">It doubled in one week. Visiting devices fell, yet sign-ups rose.</p>
-        <script type="application/json" data-chart="line_ci">
-        {"label":"Sign-up conversion rate","unit":"%","points":[{"x":"Nov 13–19","value":8.0,"k":256,"n":3200,"approx":"n"},{"x":"Nov 20–26","k":244,"n":3050},{"x":"Nov 27–Dec 3","k":408,"n":2400}],
-         "lines":[{"label":"Floor","value":6,"kind":"floor"},{"label":"Target","value":15,"kind":"target"}]}
-        </script>
-        <ul class="tags">
-          <li><a class="tag" href="#t-spike">Doubt a spike first</a></li>
-        </ul>
-        <details><summary>Calculation and definition</summary><p class="note">Sign-ups divided by visiting devices. The difference from last week is {{d 244/3050>408/2400 %p}}, with difference interval {{dci 244/3050>408/2400}}. The first week's denominator is back-calculated.</p></details>
-      </article>
-      <article class="metric" id="m-wau">
-        <div class="metric-head">
-          <div>
-            <p class="metric-tag">goal metric, activation</p>
-            <h4>WAU</h4>
-          </div>
-          <p class="badge" data-status="warn">Above floor, mostly new</p>
-        </div>
-        <p class="metric-value">520 users<span class="n">290 new, 230 retained and resurrected</span></p>
-        <p class="metric-read">It passed the floor of 450 users. All 90 added users are new.</p>
-        <script type="application/json" data-chart="bars">
-        {"label":"WAU","unit":"users","points":[{"x":"Nov 13–19","value":410},{"x":"Nov 20–26","value":430},{"x":"Nov 27–Dec 3","value":520}],
-         "lines":[{"label":"Floor","value":450,"kind":"floor"}]}
-        </script>
-        <ul class="tags">
-          <li><a class="tag" href="#t-wau">Mostly new</a></li>
-        </ul>
-        <details><summary>Calculation and definition</summary><p class="note">Up {{d 430>520 %}} from last week. Retained and resurrected users fell from 259 to 230.</p></details>
-      </article>
-    </div>
-  </div>
-  <div class="group">
-    <h3>Retention<small>Do the users who come in stay?</small></h3>
-    <div class="cards">
-      <article class="metric" id="m-d7">
-        <div class="metric-head">
-          <div>
-            <p class="metric-tag">goal metric, retention</p>
-            <h4>D7 retention</h4>
-          </div>
-          <p class="badge" data-status="warn">Near the floor</p>
-        </div>
-        <p class="metric-value">{{r 29/244}}<span class="n">29 of 244 who signed up Nov 20 to 26</span></p>
-        <p class="metric-read">It is lower than the earlier cohort, but we could not tell if the gap is chance.</p>
-        <script type="application/json" data-chart="line_ci">
-        {"label":"D7 retention by sign-up week","unit":"%","points":[{"x":"Nov 13–19","k":41,"n":256},{"x":"Nov 20–26","k":29,"n":244}],
-         "lines":[{"label":"Floor","value":10,"kind":"floor"},{"label":"Target","value":20,"kind":"target"}]}
-        </script>
-        <ul class="tags">
-          <li><a class="tag" href="#t-zero">Ad cohort at zero</a></li>
-        </ul>
-        <details><summary>Calculation and definition</summary><p class="note">The share of users who opened the app on day 7 after sign-up. The difference from the earlier cohort is {{d 41/256>29/244 %p}}. The difference interval {{dci 41/256>29/244}} contains 0.</p></details>
-      </article>
-    </div>
+  <div class="card">
+    <h3>Of the latest three cohorts, only the ad sign-ups are judged below the floor.</h3>
+    <script type="application/json" data-chart="cohort">
+    {"label": "Cohorts", "metric": "d7", "ages": ["D1", "D7"], "key": "D7", "floor": 10, "unit": "users", "cohort_label": "Sign-up week", "sub": "Cohorts by sign-up week, users who opened the app again on day 1 and day 7", "source": "Synthetic dashboard table, received Dec 4", "rows": [{"name": "Nov 13–19", "n": 256, "k": [96, 41]}, {"name": "Nov 20–26", "n": 244, "k": [85, 29]}, {"name": "Nov 20–26, non-ad", "n": 204, "k": [81, 29]}, {"name": "Nov 20–26, ads", "n": 40, "k": [4, 0]}, {"name": "Nov 27–Dec 3", "n": 408, "k": [131, null]}]}
+    </script>
   </div>
 </section>
 
+<script type="application/json" data-set="channels">
+{"segment_label":"channels","source":"Synthetic dashboard table, received Dec 4",
+ "steps":[{"name":"Visit","unit":"devices"},{"name":"Sign-up screen","unit":"devices"},{"name":"Sign-up","unit":"users"},{"name":"Used on sign-up day","unit":"users"},{"name":"Activation event","unit":"users"}],
+ "parts":[{"name":"Search ads","values":[420,230,96,72,50]},{"name":"Social ads A","values":[380,150,84,52,14]},{"name":"Social ads B","values":[200,60,30,20,8]},{"name":"Non-ad","values":[1400,520,198,146,78]}]}
+</script>
+<section id="breakdown" class="block" data-q="why" data-chip="Social A low" data-design="observational">
+  <h2>Channel breakdown</h2>
+  <p class="takeaway">Every channel drops off most before the sign-up screen. After sign-up, Search ads show higher engagement than Social ads A.</p>
+  <dl class="sowhat">
+    <div class="sw-see"><dt>Observation</dt><dd>Of those who used the app on sign-up day, {{rn 50/72 users}} from Search ads reached the activation event and {{rn 14/52 users}} from Social ads A. For everyone it is {{rn 150/290 users}}.</dd></div>
+    <div class="sw-judge"><dt>Implication</dt><dd><p class="sw-call"><span class="badge" data-status="warn">Low engagement, Social ads A</span><span class="certainty">suspected</span></p><p>Social ads A explains only part of the worse saving step. Without it the step is still {{rn 136/238 users}}, below last week's {{rn 118/171 users}}. Channels were not assigned at random, so these differences are not causal.</p></dd></div>
+    <div class="sw-act"><dt>Action</dt><dd data-next="2">Review on Dec 10</dd></div>
+  </dl>
+  <div class="card">
+    <h3 data-claim></h3>
+    <script type="application/json" data-chart="funnel_small">
+    {"from":"channels","label":"Funnel by channel","sub":"Nov 27 to Dec 3, one scale: each channel's visits are the full width"}
+    </script>
+  </div>
+  <div class="card">
+    <h3 data-claim></h3>
+    <script type="application/json" data-chart="step_table">
+    {"from":"channels","label":"Step conversion by channel","sub":"Nov 27 to Dec 3, share of the step before with its counts"}
+    </script>
+  </div>
+  <details class="more"><summary>Mix and opportunity sizing: the non-ad share barely moves down the steps, and at the Search ads rate for the sign-up screen 55 more users would save notes</summary>
+    <div class="card">
+      <h3 data-claim></h3>
+      <script type="application/json" data-chart="stage_mix">
+      {"from":"channels","label":"Channel mix by step","sub":"Nov 27 to Dec 3, each bar is everyone who reached that step"}
+      </script>
+    </div>
+    <div class="card">
+      <h3 data-claim></h3>
+      <script type="application/json" data-chart="opportunity">
+      {"from":"channels","label":"Opportunity sizing by step","sub":"Nov 27 to Dec 3, one step raised to its best channel"}
+      </script>
+    </div>
+  </details>
+</section>
+
+<section id="segments" class="block" data-q="why" data-chip="3 on hold" data-design="observational">
+  <h2>Campaign decisions</h2>
+  <p class="takeaway">The three campaigns show no significant difference in sign-up conversion rate, and without spend or cohorts all three are on hold.</p>
+  <dl class="sowhat">
+    <div class="sw-see"><dt>Observation</dt><dd>Search ads {{rn 96/420 users/devices}}, Social ads A {{rn 84/380 users/devices}} and Social ads B {{rn 30/200 users/devices}} signed up.</dd></div>
+    <div class="sw-judge"><dt>Implication</dt><dd><p class="sw-call"><span class="badge" data-status="hold">On hold</span><span class="certainty">confirmed</span></p><p>The sign-up conversion rate alone does not show which campaign brings retained users. A decision needs spend and D7 by campaign.</p></dd></div>
+    <div class="sw-act"><dt>Action</dt><dd data-next="5">Review on Dec 10</dd></div>
+  </dl>
+  <div class="card">
+    <h3>With the data received, none of the three campaigns can get a scale-up or cut decision.</h3>
+    <script type="application/json" data-chart="campaigns">
+    {"label": "Campaign decisions", "stage": "Sign-up conversion rate", "unit": "users", "den_unit": "devices", "reuse": {"label": "D7 retention", "floor": 10}, "currency": "KRW", "currency_unit": " KRW", "sub": "Visiting devices and sign-ups by ad campaign, Nov 27 to Dec 3, as received", "source": "Synthetic dashboard table, received Dec 4", "rows": [{"name": "Search ads", "k": 96, "n": 420}, {"name": "Social ads A", "k": 84, "n": 380}, {"name": "Social ads B", "k": 30, "n": 200}]}
+    </script>
+  </div>
+  <div class="card">
+    <h3>With spend and cohorts, each campaign gets its own decision: scale up, keep or cut back.</h3>
+    <script type="application/json" data-chart="campaigns">
+    {"label": "Campaign decisions", "stage": "Sign-up conversion rate", "unit": "users", "den_unit": "devices", "reuse": {"label": "D7 retention", "floor": 10}, "currency": "KRW", "currency_unit": " KRW", "sub": "The same three campaigns; spend and the D7 of each sign-up cohort are synthetic", "source": "Synthetic dashboard table, received Dec 4", "rows": [{"name": "Search ads", "k": 96, "n": 420, "spend": 480000, "cohort": {"k": 22, "n": 96}}, {"name": "Social ads A", "k": 84, "n": 380, "spend": 380000, "cohort": {"k": 2, "n": 84}}, {"name": "Social ads B", "k": 30, "n": 200, "spend": 150000, "cohort": {"k": 6, "n": 30}}], "max_cost": 25000, "synthetic": true}
+    </script>
+    <p class="note">The spend and cohort values in this table are synthetic. They show what the table looks like once the data arrives after Dec 10, and they are not used for the verdict.</p>
+  </div>
+</section>
+
+<section id="events" class="block" data-q="do">
+  <h2>Change log and impact</h2>
+  <p class="takeaway">The one change in the period is the start of ads, and its effect cannot be measured before the Dec 10 cohort.</p>
+  <dl class="sowhat">
+    <div class="sw-see"><dt>Observation</dt><dd>Ads started on Nov 24 and sign-ups rose that week. D7 of the ad cohort is 0 of 40.</dd></div>
+    <div class="sw-judge"><dt>Implication</dt><dd><p class="sw-call"><span class="badge" data-status="hold">Effect unclear</span><span class="certainty">suspected</span></p><p>Sign-ups rose when ads started, but the counting of visiting devices may have changed at the same time.</p></dd></div>
+    <div class="sw-act"><dt>Action</dt><dd data-next="2">Review on Dec 10</dd></div>
+  </dl>
+  <script type="application/json" data-events>[{"d":"2026-11-24","label":"Ads start","kind":"campaign","id":"E20261124-1","metrics":["Sign-up conversion rate","D7 retention"],"expect":"sign-ups up, D7 retention flat","result":"unknown","note":"Sign-ups rose, but the ad cohort shows 0/40 D7 retention; needs one more week"}]</script>
+</section>
+
+<section id="experiments" class="block" data-q="do" data-chip="3 missing">
+  <h2>Experiment portfolio</h2>
+  <p class="takeaway">One of the two experiments has a hypothesis and a pass rule, and that one takes 16 weeks.</p>
+  <dl class="sowhat">
+    <div class="sw-see"><dt>Observation</dt><dd>The onboarding test needs 1,468 per variant. Sized on the 198 non-ad sign-ups a week who can see it, that is 15 weeks to enrol plus 7 days for D7, 16 weeks in all. The ad creative test has no hypothesis and no pass rule.</dd></div>
+    <div class="sw-judge"><dt>Implication</dt><dd><p class="sw-call"><span class="badge" data-status="hold">Incomplete experiment record</span><span class="certainty">confirmed</span></p><p>A test run without a pass rule cannot be decided when it ends. Write the rule for the ad creative test first.</p></dd></div>
+    <div class="sw-act"><dt>Action</dt><dd><p class="what">Write the hypothesis, pass rule and sample needed for the ad creative test in the experiment record</p><p class="meta"><span>Owner <b>Marketing manager</b></span><span>Due <b>Dec 8</b></span></p></dd></div>
+  </dl>
+  <div class="card" data-sizes="D7 retention" data-eligible="198" data-next="4">
+    <h3>The onboarding test is ready for a decision, and the ad creative test has three empty cells.</h3>
+    <script type="application/json" data-chart="portfolio">
+    {"label": "Experiment portfolio", "weekly": 198, "rows": [{"name": "Onboarding checklist", "hypothesis": "Writing three notes on day one gives a reason to open the app again", "goal": "D7 retention", "rule": "D7 rises and the difference interval is above 0", "due": "start date to be set", "base": 14.2, "mde": 3.8, "state": "planned"}, {"name": "Ad creative B", "goal": "Sign-up conversion rate", "due": "started Nov 24", "state": "running"}]}
+    </script>
+  </div>
+</section>
+
+<section id="conditions" class="block" data-q="trust">
+  <h2>Metric definitions</h2>
+  <p class="takeaway">We recalculated from the counts received. Only the first week's visiting devices are back-calculated.</p>
+  <dl class="facts">
+    <dt>Decision supported</dt><dd>Whether to raise ad spend (assumed).</dd>
+    <dt>Goal</dt><dd data-basis="assumed">Retain the users that ads acquire. The metric that judges it is the D7 retention of the ad sign-up cohort.</dd>
+    <dt>Scope</dt><dd>Web sign-ups of a notes app built on synthetic data.</dd>
+    <dt>Period</dt><dd>Three weeks (Nov 13 to 19, Nov 20 to 26, Nov 27 to Dec 3). Ads started on Nov 24. Of the 408 sign-ups in the last week, 210 came from ads and 198 did not.</dd>
+    <dt>Baseline</dt><dd data-baseline="the week before">Every change is measured against the week before: Nov 20–26 for sign-ups, sign-up conversion rate and WAU, and the Nov 13–19 cohort for D7, whose latest cohort is Nov 20–26. Both sit inside the natural process limits of the weeks before them (sign-up conversion rate {{ref calc 7.7%}} to {{ref calc 8.3%}}, D7 {{ref calc 12.8%}} to {{ref calc 19.1%}}), so they are normal weeks. Nov 20–26 holds Thanksgiving and the first three days of ads, yet its counts stayed inside those limits, so no period is marked abnormal.</dd>
+    <dt>Time grain</dt><dd>The data has three weekly cells. That is too short to group by month, so we only compared week over week (WoW).</dd>
+    <dt>Unit of count</dt><dd>Visits are devices. Sign-ups and active users are people.</dd>
+    <dt>Data</dt><dd>About 3,200 visiting devices in the first week were back-calculated from Sign-up conversion rate {{rn 256/~3200 users/devices}}. The upper bound for zero uses the rule of three (one-sided 95% upper bound 3/n).</dd>
+    <dt>Missing data</dt><dd>No ad spend, no impressions, no definition of active, no check that ad sign-ups are matched to later sessions, and no D7 result for the Nov 27 to Dec 3 cohort.</dd>
+  </dl>
+  <script type="application/json" data-metrics>[{"id": "wau", "code": "KR1", "name": "WAU", "period": "week of activity", "role": "context", "floor": 450, "unit": "users", "num": "users active at least once in the week", "den": "none (a count)"}, {"id": "signup", "code": "KR2", "name": "Sign-up conversion rate", "period": "week of the visit", "role": "input", "floor": 6, "target": 15, "num": "users who signed up", "den": "visiting devices"}, {"id": "d7", "code": "KR3", "name": "D7 retention", "period": "sign-up week", "role": "north_star", "floor": 10, "target": 20, "num": "users who opened the app on day 7 after sign-up", "den": "users who signed up that week"}]</script>
+  <details><summary>How to read confidence and certainty</summary><p class="note">Terms with a dotted underline show their meaning when you hover or tap. The full list is in the glossary at the end.</p></details>
+</section>
+
 <section id="traps" class="block">
-  <h2>Interpretation traps</h2>
-  <p class="takeaway">The two numbers that look good depend on counting and on mix.</p>
+  <h2>Caveats</h2>
+  <p class="takeaway">The two favorable numbers depend on counting rules and on mix.</p>
   <div class="traps">
     <article class="trap" id="t-spike">
       <div class="trap-head">
-        <h3>Sign-up conversion rate doubled: suspect the counting first</h3>
+        <h3>Sign-up conversion rate doubled: validate the counting first</h3>
         <span class="certainty">suspected</span>
       </div>
       <dl>
-        <div><dt>What it shows</dt><dd>Sign-up conversion rate went from {{rn 244/3050 users/devices}} to {{rn 408/2400 users/devices}}.</dd></div>
-        <div><dt>What we can say</dt><dd>Visiting devices fell by 650 and sign-ups rose by 164. The rate grew because the denominator shrank.</dd></div>
-        <div><dt>How to check</dt><dd>See whether visiting devices were counted the same way before and after Nov 24.</dd></div>
+        <div><dt>Observation</dt><dd>Sign-up conversion rate went from {{rn 244/3050 users/devices}} to {{rn 408/2400 users/devices}}.</dd></div>
+        <div><dt>Supported conclusion</dt><dd>Visiting devices fell by 650 and sign-ups rose by 164. The rate grew because the denominator shrank.</dd></div>
+        <div><dt>Verification step</dt><dd>See whether visiting devices were counted the same way before and after Nov 24.</dd></div>
       </dl>
       <p class="src">Source {{src X06}} {{src X03}}</p>
     </article>
     <article class="trap" id="t-zero">
       <div class="trap-head">
-        <h3>Ad cohort at zero: even the upper bound is below the floor</h3>
+        <h3>Zero D7 retention in the ad cohort: upper bound below the floor</h3>
         <span class="certainty">confirmed</span>
       </div>
       <dl>
-        <div><dt>What it shows</dt><dd>Of the 40 ad sign-ups, none came back on day 7.</dd></div>
-        <div><dt>What we can say</dt><dd>The true value is at most {{rule3 40}}. That is lower than non-ad sign-ups ({{rn 29/204 users}}).</dd></div>
-        <div><dt>How to check</dt><dd>First confirm that ad sign-ups are matched to their later sessions. A zero can also be a tracking gap. The 210 ad sign-ups from Nov 27 to Dec 3 report on Dec 10.</dd></div>
+        <div><dt>Observation</dt><dd>Of the 40 ad sign-ups, none came back on day 7.</dd></div>
+        <div><dt>Supported conclusion</dt><dd>The true value is at most {{rule3 40}}. That is lower than non-ad sign-ups ({{rn 29/204 users}}).</dd></div>
+        <div><dt>Verification step</dt><dd>First confirm that ad sign-ups are matched to their later sessions. A zero can also be a tracking gap. The 210 ad sign-ups from Nov 27 to Dec 3 report on Dec 10.</dd></div>
       </dl>
       <p class="src">Source {{src T01}} {{src V09}} {{src X06}}</p>
     </article>
     <article class="trap" id="t-season">
       <div class="trap-head">
-        <h3>A three-day first ad cohort in a holiday week</h3>
+        <h3>Partial-week first ad cohort in a holiday week</h3>
         <span class="certainty">possible</span>
       </div>
       <dl>
-        <div><dt>What it shows</dt><dd>The first ad cohort covers only Nov 24 to 26, and the next one is the week after Thanksgiving.</dd></div>
-        <div><dt>What we can say</dt><dd>Guess: holiday sign-ups and the first days of a campaign may stay less than usual, so one cohort can understate or overstate ads.</dd></div>
-        <div><dt>How to check</dt><dd>Before raising the budget, also wait for the D7 of the Dec 4 to 10 cohort, due Dec 17. A cut on Dec 10 needs no wait.</dd></div>
+        <div><dt>Observation</dt><dd>The first ad cohort covers only Nov 24 to 26, and the next one is the week after Thanksgiving.</dd></div>
+        <div><dt>Supported conclusion</dt><dd>Hypothesis: holiday sign-ups and the first days of a campaign may retain less than usual, so one cohort can understate or overstate ads.</dd></div>
+        <div><dt>Verification step</dt><dd>Before raising the budget, also wait for the D7 of the Dec 4 to 10 cohort, due Dec 17. A cut on Dec 10 needs no wait.</dd></div>
       </dl>
       <p class="src">Source {{src D35}} {{src X46}}</p>
     </article>
     <article class="trap" id="t-wau">
       <div class="trap-head">
-        <h3>WAU growth: new users pushed it up</h3>
+        <h3>WAU growth: driven by new users</h3>
         <span class="certainty">possible</span>
       </div>
       <dl>
-        <div><dt>What it shows</dt><dd>WAU grew {{d 430>520 %}}.</dd></div>
-        <div><dt>What we can say</dt><dd>New users are {{rn 290/520 users}}. Guess: if ads stop, WAU may fall with them.</dd></div>
-        <div><dt>How to check</dt><dd>Split WAU into new, retained and resurrected and look at it every week.</dd></div>
+        <div><dt>Observation</dt><dd>WAU grew {{d 430>520 %}}.</dd></div>
+        <div><dt>Supported conclusion</dt><dd>New users are {{rn 290/520 users}}. Hypothesis: if ads stop, WAU may fall with them.</dd></div>
+        <div><dt>Verification step</dt><dd>Split WAU into new, retained and resurrected and look at it every week.</dd></div>
       </dl>
       <p class="src">Source {{src T13}} {{src X43}}</p>
     </article>
@@ -264,69 +649,55 @@
 </section>
 
 <section id="gaps" class="block">
-  <h2>Gaps and next experiments</h2>
-  <p class="takeaway">An onboarding test to see whether D7 reached {{ref param 18%}} would take 9 weeks.</p>
+  <h2>Data gaps and follow-up tests</h2>
+  <p class="takeaway">Revenue and ad spend are missing, so the business and cost views are empty.</p>
   <div class="card">
-    <h3>Five views</h3>
+    <h3>Five analysis perspectives</h3>
     <div class="table-wrap">
       <table class="views">
-        <thead><tr><th scope="col">View</th><th scope="col">Seen in this report</th><th scope="col">Needed to see it</th></tr></thead>
+        <thead><tr><th scope="col">Perspective</th><th scope="col">Covered in this report</th><th scope="col">Data required</th></tr></thead>
         <tbody>
           <tr data-view="acquisition"><th scope="row">Acquisition and cost</th><td><a href="#m-signup">Sign-up conversion rate</a></td><td>Ad spend and impressions (CAC and efficiency by ad channel)</td></tr>
           <tr data-view="experience"><th scope="row">Experience and behavior</th><td><a href="#m-d7">D7 retention</a></td><td>The definition of activation, drop-off by onboarding step, user interviews or support tickets</td></tr>
           <tr data-view="business"><th scope="row">Business and strategy</th><td>none</td><td>Revenue or paid conversion, cost per user, North Star Metric and the metric tree</td></tr>
-          <tr data-view="trust"><th scope="row">Experiments and trust</th><td><a href="#t-spike">Counting doubt on the doubled sign-up conversion rate</a>, <a href="#t-zero">Upper bound for zero</a></td><td>Experiment assignment and a sample ratio mismatch (SRM) test (this is not an experiment yet)</td></tr>
-          <tr data-view="segment"><th scope="row">Segments</th><td><a href="#m-d7">Ad cohort and non-ad cohort</a></td><td>Sign-ups and D7 by device, region and acquisition channel</td></tr>
+          <tr data-view="trust"><th scope="row">Experiments and trust</th><td><a href="#t-spike">Tracking validation of the doubled sign-up conversion rate</a>, <a href="#t-zero">Rule-of-three upper bound</a></td><td>Experiment assignment and a sample ratio mismatch (SRM) test (this is not an experiment yet)</td></tr>
+          <tr data-view="segment"><th scope="row">Segmentation</th><td><a href="#m-d7">Ad cohort and non-ad cohort</a></td><td>Sign-ups and D7 by device, region and acquisition channel</td></tr>
         </tbody>
       </table>
     </div>
   </div>
   <div class="card">
-    <h3>More data by role</h3>
+    <h3>Additional data needs by role</h3>
     <div class="table-wrap">
       <table class="roles-need">
-        <thead><tr><th scope="col">Role</th><th scope="col">Analysis wanted</th><th scope="col">Data needed</th><th scope="col">Decision it would change</th></tr></thead>
+        <thead><tr><th scope="col">Role</th><th scope="col">Analysis needed</th><th scope="col">Data needed</th><th scope="col">Decision affected</th></tr></thead>
         <tbody>
           <tr data-roles="exec"><th scope="row">Leadership</th><td>Cost traded against the North Star Metric</td><td>Revenue or paid conversion, weekly ad spend</td><td>Whether to raise ads in the week sign-ups doubled</td></tr>
           <tr data-roles="strategy"><th scope="row">Strategy</th><td>Unit economics and the metric tree</td><td>Revenue and cost per user, metric tree definition</td><td>Which branch (sign-up, activation, retention) to invest in first</td></tr>
           <tr data-roles="finance"><th scope="row">Finance</th><td>Ad spend payback period</td><td>Weekly ad spend, paid revenue, refunds</td><td>Whether ad cohort retention pays back the ad spend</td></tr>
           <tr data-roles="dev"><th scope="row">Engineering</th><td>Sign-up event tracking check</td><td>Sign-up event logs, app versions, deploy history</td><td>Whether the doubled sign-up conversion rate is a tracking change or a real change</td></tr>
-          <tr data-roles="cs"><th scope="row">CS and operations</th><td>Sign-up and onboarding inquiries</td><td>Weekly inquiry types and counts</td><td>Where people get stuck in onboarding</td></tr>
+          <tr data-roles="cs"><th scope="row">CS and operations</th><td>Sign-up and onboarding inquiries</td><td>Weekly inquiry types and counts</td><td>Where users drop off in onboarding</td></tr>
         </tbody>
       </table>
     </div>
   </div>
-  <div class="two">
-    <div class="card">
-      <h3>Empty views</h3>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th scope="col">Frame</th><th scope="col">Have</th><th scope="col">Missing</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">AARRR</th><td>Acquisition, activation, retention</td><td>Revenue and referral</td></tr>
-            <tr><th scope="row">Growth accounting</th><td>WAU, new users</td><td>Separate counts for retained and resurrected</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-    <div class="card">
-      <h3>Experiment sample size</h3>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th scope="col">Change to detect</th><th scope="col" class="num">Sample per variant</th><th scope="col" class="num">Duration</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">D7 from {{ref param 14.2%}} to {{ref param 18.0%}}</th><td class="num">1,468 users</td><td class="num">9 weeks</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <details><summary>Assumptions</summary><p class="note">Assumes 400 weekly sign-ups split in two, with a significance level of 5% and power of 80%. Enrollment takes 7.3 weeks; adding the 7 days until the last users' D7 makes 8.3, so 9 whole weeks.</p></details>
+  <div class="card">
+    <h3>Framework coverage</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Framework</th><th scope="col">Covered</th><th scope="col">Not covered</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">AARRR</th><td>Acquisition, activation, retention</td><td>Revenue and referral</td></tr>
+          <tr><th scope="row">Growth accounting</th><td>WAU, new users</td><td>Separate counts for retained and resurrected</td></tr>
+        </tbody>
+      </table>
     </div>
   </div>
 </section>
 
 <section id="sources" class="block">
-  <h2>Sources</h2>
-  <p class="takeaway">The principles used for the calls come from papers, official documents and public articles.</p>
+  <h2>References</h2>
+  <p class="takeaway">The principles used for the decisions come from papers, official documents and public articles.</p>
   <div class="table-wrap">
     <table>
       <thead><tr><th scope="col">ID</th><th scope="col">Principle</th><th scope="col">Source</th></tr></thead>

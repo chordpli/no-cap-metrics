@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: retention-drop-onboarding
+expected_outcome: |
+  The team does not spend a month on onboarding because of this number. The reader learns that retention held in every channel, that the paid social share tripled after a budget rise, that the newest cohort is not complete, and what to check about paid sign-ups next.
+context:
+  scaffold_script: place-files.sh

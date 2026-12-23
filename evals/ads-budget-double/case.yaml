@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: ads-budget-double
+expected_outcome: |
+  The team should not double the budget. The reader learns that the sign-up jump is a tracking change, that the base week had paused ads, that cost per first lesson (not per sign-up) decides, and which campaign gives and which gets money from which date.
+context:
+  scaffold_script: place-files.sh

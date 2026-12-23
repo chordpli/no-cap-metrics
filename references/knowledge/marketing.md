@@ -14,7 +14,7 @@ Read this before interpreting ad performance or traffic data and before writing 
 | 4. Channels and ad operations | M17–M24 |
 | 5. Word of mouth and virality | M25–M28 |
 | 6. Attribution and incrementality | M30–M37 |
-| 7. Mix models, brand awareness and dashboards | M38–M45 |
+| 7. Mix models, brand awareness and dashboards | M38–M46 |
 
 ## 1. Target customers and messages
 
@@ -39,7 +39,7 @@ Read this before interpreting ad performance or traffic data and before writing 
 
 ### M08. Mix shift: a change in composition can move the total
 - Principle: A change in an aggregate number may come from a change in composition (a mix shift, such as more commercial queries) rather than from the metric itself changing. The authors call these cases Simpson's paradoxes and say aggregate numbers can often mislead.
-- In the report: When overall click-through or conversion rate moves, split it by segment (channel, campaign) and show the per-segment values and the change in segment shares separately. If per-segment and overall conclusions disagree, record a possible mix shift in the interpretation traps box.
+- In the report: When overall click-through or conversion rate moves, split it by segment (channel, campaign) and show the per-segment values and the change in segment shares separately. If per-segment and overall conclusions disagree, record a possible mix shift in the caveats box.
 - Source: Diane Tang, Ashish Agarwal, Deirdre O'Brien et al., "Overlapping experiment infrastructure: more, better, faster experimentation" (2010), https://static.googleusercontent.com/media/research.google.com/en//pubs/archive/36500.pdf (accessed 2026-12-05) <!-- check: mix shift | aggregate numbers can often be misleading | Simpson -->
 - Quote: "aggregate numbers can often be misleading"
 
@@ -168,7 +168,7 @@ Read this before interpreting ad performance or traffic data and before writing 
 
 ### M34. Multi-touch attribution: do not give the last click all the credit
 - Principle: If a user saw a social ad, then clicked a search ad and signed up, giving all the credit to the search ad is not fair. Multi-touch attribution looks at the whole conversion journey and splits credit for each conversion across channels in suitable proportions.
-- In the report: In the header of the channel performance table, state which attribution rule was used (last click, first click, multi-touch). Under last click, note in the interpretation traps box that upper-funnel channels may be undercounted.
+- In the report: In the header of the channel performance table, state which attribution rule was used (last click, first click, multi-touch). Under last click, note in the caveats box that upper-funnel channels may be undercounted.
 - Source: Uber, "Designing Euclid to Make Uber Engineering Marketing Savvy" (2016), https://www.uber.com/blog/euclid-marketing-engineering/ (accessed 2026-12-05) <!-- check: Multi-touch attribution | not fair to give all the credit to the search ad -->
 
 ### M35. Search spillover: the effect of generic keywords spills over to branded search
@@ -226,6 +226,11 @@ Read this before interpreting ad performance or traffic data and before writing 
 - In the report: When the user plans to turn ads on or off by region, list the design steps before any launch: the number of regions and pairs, the pretest and test period lengths, the budget, and the smallest effect the design can detect. If no power check was done, put it first in the next actions. When reading results, report the number of pairs next to the interval (see M41).
 - Source: Aiyou Chen, Marco Longfils, Nicolas Remy (Google), "Trimmed Match Design for Randomized Paired Geo Experiments" (2021), https://arxiv.org/pdf/2105.07060 (accessed 2026-12-07) <!-- check: the number of geos is often small | to construct an optimal | it can lead to overestimating the power -->
 - Source: Jon Vaver and Jim Koehler (Google), "Measuring Ad Effectiveness Using Geo Experiments" (2011), https://services.google.com/fh/files/blogs/geo_experiments_final_version.pdf (accessed 2026-12-07) <!-- check: two distinct time periods: pretest and test | pseudo pretest and test periods -->
+
+### M46. Every KPI needs a target set in advance, with its basis
+- Principle: A KPI without a target cannot say good or bad. Targets are numerical values decided in advance as indicators of success or failure, based on past performance, similar efforts or the people accountable; if none exists, set a provisional one and revise it after the first data.
+- In the report: Scorecard rows carry target_basis; a target without one is shown as a provisional target, and the goal row of the metric definitions says whether the target was set before the data.
+- Source: Avinash Kaushik, "Digital Marketing and Measurement Model" (2010), https://www.kaushik.net/avinash/digital-marketing-and-measurement-model/ (accessed 2026-12-08) <!-- check: pre-determined as indicators of success or failure | a metric that helps you understand how you are doing against your objectives -->
 
 ## No original source
 

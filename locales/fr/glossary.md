@@ -90,6 +90,6 @@ Libellés de l’écran du rapport définis par cette skill. Le texte ne les exp
 |---|---|---|---|---|---|
 | verdict | verdict (go, conditional go, stop, hold) | La conclusion de ce rapport : go, go sous conditions, stop ou en attente. | verdict |  |  |
 | fiabilité | confidence grade | Le degré de confiance à accorder à un chiffre clé. Élevée : effectifs et définition vérifiés. Moyenne : valeur reconstituée ou définition non vérifiée. Faible : valeur à mettre en doute en premier. | fiabilité, Fiabilité |  | T17 |
-| certitude | likelihood wording (confirmed, suspected, possible) | Le degré de certitude sur un piège d’interprétation. Confirmé : vérifié avec les données et le calcul. Suspecté : il y a des indices. Possible : ce n’est qu’une possibilité. | certitude |  | T17 |
+| certitude | likelihood wording (confirmed, suspected, possible) | Le degré de certitude sur un point de vigilance. Confirmé : vérifié avec les données et le calcul. Suspecté : il y a des indices. Possible : ce n’est qu’une possibilité. | certitude |  | T17 |
 | reconstitution | back-calculation | Un effectif retrouvé à rebours à partir d’un taux et de son numérateur (ou dénominateur). Il est signalé par ≈. | reconstitué, reconstituée, reconstitués, reconstitution, ≈ |  |  |
 | hypothèse | assumption | Une valeur fixée pour pouvoir juger alors qu’elle ne figurait pas dans les données. Elle est signalée par « (hypothèse) ». | (hypothèse) |  |  |

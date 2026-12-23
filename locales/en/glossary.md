@@ -89,6 +89,6 @@ Labels on the report screen that this skill defines. The body does not explain t
 |---|---|---|---|---|---|
 | verdict | verdict (go, conditional go, stop, hold) | The conclusion of this report: go, conditional go, stop or hold. | verdict |  |  |
 | confidence grade | confidence grade | How much to trust a key number. High means the counts and definitions were checked. Medium means a value was back-calculated or its definition was not checked. Low means question this value first. | confidence grade |  | T17 |
-| certainty | likelihood wording (confirmed, suspected, possible) | How sure the report is about one interpretation trap. Confirmed means checked against the data and the calculation. Suspected means there are signs. Possible means it is only a possibility. | certainty |  | T17 |
+| certainty | likelihood wording (confirmed, suspected, possible) | How sure the report is about one caveat. Confirmed means checked against the data and the calculation. Suspected means there are signs. Possible means it is only a possibility. | certainty |  | T17 |
 | back-calculation | back-calculation | A count worked out backwards from a rate and its numerator (or denominator). It is marked with ≈ in the report. | back-calculated, back-calculation, ≈ |  |  |
 | assumption | assumption | A value set to make a judgment when the data did not include it. It is marked with "(assumed)" in the report. | (assumed) |  |  |

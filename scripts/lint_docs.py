@@ -7,7 +7,7 @@ Usage:
 
 For each file it reports avoid words of the glossary of its language (locales/<code>/glossary.md) used in running text,
 and, for Korean files, a space before a particle (holdout 으로). Words inside `code`, quotes, the glossaries
-themselves and the per-language term rules (references/writing.md section 13) are not counted: they name the words on purpose.
+themselves and the per-language term rules (locales/<code>/style.md) are not counted: they name the words on purpose.
 Exit code 1 when anything is found.
 """
 import pathlib
@@ -16,6 +16,7 @@ import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
+sys.dont_write_bytecode = True  # the skill folder may be shared or read-only
 sys.path.insert(0, str(HERE))
 import l10n  # noqa: E402
 

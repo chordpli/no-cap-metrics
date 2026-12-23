@@ -1,7 +1,7 @@
 # Planning knowledge
 
 Planning principles for turning a problem found in the metrics into next actions and an experiment plan.
-Read them before writing the verdict line and the "Decision and next actions" box.
+Read them before writing the verdict line and the "Decision and action items" panel.
 Sources are papers, official documents and standards, and free public articles; no books. Statistics and power, resource allocation and channel choice live in the neighboring files (data-driven, strategy, marketing).
 
 ## Contents

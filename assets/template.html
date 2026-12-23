@@ -18,214 +18,145 @@
 <style>
 :root{
   color-scheme:light;
-  --bg:#f9f9f9;--surface:#ffffff;--inset:#f3f3f3;
-  --ink:#191919;--ink-2:#666666;
-  --line:#e7e7e7;--axis:#8a8a8a;--border:rgba(11,11,11,.10);
-  /* Series and status colors share one OKLCH lightness step (L 0.61, C 0.14, yellow only L 0.66). visual.md section 7 */
-  --s1:#4384d5;--mute:#8a8a8a;--s2:#c5652d;--s3:#0a978b;--s4:#b88a06;--s5:#c05c8c;
-  --good:#269e5f;--warn:#bb7e05;--bad:#b6322d;--hold:#8a8a8a;
-  --shade:12%;--tint:14%;--focus:#257de0;--chip-on:#2f6fbf;--bar-shade:rgba(0,0,0,.14);
-  /* Spacing has six steps in multiples of 4. Between cards 4 (16px), between blocks inside a card 3 (12px). visual.md section 10 */
-  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--space-6:40px;
-}
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){
-    color-scheme:dark;
-    --bg:#0b0b0b;--surface:#191919;--inset:#232323;
-    --ink:#efefef;--ink-2:#9c9c9c;
-    --line:#303030;--axis:#757575;--border:rgba(255,255,255,.10);
-    --s1:#5294e6;--mute:#757575;--s2:#d6743d;--s3:#02a99b;--s4:#c39308;--s5:#d16b9b;
-    --good:#54c57a;--warn:#de9c31;--bad:#d9544b;--hold:#8f8f8f;--shade:0%;--tint:20%;--focus:#519ced;--chip-on:#79b0f2;--bar-shade:rgba(0,0,0,.7);
-  }
-}
-:root[data-theme="dark"]{
-  color-scheme:dark;
-  --bg:#0b0b0b;--surface:#191919;--inset:#232323;
-  --ink:#efefef;--ink-2:#9c9c9c;
-  --line:#303030;--axis:#757575;--border:rgba(255,255,255,.10);
-  --s1:#5294e6;--mute:#757575;--s2:#d6743d;--s3:#02a99b;--s4:#c39308;--s5:#d16b9b;
-  --good:#54c57a;--warn:#de9c31;--bad:#d9544b;--hold:#8f8f8f;--shade:0%;--tint:20%;--focus:#519ced;--chip-on:#79b0f2;--bar-shade:rgba(0,0,0,.7);
+  /* One flat surface: rules and type carry the structure, and the decision panel is the only filled block. design.md section 14 */
+  --bg:#ffffff;--surface:#ffffff;--inset:#f1eef3;
+  --ink:#232a3d;--ink-2:#5a6278;
+  --line:#e6e3ea;--rule:#c3c1cc;--axis:#7f89a3;--border:rgba(35,42,61,.16);
+  /* One light page. Series colors come from Design Seeds "Color Heaven": blue first, then mauve and violet; the fourth and fifth slices are cool greys ("the rest"). Status colors are reserved for states. design.md section 7 */
+  --s1:#476aa8;--mute:#7f89a3;--s2:#b67db8;--s3:#64519c;--s4:#4a5168;--s5:#8a91a5;
+  --good:#269e5f;--warn:#bb7e05;--bad:#b43c6c;--hold:#7f89a3;
+  --shade:12%;--tint:14%;--focus:#476aa8;--chip-on:#3a4663;--bar-shade:rgba(35,42,61,.14);
+  /* Spacing steps in multiples of 4: 3 (12px) inside a unit, 5 (24px) between units, 7 (56px) between sections. design.md section 10 */
+  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--space-6:40px;--space-7:56px;
+  --gutter:40px;
 }
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Hiragino Sans","Yu Gothic UI","Noto Sans JP","PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;overflow-wrap:anywhere;text-wrap:pretty}
-:lang(ko) body,body:lang(ko){font-family:system-ui,-apple-system,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;word-break:keep-all}
-:lang(ja) body,body:lang(ja){font-family:system-ui,-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo","Noto Sans JP",sans-serif;line-break:strict;word-break:auto-phrase;text-spacing-trim:trim-start}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Pretendard Variable",Pretendard,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Hiragino Sans","Yu Gothic UI","Noto Sans JP","PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;overflow-wrap:anywhere;text-wrap:pretty}
+:lang(ko) body,body:lang(ko){font-family:"Pretendard Variable",Pretendard,system-ui,-apple-system,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;word-break:keep-all}
+:lang(ja) body,body:lang(ja){font-family:"Pretendard JP Variable","Pretendard JP",system-ui,-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo","Noto Sans JP",sans-serif;line-break:strict;word-break:auto-phrase;text-spacing-trim:trim-start}
 :lang(zh) body,body:lang(zh){font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;line-break:strict}
 :lang(de) body,:lang(fr) body,body:lang(de),body:lang(fr){-webkit-hyphens:auto;hyphens:auto}
-.wrap{max-width:1120px;margin:0 auto;padding:8px 24px 64px}
+.wrap{max-width:1120px;margin:0 auto;padding:20px 24px 72px}
 a{color:inherit;text-underline-offset:2px}
 :focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:4px}
 .dim{color:var(--ink-2)}
-b,strong{font-weight:650}
+b,strong{font-weight:600}
+/* Numbers line up digit under digit wherever they are compared */
+table,.chart,.num,.ratio,.delta,[data-ref],.kpi,.metric-value,time{font-variant-numeric:tabular-nums}
 
-/* Header */
-.top{display:flex;flex-wrap:wrap;gap:0 16px;align-items:center;justify-content:space-between;margin-bottom:2px}
-.top>div:first-child{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px}
-.eyebrow{margin:0;font-size:12px;color:var(--ink-2)}
-h1{margin:0;font-size:20px;line-height:1.3;font-weight:650}
-.top-side{display:flex;align-items:center;gap:var(--space-3) 14px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
-.top-meta{display:flex;flex-wrap:wrap;gap:2px 16px;margin:0;font-size:12px}
+/* Masthead: what the report is and when, kept small so the verdict is the first thing read */
+.top{position:relative;padding-bottom:var(--space-3);border-bottom:1px solid var(--line)}
+.eyebrow{margin:0 0 2px;font-size:12px;line-height:18px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2)}
+h1{margin:0;font-size:20px;line-height:1.3;font-weight:600}
+/* Period, data and date sit under the title on the same left edge, whatever the title length */
+.top-side{margin-top:var(--space-1)}
+.top-meta{display:flex;flex-wrap:wrap;gap:2px 16px;margin:0;font-size:12px;line-height:18px}
 .top-meta div{display:flex;gap:6px}
 .top-meta dt{color:var(--ink-2)}
 .top-meta dd{margin:0}
-.theme{appearance:none;border:1px solid var(--border);background:var(--surface);color:var(--ink);border-radius:6px;font:inherit;font-size:12px;padding:1px 9px;cursor:pointer;white-space:nowrap}
 
-/* States: color, shape and word together */
+/* States: shape and word always, color only where a reader has to act (warn, bad) */
 [data-status="good"]{--st:var(--good)}
 [data-status="warn"]{--st:var(--warn)}
 [data-status="bad"]{--st:var(--bad)}
 [data-status="hold"]{--st:var(--hold)}
-.badge{display:inline-flex;align-items:center;gap:6px;margin:0;padding:2px 8px 2px 7px;border-radius:4px;font-size:12px;font-weight:650;line-height:1.5;color:var(--ink);white-space:nowrap;background:var(--inset);background:color-mix(in srgb,var(--st) var(--tint),var(--surface))}
+.badge{display:inline-flex;align-items:center;gap:6px;margin:0;padding:1px 8px 1px 7px;border:1px solid var(--line);border-radius:4px;font-size:12px;font-weight:600;line-height:1.5;color:var(--ink);white-space:nowrap;background:none}
+.badge:is([data-status="warn"],[data-status="bad"]),.verdict>.badge{border-color:transparent;background:var(--inset);background:color-mix(in srgb,var(--st) var(--tint),var(--surface))}
 .badge::before{content:"";flex:none;width:9px;height:9px;background:var(--st);background:color-mix(in srgb,var(--st),#000 var(--shade))}
 .badge[data-status="good"]::before{border-radius:50%}
 .badge[data-status="warn"]::before{clip-path:polygon(50% 0,100% 100%,0 100%)}
 .badge[data-status="hold"]::before{background:none;width:8px;height:8px;border:2px solid var(--st);border-color:color-mix(in srgb,var(--st),#000 var(--shade));transform:rotate(45deg)}
 
-/* First screen 1: verdict */
-.verdict{background:var(--surface);border:1px solid var(--border);border-left:6px solid var(--st);border-radius:12px;padding:8px 24px 10px}
-.verdict-line{margin:6px 0 2px;font-size:26px;line-height:1.32;font-weight:700;letter-spacing:-.01em;max-width:34em}
-.verdict-why{margin:0;font-size:15px;max-width:60em}
-.verdict-guard{margin:10px 0 0;padding:4px 10px;border-radius:6px;font-size:14px;background:var(--inset);border-left:3px solid var(--warn)}
+/* First screen 1: the question, then the verdict. The largest text on the page is here and nowhere else */
+.verdict{position:relative;margin-top:var(--space-5)}
+/* The status stripe hangs in the page margin so every block below starts on the same left edge */
+.verdict::before{content:"";position:absolute;left:-16px;top:3px;bottom:3px;width:4px;border-radius:2px;background:var(--st)}
+.verdict-q{margin:0 0 var(--space-2);font-size:14px;line-height:1.5;color:var(--ink-2);max-width:60em}
+.verdict>.badge{font-size:13px;padding:2px 10px 2px 9px}
+.verdict-line{margin:var(--space-2) 0 var(--space-1);font-size:32px;line-height:1.25;font-weight:600;letter-spacing:-.015em;max-width:30em;text-wrap:balance}
+.verdict-why{margin:0;font-size:16px;line-height:1.55;max-width:62em}
+.verdict-guard{margin:var(--space-3) 0 0;padding:6px 12px;border-radius:6px;font-size:14px;background:var(--inset);border-left:3px solid var(--warn);width:fit-content;max-width:100%}
 .verdict-guard b{margin-right:6px}
 .glossary{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:0;font-size:14px}
-.glossary dt{font-weight:650}
+.glossary dt{font-weight:600}
 .glossary dd{margin:0;color:var(--ink-2)}
-@media (max-width:560px){
-  .glossary{grid-template-columns:1fr}
-  .glossary dd{margin-bottom:6px}
-}
 
-/* First screen 2: key numbers */
-#kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-4);margin-top:10px}
-.kpi{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:8px 18px 6px;display:grid;gap:4px;align-content:start}
-.kpi-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.kpi-label{margin:0;font-size:13px;font-weight:650;color:var(--ink-2)}
+/* First screen 2: three key numbers as one ruled row, not three boxes */
+#kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--gutter);margin-top:var(--space-5);border-top:1px solid var(--ink);border-bottom:1px solid var(--line)}
+.kpi{position:relative;min-width:0;padding:var(--space-3) 0 14px;display:grid;gap:2px;align-content:start}
+.kpi+.kpi::before{content:"";position:absolute;left:calc(var(--gutter) / -2);top:var(--space-3);bottom:var(--space-3);border-left:1px solid var(--line)}
+.kpi-head{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:22px}
+.kpi-label{margin:0;font-size:13px;font-weight:600;color:var(--ink-2)}
 .kpi-main{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
-.kpi-value{margin:0;font-size:32px;line-height:1.15;font-weight:650;letter-spacing:-.02em}
+.kpi-value{margin:0;font-size:30px;line-height:1.2;font-weight:600;letter-spacing:-.015em}
 .kpi-value small{font-size:15px;font-weight:500;letter-spacing:0;color:var(--ink-2);margin-left:4px}
 .kpi-delta,.kpi-n{margin:0;font-size:13px;line-height:1.5}
 .kpi-n{color:var(--ink-2)}
-.kpi-conf{margin:2px 0 0;padding-top:5px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.5;display:flex;gap:8px;align-items:baseline}
+.kpi-conf{margin:4px 0 0;font-size:12.5px;line-height:1.5;display:flex;gap:8px;align-items:baseline;color:var(--ink-2)}
+.kpi-conf b{color:var(--ink)}
 .conf-bars{display:inline-flex;align-items:flex-end;gap:2px;height:11px;flex:none}
-.conf-bars i{display:block;width:4px;border-radius:1px;background:var(--axis)}
+.conf-bars i{display:block;width:4px;border-radius:1px;background:var(--rule)}
 .conf-bars i:nth-child(1){height:5px}.conf-bars i:nth-child(2){height:8px}.conf-bars i:nth-child(3){height:11px}
 [data-level="low"] .conf-bars i:nth-child(1),
 [data-level="mid"] .conf-bars i:nth-child(-n+2),
 [data-level="high"] .conf-bars i{background:var(--ink)}
 
-/* First screen 3: decision and next actions */
-#decision{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:var(--space-4);margin-top:10px}
-.panel{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 20px}
-.panel h2{margin:0 0 4px;font-size:13px;font-weight:650;color:var(--ink-2)}
-.reco-line{margin:0 0 6px;font-size:19px;line-height:1.42;font-weight:650}
+/* First screen 3: decision and next actions, the one filled panel on the page */
+#decision{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);column-gap:var(--gutter);margin-top:var(--space-5);padding:var(--space-4) 20px 20px;background:var(--inset);border-radius:10px}
+.panel{position:relative;min-width:0}
+.panel+.panel::before{content:"";position:absolute;left:calc(var(--gutter) / -2);top:2px;bottom:2px;border-left:1px solid var(--rule)}
+.options{grid-column:1/-1;margin-top:var(--space-4);padding-top:var(--space-3);border-top:1px solid var(--rule)}
+.panel.options::before{content:none}
+.options .table-wrap{padding:0 12px;border-radius:8px}
+.options td,.options th{vertical-align:top}
+.options tr[data-pick] th,.options tr[data-pick] td{font-weight:600}
+@media screen and (max-width:640px){
+  /* On a phone each option is a block with its labels, so no column is off screen */
+  .options .table-wrap{background:var(--surface)}
+  .options .table-wrap table{min-width:0}
+  .options thead{display:none}
+  .options :is(table,tbody,tr,th,td){display:block}
+  .options tr{padding:var(--space-2) 0;border-top:1px solid var(--rule)}
+  .options tr:first-child{border-top:0}
+  .options .table-wrap tr>:is(th,td){position:static;min-width:0;padding:2px 0;border:0;white-space:normal}
+  .options td[data-label]::before{content:attr(data-label);display:block;font-size:12px;font-weight:400;color:var(--ink-2)}
+}
+.opt-pick{display:block;font-size:12px;font-weight:600;color:var(--ink-2)}
+.panel h2{margin:0 0 var(--space-1);font-size:12px;line-height:18px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2)}
+.reco-line{margin:0 0 var(--space-2);font-size:20px;line-height:1.4;font-weight:600}
 .reco-why{margin:0;padding-left:18px;font-size:14px}
 .reco-why li{margin:2px 0}
-.threshold{margin:var(--space-2) 0 0;padding:8px 12px;border-radius:8px;background:var(--inset);font-size:13.5px}
+.threshold{margin:var(--space-3) 0 0;padding:8px 12px;border-radius:8px;background:var(--surface);font-size:13.5px}
 .threshold b{display:block;font-size:12px;color:var(--ink-2);margin-bottom:2px}
-.next ol{margin:0;padding:0;list-style:none;counter-reset:step;display:grid;gap:9px}
+.th-owner{display:block;margin-top:2px;font-size:12px;color:var(--ink-2)}
+.next ol{margin:var(--space-1) 0 0;padding:0;list-style:none;counter-reset:step;display:grid;gap:10px}
 .next li{counter-increment:step;display:grid;grid-template-columns:22px minmax(0,1fr);gap:1px 10px;font-size:14px;line-height:1.5}
-.next li::before{content:counter(step);grid-row:1 / span 2;width:22px;height:22px;border-radius:50%;background:var(--inset);font-size:12px;font-weight:650;display:grid;place-items:center}
-.next .what{font-weight:650}
+.next li::before{content:counter(step);grid-row:1 / span 2;width:22px;height:22px;border-radius:50%;border:1px solid var(--ink);font-size:12px;font-weight:600;display:grid;place-items:center}
+.next .what{font-weight:600}
 .next .meta{grid-column:2;font-size:12.5px;color:var(--ink-2);display:flex;flex-wrap:wrap;gap:0 14px}
 .next .meta b{font-weight:500;color:var(--ink)}
 
-/* Lower sections */
-.jump{display:flex;flex-wrap:wrap;gap:6px;margin:22px 0 0}
-.jump a{font-size:13px;padding:3px 11px;border:1px solid var(--border);border-radius:999px;text-decoration:none;background:var(--surface)}
-.block{margin-top:var(--space-6)}
-.block>h2{margin:0;font-size:13px;font-weight:650;color:var(--ink-2)}
-.takeaway{margin:2px 0 14px;font-size:20px;line-height:1.4;font-weight:650;max-width:40em}
-.block p{max-width:46em}
-.note{font-size:13.5px;color:var(--ink-2)}
-.facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 18px;margin:0;padding:14px 18px;background:var(--surface);border:1px solid var(--border);border-radius:12px;font-size:14px}
-.facts dt{color:var(--ink-2);font-size:13px}
-.facts dd{margin:0}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 18px;overflow-x:auto}
-.card>*{margin-top:0;margin-bottom:0}.card>:not(:first-child){margin-top:var(--space-3)}
-.card h3{margin:0;font-size:15px;font-weight:650}
-/* Boxes inside a section always keep 16px apart. Touching cards merge their borders and read as one block */
-:is(.block,.group)>:is(.card,.facts,.table-wrap,.two,.traps,figure,details,.cards)+:is(.card,.facts,.table-wrap,.two,.traps,figure,details,.cards){margin-top:var(--space-4)}
-/* When role chips hide every box before this one, drop that gap too */
-:is(.block,.group)>.role-lead{margin-top:0}
-.cite{font-size:12px;color:var(--ink-2);white-space:nowrap}
-.delta,.nw{white-space:nowrap}
-.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:var(--space-4);align-items:start}
-
-/* Metric cards */
-.group{margin-top:var(--space-5)}
-.group>h3{margin:0 0 8px;font-size:15px;font-weight:650}
-.group>h3 small{font-size:13px;font-weight:400;color:var(--ink-2);margin-left:6px}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:var(--space-4)}
-.metric{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px 16px;display:grid;gap:var(--space-2);align-content:start}
-.metric-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-.metric-tag{margin:0;font-size:12px;color:var(--ink-2)}
-.metric h4{margin:0;font-size:15px;font-weight:650}
-.metric-value{margin:0;font-size:24px;line-height:1.25;font-weight:650}
-.metric-value .n{font-size:13px;font-weight:400;color:var(--ink-2);margin-left:6px}
-.metric-read{margin:0;font-size:14px}
-.metric>:is(.chart,.tags,details){margin-top:var(--space-1)}
-.metric-head{order:1}.metric-value{order:2}.metric-read{order:3}.metric>.chart{order:4}.metric>.tags{order:5}.metric>details{order:6}
-@supports (grid-template-rows:subgrid){
-  .metric{grid-row:span 6;grid-template-rows:subgrid;align-content:normal}
-  .metric-head{grid-row:1}.metric-value{grid-row:2}.metric-read{grid-row:3}.metric>.chart{grid-row:4}.metric>.tags{grid-row:5}.metric>details{grid-row:6}
-}
-.tags{display:flex;flex-wrap:wrap;gap:4px;margin:0;padding:0;list-style:none}
-.tag{display:inline-block;font-size:12px;line-height:1.5;padding:0 7px;border-radius:4px;border:1px solid var(--border);color:var(--ink-2);text-decoration:none}
-a.tag:hover{color:var(--ink)}
-
-/* Interpretation traps */
-.traps{display:grid;gap:var(--space-4)}
-.trap{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px 16px}
-.trap-head{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--space-3);margin-bottom:8px}
-.trap h3{margin:0;font-size:15px;line-height:1.45;font-weight:650}
-.trap dl{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 24px;font-size:14px}
-.trap dt{font-size:12px;font-weight:650;color:var(--ink-2);margin-bottom:2px}
-.trap dd{margin:0}
-.certainty{flex:none;font-size:12px;line-height:1.5;padding:0 7px;border-radius:4px;background:var(--inset);white-space:nowrap}
-.src{margin:8px 0 0;font-size:12px;color:var(--ink-2)}
-.trap>details,.trap>details+.src{margin-top:var(--space-3)}
-
-/* Tables */
-table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{padding:8px 10px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);font-weight:400;overflow-wrap:break-word;text-wrap:balance}
-tbody tr:last-child>*{border-bottom:none}
-thead th{font-size:12px;font-weight:650;color:var(--ink-2);background:var(--inset);border-bottom:none;white-space:nowrap}
-tbody th{font-weight:650}
-.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-td .ratio,td .delta,td [data-ref],th .ratio,th [data-ref]{white-space:nowrap}
-.table-wrap tbody th{white-space:nowrap}
-.table-wrap td{min-width:8.5em}
-.table-wrap td.num{min-width:0}
-/* When scrolled sideways the first column stays put, and a shadow shows when more lies to the right. At the end, the local cover hides the shadow */
-.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:12px;
-  background:linear-gradient(to left,var(--surface) 55%,transparent) right center/32px 100% no-repeat local,
-  linear-gradient(to left,color-mix(in srgb,var(--ink) 16%,transparent),transparent) right center/14px 100% no-repeat scroll,var(--surface)}
-.table-wrap table{min-width:520px}
-.table-wrap tr>:first-child{position:sticky;left:0;z-index:1;background:var(--surface)}
-.table-wrap thead tr>:first-child{background:var(--inset)}
-code{font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink-2)}
-details summary{cursor:pointer;color:var(--ink-2);font-size:12.5px;width:max-content;max-width:100%}
-details[open] summary{margin-bottom:6px}
-.chart>.table-view{margin-top:var(--space-3)}
-/* Period switch: only grains with data are enabled. visual.md section 12 */
-/* Two-row bar below the header: role chips and view buttons on top, section jumps below. It follows on scroll (visual.md section 13) */
-.bar{position:sticky;top:0;z-index:25;background:var(--bg);padding:var(--space-2) 0;margin-bottom:var(--space-3);
+/* Reader's bar: contents and role chips. It sits where the evidence starts and follows from there (design.md section 13) */
+.jump{display:flex;flex-wrap:wrap;gap:6px;margin:var(--space-5) 0 0}
+.jump a{font-size:13px;padding:3px 11px;border:1px solid var(--border);border-radius:999px;text-decoration:none}
+.bar{position:sticky;top:0;z-index:25;margin-top:var(--space-6);margin-bottom:var(--space-5);
   /* Background spans the window, content matches the body width (--sbw is the scrollbar width) */
-  --bleed:calc(50vw - 50% - var(--sbw,0px) / 2);margin-left:calc(-1 * var(--bleed));margin-right:calc(-1 * var(--bleed));padding-left:var(--bleed);padding-right:var(--bleed);
+  --bleed:calc(50vw - 50% - var(--sbw,0px) / 2);margin-left:calc(-1 * var(--bleed));margin-right:calc(-1 * var(--bleed));padding:0 var(--bleed);
+  /* At rest the bar is ruled like a section head, as wide as the text; once content passes underneath it gets a shadow instead */
+  background:linear-gradient(var(--ink),var(--ink)) top / 100% 1px no-repeat content-box,linear-gradient(var(--line),var(--line)) bottom / 100% 1px no-repeat content-box,var(--bg);
   transition:box-shadow .15s}
-/* Show the bottom border only while content passes underneath */
-.bar.stuck{box-shadow:0 1px 0 var(--line),0 8px 12px -8px var(--bar-shade)}
-/* Scrolling down folds the chip row and keeps only the jump row and status line. Bottom padding grows by the folded height so content does not jump */
+.bar::before,.bar::after{content:"";display:block;height:var(--space-2)}
+.bar.stuck{background:var(--bg);box-shadow:0 1px 0 var(--line),0 8px 12px -8px var(--bar-shade)}
+/* Scrolling down folds the chip row and keeps the contents row and status line. Bottom margin grows by the folded height so content does not jump */
 .bar.compact .bar-roles{display:none}
-.bar.compact{margin-bottom:calc(var(--space-3) + var(--roles-h,0px))}
+.bar.compact{margin-bottom:calc(var(--space-5) + var(--roles-h,0px))}
 @media (prefers-reduced-motion:reduce){
   .bar{transition:none}
 }
 .bar-row{display:flex;flex-wrap:nowrap;align-items:center;gap:var(--space-2);min-width:0}
-.bar .theme{flex:none;margin-left:var(--space-2);padding:5px 10px}
 /* A row that overflows scrolls sideways without wrapping. The scrollbar is hidden; an edge fade and an arrow show there is more */
-.scroller{flex:1 1 auto;min-width:0;display:flex;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;cursor:grab}
+.scroller{flex:1 1 auto;min-width:0;display:flex;align-items:center;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;cursor:grab}
 .scroller::-webkit-scrollbar{display:none}
 .scroller.dragging{cursor:grabbing;user-select:none}
 .scroller.fade-r{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent)}
@@ -236,58 +167,167 @@ details[open] summary{margin-bottom:6px}
 .roles{display:flex;flex-wrap:nowrap;align-items:center;gap:var(--space-2);flex:none}
 .roles[hidden]{display:none}
 .roles-extra:not([hidden]){display:contents}
-.roles-label{font-size:12px;color:var(--ink-2);margin-right:var(--space-1)}
-.role-chip{appearance:none;font:inherit;font-size:13px;line-height:20px;padding:6px 12px;border:1px solid var(--border);background:var(--surface);color:var(--ink-2);border-radius:999px;cursor:pointer;white-space:nowrap}
-/* A pressed chip uses only a light fill and a dark border so it does not outshine the verdict band (U10, U12) */
-.role-chip[aria-pressed="true"]{background:color-mix(in srgb,var(--s1) 12%,var(--surface));border-color:var(--chip-on);color:var(--ink);font-weight:650}
-.role-chip[aria-pressed="true"]::before{content:"\2713";margin-right:4px;font-weight:700;color:var(--chip-on)}
+/* Row names share one column so the two rows read as a small table */
+.bar-label,.roles-label{flex:none;min-width:4.8em;margin-right:var(--space-1);font-size:12px;line-height:18px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2)}
+.role-chip{appearance:none;font:inherit;font-size:12.5px;line-height:18px;padding:5px 11px;border:1px solid var(--border);background:var(--surface);color:var(--ink-2);border-radius:999px;cursor:pointer;white-space:nowrap}
+.role-chip:hover{color:var(--ink)}
+/* A pressed chip uses only a light fill and a dark border so it does not outshine the verdict (U10, U12) */
+.role-chip[aria-pressed="true"]{background:color-mix(in srgb,var(--s1) 12%,var(--surface));border-color:var(--chip-on);color:var(--ink);font-weight:600}
+.role-chip[aria-pressed="true"]::before{content:"\2713";margin-right:4px;font-weight:600;color:var(--chip-on)}
 .role-n{margin-left:5px;font-size:12px;font-variant-numeric:tabular-nums;opacity:.75}
 .role-chip.none{opacity:.5}
 .role-chip.none[aria-pressed="true"]{opacity:.8}
 .role-extra-toggle{border-style:dashed}
 .role-extra-toggle[aria-expanded="true"]{color:var(--ink)}
 .role-chip:focus-visible{outline:2px solid var(--s1);outline-offset:-3px}
-.role-status{margin:var(--space-2) 0 0;font-size:13px;line-height:20px;color:var(--ink-2)}
+.role-status{margin:var(--space-1) 0 0;font-size:12.5px;line-height:20px;color:var(--ink-2)}
 .role-status:empty{display:none}
-.role-status b{color:var(--ink);font-weight:650}
+.role-status b{color:var(--ink);font-weight:600}
 .role-all{appearance:none;font:inherit;padding:0;border:0;background:none;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-/* Jumps sit one step below chips: smaller text, borderless tabs, an underline on the current section */
-.bar-roles{padding-bottom:var(--space-2);border-bottom:1px solid var(--line)}
-.bar-jump{padding-top:var(--space-1)}
-.bar .jump{display:flex;flex-wrap:nowrap;gap:var(--space-1);margin:0;flex:none}
-.bar .jump a{flex:none;white-space:nowrap;font-size:12.5px;line-height:18px;padding:4px 8px;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:var(--ink-2)}
+/* Contents links are plain text; the section in view gets the ink color and an underline */
+.bar-roles{padding-top:var(--space-2)}
+.bar .jump{display:flex;flex-wrap:nowrap;align-items:center;gap:var(--space-1);margin:0;flex:none}
+.bar .jump a{flex:none;white-space:nowrap;font-size:13px;line-height:20px;padding:5px 8px;border:0;border-bottom:2px solid transparent;border-radius:0;background:none;color:var(--ink-2)}
 .bar .jump a:hover{color:var(--ink)}
-.bar .jump a[aria-current]{color:var(--ink);font-weight:650;border-bottom-color:var(--ink)}
+.bar .jump a[aria-current]{color:var(--ink);border-bottom-color:var(--ink)}
 .bar .jump a:focus-visible{outline:2px solid var(--s1);outline-offset:-2px}
-/* On wide screens the status line sits right of the jump row so the bar does not grow to three rows */
+/* On wide screens the status line sits beside the chips it describes, only while a role filter is on, so the bar does not grow a third row */
 @media (min-width:1100px){
-  .bar{display:grid;grid-template-columns:minmax(0,max-content) minmax(540px,1fr);column-gap:16px;align-items:center}
-  .bar-roles{grid-column:1 / -1}
-  .bar-jump{grid-column:1;grid-row:2}
-  .bar .role-status{grid-column:2;grid-row:2;margin:0;padding-top:var(--space-1);text-align:right;font-size:12px}
+  /* The status keeps at least 300px: when all chips are open, the chip row scrolls sideways instead of squeezing the status into a column of single words */
+  .bar:has(.role-status:not(:empty)){display:grid;grid-template-columns:minmax(0,max-content) minmax(300px,1fr);column-gap:var(--space-4);align-items:center}
+  .bar:has(.role-status:not(:empty))::before{grid-column:1 / -1;grid-row:1}
+  .bar:has(.role-status:not(:empty)) .bar-jump{grid-column:1 / -1;grid-row:2}
+  .bar:has(.role-status:not(:empty)) .bar-roles{grid-column:1;grid-row:3}
+  .bar:has(.role-status:not(:empty)) .role-status{grid-column:2;grid-row:3;margin:0;padding-top:var(--space-2);text-align:right}
+  .bar.compact:has(.role-status:not(:empty)) .role-status{grid-column:1 / -1;padding-top:0;text-align:left}
+  .bar:has(.role-status:not(:empty))::after{grid-column:1 / -1;grid-row:4}
 }
 main [id],main section,main article,main .card{scroll-margin-top:calc(var(--bar-h,0px) + var(--space-3) + var(--space-2))}
-@media (max-width:640px){
-  .bar .jump a,.role-chip,.role-more{min-height:44px;display:inline-flex;align-items:center;white-space:nowrap}
-  /* Inline links widen only their tap area to 44px without changing the line height */
-  .role-all{padding:12px 4px;margin:-12px -4px}
-  .role-status{font-size:12.5px}
-}
-@media (pointer:coarse){
-  .bar .jump a,.role-chip,.role-more{min-height:44px}
-}
 .role-off{display:none!important}
 .role-open .role-off{display:revert!important}
 .role-open .role-off:is(div,article,section){display:block!important}
 .group.role-empty,.table-wrap.role-empty,.cards.role-empty,.two.role-empty{display:none}
-.role-open :is(.group,.table-wrap).role-empty{display:block}
-.role-open :is(.cards,.two).role-empty{display:grid}
+.role-open :is(.group,.table-wrap,.cards).role-empty{display:block}
+.role-open .two.role-empty{display:grid}
 section.role-empty:not(.role-open)>:not(h2):not(.role-more){display:none}
 .role-more{appearance:none;display:block;font:inherit;font-size:13px;line-height:20px;margin-top:var(--space-3);padding:4px 0;border:0;background:none;color:var(--ink-2);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .role-more:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
+
+/* Sections: a rule, a small name, then the claim. The claim is what a skimming reader takes away */
+.block{margin-top:var(--space-7);padding-top:var(--space-3);border-top:1px solid var(--ink)}
+.bar+.block{margin-top:0;padding-top:0;border-top:0}
+.block>h2{margin:0;font-size:12px;line-height:18px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2)}
+/* The back matter of a brief: one closed line per section */
+.block.back{margin-top:0;padding-top:0;border-top:1px solid var(--rule)}
+:not(.back)+.block.back{margin-top:var(--space-7);border-top:1px solid var(--ink)}
+.back-box>summary{width:auto;padding:var(--space-3) 0;font-size:14px;line-height:1.5;color:var(--ink)}
+.back-box>summary h2{display:inline;margin:0 var(--space-2) 0 0;font-size:14px;font-weight:600;letter-spacing:0;text-transform:none}
+.back-box>summary .takeaway{display:inline;margin:0;font-size:14px;line-height:1.5;font-weight:400;letter-spacing:0;color:var(--ink-2)}
+.back-box[open]{padding-bottom:var(--space-5)}
+.diag-box>summary{width:auto;font-size:14px;line-height:1.5}
+.takeaway{margin:var(--space-1) 0 var(--space-5);font-size:22px;line-height:1.36;font-weight:600;letter-spacing:-.01em;max-width:38em;text-wrap:balance}
+.block p{max-width:46em}
+.note{font-size:13.5px;color:var(--ink-2)}
+/* A sentence that would begin at the end of a line and run onto the next starts a new line instead; the page script sets .snt-br (visual.md, typography) */
+.snt.snt-br::before{content:"\A";white-space:pre}
+/* Fact lists are ruled rows: the name in a narrow column, the value beside it */
+.facts{display:grid;grid-template-columns:minmax(6em,max-content) minmax(0,1fr);margin:0;border-top:1px solid var(--line);font-size:14px}
+.facts dt,.facts dd{margin:0;padding:var(--space-2) 0;border-bottom:1px solid var(--line)}
+.facts dt{padding-right:var(--space-5);color:var(--ink-2);font-size:13px;line-height:1.75}
+.facts .basis{color:var(--ink-2);font-size:13px}
+/* Units (a claim with its chart or table) are flat: a hairline on top, no box. Boxes around everything are ink that carries no data */
+.card{padding-top:var(--space-4);border-top:1px solid var(--line);overflow-x:auto}
+.card>*{margin-top:0;margin-bottom:0}.card>:not(:first-child){margin-top:var(--space-3)}
+.card h3{margin:0;font-size:17px;line-height:1.4;font-weight:600;max-width:44em}
+/* Units inside a section keep 24px apart, a folded block 16px */
+:is(.block,.group)>:is(.card,.facts,.table-wrap,.two,.traps,figure,details,.cards)+:is(.card,.facts,.table-wrap,.two,.traps,figure,.cards){margin-top:var(--space-5)}
+:is(.block,.group)>:is(.card,.facts,.table-wrap,.two,.traps,figure,details,.cards)+details{margin-top:var(--space-4)}
+/* When role chips hide every box before this one, drop that gap too */
+:is(.block,.group)>.role-lead{margin-top:0}
+/* Where to look: a numbered list drawn like the next actions, so numbered things look the same everywhere */
+.ctx-focus{margin:0;padding:0;list-style:none;counter-reset:focus;display:grid;gap:var(--space-3)}
+.ctx-focus li{position:relative;padding-left:32px;counter-increment:focus}
+.ctx-focus li::before{content:counter(focus);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;border:1px solid var(--ink);font-size:12px;font-weight:600;line-height:20px;text-align:center}
+.cite{font-size:12px;color:var(--ink-2);white-space:nowrap}
+.delta,.nw{white-space:nowrap}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:var(--space-5) var(--gutter);align-items:start}
+
+/* Metric rows: name and number in a stub on the left, the reading and its chart on the right, one metric per row */
+.group{margin-top:var(--space-6)}
+.group>h3{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin:0 0 var(--space-3);padding-top:var(--space-3);border-top:1px solid var(--rule);font-size:15px;font-weight:600}
+.group>h3 small{font-size:14px;font-weight:400;color:var(--ink-2)}
+.cards{container:cards / inline-size;display:block}
+.metric{display:flow-root;min-width:0;padding:var(--space-4) 0 var(--space-5);border-top:1px solid var(--line)}
+.cards>.metric:last-child{padding-bottom:0}
+.metric>*{margin-top:0;margin-bottom:0}.metric>:not(:first-child){margin-top:var(--space-3)}
+.metric-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.metric-tag{margin:0;font-size:12px;color:var(--ink-2)}
+.metric h4{margin:0;font-size:16px;line-height:1.4;font-weight:600}
+.metric>.metric-value{margin-top:var(--space-2)}
+.metric-value{font-size:28px;line-height:1.2;font-weight:600;letter-spacing:-.01em}
+.metric-value .n{font-size:13px;line-height:1.5;font-weight:400;letter-spacing:0;color:var(--ink-2);margin-left:6px}
+.metric-read{font-size:15px;max-width:46em}
+@container cards (min-width:700px){
+  .metric-head,.metric-value{float:left;clear:left;width:31%}
+  .metric-head{display:block}
+  .metric-head .badge{margin-top:6px}
+  .metric-value .n{display:block;margin:2px 0 0}
+  .metric>:not(.metric-head,.metric-value){margin-left:35%}
+  .metric>.metric-value+*{margin-top:0}
+}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin:0;padding:0;list-style:none}
+.tag{display:inline-block;font-size:12px;line-height:1.5;padding:0 7px;border-radius:4px;border:1px solid var(--border);color:var(--ink-2);text-decoration:none}
+a.tag:hover{color:var(--ink)}
+
+/* Caveats */
+.traps{display:grid;gap:var(--space-5)}
+.trap{min-width:0;padding-top:var(--space-4);border-top:1px solid var(--line)}
+.trap-head{display:flex;align-items:baseline;gap:var(--space-3);margin-bottom:var(--space-2)}
+.trap h3{margin:0;font-size:16px;line-height:1.45;font-weight:600}
+.trap dl{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px var(--gutter);font-size:14px}
+.trap dt{font-size:12px;font-weight:600;color:var(--ink-2);margin-bottom:2px}
+.trap dd{margin:0}
+.certainty{flex:none;font-size:12px;line-height:1.5;padding:0 8px;border:1px solid var(--border);border-radius:999px;white-space:nowrap}
+.src{margin:8px 0 0;font-size:12px;color:var(--ink-2)}
+.trap>details,.trap>details+.src{margin-top:var(--space-3)}
+
+/* Tables: rules under the head and between rows only, numbers right-aligned. A table is as wide as its content, not stretched to the page: a number stays near its row name */
+table{border-collapse:collapse;width:auto;max-width:100%;font-size:14px}
+.rows,.scorecard,.event-log{width:100%}
+th,td{padding:8px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);font-weight:400;overflow-wrap:break-word;text-wrap:balance}
+tr>:first-child{padding-left:0}
+tr>:last-child{padding-right:0}
+tbody tr:last-child>*{border-bottom:none}
+thead th{padding-top:6px;padding-bottom:6px;font-size:12px;font-weight:600;color:var(--ink-2);border-bottom:1px solid var(--axis);white-space:nowrap;vertical-align:bottom}
+tbody th{font-weight:600}
+.num{text-align:right;white-space:nowrap}
+td .ratio,td .delta,td [data-ref],th .ratio,th [data-ref]{white-space:nowrap}
+.table-wrap tbody th{white-space:nowrap}
+.table-wrap td{min-width:8.5em}
+.table-wrap td.num{min-width:0}
+/* When scrolled sideways the first column stays put, and a shadow shows when more lies to the right. At the end, the local cover hides the shadow */
+.table-wrap{overflow-x:auto;
+  background:linear-gradient(to left,var(--surface) 55%,transparent) right center/32px 100% no-repeat local,
+  linear-gradient(to left,color-mix(in srgb,var(--ink) 16%,transparent),transparent) right center/14px 100% no-repeat scroll,var(--surface)}
+.table-wrap table{min-width:520px}
+.table-wrap table:not(:has(tr>:nth-child(4))){min-width:0}  /* three columns fit a phone */
+.table-wrap tr>:first-child{position:sticky;left:0;z-index:1;background:var(--surface)}
+code{font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--ink-2)}
+details summary{cursor:pointer;color:var(--ink-2);font-size:13px;width:max-content;max-width:100%}
+details summary:hover{color:var(--ink)}
+details[open]>summary{margin-bottom:6px}
+.chart>.table-view,.chart>figcaption{margin-top:var(--space-3)}
+
+/* Evidence on hover: anything with a title says what it comes from. The page script shows it at once, on tap too */
+main :is([title],[data-tip]):not(button){cursor:help}
+main :is(span,b,i,em,time)[title]:not(.term),main :is(span,b,i,em,time)[data-tip]{text-decoration:underline dotted color-mix(in srgb,var(--ink-2) 70%,transparent);text-decoration-thickness:1px;text-underline-offset:3px}
+main :is(td,th)[title]:hover,main :is(td,th)[data-tip]{background-color:color-mix(in srgb,var(--s1) 9%,transparent)}
+main svg [data-tip]:hover,main svg[data-tip]:hover{opacity:.78}
+
+/* Period switch: only grains with data are enabled. charts.md, periods */
 .period-tabs{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2)}
 .period-tab{appearance:none;font:inherit;font-size:13px;line-height:20px;padding:2px 12px;border:1px solid var(--border);background:var(--surface);color:var(--ink-2);border-radius:999px;cursor:pointer}
-.period-tab[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface);font-weight:650}
+.period-tab[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface);font-weight:600}
 .period-tab:disabled{opacity:.45;cursor:not-allowed}
 .period-tab:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
 .period-span{margin-left:auto;font-size:12px;color:var(--ink-2)}
@@ -301,13 +341,135 @@ section.role-empty:not(.role-open)>:not(h2):not(.role-more){display:none}
 .c-line{fill:none;stroke:var(--s1);stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round}
 .c-line.muted{stroke:var(--mute);stroke-width:1;opacity:.55}
 .c-event{stroke:var(--ink-2);stroke-width:1;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
-.c-evlabel{position:absolute;top:0;transform:translateX(-50%);font-weight:650;color:var(--ink-2)}
+.c-evlabel{position:absolute;top:0;transform:translateX(-50%);font-weight:600;color:var(--ink-2)}
+/* Chart frame: the claim (card title or reading), then who, what, when and n (.chart-sub), the chart, then where the data comes from (.chart-src) */
+.chart-sub{margin:0 0 var(--space-2);font-size:13px;color:var(--ink-2)}
+.chart-src{margin:var(--space-2) 0 0;font-size:12px;color:var(--ink-2)}
+.chart-src b{font-weight:600;margin-right:4px}
+.dr-res{font-weight:600}
+.dr-res[data-res="fail"]{color:var(--bad)}
+.dr-res[data-res="unknown"]{color:var(--ink-2);font-weight:400}
+.dr-out{margin:var(--space-3) 0 0;font-weight:600}
+.decision-rule .facts+:is(table,.table-wrap){margin-top:var(--space-4)}
+.srm-block{margin:0 0 var(--space-3);padding:10px 14px;border:2px solid var(--bad);border-radius:10px;font-weight:600}
+.line-marks .c-gap{stroke:var(--mute);stroke-width:5;stroke-linecap:round;vector-effect:non-scaling-stroke}
 .line-events{display:flex;flex-wrap:wrap;gap:2px var(--space-3);list-style:none;margin:var(--space-2) 0 0;padding:0;color:var(--ink-2)}
 .line-events b{color:var(--ink)}
-.c-ylab{position:absolute;left:0;color:var(--ink-2)}
+/* Time charts share one value axis: round gridlines in the plot, their numbers in a gutter on the left (--yl is the width the chart measured) */
+.bars-body,.line-body{padding-left:var(--yl,0px)}
+.c-yt{position:absolute;right:100%;margin-right:6px;transform:translateY(-50%);white-space:nowrap;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.c-grid{stroke:var(--line);stroke-width:1;vector-effect:non-scaling-stroke}
+.c-xtick{stroke:var(--axis);stroke-width:1;vector-effect:non-scaling-stroke}
+.line-months{position:relative;height:17px;padding-top:5px;color:var(--ink-2)}
+.line-months span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.line-months .at-start{transform:none}
+.line-months .at-end{transform:translateX(-100%)}
 .line-x{display:flex;justify-content:space-between;gap:var(--space-2);padding-top:3px;color:var(--ink-2)}
+.line-key .k{display:inline-block;white-space:nowrap}
+.line-key i.k-event{width:0;height:12px;border-top:none;border-left:1px dashed var(--ink-2)}
 .line-key i{display:inline-block;width:14px;height:0;border-top:2px solid var(--s1);vertical-align:middle;margin:0 4px 0 8px}
 .line-key i.k-raw{border-top:1px solid var(--mute)}
+.c-day{stroke:var(--mute);stroke-width:5;stroke-linecap:round;fill:none;vector-effect:non-scaling-stroke}
+.c-day-hole{stroke:var(--surface);stroke-width:2.5;stroke-linecap:round;fill:none;vector-effect:non-scaling-stroke}
+.line-key i.k-weak{width:7px;height:7px;border:1.5px solid var(--mute);border-radius:50%;box-sizing:border-box}
+.event-log th[scope="row"]{width:2.5em}
+.event-log time{white-space:nowrap}
+.ev-res{font-weight:600}
+.ev-res[data-result="win"]{color:var(--good)}
+.ev-res[data-result="loss"]{color:var(--bad)}
+.ev-kind{font-size:12px;padding:0 6px;border:1px solid var(--line);border-radius:999px;color:var(--ink-2)}
+.ev-id,.ev-ref{font-size:12px;color:var(--ink-2)}
+/* How to read a move: a ruled strip under the chart, three short answers side by side */
+.metric-if{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:var(--space-2) var(--space-5);min-width:0;padding-top:var(--space-3);border-top:1px solid var(--line);font-size:13px}
+.metric-if dt{color:var(--ink-2);font-size:12px;font-weight:600}
+.metric-if dd{margin:2px 0 0}
+/* Diagnosis ladder in a card: reading, cause hypotheses, test action. Evidence folds; the call, the hypothesis under test and the prediction stay open */
+.diag{display:grid;gap:var(--space-4);min-width:0;padding-top:var(--space-3);border-top:1px solid var(--line);font-size:14px}
+.diag p,.diag dl{margin:0}
+.dg-tier{min-width:0}
+.dg-h{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-bottom:var(--space-2)!important;font-size:12px;line-height:18px;font-weight:600;letter-spacing:.04em;color:var(--ink-2)}
+.dg-step{display:inline-flex;align-items:center;justify-content:center;flex:none;width:18px;height:18px;border:1px solid var(--rule);border-radius:50%;font-size:12px;letter-spacing:0;color:var(--ink)}
+.dg-h .badge{letter-spacing:0}
+.dg-ref{font-weight:400;letter-spacing:0;color:var(--ink-2)}
+.dg-rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:var(--space-2) var(--space-5);min-width:0}
+.dg-rows>div{min-width:0}
+.dg-rows dt{font-size:12px;font-weight:600;color:var(--ink-2)}
+.dg-rows dd{margin:2px 0 0;overflow-wrap:anywhere}
+.dg-list{display:grid;gap:var(--space-3)}
+.dg-hyp{min-width:0;padding-left:var(--space-3);border-left:2px solid var(--line)}
+.dg-hyp[data-lead]{border-left-color:var(--ink)}
+.dg-hyp[data-lead] .dg-ctext{font-weight:600}
+.dg-hno{margin-right:6px;font-weight:600}
+.dg-conf,.dg-lead{display:inline-block;margin-left:6px;font-size:12px;line-height:1.5;padding:0 8px;border:1px solid var(--border);border-radius:999px;white-space:nowrap;vertical-align:1px}
+.dg-lead{border-color:transparent;background:var(--inset);border-radius:4px}
+.dg-ev{margin-top:var(--space-1)}
+.dg-ev .dg-rows{font-size:13.5px}
+.dg-test{padding:var(--space-3) var(--space-4);background:var(--inset);border-radius:6px}
+.dg-test .dg-predict{font-weight:600}
+.dg-meta{display:flex;flex-wrap:wrap;gap:0 14px;margin-top:var(--space-2)!important;font-size:12.5px;color:var(--ink-2)}
+.dg-prev{font-size:13.5px}
+.dg-res{display:inline-block;margin-right:6px;padding:0 7px;border:1px solid var(--border);border-radius:4px;font-size:12px;font-weight:600;white-space:nowrap}
+.query{margin-top:var(--space-2)}
+.query summary{cursor:pointer;font-size:13px;color:var(--ink-2)}
+.q-src{margin-left:6px;font-size:12px}
+.q-body{position:relative;margin-top:var(--space-2);min-width:0;max-width:100%}
+.q-body pre{margin:0;padding:var(--space-3);background:var(--inset);border-radius:8px;overflow:auto;max-height:320px;font-size:12px;line-height:1.5;white-space:pre}
+.q-copy{display:block;margin:0 0 6px auto;font:inherit;font-size:12px;padding:2px 10px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--ink);cursor:pointer}
+
+/* Scorecard: one ruled row per key result. The latest period is tinted; red goes on the bad side only, always with a word */
+.sc-tally{margin:0 0 var(--space-2);color:var(--ink-2);font-size:13px}
+.chart.scorecard{container:sccard / inline-size}
+.scorecard th,.scorecard td{white-space:nowrap}
+.scorecard tbody th[scope="row"],.scorecard thead th:first-child{position:sticky;left:0;z-index:1;background:var(--surface)}
+.scorecard .sc-group th{padding-top:var(--space-4);font-size:13px;font-weight:600;text-align:left;border-bottom-color:var(--rule)}
+.scorecard .sc-cur{background:color-mix(in oklch,var(--s1) 9%,transparent);font-weight:600}
+.scorecard .sc-code{color:var(--ink-2);font-weight:500;margin-right:4px}
+.scorecard .sc-n{display:block;font-size:12px;font-weight:400;color:var(--ink-2)}
+.scorecard .sc-why{display:block;font-size:12px;color:var(--ink-2);white-space:normal;max-width:16em}
+.scorecard .sc-need{font-weight:600;color:var(--ink)}
+.scorecard .sc-none{color:var(--ink-2);font-size:12px}
+.scorecard .sc-rel{color:var(--ink-2);font-size:12px}
+.sc-role{display:inline-block;margin-left:6px;padding:0 6px;border:1px solid var(--line);border-radius:999px;font-size:12px;font-weight:500;color:var(--ink-2)}
+.sc-role[data-role="north_star"]{color:var(--ink);border-color:var(--ink-2)}
+.scorecard tr.sc-context>*{color:var(--ink-2)}
+.sc-sig,.sc-tgt{display:block;font-weight:600}
+.sc-sig[data-sig="none"],.sc-sig[data-sig="short"]{font-weight:400;color:var(--ink-2)}
+.sc-alert{color:var(--bad)}
+.sc-target{min-width:150px}
+.sc-bullet{display:block;width:140px;height:12px;margin-bottom:3px}
+.sc-bullet .b-poor{fill:var(--ink);opacity:.22}
+.sc-bullet .b-fair{fill:var(--ink);opacity:.13}
+.sc-bullet .b-good{fill:var(--ink);opacity:.06}
+.sc-bullet .b-value{fill:var(--ink)}
+.sc-bullet .b-target{fill:var(--ink)}
+.sc-bullet .b-prev{fill:var(--ink-2)}
+.sc-bounds{display:block;font-size:12px;color:var(--ink-2)}
+.sc-temp{font-style:italic}
+.sc-score{font-size:12px;color:var(--ink-2)}
+.sc-trendbox{position:relative;display:inline-block;vertical-align:middle}
+.sc-trend{display:block}
+.sc-trend .sc-band{fill:var(--ink);opacity:.08}
+.sc-trend polyline{fill:none;stroke:var(--mute);stroke-width:1.5;vector-effect:non-scaling-stroke}
+.sc-trend .sc-trend-end{stroke:var(--ink);stroke-width:6;stroke-linecap:round}
+.sc-trend .sc-trend-out{stroke:var(--ink-2);stroke-width:4;stroke-linecap:round;fill:none}
+/* A narrow card or a phone cannot hold nine columns: each key result becomes a small block with its period names beside the values */
+@container sccard (max-width:760px){
+  .table-wrap{overflow:visible;background:none}
+  .table-wrap table.scorecard{min-width:0}
+  .scorecard,.scorecard tbody{display:block}
+  .scorecard thead{display:none}
+  .scorecard tr{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-3);padding:var(--space-3) 0;border-bottom:1px solid var(--line)}
+  .scorecard tbody tr:last-child{border-bottom:none}
+  .scorecard th,.scorecard td{flex:1 1 100%;min-width:0;padding:0;border:0;white-space:normal;text-align:left}
+  .scorecard tbody th[scope="row"]{position:static}
+  .scorecard tr.sc-group{padding-bottom:var(--space-2);border-bottom-color:var(--rule)}
+  .scorecard .sc-group th{padding-top:var(--space-2)}
+  .scorecard td.num{flex:1 1 auto;padding:var(--space-1) 6px;border-radius:4px}
+  .scorecard td[data-label]::before{content:attr(data-label);display:block;font-size:12px;font-weight:400;color:var(--ink-2);white-space:nowrap}
+  .scorecard td.sc-target{flex:1 1 0;min-width:170px}
+  .scorecard td.sc-trendcell{flex:0 0 136px}
+  .scorecard .sc-why{max-width:none}
+}
 .line-key i.k-prev{width:7px;height:7px;border:1.5px solid var(--ink-2);border-radius:50%;box-sizing:border-box}
 .line-key i.k-band{height:8px;border:none;background:var(--s1);opacity:.22}
 .line-key i.k-bar{width:8px;height:10px;border:none;background:var(--s1);border-radius:2px}
@@ -321,14 +483,15 @@ section.role-empty:not(.role-open)>:not(h2):not(.role-more){display:none}
 .c-axisnote{margin:4px 0 0;font-size:12px;color:var(--ink-2)}
 .iv .c-link{stroke:var(--mute);stroke-width:3}
 .iv .c-dot.prev{stroke:var(--mute)}
+/* A difference whose interval includes 0 is drawn grey, as experiment tools do: only a difference that stands clear of 0 takes the color */
+.diffs tr.iv-unclear .c-dot{stroke:var(--mute)}
 .db-key{font-size:12px;color:var(--ink-2)}
 .db-key i{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 4px 0 8px;vertical-align:-1px}
 .db-key i:first-child{margin-left:0}
 .db-key .db-a{background:var(--mute)}.db-key .db-b{background:var(--s1)}
 .dumbbell .rows td.num{white-space:normal;width:38%}
-.dumbbell .rows th{min-width:8.5em}
 .slope-body{display:grid;grid-template-columns:max-content minmax(48px,1fr) max-content;column-gap:8px;max-width:420px;font-size:12px;line-height:14px}
-.slope-h{color:var(--ink-2);font-weight:650;padding-bottom:4px}
+.slope-h{color:var(--ink-2);font-weight:600;padding-bottom:4px}
 .slope-h.left{text-align:right}
 .slope-side{position:relative}
 .slope-side>span{position:absolute;white-space:nowrap}
@@ -336,13 +499,13 @@ section.role-empty:not(.role-open)>:not(h2):not(.role-more){display:none}
 .slope-plot{position:relative}
 .slope-plot svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .c-line.s2{stroke:var(--s2)}.c-line.s3{stroke:var(--s3)}.c-line.s4{stroke:var(--s4)}.c-line.s5{stroke:var(--s5)}
-.table-view table{font-size:13px}
-.table-view th,.table-view td{padding:4px 8px}
+.table-view table{font-size:13px;min-width:min(320px,100%)}
+.table-view th,.table-view td{padding:4px 12px}
 
 /* Charts: text uses the text color, series colors go on marks only. Text sits outside the SVG so it stays 12px at any width */
 .chart{margin:0}
 .chart svg{display:block;max-width:100%}
-.bars-body{display:grid;grid-template-columns:minmax(0,1fr) max-content;column-gap:6px;max-width:360px;font-size:12px;line-height:14px}
+.bars-body{display:grid;grid-template-columns:minmax(0,1fr) max-content;column-gap:6px;max-width:420px;font-size:12px;line-height:14px}
 .bars-plot{position:relative;grid-column:1}
 .bars-marks{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
 .bars-marks *{vector-effect:non-scaling-stroke}
@@ -360,7 +523,7 @@ section.role-empty:not(.role-open)>:not(h2):not(.role-more){display:none}
 .c-ref.floor line,line.c-ref.floor{stroke-dasharray:4 3}
 .c-ref.target line,line.c-ref.target{stroke:var(--ink)}
 .c-val,.c-note{position:absolute;transform:translateX(-50%);white-space:nowrap}
-.c-val{font-weight:650}
+.c-val{font-weight:600}
 .c-val.at-start{transform:translateX(-6px)}
 .c-val.at-end{transform:translateX(calc(-100% + 6px))}
 .c-val.muted{font-weight:500}
@@ -369,91 +532,405 @@ section.role-empty:not(.role-open)>:not(h2):not(.role-more){display:none}
 .c-reflabel.target{color:var(--ink)}
 .spark{flex:none;overflow:visible}
 .c-sparkline{stroke:var(--ink-2);stroke-width:1;stroke-dasharray:3 2}
-.rows th{font-weight:650}
-.row-note{display:block;font-size:12px;font-weight:400;color:var(--ink-2)}
+/* Row charts (funnel, interval, difference, stage mix): the row name, the mark and the value share one center line */
+.rows th{font-weight:600}
+.row-note{display:block;font-size:12px;font-weight:400;color:var(--ink-2);text-wrap:balance}
 .barcell{width:34%;min-width:120px;vertical-align:middle}
-.hbar{display:block;height:14px;min-width:2px;border-radius:0 4px 4px 0}
+.hbar{display:block;height:14px;min-width:2px;border-radius:0 3px 3px 0}
 .hbar rect{fill:var(--s1)}
-.hbar-ghost{display:flex;height:14px;min-width:12px;border:1.5px dashed var(--axis);border-left:none;border-radius:0 4px 4px 0}
+.hbar-ghost{display:flex;height:14px;min-width:12px;border:1.5px dashed var(--axis);border-left:none;border-radius:0 3px 3px 0}
 .hbar-ghost .hbar{height:100%;min-width:0;border-radius:0}
-/* Row name, plot and value share one center line. The value column fits its content; the plot takes the rest */
+/* Funnel bars are grey; only the step that loses the most is drawn in the series color, so the eye lands on the leak */
+.funnel .hbar rect{fill:var(--mute)}
+.funnel tr.worst .hbar rect,.funnel .hbar-ghost .hbar rect{fill:var(--s1)}
+.funnel tr.worst .row-note{color:var(--bad);font-weight:600}
+.funnel .rows th{min-width:8em}
 .interval .rows tr>*{vertical-align:middle}
-.interval td.plot{width:60%;min-width:170px;padding-left:0;padding-right:0}
+/* The name column keeps a real width, the value column fits its content and the plot takes the rest, so a row name never wraps word by word */
+.interval .rows th{width:18%;min-width:9.5em}
+.interval td.plot{min-width:170px;padding-left:0;padding-right:0}
 .interval td.num{width:1%;padding-left:var(--space-4)}
-.diffs td.num .ci{white-space:normal;min-width:17em}
+.diffs td.num{width:36%;text-align:left;white-space:normal}
+.diffs td.num .ci{white-space:normal}
 .iv{width:100%;height:24px;overflow:visible}
 .iv *{vector-effect:non-scaling-stroke}
 .iv .c-whisker,.iv .c-cap{stroke:var(--ink);stroke-width:2}
 .iv .c-ring{stroke:var(--surface);stroke-width:15;stroke-linecap:round;fill:none}
 .iv .c-dot{stroke:var(--s1);stroke-width:11;stroke-linecap:round;fill:none}
+.iv .c-dot2{stroke:var(--s1);stroke-width:11;stroke-linecap:round;fill:none}
+.iv .c-dot2-in{stroke:var(--surface);stroke-width:6;stroke-linecap:round;fill:none}
+.iv-key{display:flex;flex-wrap:wrap;gap:2px var(--space-3);margin:0 0 var(--space-2);font-size:13px;color:var(--ink-2)}
+.iv-key i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px;box-sizing:border-box}
+.iv-key .k-dot{background:var(--s1)}
+.iv-key .k-dot2{border:2px solid var(--s1)}
+.iv-two{display:block}
+.iv-cmp{display:inline-block;margin-top:2px;padding:0 7px;border:1px solid var(--line);border-radius:999px;font-size:12px;color:var(--ink-2)}
+.iv-cmp[data-cmp="up"],.iv-cmp[data-cmp="down"]{color:var(--ink);font-weight:600;border-color:var(--ink-2)}
+.stagemix .rows th{width:9em}
+.stagemix .rows tr>*{vertical-align:middle}
+.stagemix .stack{height:18px}
+.stagemix .legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr));gap:2px var(--gutter)}
 .iv-scale{position:relative;height:18px;font-size:12px;line-height:18px;color:var(--ink-2)}
 .iv-mark{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
 .iv-mark.at-start{transform:none}
 .iv-mark.at-end{transform:translateX(-100%)}
 .iv-head td,.iv-axis td{border-bottom:none;padding-top:0;padding-bottom:0}
 .ci{display:block;font-size:12px;color:var(--ink-2)}
-.stack{display:flex;gap:2px;height:20px;border-radius:4px;overflow:hidden}
+.stack{display:flex;gap:2px;height:20px;border-radius:3px;overflow:hidden}
 .seg{display:block;height:100%;min-width:3px}
 .seg.s1 rect{fill:var(--s1)}.seg.s2 rect{fill:var(--s2)}.seg.s3 rect{fill:var(--s3)}.seg.s4 rect{fill:var(--s4)}.seg.s5 rect{fill:var(--s5)}
 .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
 .sw.s1{background:var(--s1)}.sw.s2{background:var(--s2)}.sw.s3{background:var(--s3)}.sw.s4{background:var(--s4)}.sw.s5{background:var(--s5)}
 .legend{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:2px 18px;font-size:13px}
-
-/* Terms: a dotted underline at the first use in each section; hover or tap shows the definition. visual.md section 11 */
-.term{text-decoration:underline dotted color-mix(in srgb,var(--ink-2) 75%,transparent);text-decoration-thickness:1px;text-underline-offset:3px;cursor:help;border-radius:2px}
-.term:hover,.term[aria-describedby]{text-decoration-color:var(--ink)}
-#term-tip{position:absolute;z-index:30;left:0;top:0;width:max-content;max-width:min(280px,calc(100vw - 16px));padding:7px 10px 8px;border-radius:8px;
-  background:var(--ink);color:var(--surface);font-size:12.5px;line-height:1.5;font-weight:400;box-shadow:0 4px 14px rgba(0,0,0,.18);pointer-events:none;overflow-wrap:anywhere}
-:lang(ko) #term-tip{word-break:keep-all}
-#term-tip[hidden]{display:none}
-#term-tip b{font-weight:650}
-#term-tip .tip-en{color:color-mix(in srgb,var(--surface) 78%,var(--ink))}
-#term-tip .tip-def{display:block;margin-top:2px}
-.glossary-box>summary{margin-bottom:0}
-.glossary-box[open]>summary{margin-bottom:var(--space-2)}
-
-footer{margin-top:48px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-2)}
-
-@media (max-width:860px){
-  #kpis,#decision{grid-template-columns:minmax(0,1fr)}
-  .verdict{padding:16px 18px 18px}
-  .verdict-line{font-size:22px}
-  .takeaway{font-size:18px}
-  .trap dl{grid-template-columns:minmax(0,1fr)}
-}
-@media (max-width:560px){
-  .wrap{padding:14px 14px 48px}
-  .top{flex-direction:column;align-items:flex-start}
-  .top-side{justify-content:flex-start}
-  .cards,.two{grid-template-columns:minmax(0,1fr)}
+/* Row charts in a narrow card or on a phone: nothing sits side by side any more. The name gets its own line, the mark the full width, the values a line of their own */
+.chart:is(.funnel,.interval,.stagemix,.tree){container:rowchart / inline-size}
+@container rowchart (max-width:620px){
   .rows thead{display:none}
-  .rows tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:10px 12px;border-bottom:1px solid var(--line)}
+  .rows tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--space-1) 10px;padding:10px 0;border-bottom:1px solid var(--line)}
   .rows tbody tr:last-child{border-bottom:none}
-  .rows th,.rows td{border:none;padding:0}
+  .rows th,.rows td{border:none;padding:0;min-width:0;width:auto}
   .rows td.barcell,.rows td.plot{grid-column:1 / -1;width:auto;min-width:0}
   .rows td[data-label]{grid-column:1 / -1;text-align:left;font-size:13px;white-space:normal}
   .rows td.only-wide{display:none}
   .rows td[data-label]::before{content:attr(data-label) " ";color:var(--ink-2)}
   .rows tr.iv-head,.rows tr.iv-axis{padding-top:0;padding-bottom:0;border-bottom:none}
   .rows tr.iv-head td:not(.plot),.rows tr.iv-axis td:not(.plot){display:none}
-  .interval .rows td.num{grid-column:1 / -1;text-align:left;width:auto;padding:0}
-  .diffs td.num .ci{min-width:0}
+  .interval .rows th,.stagemix .rows th{grid-column:1 / -1;width:auto}
+  .interval .rows td.num,.dumbbell .rows td.num{grid-column:1 / -1;width:auto;padding:0;text-align:left;white-space:normal}
+  .interval .rows td.num .ci{display:inline-block;margin-left:var(--space-2);min-width:0;vertical-align:baseline}
+  .interval .rows td.num .iv-cmp{margin-left:var(--space-2)}
+  .stagemix .rows .row-note{display:inline;margin-left:var(--space-2)}
+  .fv-trap .rows td.plot{width:auto;min-width:0;height:40px}
+}
+
+/* Trust line under the verdict: how many cautions the numbers carry, linked to where they are explained (Kohavi: trust before the result) */
+.verdict-trust{margin:var(--space-2) 0 0;font-size:13px;line-height:1.5;color:var(--ink-2)}
+.verdict-trust a{color:var(--ink);font-weight:600}
+
+/* Reading strip: what we see, so what, now what. One per evidence section, before its charts, so a chart never stands without its reading (Minto, Knaflic, WBR) */
+.takeaway+.sowhat{margin-top:calc(-1 * var(--space-2))}
+.sowhat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-3) var(--gutter);margin:0 0 var(--space-5);padding:var(--space-3) 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--line);font-size:14px}
+.sowhat>div{position:relative;min-width:0}
+.sowhat>div+div::before{content:"";position:absolute;left:calc(var(--gutter) / -2);top:2px;bottom:2px;border-left:1px solid var(--line)}
+.sowhat dt{margin-bottom:var(--space-1);font-size:12px;line-height:18px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2)}
+.sowhat dd{margin:0}
+.sowhat dd>*{margin:0}
+.sowhat dd>*+*{margin-top:var(--space-1)}
+.sowhat .sw-call{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.sowhat .what{font-weight:600}
+.sowhat .meta{display:flex;flex-wrap:wrap;gap:0 14px;font-size:12.5px;color:var(--ink-2)}
+.sowhat .meta b{font-weight:500;color:var(--ink)}
+.sw-ref{display:inline-block;margin-right:6px;font-size:12px;font-weight:600;white-space:nowrap}
+:is(.block,.group)>.sowhat+:is(.card,.facts,.table-wrap,.two,.traps,figure,.cards,.group){margin-top:0}
+
+/* Contents by group: performance, diagnosis, recommendations, methodology and caveats. In the bar it is one row; on wide screens it is a rail beside the evidence */
+.jump-q{flex:none;align-self:stretch;display:flex;align-items:center;margin:0 2px 0 var(--space-3);padding:0 2px 2px var(--space-3);border-left:1px solid var(--rule);font-size:14px;line-height:20px;font-weight:700;color:var(--ink);white-space:nowrap}
+.jump-q:first-child{margin-left:0;padding-left:0;border-left:0}
+.q-chip{flex:none;display:inline-flex;align-items:center;gap:5px;margin-left:6px;font-style:normal;font-size:12px;line-height:18px;font-weight:500;color:var(--ink-2);white-space:nowrap}
+.q-chip::before{content:"";flex:none;width:8px;height:8px;background:var(--st);background:color-mix(in srgb,var(--st),#000 var(--shade))}
+.q-chip[data-status="good"]::before{border-radius:50%}
+.q-chip[data-status="warn"]::before{clip-path:polygon(50% 0,100% 100%,0 100%)}
+.q-chip[data-status="hold"]::before{background:none;width:7px;height:7px;border:2px solid var(--st);transform:rotate(45deg)}
+.bar .q-chip-t{display:none}
+.rail{display:none}
+@media (min-width:1400px){
+  /* The text column keeps its 1072px; the rail hangs to its left and stays while the page scrolls */
+  .wrap{max-width:1368px;padding-left:272px}
+  .rail{display:block;position:fixed;z-index:20;top:0;bottom:0;left:max(16px,calc(50vw - 668px - var(--sbw,0px) / 2));width:224px;padding:20px 8px 24px;overflow-y:auto;scrollbar-width:thin;font-size:13px;line-height:20px}
+  .bar .bar-jump{display:none}
+  .bar{--bleed:0px}
+  .bar:not(:has(.bar-row:not(.bar-jump)))+*{margin-top:var(--space-6)}
+  .bar:not(:has(.bar-row:not(.bar-jump))){display:none}  /* the menu is beside the text and there are no role chips (a brief): nothing is left to show */
+  .bar .bar-roles{padding-top:0}
+}
+.rail-verdict{display:block;min-height:132px;margin-bottom:var(--space-3);text-decoration:none;visibility:hidden}
+/* The verdict follows the reader down the page: once the first screen is out of view it shows above the contents */
+.past-first .rail-verdict{visibility:visible}
+.rail-vline{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;margin-top:6px;font-size:13px;line-height:1.45;font-weight:600}
+.rail-q+.rail-q{margin-top:var(--space-4)}
+.rail-qh{margin:0 0 4px;font-size:14px;line-height:20px;font-weight:700;color:var(--ink)}
+.rail-q a{display:flex;justify-content:space-between;align-items:center;gap:var(--space-2);margin-left:-8px;padding:5px 8px;border-radius:6px;text-decoration:none;color:var(--ink-2)}
+.rail-q a:hover{color:var(--ink)}
+.rail-q a[aria-current]{color:var(--ink);background:var(--inset);box-shadow:inset 2px 0 0 var(--s1)}
+.rail-q a:focus-visible{outline:2px solid var(--s1);outline-offset:-2px}
+.rail .q-chip{margin-left:0}
+
+/* Signals: process behaviour charts on one baseline window and one judged window. A judged special cause takes a row of its own,
+   the rest sit two to a row, and the limits, the center and the latest value are written beside each plot. Red only for a special cause of concern */
+.chart.signals{container:sig / inline-size}
+.sg-list,.sg-grid{display:grid;gap:var(--space-5) var(--gutter)}
+.sg-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.signals>:is(.sg-list,.sg-grid,.sg-quiet)+:is(.sg-list,.sg-grid,.sg-quiet){margin-top:var(--space-5)}
+.sg-quiet>.sg-grid{margin-top:var(--space-3)}
+.sg{min-width:0;padding-top:var(--space-3);border-top:1px solid var(--line);font-size:13px;line-height:1.5}
+.sg-head>*{margin:0}
+.sg-big{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,9fr);gap:var(--space-3) var(--gutter);align-items:start}
+.sg-name{font-size:14px;font-weight:600}
+.sg-big .sg-name{font-size:16px}
+.sg-value{font-size:14px}
+.sg-cause{margin-top:2px}
+.sg-cause b{margin-right:4px}
+.sg[data-sense="concern"] .sg-cause b{color:var(--bad)}
+.sg:is([data-sense="common"],[data-sense="short"],[data-sense="increase"],[data-sense="decrease"]) .sg-cause b{font-weight:500}
+.sg-lim{font-size:12.5px;color:var(--ink-2)}
+.sg-assure{color:var(--ink)}
+.sg-assure[data-assure="fail"],.sc-assure[data-assure="fail"]{color:var(--bad)}
+.sg-fig{display:grid;grid-template-columns:var(--yl,32px) minmax(0,1fr) var(--yw,88px);column-gap:8px;margin-top:var(--space-2);padding-top:18px;min-width:0}
+.sg-big .sg-fig{margin-top:0}
+.sg-plotbox{position:relative;height:var(--h,160px);min-width:0}
+.sg-yl{position:relative;height:var(--h,160px);font-size:12px;line-height:18px;color:var(--ink-2);text-align:right}
+.sg-yl span{position:absolute;right:0;white-space:nowrap}
+.sg-tick{stroke:var(--line);stroke-width:1}
+.sg-judge-tag{position:absolute;top:-2px;transform:translateY(-100%);font-size:12px;line-height:16px;color:var(--s1);white-space:nowrap}
+/* One key for the whole grid: small multiples share their marks, so each mark is named once above the first plot */
+.sg-key{display:flex;flex-wrap:wrap;gap:2px 16px;margin:0 0 var(--space-3);font-size:12px;line-height:18px;color:var(--ink-2)}
+.sg-key span{white-space:nowrap}
+.sg-key .sg-key-how{white-space:normal}
+.sg-key i{display:inline-block;vertical-align:middle;margin-right:5px}
+.sg-key .k-band{width:14px;height:9px;background:var(--ink);opacity:.14}
+.sg-key .k-center{width:14px;height:0;border-top:1px dashed var(--axis)}
+.sg-key .k-judge{width:10px;height:12px;background:var(--s1);opacity:.16}
+.sg-key .k-weak{width:8px;height:8px;border:1.5px solid var(--mute);border-radius:50%}
+.sg-plot{display:block;width:100%;height:100%;overflow:visible}
+.sg-plot *{vector-effect:non-scaling-stroke}
+.sg-y{position:relative;height:var(--h,160px);font-size:12px;line-height:18px;color:var(--ink-2)}
+.sg-y span{position:absolute;left:0;white-space:nowrap}
+.sg-y .last{color:var(--ink);font-weight:600}
+.sg-judge{fill:var(--s1);opacity:.07}
+.sg-band{fill:var(--ink);opacity:.09}
+.sg-center{stroke:var(--axis);stroke-width:1;stroke-dasharray:2 3}
+.sg-line{fill:none;stroke:var(--mute);stroke-width:1.5;stroke-linejoin:round}
+.sg-dot{fill:none;stroke:var(--ink-2);stroke-width:6;stroke-linecap:round}
+.sg-dot.out{stroke:var(--s1);stroke-width:9}
+.sg[data-sense="concern"] .sg-dot.out{stroke:var(--bad)}
+.sg:is([data-sense="increase"],[data-sense="decrease"]) .sg-dot.out{stroke:var(--ink)}
+.sg-dot.last{stroke:var(--ink);stroke-width:9}
+.sg-dot.weak{stroke:var(--mute);stroke-width:7}
+.sg-dot.weak-in{stroke:var(--surface);stroke-width:4}
+.sg-x{grid-column:2;position:relative;height:18px;margin-top:2px;font-size:12px;line-height:18px;color:var(--ink-2)}
+.sg-x span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.sg-x .at-start{transform:none}
+.sg-x .at-end{transform:translateX(-100%)}
+@container sig (max-width:640px){
+  .sg-grid,.sg-big{grid-template-columns:minmax(0,1fr)}
+  .sg-big .sg-fig{margin-top:var(--space-2)}
+}
+
+/* Funnel forms behind a view switch: a trapezoid whose width is the count (the default), bars, and a flow whose lost people leave as a short stream.
+   In both, the series color is the actual count and red is only the biggest loss */
+.fv-trap .rows tr>*{vertical-align:middle}
+.fv-trap .rows td.plot{position:relative;width:36%;min-width:150px;height:46px;padding:0;border-bottom:none}
+.fv-shape{position:absolute;inset:0;width:100%;height:100%}
+.fv-shape polygon{fill:color-mix(in srgb,var(--s1) 42%,var(--surface));stroke:color-mix(in srgb,var(--s1) 42%,var(--surface));stroke-width:1;vector-effect:non-scaling-stroke}
+.fv-trap tr.worst td[data-lost]{color:var(--bad);font-weight:600}
+/* A detached step (another cohort) under the stack: its cohort as a dashed box, the part that came through filled */
+.fv-shape rect{fill:color-mix(in srgb,var(--s1) 42%,var(--surface))}
+.fv-shape rect.fv-ghost{fill:none;stroke:var(--axis);stroke-width:1.5;stroke-dasharray:3 2;vector-effect:non-scaling-stroke}
+.fv-trap tr.detached>*{border-top:1px dashed var(--line)}
+.fv-flow-body{display:grid;gap:4px;padding-bottom:var(--space-2)}
+.fv-tops{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));text-align:center;font-size:12px;line-height:17px}
+.fv-col{min-width:0;padding:0 4px}
+.fv-col b{display:block;font-size:13px;font-weight:500;color:var(--ink)}
+.fv-col span{display:block;color:var(--ink-2)}
+.fv-flow-plot{width:100%;height:auto;overflow:visible}
+.fv-node{fill:var(--s1)}
+.fv-kept{fill:var(--s1);opacity:.26}
+.fv-fall{fill:var(--mute);opacity:.34}
+.fv-fall.worst{fill:var(--bad);opacity:.82}
+.fv-unitline{stroke:var(--ink-2);stroke-width:1;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
+.fv-drops{display:grid;grid-template-columns:repeat(calc(var(--n) * 2),minmax(0,1fr));text-align:center;font-size:12px;line-height:17px;color:var(--ink-2)}
+.fv-drop{min-width:0;white-space:nowrap}
+.fv-drop b{font-size:13px;font-weight:600;color:var(--ink)}
+.fv-drop.worst b{color:var(--bad)}
+.fv-unit{min-width:0;white-space:nowrap}
+.fv-unit::before{content:"";display:inline-block;width:10px;margin-right:5px;border-top:1px dashed var(--ink-2);vertical-align:4px}
+.fv-flow>.note{margin:var(--space-3) 0 0}
+.funnel-views>.note{margin:var(--space-3) 0 0}
+/* Step conversion against the previous period: a step takes a color only when the interval of the difference excludes 0 */
+.stepchange .c-dot.prev{stroke:var(--ink-2)}
+.stepchange .db-key .db-a{background:var(--surface);border:2px solid var(--ink-2);box-sizing:border-box}
+.stepchange tr:is(.st-unclear,.st-small) .c-dot:not(.prev){stroke:var(--mute)}
+.stepchange tr.st-worse .c-dot:not(.prev),.stepchange tr.st-worse .c-link{stroke:var(--bad)}
+.stepchange tr.st-better .c-link{stroke:var(--s1)}
+.stepchange .c-link{opacity:.45}
+.st-call{margin-left:0}
+.iv-cmp[data-cmp="worse"]{color:var(--bad);font-weight:600;border-color:var(--bad)}
+.iv-cmp[data-cmp="better"]{color:var(--ink);font-weight:600;border-color:var(--ink-2)}
+.chart.interval>.note{margin:var(--space-3) 0 0}
+/* Last state of the people who left */
+.leavers .stack{height:22px}
+.lv-rows{margin-top:var(--space-3)}
+.lv-rows tr.worst th{font-weight:600}
+.lv-rows .sw{vertical-align:-1px}
+.leavers>.note,.funnel-small>.note,.step-table>.note,.opportunity>.note{margin:var(--space-3) 0 0}
+/* Small funnels: one per segment on one scale. Grey is what stays, the pale part what the step lost, red the biggest loss */
+.fs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:var(--space-5) var(--gutter)}
+.fs{min-width:0;padding-top:var(--space-3);border-top:1px solid var(--line)}
+.fs>p{margin:0}
+.fs-name{font-size:14px;font-weight:600}
+.fs-sub{font-size:12.5px;line-height:1.5;color:var(--ink-2)}
+.fs-rows{width:100%;margin-top:var(--space-2);font-size:12.5px}
+.fs-rows th,.fs-rows td{padding:3px 0;border:none;vertical-align:middle}
+.fs-rows th{width:36%;padding-right:8px;color:var(--ink-2);text-wrap:auto}
+.fs-rows td.num{width:1%;padding-left:8px;white-space:nowrap}
+.fs-track{display:flex;height:14px}
+.fs-track .hbar{flex:none;min-width:0;border-radius:0}
+.fs-track .hbar rect{fill:var(--mute)}
+.fs-track .fs-lost rect{opacity:.28}
+.fs-rows tr.worst .fs-lost rect{fill:var(--bad);opacity:.8}
+.fs-rows tr.worst th{color:var(--ink);font-weight:600}
+/* Each row is the hover and focus target of its step: one Tab stop per small funnel, the arrow keys walk its rows */
+main .fs-rows tr.fs-hit{cursor:crosshair}
+.fs-rows tr.fs-hit:is(:hover,:focus-visible,[aria-describedby])>*{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.fs-rows tr.fs-hit:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;border-radius:0}
+.chart>.fs-key{margin:0 0 var(--space-3)}
+.line-key i.k-fs-kept,.line-key i.k-fs-lost,.line-key i.k-fs-worst{width:12px;height:10px;border:none;background:var(--mute)}
+.line-key i.k-fs-lost{opacity:.28}
+.line-key i.k-fs-worst{background:var(--bad);opacity:.8}
+/* Step conversion by segment: a mark only where the interval is clear of the average; the glyph carries it, the tint repeats it */
+.sm-table td.sm-cell[data-mark="up"]{background:color-mix(in srgb,var(--s1) 14%,transparent);font-weight:600}
+.sm-table td.sm-cell[data-mark="down"]{background:color-mix(in srgb,var(--bad) 13%,transparent);font-weight:600}
+.sm-table tr.sm-avg>*{border-bottom-color:var(--ink-2);color:var(--ink-2)}
+.sm-table thead th{vertical-align:bottom}
+.op-table tr.worst th{font-weight:600}
+.op-simple b{color:var(--ink);font-weight:600}
+
+/* Line and pace charts take the width of a metric row; a small sample is a hollow dot off the line; a column is the hover target of its point */
+.line-ci .bars-body,.pace .bars-body{max-width:640px}
+.c-pt.weak{background:var(--surface);border:1.5px solid var(--mute);box-sizing:border-box;box-shadow:none}
+.c-line.gap{stroke-width:1.5;stroke-dasharray:4 4;opacity:.75}
+.c-line.need{stroke-width:1.5;stroke-dasharray:6 4}
+.line-key i.k-gap,.line-key i.k-need{border-top-style:dashed}
+/* One hover and focus column per period, laid over the plot: the whole column answers, not the dot. One Tab stop per chart, arrow keys along it */
+.c-hit{position:absolute;top:0;bottom:0}
+main .c-hit{cursor:crosshair}
+.c-hit:is(:hover,:focus-visible,[aria-describedby])::before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:1px solid var(--ink-2);opacity:.55}
+.c-hit:focus-visible{outline-offset:-2px}
+.pace .c-line.gap{stroke:var(--ink-2);stroke-dasharray:1.5 4;stroke-linecap:round;opacity:1}
+.pace .line-key i.k-gap{border-top:2px dotted var(--ink-2)}
+.line-key i.k-fcband{width:6px;height:12px;border:none;background:var(--s1);opacity:.25}
+.pace .bars-refs{position:relative}
+.pace-x{grid-column:1;position:relative;height:18px;padding-top:3px;color:var(--ink-2)}
+.pace-x span{position:absolute;white-space:nowrap;transform:translateX(-50%)}
+.pace-x .at-start{transform:none}
+.pace-x .at-end{transform:translateX(-100%)}
+.pace-call{margin:0 0 var(--space-3);font-size:14px}
+.pace-call b{margin-right:4px}
+.pace-call:is([data-call="hold"],[data-call="unsure"]) b{color:var(--ink-2)}
+.pace-call[data-call="miss"] b{color:var(--bad)}
+.pace .pace-facts{margin-top:var(--space-3)}
+/* A chart drawn from made-up numbers says so on its first line */
+.chart-syn{display:inline-block;margin:0 0 var(--space-2);padding:0 8px;border:1px dashed var(--axis);border-radius:4px;font-size:12px;line-height:20px;color:var(--ink-2)}
+
+/* Cohort table: a darker cell is a higher rate; small cohorts keep their numbers without a tint */
+.cohort-table,.campaign-table,.portfolio-table,.metric-dict{width:100%}
+.cohort-table td.co-cell{background:color-mix(in srgb,var(--s1) calc(var(--v,0) * 46%),transparent)}
+.cohort-table td.co-cell.weak{color:var(--ink-2)}
+.co-call{font-weight:600}
+.co-call[data-call="below"]{color:var(--bad)}
+.co-call:is([data-call="small"],[data-call="open"],[data-call="unclear"]){font-weight:400;color:var(--ink-2)}
+/* Campaign calls: the rule, not the author, sets the word; what is missing is said in the cell */
+.campaign-table tr>*{vertical-align:middle}
+.campaign-table td.plot{width:12%;min-width:96px;padding-left:8px;padding-right:0}
+.campaign-table td.num{white-space:normal;min-width:0}
+.campaign-table .ratio,.campaign-table .ci{white-space:nowrap}
+.cp-call{display:block;font-weight:600}
+.cp-call[data-call="hold"]{font-weight:500;color:var(--ink-2)}
+.cp-call[data-call="cut"]{color:var(--bad)}
+.cp-none{font-size:12.5px;color:var(--ink-2);white-space:nowrap}
+.cp-holds{margin:0 0 var(--space-2);padding:8px 12px;border-radius:8px;background:var(--inset);font-size:13.5px}
+.cp-holds b{margin-right:6px}
+.pf-miss{color:var(--ink-2);border-bottom:1px dashed var(--axis)}
+.pf-state{font-weight:600}
+.pf-state[data-state="planned"]{font-weight:400}
+.pf-state[data-state="overdue"]{color:var(--bad)}
+/* Metric tree: one cohort down the rows, the share of the outcome's change as a bar */
+.tree-north{margin:0 0 var(--space-2);font-size:14px}
+.tree .rows tr>*{vertical-align:middle}
+.tree .hbar.muted rect{fill:var(--mute)}
+.tree tr.worst .row-note{color:var(--bad);font-weight:600}
+.tree .sc-role{margin-left:6px}
+.sw-label{font-size:12px;line-height:18px;font-weight:600;color:var(--ink-2)}
+.sw-panel{margin-top:var(--space-3)}
+.sw-panel[hidden]{display:none}
+.event-log .ev-ba{white-space:nowrap}
+.event-log .ev-over{font-size:12px;color:var(--ink-2)}
+
+/* Terms: a dotted underline at the first use in each section; hover or tap shows the definition. design.md section 11 */
+.term{text-decoration:underline dotted color-mix(in srgb,var(--ink-2) 75%,transparent);text-decoration-thickness:1px;text-underline-offset:3px;cursor:help;border-radius:2px}
+.term:hover,.term[aria-describedby]{text-decoration-color:var(--ink)}
+#term-tip{position:absolute;z-index:30;left:0;top:0;width:max-content;max-width:min(300px,calc(100vw - 16px));padding:7px 10px 8px;border-radius:8px;
+  background:var(--ink);color:var(--surface);font-size:12.5px;line-height:1.5;font-weight:400;box-shadow:0 4px 14px rgba(35,42,61,.18);pointer-events:none;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+:lang(ko) #term-tip{word-break:keep-all}
+#term-tip[hidden]{display:none}
+#term-tip b{font-weight:600}
+#term-tip .tip-en{color:color-mix(in srgb,var(--surface) 78%,var(--ink))}
+#term-tip .tip-def{display:block;margin-top:2px}
+.glossary-box>summary,.sources-box>summary{margin-bottom:0}
+.glossary-box[open]>summary,.sources-box[open]>summary{margin-bottom:var(--space-2)}
+
+footer{margin-top:var(--space-7);padding-top:var(--space-3);border-top:1px solid var(--line);font-size:12px;color:var(--ink-2)}
+
+@media (max-width:860px){
+  #kpis,#decision{grid-template-columns:minmax(0,1fr)}
+  .kpi+.kpi{border-top:1px solid var(--line)}
+  .kpi+.kpi::before,.panel+.panel::before{display:none}
+  .panel+.panel{margin-top:var(--space-4);padding-top:var(--space-4);border-top:1px solid var(--rule)}
+  .verdict-line{font-size:24px}
+  .takeaway{font-size:19px}
+  .trap dl{grid-template-columns:minmax(0,1fr)}
+  .sowhat{grid-template-columns:minmax(0,1fr)}
+  .sowhat>div+div{padding-top:var(--space-3);border-top:1px solid var(--line)}
+  .sowhat>div+div::before{display:none}
+}
+@media (max-width:640px){
+  .table-wrap table:not(:has(tr>:nth-child(4))) :is(td,th){min-width:0;padding-right:10px}
+  .table-wrap tbody th{white-space:normal}
+  .url{overflow-wrap:anywhere}
+  .bar .jump a,.role-chip,.role-more{min-height:44px;display:inline-flex;align-items:center;white-space:nowrap}
+  /* Inline links widen only their tap area to 44px without changing the line height */
+  .role-all{padding:12px 4px;margin:-12px -4px}
+  .bar-label,.roles-label{min-width:0}
+}
+@media (pointer:coarse){
+  .bar .jump a,.role-chip,.role-more{min-height:44px}
+}
+@media (max-width:560px){
+  .wrap{padding:14px 14px 48px}
+  .verdict::before{left:-10px}
+  .two{grid-template-columns:minmax(0,1fr)}
+  .glossary{grid-template-columns:1fr}
+  .glossary dd{margin-bottom:6px}
+  /* Fact rows stack: the name above its value */
+  .facts{grid-template-columns:minmax(0,1fr)}
+  .facts dt{padding-bottom:0;border-bottom:0;font-size:12px;font-weight:600}
+  .facts dd{padding-top:2px}
+  #decision{padding:var(--space-3) var(--space-4) var(--space-4)}
 }
 @media print{
-  :root,:root[data-theme="dark"]{
-    color-scheme:light;
-    --bg:#ffffff;--surface:#ffffff;--inset:#f3f3f3;--ink:#191919;--ink-2:#555555;
-    --line:#e7e7e7;--axis:#8a8a8a;--border:rgba(11,11,11,.18);
-    --s1:#4384d5;--mute:#8a8a8a;--s2:#c5652d;--s3:#0a978b;--s4:#b88a06;--s5:#c05c8c;
-    --good:#269e5f;--warn:#bb7e05;--bad:#b6322d;--hold:#8a8a8a;--shade:12%;--tint:14%;
+  :root{
+    --ink-2:#4a5168;--line:#dcd8e0;--rule:#b3b0be;--border:rgba(35,42,61,.22);
   }
-  .theme,.jump,#term-tip,.period-tabs button,.roles,.role-more{display:none}
-  .bar{position:static;padding:0}
+  @page{margin:14mm 12mm}
+  .jump,.rail,#term-tip,.period-tabs button,.roles,.role-more,.scroll-btn,.q-copy{display:none}
+  .bar{position:static;padding:0;margin:0;background:none}
+  .bar::before,.bar::after{display:none}
   .bar-row,.role-all{display:none!important}
-  .role-status:not(:empty){display:block;font-size:12px;margin:0 0 8px}
-  .term{text-decoration:none}
+  .role-status:not(:empty){display:block;font-size:12px;margin:var(--space-3) 0 0}
+  .bar+.block{margin-top:var(--space-6);padding-top:var(--space-3);border-top:1px solid var(--ink)}
+  .term,main [title]{text-decoration:none!important}
+  .snt.snt-br::before{content:none}
   .wrap{max-width:none;padding:0}
-  .kpi,.panel,.metric,.trap,.card,figure{break-inside:avoid}
+  /* Paper has no page margin to hang the stripe in, and often drops backgrounds: the stripe moves inside and the decision panel gets a rule */
+  .verdict{padding-left:14px}
+  .verdict::before{left:0}
+  #decision{border:1px solid var(--rule)}
+  .table-wrap{overflow:visible;background:none}
+  .query pre{max-height:none;white-space:pre-wrap}
+  .kpi,.panel,.metric,.trap,.card,.sowhat,.sg,figure,tr{break-inside:avoid}
+  .dg-tier{break-inside:avoid}
+  .dg-test{border:1px solid var(--rule);background:none}
+  .block>h2,.takeaway,.group>h3,.card h3,.trap-head{break-after:avoid}
 }
 </style>
 </head>
@@ -472,7 +949,6 @@ footer{margin-top:48px;padding-top:12px;border-top:1px solid var(--line);font-si
       <div><dt>⟪data⟫</dt><dd>[[data name and the day it arrived]]</dd></div>
       <div><dt>⟪written⟫</dt><dd>[[date written]]</dd></div>
     </dl>
-    <button class="theme" id="theme" type="button">⟪theme_auto_label⟫</button>
   </div>
 </header>
 
@@ -480,9 +956,12 @@ footer{margin-top:48px;padding-top:12px;border-top:1px solid var(--line);font-si
 
 <!-- First screen 1. Verdict: one line with the conclusion. Within the verdict length limit, at most one number. data-status is good (go), warn (conditional), bad (stop), hold (no call yet) -->
 <section id="verdict" class="verdict" data-status="[[good|warn|bad|hold]]" aria-label="⟪verdict⟫">
+  <p class="verdict-q">[[The question this report answers, in one line (Minto: situation, complication, question). Delete if the decision row already says it]]</p>
   <p class="badge" data-status="[[good|warn|bad|hold]]">[[verdict word]]</p>
-  <p class="verdict-line">[[Verdict line: what to do]]</p>
+  <p class="verdict-line">[[Verdict line: an action with a direction, a full sentence with its full stop. Not a topic such as "weekly review"]]</p>
   <p class="verdict-why">[[One or two sentences on why. The strongest number with its denominator]]</p>
+  <!-- Optional: how many cautions the numbers carry, linked to the traps. Delete when there is none -->
+  <p class="verdict-trust"><a href="#traps">⟪trust_line⟫</a> [[how many cautions and which, in a few words: 2 cautions, one step changes its unit, one week under 30]]</p>
   <!-- Optional: one line when a guardrail got worse apart from the verdict. Delete otherwise -->
   <p class="verdict-guard"><b>⟪guard_worse⟫</b> [[metric name]] {{d before>after unit}}</p>
 </section>
@@ -507,7 +986,7 @@ footer{margin-top:48px;padding-top:12px;border-top:1px solid var(--line);font-si
   [[the article above twice more, three in all]]
 </section>
 
-<!-- First screen 3. Decision and next actions: one recommendation, stated plainly. Up to three reasons and five actions -->
+<!-- First screen 3. Decision and action items: one recommendation, stated plainly. Up to three reasons and five actions -->
 <section id="decision" aria-label="⟪decision_aria⟫">
   <div class="panel reco">
     <h2>⟪decision⟫</h2>
@@ -516,7 +995,7 @@ footer{margin-top:48px;padding-top:12px;border-top:1px solid var(--line);font-si
       <li>[[reason 1]]</li>
       <li>[[reason 2]]</li>
     </ul>
-    <p class="threshold"><b>⟪threshold⟫</b>[[by when, at what value, do what, and otherwise what]]</p>
+    <p class="threshold" data-owner="[[who makes the decision on that date: a name or a role]]"><b>⟪threshold⟫</b>[[by when, at what value, do what, and otherwise what. Check with stats.py threshold --expected that the sample on that date can land on either side]]</p>
   </div>
   <div class="panel next">
     <h2>⟪next⟫</h2>
@@ -524,48 +1003,121 @@ footer{margin-top:48px;padding-top:12px;border-top:1px solid var(--line);font-si
       <li><span class="what">[[one action]]</span><span class="meta"><span>⟪owner⟫ <b>[[role or name. If unknown, say it must be assigned]]</b></span><span>⟪due⟫ <b>[[date]]</b></span><span>⟪done_when⟫ <b>[[what result means it is done]]</b></span></span></li>
     </ol>
   </div>
+  <!-- When there is a real choice (budget, ship or wait, which variant): two to four options with doing nothing as one of them, the recommended row marked. Delete the panel when there is only one thing to do -->
+  <div class="panel options">
+    <h2>⟪options⟫</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">⟪opt_name⟫</th><th scope="col">⟪opt_change⟫</th><th scope="col">⟪opt_expect⟫</th><th scope="col">⟪opt_holds⟫</th></tr></thead>
+      <tbody>
+        <tr data-pick="1"><th scope="row">[[the recommended option]]<span class="opt-pick">⟪opt_pick⟫</span></th><td>[[amounts, traffic or scope, from which date]]</td><td>[[result at the rates in the data table, as a range]]</td><td>[[what has to be true, and how we would notice it is not]]</td></tr>
+        <tr><th scope="row">[[another option, one of them "no change"]]</th><td>[[what changes]]</td><td>[[expected result]]</td><td>[[what has to be true]]</td></tr>
+      </tbody>
+    </table></div>
+  </div>
 </section>
 
 <nav class="jump" aria-label="⟪jump_aria⟫">
-  <a href="#conditions">⟪conditions⟫</a>
-  <a href="#funnel">⟪funnel⟫</a>
+  <a href="#context">⟪ctx_title⟫</a>
+  <a href="#summary">⟪summary⟫</a>
+  <a href="#signals">⟪signals⟫</a>
+  <a href="#pace">⟪pace⟫</a>
   <a href="#metrics">⟪metrics⟫</a>
+  <a href="#funnel">⟪funnel⟫</a>
+  <a href="#cohort">⟪cohort⟫</a>
+  <a href="#segments">⟪segments⟫</a>
+  <a href="#events">⟪events⟫</a>
+  <a href="#experiments">⟪experiments⟫</a>
+  <a href="#conditions">⟪conditions⟫</a>
   <a href="#traps">⟪traps⟫</a>
   <a href="#gaps">⟪gaps⟫</a>
   <a href="#sources">⟪sources⟫</a>
   <a href="#glossary">⟪glossary⟫</a>
 </nav>
 
-<!-- Measurement conditions: the decision served, scope, period, units, sources and missing data in one place -->
-<section id="conditions" class="block">
-  <h2>⟪conditions⟫</h2>
-  <p class="takeaway">[[one line on how far these numbers can speak]]</p>
-  <dl class="facts">
-    <dt>⟪c_decision⟫</dt><dd>[[the choice the team makes with this report. If the user did not say, state it as an assumption]]</dd>
-    <dt>⟪c_scope⟫</dt><dd>[[service and user scope]]</dd>
-    <dt>⟪period⟫</dt><dd>[[periods compared and what happened between them]]</dd>
-    <dt>⟪c_grain⟫</dt><dd>[[smallest time unit of the data (day, week, month, quarter, year) and the units it was regrouped into]]</dd>
-    <dt>⟪c_unit⟫</dt><dd>[[users, devices or sessions]]</dd>
-    <dt>⟪data⟫</dt><dd>[[what was received, what was computed, what was back-calculated]]</dd>
-    <dt>⟪c_missing⟫</dt><dd>[[what could not be answered for lack of data]]</dd>
-  </dl>
-  <p class="note">⟪conf_note⟫</p>
-</section>
+<!-- The evidence falls into four groups in this order: Performance (data-q="now"), Diagnosis ("why"), Recommendations ("do"), Methodology and caveats ("trust").
+     fill.py groups the contents by them. Every section of the first three groups opens the same way: the claim (.takeaway), then the reading strip
+     (dl.sowhat: what we see, so what with a certainty, now what with an owner and a date), then its charts. Delete a section, and its jump link, when the data has nothing for it -->
 
-<!-- Funnel: only for data with steps. Write a funnel chart spec. Otherwise delete this section and its jump link -->
-<section id="funnel" class="block">
-  <h2>⟪funnel⟫</h2>
-  <p class="takeaway">[[one line on the step that loses the most]]</p>
-  <div class="card">
-    [[chart spec funnel]]
+<!-- Performance 1. Background: the service, what each attempt is for, and where to look. Written from the intent sources before the numbers (references/sources.md section 2) -->
+<section id="context" class="block" data-q="now" data-roles="all">
+  <h2>⟪ctx_title⟫</h2>
+  <p class="takeaway">[[one sentence: what the service or attempt is for, and the one thing to watch now because of that]]</p>
+  <div class="two">
+    <div class="card">
+      <h3>⟪ctx_service⟫</h3>
+      <dl class="facts ctx">
+        <dt>⟪ctx_who⟫</dt><dd>[[who it serves]]</dd>
+        <dt>⟪ctx_value⟫</dt><dd>[[the moment users get value]]</dd>
+        <dt>⟪ctx_money⟫</dt><dd>[[how it makes money, or "not yet"]]</dd>
+        <dt>⟪ctx_now⟫</dt><dd>[[what the team is doing now: campaigns, features, prices, with their purpose (stated or assumed)]]</dd>
+      </dl>
+    </div>
+    <div class="card">
+      <h3>⟪ctx_focus⟫</h3>
+      <ol class="ctx-focus">
+        <li>[[metric to watch, why it matters for this service, where it stands now with a link to its card]]</li>
+        <li>[[second one, or delete]]</li>
+        <li>[[what works and the likely reason, marked "Hypothesis:" unless tested, or delete]]</li>
+      </ol>
+    </div>
   </div>
-  <p>[[two or three sentences on how to read it. Point at one bottleneck step]]</p>
 </section>
 
-<!-- Metric cards: group by view (acquisition, experience, business, trust, segment), up to five per group. interval, delta, funnel and periods charts go in a full-width <div class="card"> outside the cards. A view without data gets no group; list it in the gaps table -->
-<section id="metrics" class="block">
+<!-- Performance 2. Scorecard: every key result at once (scorecard). For an OKR or KPI review; otherwise delete this section and its jump link. data-chip is the short state shown beside the menu item -->
+<section id="summary" class="block" data-q="now" data-chip="[[short state for the menu, such as 2 below floor. Delete the attribute if none]]">
+  <h2>⟪summary⟫</h2>
+  <p class="takeaway">[[the claim: how many key results are below the floor or carry a signal, and which one decides]]</p>
+  <dl class="sowhat">
+    <div class="sw-see"><dt>⟪sw_see⟫</dt><dd>[[what the table below shows, with its numbers and denominators]]</dd></div>
+    <div class="sw-judge"><dt>⟪sw_judge⟫</dt><dd><p class="sw-call"><span class="badge" data-status="[[good|warn|bad|hold]]">[[state word]]</span><span class="certainty">[[⟪cert_confirmed⟫|⟪cert_suspected⟫|⟪cert_possible⟫]]</span></p><p>[[what it means for the decision, and why the certainty is what it is]]</p></dd></div>
+    <!-- Action: data-next="2" reuses next action 2 of the decision panel (text, owner, due). An action of this section only is written out with .what and .meta. data-none says there is none, with the date to look again -->
+    <div class="sw-act"><dt>⟪sw_act⟫</dt><dd data-next="[[number of the next action this section leads to]]">[[⟪sw_review⟫ and the date, or delete]]</dd></div>
+  </dl>
+  <div class="card">
+    <h3>[[the claim of the table as a sentence]]</h3>
+    [[chart spec scorecard]]
+  </div>
+</section>
+
+<!-- Performance 3. Variation signals: which metrics moved beyond their own variation (signals). Needs 7 or more periods per metric; otherwise delete -->
+<section id="signals" class="block" data-q="now">
+  <h2>⟪signals⟫</h2>
+  <p class="takeaway">[[the claim: how many special causes of concern and of improvement, and that volume bought by spend is not an improvement]]</p>
+  <dl class="sowhat">
+    <div class="sw-see"><dt>⟪sw_see⟫</dt><dd>[[which metrics left their limits, on which days]]</dd></div>
+    <div class="sw-judge"><dt>⟪sw_judge⟫</dt><dd><p class="sw-call"><span class="badge" data-status="[[good|warn|bad|hold]]">[[state word]]</span><span class="certainty">[[⟪cert_confirmed⟫|⟪cert_suspected⟫|⟪cert_possible⟫]]</span></p><p>[[whether the signals change the verdict. A signal says something changed, not why]]</p></dd></div>
+    <div class="sw-act"><dt>⟪sw_act⟫</dt><dd data-next="[[number]]">[[⟪sw_review⟫ and the date, or delete]]</dd></div>
+  </dl>
+  <div class="card">
+    <h3>[[the claim as a sentence]]</h3>
+    [[chart spec signals]]
+  </div>
+</section>
+
+<!-- Performance 4. Pacing to target: the pace needed (pace). Under 8 points the chart gives no trend and no target-reach call; do not write one either. Delete when no dated target exists -->
+<section id="pace" class="block" data-q="now">
+  <h2>⟪pace⟫</h2>
+  <p class="takeaway">[[the claim: the pace needed, and whether the points allow a call yet]]</p>
+  <dl class="sowhat">
+    <div class="sw-see"><dt>⟪sw_see⟫</dt><dd>[[latest value, target, periods left, pace needed, the range of moves seen]]</dd></div>
+    <div class="sw-judge"><dt>⟪sw_judge⟫</dt><dd><p class="sw-call"><span class="badge" data-status="[[hold while under 8 points]]">[[state word]]</span><span class="certainty">[[⟪cert_confirmed⟫|⟪cert_suspected⟫|⟪cert_possible⟫]]</span></p><p>[[what the pace needed asks of the team]]</p></dd></div>
+    <div class="sw-act"><dt>⟪sw_act⟫</dt><dd data-next="[[number]]">[[⟪sw_review⟫ and the date, or delete]]</dd></div>
+  </dl>
+  <div class="card">
+    <h3>[[the claim as a sentence]]</h3>
+    [[chart spec pace]]
+  </div>
+</section>
+
+<!-- Performance 5. Metric cards: group by view (acquisition, experience, business, trust, segment), up to five per group. interval, delta and periods charts go in a full-width <div class="card"> outside the cards. A view without data gets no group; list it in the gaps table -->
+<section id="metrics" class="block" data-q="now">
   <h2>⟪metrics⟫</h2>
   <p class="takeaway">[[one-line conclusion across the metrics]]</p>
+  <dl class="sowhat">
+    <div class="sw-see"><dt>⟪sw_see⟫</dt><dd>[[which metrics rose, fell or stayed, with the numbers that matter]]</dd></div>
+    <div class="sw-judge"><dt>⟪sw_judge⟫</dt><dd><p class="sw-call"><span class="badge" data-status="[[good|warn|bad|hold]]">[[state word]]</span><span class="certainty">[[⟪cert_confirmed⟫|⟪cert_suspected⟫|⟪cert_possible⟫]]</span></p><p>[[what the metrics together say for the decision]]</p></dd></div>
+    <div class="sw-act"><dt>⟪sw_act⟫</dt><dd data-next="[[number]]">[[⟪sw_review⟫ and the date, or delete]]</dd></div>
+  </dl>
   <div class="group" data-view="[[acquisition|experience|business|trust|segment]]" id="[[g-id]]">
     <h3>[[view name]]<small>[[the question this group asks]]</small></h3>
     <div class="cards">
@@ -579,18 +1131,147 @@ footer{margin-top:48px;padding-top:12px;border-top:1px solid var(--line);font-si
         </div>
         <p class="metric-value">{{r num/den}}<span class="n">[[numerator/denominator and unit]]</span></p>
         <p class="metric-read">[[one or two sentences on what the number says. A conclusion, not the calculation. It titles the chart below]]</p>
-        [[chart spec bars. Delete this line if there is nothing to compare]]
+        [[chart spec line_ci for a rate, bars for an amount. Delete this line if there is nothing to compare]]
+        <!-- Optional: how to read a move and the value that triggers an action, set before the data. Delete rows that state the obvious -->
+        <dl class="metric-if">
+          <div><dt>⟪if_up⟫</dt><dd>[[what a rise means for the decision]]</dd></div>
+          <div><dt>⟪if_down⟫</dt><dd>[[what a fall means for the decision]]</dd></div>
+          <div><dt>⟪act_when⟫</dt><dd>[[the value that triggers an action, and the action]]</dd></div>
+        </dl>
+        <!-- Required when the badge is warn, bad or hold: the diagnosis ladder (references/writing.md section 3-4). One example, delete what you do not use:
+        <div class="diag">
+          <div class="dg-read" data-call="bad">
+            <p class="dg-norm">[[the healthy shape of this chart and why: WAU and same-day users should drift apart, because the gap is returning users]]</p>
+            <p class="dg-now">[[where it is now, with macros, and the call: the two lines overlap, nobody comes back]]</p>
+          </div>
+          <div class="dg-hyp" id="h-[[m-id]]-1" data-conf="mid">
+            <p class="dg-claim">[[H1 for a surprising number: a measurement or definition error]]</p>
+            <p class="dg-for">[[the numbers that support it, or what is missing]]</p>
+            <p class="dg-against">[[the numbers against it, or none found]]</p>
+            <p class="dg-split">[[the data that tells this hypothesis from the others]]</p>
+          </div>
+          <div class="dg-hyp" id="h-[[m-id]]-2" data-conf="low">
+            <p class="dg-claim">[[a second cause that cannot be true at the same time as H1]]</p>
+            <p class="dg-for">[[for]]</p><p class="dg-against">[[against]]</p><p class="dg-split">[[what separates them]]</p>
+          </div>
+          <div class="dg-test" data-hyp="h-[[m-id]]-1" data-by="[[YYYY-MM-DD]]" data-next="[[next action number]]">
+            <p class="dg-do">[[the cheapest action that tests the leading hypothesis]]</p>
+            <p class="dg-predict">[[metric, direction, size, by the date: rises from 2 of 141 to 10 of 141 or more by Dec 18]]</p>
+            <p class="dg-kill">[[the result that counts as the hypothesis being wrong]]</p>
+            <p class="dg-unclear">[[required when the prediction and the rejection do not share a boundary: the results in between and what is done then. Delete when they share one]]</p>
+            <p class="dg-learn">[[if it is wrong: the next hypothesis, or the decision that changes]]</p>
+          </div>
+          <div class="dg-prev" data-result="[[supported|refuted|unclear]]"><p>[[a test from an earlier report, graded with ledger.py hyp. Delete if none]]</p></div>
+        </div>
+        -->
         <ul class="tags">
-          <li><a class="tag" href="#[[t-id]]">[[name of the interpretation trap it hits]]</a></li>
+          <li><a class="tag" href="#[[t-id]]">[[name of the caveat it hits]]</a></li>
         </ul>
-        <details><summary>⟪definition⟫</summary><p class="note">[[numerator, denominator, period, unit of count]]</p></details>
+        <details><summary>⟪definition⟫</summary><p class="note">[[numerator, denominator, period, unit of count]]</p>
+          <p class="note"><b>⟪not_same⟫</b> [[a metric with a similar name but another denominator, and the difference. Delete if none]]</p>
+          <pre class="query" data-source="[[source, project or table]]">[[the query that produced this number. Delete if the number came from the user]]</pre>
+        </details>
       </article>
     </div>
   </div>
 </section>
 
-<!-- Interpretation traps: what it shows, what can be said, how to check. Certainty is one of confirmed, suspected, possible -->
-<section id="traps" class="block">
+<!-- Diagnosis 1. Funnel: only for data with steps. Otherwise delete this section and its jump link -->
+<section id="funnel" class="block" data-q="why">
+  <h2>⟪funnel⟫</h2>
+  <p class="takeaway">[[the claim: the step that loses the most, with the count]]</p>
+  <dl class="sowhat">
+    <div class="sw-see"><dt>⟪sw_see⟫</dt><dd>[[where people leave, and whether a step changes its unit of count]]</dd></div>
+    <div class="sw-judge"><dt>⟪sw_judge⟫</dt><dd><p class="sw-call"><span class="badge" data-status="[[good|warn|bad|hold]]">[[state word]]</span><span class="certainty">[[⟪cert_confirmed⟫|⟪cert_suspected⟫|⟪cert_possible⟫]]</span></p><p>[[which step to fix first and why]]</p></dd></div>
+    <div class="sw-act"><dt>⟪sw_act⟫</dt><dd data-next="[[number]]">[[⟪sw_review⟫ and the date, or delete]]</dd></div>
+  </dl>
+  <div class="card">
+    <h3>[[the claim as a sentence]]</h3>
+    [[chart spec funnel]]
+  </div>
+</section>
+
+<!-- Diagnosis 2. Cohorts: do the people who came stay (cohort). Needs sign-up cohorts with their later use; otherwise delete -->
+<section id="cohort" class="block" data-q="why">
+  <h2>⟪cohort⟫</h2>
+  <p class="takeaway">[[the claim: which cohorts are below the floor, with k of n]]</p>
+  <dl class="sowhat">
+    <div class="sw-see"><dt>⟪sw_see⟫</dt><dd>[[reuse by cohort and age; which cells are still open or too small]]</dd></div>
+    <div class="sw-judge"><dt>⟪sw_judge⟫</dt><dd><p class="sw-call"><span class="badge" data-status="[[good|warn|bad|hold]]">[[state word]]</span><span class="certainty">[[⟪cert_confirmed⟫|⟪cert_suspected⟫|⟪cert_possible⟫]]</span></p><p>[[what retention says for the decision]]</p></dd></div>
+    <div class="sw-act"><dt>⟪sw_act⟫</dt><dd data-next="[[number]]">[[⟪sw_review⟫ and the date, or delete]]</dd></div>
+  </dl>
+  <div class="card">
+    <h3>[[the claim as a sentence]]</h3>
+    [[chart spec cohort]]
+  </div>
+</section>
+
+<!-- Diagnosis 3. Campaign decisions: which campaign to scale, keep or cut (campaigns). Without spend the chart holds scale and cut; without a per-campaign cohort the reuse cell is empty. Do not write a call the chart did not make. Delete when there are no campaigns or segments -->
+<section id="segments" class="block" data-q="why" data-design="[[observational unless the segments were assigned at random (randomized)]]">
+  <h2>⟪segments⟫</h2>
+  <p class="takeaway">[[the claim: what can be called per campaign and what is held back by missing data]]</p>
+  <dl class="sowhat">
+    <div class="sw-see"><dt>⟪sw_see⟫</dt><dd>[[first-stage rate by campaign against the rest; reuse and cost where the data exists]]</dd></div>
+    <div class="sw-judge"><dt>⟪sw_judge⟫</dt><dd><p class="sw-call"><span class="badge" data-status="[[hold without spend]]">[[state word]]</span><span class="certainty">[[⟪cert_confirmed⟫|⟪cert_suspected⟫|⟪cert_possible⟫]]</span></p><p>[[the calls the rule allows, and the data that would unlock the rest]]</p></dd></div>
+    <div class="sw-act"><dt>⟪sw_act⟫</dt><dd data-next="[[number]]">[[⟪sw_review⟫ and the date, or delete]]</dd></div>
+  </dl>
+  <div class="card">
+    <h3>[[the claim as a sentence]]</h3>
+    [[chart spec campaigns]]
+  </div>
+</section>
+
+<!-- Recommendations 1. Change log and impact: the period's events from ledger.py events --json. fill.py turns the block into the table, numbers the events and marks changes that overlap within 7 days.
+     Give "before" and "after" ([k, n] of the goal metric over the 7 days each side) to show the move. A change that overlaps another gets no "worked" or "made it worse". Delete when nothing changed -->
+<section id="events" class="block" data-q="do">
+  <h2>⟪events⟫</h2>
+  <p class="takeaway">[[the claim: how many changes, how many overlap, what can and cannot be credited]]</p>
+  <dl class="sowhat">
+    <div class="sw-see"><dt>⟪sw_see⟫</dt><dd>[[what moved after which change, as before and after counts]]</dd></div>
+    <div class="sw-judge"><dt>⟪sw_judge⟫</dt><dd><p class="sw-call"><span class="badge" data-status="[[good|warn|bad|hold]]">[[state word]]</span><span class="certainty">[[⟪cert_confirmed⟫|⟪cert_suspected⟫|⟪cert_possible⟫]]</span></p><p>[[which change needs an experiment to be told apart]]</p></dd></div>
+    <div class="sw-act"><dt>⟪sw_act⟫</dt><dd data-next="[[number]]">[[⟪sw_review⟫ and the date, or delete]]</dd></div>
+  </dl>
+  <script type="application/json" data-events>[[output of ledger.py events --json]]</script>
+</section>
+
+<!-- Recommendations 2. Experiment portfolio: what is being tested and what each test still lacks (portfolio). Delete when no experiment is planned -->
+<section id="experiments" class="block" data-q="do">
+  <h2>⟪experiments⟫</h2>
+  <p class="takeaway">[[the claim: how many experiments can be called and how many lack a rule or a sample]]</p>
+  <dl class="sowhat">
+    <div class="sw-see"><dt>⟪sw_see⟫</dt><dd>[[empty cells, overdue calls, weeks needed at the current inflow]]</dd></div>
+    <div class="sw-judge"><dt>⟪sw_judge⟫</dt><dd><p class="sw-call"><span class="badge" data-status="[[good|warn|bad|hold]]">[[state word]]</span><span class="certainty">[[⟪cert_confirmed⟫|⟪cert_suspected⟫|⟪cert_possible⟫]]</span></p><p>[[which experiment to run first and which to drop]]</p></dd></div>
+    <div class="sw-act"><dt>⟪sw_act⟫</dt><dd data-next="[[number]]">[[⟪sw_review⟫ and the date, or delete]]</dd></div>
+  </dl>
+  <div class="card">
+    <h3>[[the claim as a sentence]]</h3>
+    [[chart spec portfolio]]
+  </div>
+</section>
+
+<!-- Methodology and caveats 1. Metric definitions: the decision served, scope, period, units, sources and missing data in one place -->
+<section id="conditions" class="block" data-q="trust">
+  <h2>⟪conditions⟫</h2>
+  <p class="takeaway">[[one line on how far these numbers can speak]]</p>
+  <dl class="facts">
+    <dt>⟪c_decision⟫</dt><dd>[[the choice the team makes with this report. If the user did not say, state it as an assumption]]</dd>
+    <dt>⟪c_goal⟫</dt><dd data-basis="assumed">[[what the service or the attempt (campaign, feature, strategy) is for, and the one metric that judges it. data-basis: stated = a number and date written before the data (add data-doc with the document), direction = a document gives only the direction, assumed = inferred]]</dd>
+    <dt>⟪c_scope⟫</dt><dd>[[service and user scope]]</dd>
+    <dt>⟪c_limits⟫</dt><dd>[[definitions and limits: the identifier of each numerator and denominator (device or user; a rate that mixes them is approximate), the rule when a visitor has several sources (which one wins), shared exclusions (internal accounts, test traffic), and the date an event uses (merge, deploy or release). Delete this row if nothing applies]]</dd>
+    <dt>⟪period⟫</dt><dd>[[periods compared and what happened between them]]</dd>
+    <dt>⟪c_baseline⟫</dt><dd data-baseline="[[label of the base period or group, as written in the data table]]" data-abnormal="[[labels of abnormal periods, comma separated; delete the attribute if none]]">[[the one base every change in this report is measured against, why it is normal, and the abnormal periods (paused ads, outage, tracking change, holiday) shown only as sensitivity checks]]</dd>
+    <dt>⟪c_grain⟫</dt><dd>[[smallest time unit of the data (day, week, month, quarter, year) and the units it was regrouped into]]</dd>
+    <dt>⟪c_unit⟫</dt><dd>[[users, devices or sessions]]</dd>
+    <dt>⟪data⟫</dt><dd>[[what was received, what was computed, what was back-calculated or projected, and how. For an A/B test the split check too: SRM and its p value]]</dd>
+    <dt>⟪c_missing⟫</dt><dd>[[what could not be answered for lack of data: ad spend (no scale or cut call), sign-ups by campaign (no reuse per campaign), fewer than 8 periods (no trend call)]]</dd>
+  </dl>
+  <!-- Metric dictionary: each metric defined once. Chart specs and metric cards point at an id with "metric": "<id>" and take its name, floor and target from here, so one metric cannot carry two names or two values. Delete when no chart uses "metric" -->
+  <script type="application/json" data-metrics>[[one object per metric: {"id":"d7","code":"KR3","name":"D7 retention","num":"users back on day 7","den":"sign-ups of the week","period":"sign-up week","role":"north_star","floor":10,"target":20}]]</script>
+  <p class="note">⟪conf_note⟫</p>
+</section>
+
+<!-- Methodology and caveats 2. Caveats: what it shows, what can be said, how to check. Certainty is one of confirmed, suspected, possible -->
+<section id="traps" class="block" data-q="trust">
   <h2>⟪traps⟫</h2>
   <p class="takeaway">[[one line on where reading the numbers at face value goes wrong]]</p>
   <div class="traps">
@@ -610,8 +1291,8 @@ footer{margin-top:48px;padding-top:12px;border-top:1px solid var(--line);font-si
   <p class="note">⟪cert_note⟫</p>
 </section>
 
-<!-- Gaps and next experiments: the five-view table is always there (references/writing.md 3-2). Delete the sample size card if there is nothing to put in it -->
-<section id="gaps" class="block">
+<!-- Methodology and caveats 3. Data gaps and follow-up tests: the five-view table is always there (references/writing.md 3-2). Delete the sample size card if there is nothing to put in it -->
+<section id="gaps" class="block" data-q="trust">
   <h2>⟪gaps⟫</h2>
   <p class="takeaway">[[one line on what is missing and what the current traffic can test]]</p>
   <div class="card">
@@ -641,8 +1322,8 @@ footer{margin-top:48px;padding-top:12px;border-top:1px solid var(--line);font-si
   </div>
 </section>
 
-<!-- Grounds: rows come from the cite macro in fill.py (or scripts/cite.py html). Do not type citations by hand -->
-<section id="sources" class="block">
+<!-- References: rows come from the cite macro in fill.py (or scripts/cite.py html). Do not type citations by hand -->
+<section id="sources" class="block" data-q="trust">
   <h2>⟪sources⟫</h2>
   <p class="takeaway">⟪sources_takeaway⟫</p>
   <div class="table-wrap">
@@ -657,7 +1338,7 @@ footer{margin-top:48px;padding-top:12px;border-top:1px solid var(--line);font-si
 </section>
 
 <!-- Glossary: the glossary macro picks only the terms used in the body from the glossary of the report language. Do not repeat definitions in the body -->
-<section id="glossary" class="block">
+<section id="glossary" class="block" data-q="trust">
   <h2>⟪glossary⟫</h2>
   <dl class="glossary">
     {{glossary}}
@@ -673,16 +1354,7 @@ footer{margin-top:48px;padding-top:12px;border-top:1px solid var(--line);font-si
 <script id="l10n">window.__L10N={};</script>
 <script>
 (function(){
-  var root=document.documentElement,btn=document.getElementById('theme');
-  var I18=window.__L10N||{},modes=['auto','light','dark'],names={auto:I18.auto||'auto',light:I18.light||'light',dark:I18.dark||'dark'};
-  var mode=(location.hash.match(/theme=(light|dark)/)||[])[1]||'auto';
-  function apply(){
-    if(mode==='auto')root.removeAttribute('data-theme');else root.setAttribute('data-theme',mode);
-    if(btn)btn.textContent=(I18.theme||'Display')+(I18.colon||': ')+names[mode];
-  }
-  apply();
-  if(btn)btn.addEventListener('click',function(){mode=modes[(modes.indexOf(mode)+1)%3];apply();});
-  window.addEventListener('hashchange',function(){var m=(location.hash.match(/theme=(light|dark)/)||[])[1];if(m){mode=m;apply();} });
+  var root=document.documentElement,I18=window.__L10N||{};
   // Period tabs: click or move with arrow keys to show only that grain's panel
   function pick(btn,focus){
     var fig=btn.closest('.periods');if(!fig||btn.disabled)return;
@@ -692,7 +1364,7 @@ footer{margin-top:48px;padding-top:12px;border-top:1px solid var(--line);font-si
   }
   document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.period-tab');if(b)pick(b,false);});
   document.addEventListener('keydown',function(e){
-    var b=e.target.closest&&e.target.closest('.period-tab');if(!b||(e.key!=='ArrowRight'&&e.key!=='ArrowLeft'))return;
+    var b=e.target.closest&&e.target.closest('.period-tab');if(!b||b.classList.contains('sw-tab')||(e.key!=='ArrowRight'&&e.key!=='ArrowLeft'))return;
     var all=[].filter.call(b.parentNode.querySelectorAll('.period-tab'),function(x){return !x.disabled;}),i=all.indexOf(b);
     pick(all[(i+(e.key==='ArrowRight'?1:all.length-1))%all.length],true);e.preventDefault();
   });
@@ -706,39 +1378,110 @@ footer{margin-top:48px;padding-top:12px;border-top:1px solid var(--line);font-si
     if(y+h>vh-m&&r.top-6-h>=m)y=r.top-6-h;
     tip.style.left=Math.round(x+window.scrollX)+'px';tip.style.top=Math.round(y+window.scrollY)+'px';
   }
+  // Evidence tips: every title in main, and every SVG <title>, opens in the same box at once and on tap, so each number can say what it comes from.
+  // The title attribute stays in the file for readers without scripts; while our box shows, it waits in data-tip so the browser's own tooltip does not double it
+  var mainEl=document.querySelector('main');
+  if(mainEl)[].forEach.call(mainEl.querySelectorAll('svg title'),function(n){
+    var p=n.parentNode,x=n.textContent.trim();if(!x||!p||!p.setAttribute)return;
+    p.setAttribute('data-tip',x);n.parentNode.removeChild(n);});
+  var held=[];
+  function unshow(){if(!cur)return;cur.removeAttribute('aria-describedby');
+    if(cur._tt){cur.setAttribute('title',cur.getAttribute('data-tip'));cur.removeAttribute('data-tip');cur._tt=0;}
+    held.forEach(function(p){p.setAttribute('title',p._held);});held=[]; }
   function show(el){
-    if(cur&&cur!==el)cur.removeAttribute('aria-describedby');
+    if(cur&&cur!==el)unshow();
     cur=el;tip.textContent='';
-    var b=document.createElement('b');b.textContent=el.getAttribute('data-term');tip.appendChild(b);
-    var en=el.getAttribute('data-en');
-    if(en){var s=document.createElement('span');s.className='tip-en';s.textContent=' '+en;tip.appendChild(s);}
-    var p=document.createElement('span');p.className='tip-def';p.textContent=el.getAttribute('data-def');tip.appendChild(p);
+    if(el.hasAttribute('data-def')){
+      var b=document.createElement('b');b.textContent=el.getAttribute('data-term');tip.appendChild(b);
+      var en=el.getAttribute('data-en');
+      if(en){var s=document.createElement('span');s.className='tip-en';s.textContent=' '+en;tip.appendChild(s);}
+      var p=document.createElement('span');p.className='tip-def';p.textContent=el.getAttribute('data-def');tip.appendChild(p);
+    }else{
+      if(el.hasAttribute('title')){el.setAttribute('data-tip',el.getAttribute('title'));el.removeAttribute('title');el._tt=1;}
+      // A tip written on several lines (a chart column) reads as a small card: the period in bold, then one fact per line
+      var rows=(el.getAttribute('data-tip')||'').split('\n');
+      if(rows.length>1){
+        var hd=document.createElement('b');hd.textContent=rows[0];tip.appendChild(hd);
+        rows.slice(1).forEach(function(x){var r=document.createElement('span');r.className='tip-def';r.textContent=x;tip.appendChild(r);});
+      }else tip.appendChild(document.createTextNode(rows[0]));
+      // A cell around the column may carry a title of its own: it waits, so the browser does not show it under ours
+      for(var a=el.parentElement;a&&a!==mainEl;a=a.parentElement)if(a.hasAttribute('title')){a._held=a.getAttribute('title');a.removeAttribute('title');held.push(a);}
+    }
     tip.hidden=false;el.setAttribute('aria-describedby','term-tip');place(el);
   }
-  function hide(){if(cur)cur.removeAttribute('aria-describedby');cur=null;tip.hidden=true;}
-  var termOf=function(e){return e.target&&e.target.closest?e.target.closest('.term,.role-chip[data-def]'):null;};
+  function hide(){unshow();cur=null;tip.hidden=true;}
+  var termOf=function(e){return e.target&&e.target.closest?e.target.closest('.term,.role-chip[data-def],main [title]:not(button),main [data-tip]'):null;};
   document.addEventListener('mouseover',function(e){var t=termOf(e);if(t)show(t);});
   document.addEventListener('mouseout',function(e){var t=termOf(e);if(t&&t===cur&&!(e.relatedTarget&&t.contains(e.relatedTarget))&&document.activeElement!==t)hide();});
   document.addEventListener('focusin',function(e){var t=termOf(e);if(t)show(t);});
   document.addEventListener('focusout',function(e){if(e.target===cur)hide();});
   document.addEventListener('click',function(e){var t=termOf(e);if(t)show(t);else hide();});
   document.addEventListener('keydown',function(e){if(e.key==='Escape')hide();});
+  // Chart columns and small funnel rows: one Tab stop per chart, then the arrow keys, Home and End walk its periods or steps
+  document.addEventListener('keydown',function(e){
+    var h=e.target,k=e.key,c=h.classList&&(h.classList.contains('c-hit')?'c-hit':h.classList.contains('fs-hit')?'fs-hit':'');if(!c)return;
+    // Rows of a small funnel stack downward, so Up and Down walk them too
+    if(c==='fs-hit')k=k==='ArrowDown'?'ArrowRight':k==='ArrowUp'?'ArrowLeft':k;
+    var all=[].filter.call(h.parentNode.children,function(x){return x.classList.contains(c);}),i=all.indexOf(h),
+      j=k==='ArrowRight'?i+1:k==='ArrowLeft'?i-1:k==='Home'?0:k==='End'?all.length-1:i;
+    if(j===i||j<0||j>=all.length)return;
+    h.tabIndex=-1;all[j].tabIndex=0;all[j].focus();e.preventDefault();
+  });
+  // Sentences: a sentence that starts on the line where the one before it ends and runs onto the next line starts a new line instead.
+  // A sentence that fits in the space left stays. Measured per element in rounds (one layout per round), again whenever its width changes
+  var sntBoxes=[];
+  [].forEach.call(document.querySelectorAll('.snt'),function(s){var b=s.parentElement;if(!b||b._snt)return;
+    b._snt=[].filter.call(b.children,function(c){return c.classList.contains('snt');});sntBoxes.push(b);});
+  // A set break leaves an empty box at the end of the line above, so boxes without width do not count
+  function sntRects(el){return [].filter.call(el.getClientRects(),function(x){return x.width>.5;});}
+  function sntBad(b,i){var a=sntRects(b._snt[i-1]),r=sntRects(b._snt[i]);if(!a.length||!r.length)return false;
+    var p=a[a.length-1],f=r[0],l=r[r.length-1],h=f.height/2;return Math.abs(f.top-p.top)<h&&l.top-f.top>h;}
+  function sntFirst(b){for(var i=b._from;i<b._snt.length;i++)if(sntBad(b,i))return i;return 0;}
+  function sntLay(list){
+    list.forEach(function(b){b._snt.forEach(function(s){s.classList.remove('snt-br');});b._from=1;});
+    for(var pass=0;pass<3&&list.length;pass++){
+      var todo=list.filter(function(b){return b.getClientRects().length;});
+      while(todo.length){
+        var hits=todo.map(function(b){b._hit=sntFirst(b);return b;}).filter(function(b){return b._hit;});
+        hits.forEach(function(b){b._snt[b._hit].classList.add('snt-br');b._from=b._hit+1;});
+        todo=hits;
+      }
+      // text-wrap can move earlier lines once a break is set, so look once more from the start
+      list=list.filter(function(b){b._from=1;b._hit=sntFirst(b);if(b._hit)b._from=b._hit;return b._hit>0;});
+    }
+  }
+  if(window.ResizeObserver){
+    var sntWait=[],sntRaf=0;
+    var sntRO=new ResizeObserver(function(es){
+      es.forEach(function(e){var b=e.target,w=Math.round(e.contentRect.width);if(b._w===w)return;b._w=w;if(sntWait.indexOf(b)<0)sntWait.push(b);});
+      if(sntWait.length&&!sntRaf)sntRaf=requestAnimationFrame(function(){sntRaf=0;var l=sntWait;sntWait=[];sntLay(l);});
+    });
+    sntBoxes.forEach(function(b){sntRO.observe(b);});
+  }else{sntLay(sntBoxes);window.addEventListener('resize',function(){sntLay(sntBoxes);});}
+  window.__sntLay=function(){sntLay(sntBoxes);return sntBoxes.length;};
   var replace=function(){if(cur)place(cur);};
   window.addEventListener('resize',replace);document.addEventListener('scroll',replace,true);
-  // Print has no tooltips, so open the glossary at the end
-  var gbox=document.querySelector('.glossary-box'),gwas=false;
+  // A link to something folded opens it first, so the jump lands on a visible row
+  function unfold(h){var t=h&&h.length>1&&document.getElementById(decodeURIComponent(h.slice(1)));
+    for(var p=t&&t.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;}
+  document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="#"]');if(a)unfold(a.getAttribute('href'));});
+  window.addEventListener('hashchange',function(){unfold(location.hash);});unfold(location.hash);
+  // Paper has no tooltips and nothing to press, so print opens the glossary and the sources
+  var boxes=[].slice.call(document.querySelectorAll('.glossary-box,.sources-box,.back-box,.diag-box')),boxWas=[];
   function printOpen(){
     hide();
+    // Evidence of the diagnosis ladder prints open
+    [].forEach.call(document.querySelectorAll('details.dg-ev'),function(d){d.open=true;});
     // Print keeps only the default grain panel and its table
     [].forEach.call(document.querySelectorAll('.periods'),function(f){
       var def=f.getAttribute('data-default');
       [].forEach.call(f.querySelectorAll('.period-tab'),function(b){if(b.getAttribute('data-unit')===def)pick(b,false);});
       var dv=f.querySelector('.period-panel:not([hidden]) .table-view');if(dv)dv.open=true;
     });
-    if(!gbox)return;gwas=gbox.open;gbox.open=true;
+    boxWas=boxes.map(function(b){var w=b.open;b.open=true;return w;});
   }
   window.addEventListener('beforeprint',printOpen);
-  window.addEventListener('afterprint',function(){if(gbox)gbox.open=gwas;});
+  window.addEventListener('afterprint',function(){boxes.forEach(function(b,i){b.open=!!boxWas[i];});});
   window.__termTip={show:show,hide:hide,el:tip};
   // Call from the console or Playwright after opening. A 1440x900 window shows about 810px, and the verdict, key numbers and recommendation must fit in it. The bottom of the whole decision block is for reference
   // Role chips: show only the blocks of the picked roles and fold the rest into one line per section. The pick stays in the address as #roles= (rules in references/roles.md)
@@ -755,7 +1498,9 @@ footer{margin-top:48px;padding-top:12px;border-top:1px solid var(--line);font-si
     d.style.setProperty('--bar-h',Math.ceil(h)+'px');scrollers.forEach(edge);}
   // Show the bottom border only once stuck. Scrolling down folds the chip row; any scroll up or focus in the bar opens it
   var lastY=window.scrollY;
-  function compact(on){if(!bar||!rolesRow||bar.classList.contains('compact')===on)return;
+  // On wide screens the contents live in the rail and the bar holds only the role chips: folding them would leave an empty bar, so it stays open
+  function railMode(){var j=bar&&bar.querySelector('.bar-jump');return !!j&&!j.getClientRects().length;}
+  function compact(on){if(on&&railMode())on=false;if(!bar||!rolesRow||bar.classList.contains('compact')===on)return;
     if(on)document.documentElement.style.setProperty('--roles-h',rolesRow.getBoundingClientRect().height+'px');
     bar.classList.toggle('compact',on);bar._t=Date.now();}
   function barScroll(){if(!bar)return;var y=window.scrollY,stuck=y>0&&bar.getBoundingClientRect().top<=0.5;
@@ -792,14 +1537,39 @@ footer{margin-top:48px;padding-top:12px;border-top:1px solid var(--line);font-si
     edge(sc);
   }
   scrollers.forEach(scroller);
-  // Mark the section in view on the jump row (aria-current)
-  var spyLinks=bar?[].slice.call(bar.querySelectorAll('.jump a[href^="#"]')):[],spyAt=null;
-  function spy(){if(!spyLinks.length)return;var top=(bar?bar.getBoundingClientRect().bottom:0)+24,cur=null;
-    spyLinks.forEach(function(a){var t=document.getElementById(a.getAttribute('href').slice(1));if(t&&t.getClientRects().length&&t.getBoundingClientRect().top<=top)cur=a;});
-    if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-2){var last=spyLinks.filter(function(a){var t=document.getElementById(a.getAttribute('href').slice(1));return t&&t.getClientRects().length;}).pop();if(last)cur=last;}
-    if(cur===spyAt)return;spyAt=cur;spyLinks.forEach(function(a){if(a===cur)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');});
-    if(cur)showIn(cur.closest('.scroller'),cur,true);}
-  var spyTick=false;window.addEventListener('scroll',function(){if(!spyTick){spyTick=true;requestAnimationFrame(function(){spyTick=false;barScroll();spy();});} },{passive:true});
+  // Mark the section in view on the contents row and on the rail (aria-current). The section in view is the one whose top passed the line last,
+  // whatever the order of the links: the rail groups the links, and "Recommendations" points back up to the decision
+  var spyLinks=[].slice.call(document.querySelectorAll('#bar .jump a[href^="#"],#rail .rail-q a[href^="#"]')),spyAt=null;
+  // A jump lands its section below the open bar height (scroll-margin-top), so the line that decides "in view" uses that height even while the chip row is folded
+  function spy(){if(!spyLinks.length)return;var top=24,cur=null,best=-1e9,seen={};
+    if(bar){var br=bar.getBoundingClientRect();top+=Math.max(br.bottom,br.top+(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bar-h'))||0));}
+    var bottom=window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-2;
+    spyLinks.forEach(function(a){var h=a.getAttribute('href');if(seen[h])return;seen[h]=1;
+      var t=document.getElementById(h.slice(1));if(!t||!t.getClientRects().length)return;var y=t.getBoundingClientRect().top;
+      if((bottom||y<=top)&&y>best){best=y;cur=h;} });
+    if(cur===spyAt)return;spyAt=cur;
+    spyLinks.forEach(function(a){if(a.getAttribute('href')===cur){a.setAttribute('aria-current','location');var sc=a.closest('.scroller');if(sc)showIn(sc,a,true);}else a.removeAttribute('aria-current');});}
+  // Once the first screen is out of view, the rail shows the verdict above the contents, so the answer stays in sight on every section
+  var decisionEl=document.getElementById('decision');
+  function pastFirst(){if(decisionEl)root.classList.toggle('past-first',decisionEl.getBoundingClientRect().bottom<0);}
+  // View switch (level, grain, form): every panel is in the file; a tab only swaps which one shows
+  function swPick(btn,focus){var fig=btn.closest('.switch');if(!fig)return;var tabs=btn.parentNode.querySelectorAll('.sw-tab');
+    [].forEach.call(tabs,function(b){var on=b===btn;b.setAttribute('aria-selected',on?'true':'false');b.tabIndex=on?0:-1;
+      var p=document.getElementById(b.getAttribute('aria-controls'));if(p)p.hidden=!on;});
+    if(focus)btn.focus();barHeight();}
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.sw-tab');if(b)swPick(b,false);});
+  document.addEventListener('keydown',function(e){
+    var b=e.target.closest&&e.target.closest('.sw-tab');if(!b||(e.key!=='ArrowRight'&&e.key!=='ArrowLeft'))return;
+    var all=[].slice.call(b.parentNode.querySelectorAll('.sw-tab')),i=all.indexOf(b);
+    swPick(all[(i+(e.key==='ArrowRight'?1:all.length-1))%all.length],true);e.preventDefault();
+  });
+  window.__switchPick=function(fig,i){var b=fig.querySelectorAll('.sw-tab')[i];if(b)swPick(b,false);return !!b;};
+  [].forEach.call(document.querySelectorAll('.q-copy'),function(b){b.addEventListener('click',function(){
+    var code=b.parentNode.querySelector('code'),text=code?code.textContent:'',done=function(){b.textContent=I18.copied||'Copied';setTimeout(function(){b.textContent=I18.copy||'Copy';},1600);};
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,function(){pick(code);});}else{pick(code);}
+    function pick(el){var r=document.createRange();r.selectNodeContents(el);var s=window.getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand('copy');done();}catch(e){ } }
+  });});
+  var spyTick=false;window.addEventListener('scroll',function(){if(!spyTick){spyTick=true;requestAnimationFrame(function(){spyTick=false;barScroll();spy();pastFirst();});} },{passive:true});
   function extraOpen(open){if(!roleExtra)return;roleExtra.hidden=!open;roleToggle.setAttribute('aria-expanded',String(open));barHeight();}
   function roleApply(){
     var on=picked.length>0,hidden=0;
@@ -869,7 +1639,7 @@ footer{margin-top:48px;padding-top:12px;border-top:1px solid var(--line);font-si
     if(location.hash&&!/^#roles=/.test(location.hash))reveal(document.getElementById(decodeURIComponent(location.hash.slice(1))));
     var pressed=roleNav.querySelector('.role-chip[aria-pressed="true"][data-role]:not([data-role=""])');if(pressed)showIn(pressed.closest('.scroller'),pressed,false);
   }
-  window.addEventListener('resize',barHeight);barHeight();barScroll();spy();
+  window.addEventListener('resize',function(){if(railMode())compact(false);barHeight();});barHeight();barScroll();spy();pastFirst();
   window.__rolePick=function(list){var was=picked.slice();picked=(list||[]).slice();rolesReset();
     if(roleExtra)extraOpen(picked.some(function(r){return roleExtra.querySelector('[data-role="'+r+'"]');}));
     roleApply();return was;};
@@ -912,8 +1682,8 @@ footer{margin-top:48px;padding-top:12px;border-top:1px solid var(--line);font-si
       reveal(t);var dt=t.closest('details'),was=dt&&dt.open;if(dt)dt.open=true;
       t.scrollIntoView({block:'start',behavior:'instant'});n++;
       var head=t.matches('h1,h2,h3,h4,dt,summary,tr')?t:(t.querySelector('h2,h3,h4,summary,dt')||t),r=head.getBoundingClientRect(),
-        bb=bar?bar.getBoundingClientRect().bottom:0;
-      if(r.height&&r.top<bb-1)bad.push(h+' '+Math.round(r.top)+'<'+Math.round(bb));
+        br=bar?bar.getBoundingClientRect():null;
+      if(r.height&&br&&r.top<br.bottom-1&&r.bottom>br.top+1)bad.push(h+' '+Math.round(r.top)+'<'+Math.round(br.bottom));
       if(dt&&!was)dt.open=false;
     });
     [].forEach.call(document.querySelectorAll('main>section.role-open'),function(s){
@@ -925,7 +1695,7 @@ footer{margin-top:48px;padding-top:12px;border-top:1px solid var(--line);font-si
     var d=document.documentElement,q=function(s){return document.querySelectorAll(s);};
     var bottomOf=function(e){return e?Math.round(e.getBoundingClientRect().bottom+window.scrollY):null;};
     var bottom=bottomOf(document.getElementById('decision')),recoB=bottomOf(document.querySelector('#decision .reco-line')),limit=Math.min(window.innerHeight,810);
-    var wide=[].filter.call(q('body *'),function(e){return !(e.parentElement&&e.parentElement.closest('.table-wrap,.card'))&&e.getBoundingClientRect().right>d.clientWidth+1;})
+    var wide=[].filter.call(q('body *'),function(e){return !(e.parentElement&&e.parentElement.closest('.table-wrap,.card,.scroller,pre'))&&e.getBoundingClientRect().right>d.clientWidth+1;})
       .slice(0,5).map(function(e){return e.tagName.toLowerCase()+(e.id?'#'+e.id:'');});
     var wrapped=[].filter.call(q('.kpi-delta,.kpi-n,.kpi-conf>span:last-child'),function(e){return e.getBoundingClientRect().height>parseFloat(getComputedStyle(e).lineHeight)*1.5;}).length;
     var min=99,small=0;
@@ -958,6 +1728,8 @@ footer{margin-top:48px;padding-top:12px;border-top:1px solid var(--line);font-si
     // Box spacing: counts neighbors above, below or beside that sit closer than the rule (16 between cards, 12 inside a card)
     var BOX='.card,.panel,.metric,.kpi,.trap,.facts,.table-wrap,figure,details',tight=[];
     var bordered=function(e){var s=getComputedStyle(e);return parseFloat(s.borderTopWidth)>0&&parseFloat(s.borderLeftWidth)>0;};
+    // A flat unit (a rule on top, no box) keeps its distance with padding, so that padding counts as the gap
+    var pad=function(e,side){return bordered(e)?0:(parseFloat(getComputedStyle(e)['padding'+side])||0);};
     var nextBox=function(e,a){var below=null,right=null;
       [].forEach.call(e.parentElement.children,function(n){
         if(n===e||!n.getClientRects().length||/^(SCRIPT|STYLE|SUMMARY)$/.test(n.tagName))return;
@@ -971,21 +1743,23 @@ footer{margin-top:48px;padding-top:12px;border-top:1px solid var(--line);font-si
       var near=nextBox(e,e.getBoundingClientRect()),inCard=e.parentElement.closest('.card,.panel,.metric,.kpi,.trap');
       near.forEach(function(x,i){
         if(!x)return;
-        var need=inCard?12:(bordered(e)&&bordered(x.n)?16:12),gap=Math.round(x.gap);
+        var need=inCard?12:(bordered(e)&&bordered(x.n)?16:12),gap=Math.round(x.gap+(i?pad(e,'Right')+pad(x.n,'Left'):pad(e,'Bottom')+pad(x.n,'Top')));
         if(gap<need)tight.push((e.id||e.className||e.tagName.toLowerCase())+(i?' x ':' y ')+gap+'<'+need);
       });
     });
     // Spacing inside the bar (8 top and bottom, 8 between rows, 8 between chips, 12 between the label and the first chip) and between the bar and content (8)
     if(bar&&!bar.classList.contains('compact')){
       var R=function(e){return e.getBoundingClientRect();},B=R(bar),gapIf=function(name,g,need){g=Math.round(g);if(g<need)tight.push('bar '+name+' '+g+'<'+need);};
-      var chips=[].filter.call(bar.querySelectorAll('.roles-label,.roles .role-chip'),function(e){return e.getClientRects().length;}),
-        jl=[].filter.call(bar.querySelectorAll('.jump a'),function(e){return e.getClientRects().length;});
-      if(chips.length){gapIf('top',R(chips[1]||chips[0]).top-B.top,8);
-        for(var ci=1;ci<chips.length;ci++){var pa=R(chips[ci-1]),pb=R(chips[ci]);if(Math.abs(pa.top-pb.top)<4)gapIf(ci===1?'label to first chip':'between chips',pb.left-pa.right,ci===1?12:8);} }
-      if(jl.length){var jb=R(jl[0]);gapIf('bottom',B.bottom-Math.max(jb.bottom,roleStatus&&roleStatus.getClientRects().length?R(roleStatus).bottom:0),8);
-        if(chips.length)gapIf('between rows',jb.top-R(chips[chips.length-1]).bottom,8);}
-      var first=document.querySelector('main>*:not([hidden])');
-      if(first&&!bar.classList.contains('stuck'))gapIf('to content',R(first).top-B.bottom,8);
+      var seen=function(e){return e.getClientRects().length;},
+        chips=[].filter.call(bar.querySelectorAll('.roles-label,.roles .role-chip'),seen),
+        jl=[].filter.call(bar.querySelectorAll('.jump a'),seen),
+        firstRow=jl[0]||chips[1]||chips[0],lastRow=chips[1]||chips[0]||jl[0];
+      if(firstRow)gapIf('top',R(firstRow).top-B.top,8);
+      for(var ci=1;ci<chips.length;ci++){var pa=R(chips[ci-1]),pb=R(chips[ci]);if(Math.abs(pa.top-pb.top)<8)gapIf(ci===1?'label to first chip':'between chips',pb.left-pa.right,ci===1?12:8);}
+      if(jl.length&&chips.length>1)gapIf('between rows',R(chips[1]).top-R(jl[0]).bottom,8);
+      if(lastRow){var sb=roleStatus&&roleStatus.getClientRects().length?R(roleStatus).bottom:0;gapIf('bottom',B.bottom-Math.max(R(lastRow).bottom,sb),8);}
+      var after=bar.nextElementSibling;while(after&&!after.getClientRects().length)after=after.nextElementSibling;
+      if(after&&!bar.classList.contains('stuck'))gapIf('to content',R(after).top-B.bottom,8);
     }
     // Term tooltips: count wrapped, most underlines per section, empty definitions, tooltips that leave the window when shown
     var terms=[].slice.call(q('.term')),perSec={},emptyDef=0,tipOut=[],sx=window.scrollX,sy=window.scrollY,
@@ -1010,16 +1784,18 @@ footer{margin-top:48px;padding-top:12px;border-top:1px solid var(--line);font-si
     }).map(function(s){return s.id;});
     var anchors=window.__anchorCheck();
     var barChk=window.__barCheck();
+    var railEl=document.getElementById('rail'),railInfo={shown:!!(railEl&&railEl.getClientRects().length),links:railEl?railEl.querySelectorAll('.rail-q a').length:0,
+      current:(function(){var c=document.querySelector('#rail a[aria-current],#bar .jump a[aria-current]');return c?c.getAttribute('href'):null;})()};
     var roleInfo={picked:picked.slice(),hiddenBlocks:q('.role-off').length,collapsedSections:q('main>section.role-empty').length,emptySections:emptySec,
       statusShown:!!(roleStatus&&roleStatus.getClientRects().length&&roleStatus.textContent.trim()),statusText:roleStatus?roleStatus.textContent.trim():'',deadLinks:window.__deadLinks?window.__deadLinks():[],
       barHeight:bar?Math.round(bar.getBoundingClientRect().height):0};
     if(rolesWas)window.__rolePick(rolesWas);
-    return {roles:roleInfo,bar:barChk,anchorsCovered:anchors.covered,anchorsChecked:anchors.checked,viewport:[window.innerWidth,window.innerHeight],overflowX:d.scrollWidth-d.clientWidth,wide:wide,
+    return {roles:roleInfo,rail:railInfo,bar:barChk,anchorsCovered:anchors.covered,anchorsChecked:anchors.checked,viewport:[window.innerWidth,window.innerHeight],overflowX:d.scrollWidth-d.clientWidth,wide:wide,
       terms:terms.length,termsPerSectionMax:maxSec,termEmptyDef:emptyDef,tipOut:tipOut.length,tipOutAt:tipOut.slice(0,5),
       textOverlap:overlap.length,overlapAt:overlap.slice(0,5),tightGaps:tight.length,tightAt:tight.slice(0,5),
       decisionBottom:bottom,firstScreenLimit:limit,fitsFirstScreen:recoB===null?null:recoB<=limit,
       recoBottom:recoB,kpiWrapped:wrapped,
-      minTextPx:Math.round(min*10)/10,smallText:small,theme:mode};
+      minTextPx:Math.round(min*10)/10,smallText:small};
   };
 })();
 </script>
