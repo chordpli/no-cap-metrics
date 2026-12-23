@@ -8,8 +8,10 @@ Usage:
                                      readings and the rest of the body are left out on purpose, so the reviewer finds
                                      alternative explanations without being led by the author's
   python3 -I scripts/review.py trace report.en.html [--data report.data.md]
-                                     number provenance: every k/n pair of a rate macro and every count in the prose must appear in the
-                                     data table (computed values go in its computed table, or carry data-ref="calc" in the report).
+                                     number provenance: every k/n pair of a rate macro, every number in a change (d) or a formula (calc),
+                                     every value or interval copied from a script (ref calc, ref ci or such a tag written by hand, with its
+                                     sign; outside charts, which compute their cells) and every count in the prose must appear in the data
+                                     table, a value and its interval in one row.
                                      Also lists data table sections no number of the report comes from. Exit 1 when a number is untraced
   python3 -I scripts/review.py done report.en.review.md
                                      checks that every finding in the review has a resolution: "fixed: ..." or
@@ -29,14 +31,11 @@ from html.parser import HTMLParser
 sys.dont_write_bytecode = True  # the skill folder may be shared or read-only
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script folder off the path
 import l10n  # noqa: E402
+from stats import Bad, evaluate, formula  # noqa: E402
 
 FIELDS = ("verdict-line", "verdict-why", "verdict-guard", "reco-line", "threshold", "what",
           "kpi-label", "kpi-value", "kpi-delta", "kpi-n", "kpi-conf")
 SEVERITIES = ("blocker", "major", "minor")
-
-
-class Bad(Exception):
-    pass
 
 
 class Packet(HTMLParser):
@@ -141,6 +140,29 @@ CHECKLIST = (
 NUMBER = re.compile(r"(?<![\w.,/])\d{1,3}(?:[,   .]\d{3})+(?![\d])|(?<![\w.,/])\d+(?:\.\d+)?(?![\w.%/])")
 
 
+MONTHS = ("January|February|March|April|May|June|July|August|September|Sept|October|November|December|Januar|Februar|März|Mai|Juni|Juli|Oktober|Dezember|"
+          "janvier|février|mars|avril|juin|juillet|août|septembre|octobre|novembre|décembre|janeiro|fevereiro|março|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro")
+
+
+DAY, TO, WEEKDAY = r"(?:3[01]|[12]\d|0?[1-9])", r"\s*(?:[~〜～–-]|to|and|bis|und|au|et|a|e)\s*", r"(?:\s?[(（][월화수목금토일月火水木金土日][)）])?"
+WEEK = r"(?:weeks?|KW|(?:Kalender)?Wochen?|semaines?|semanas?)"
+NOT_COUNTS = [re.compile(p, re.I) for p in (  # in this order: each one leaves the text without its digits
+    rf"(?:(?<=\b\d\s)|(?<=\b\d\d\s)|\b(?:last|this|next|past|previous|each|every|per|one|two|diese[rn]?|letzte[rn]?|pro|jede[rn]?|eine[rn]?|cette|par|chaque|une|nesta|esta|por|cada|uma)\s)"
+    rf"{WEEK}\b",  # only words: last week 45 came, and 45 is no week number
+    rf"(?<![\d.,/])(?:1[0-2]|0?[1-9])/{DAY}(?:\s*[~〜～]\s*|[–-]){DAY}(?!\d|[,./]\d)",  # 12/11~14
+    r"\d{4}-\d{2}-\d{2}",
+    rf"\d{{1,2}}\s*[월月]\s*\d{{1,2}}(?:\s*,\s*\d{{1,2}})*\s*(?:[일日]{WEEKDAY}(?:\s*[~〜～–-]\s*\d{{1,2}}\s*[일日])?|[~〜～–-]\s*\d{{1,2}}\s*[일日])",
+    rf"(?<!\d){DAY}\s*[일日](?=\s*(?:에(?!서)|부터|까지|に|から|まで))|(?<![\d.,])(?:1[0-2]|0?[1-9])\s?[월月]",
+    r"^\s*(?:sprint|step|phase|stage|round|wave|day|cohort|group|version|release|schritt|tag|kohorte|gruppe|runde|jour|étape|cohorte|groupe|dia|etapa|coorte|grupo|스프린트|단계|코호트|그룹|スプリント|ステップ|フェーズ|グループ)\s{1,2}\d{1,2}(?=\s?:(?!\d))",  # Sprint 14: a label. The markup of a term leaves a second space
+    r"(?<![\d.,/])(?:\d{4}\s?/\s?)?\d{1,2}\s?/\s?\d{1,2}(?:\s?/\s?\d{2,4})?(?![\d/]|[.,]\d)|(?<![\d.,/])\d{1,2}/(?:19|20)\d\d(?![\d/]|[.,]\d)",
+    r"\d+(?:[.,]\d+)?\s*(?:%|％|pp|%p|p\.p\.|Pp\.|pt|ポイント)",
+    r"\b\d{1,3}:\d{1,3}\b|(?<![\d.,])\d{1,2}(?:h\d\d\b|\s?(?:시(?!간)|時(?!間)|h\b)(?:\s?\d{1,2}(?:\s?[분分]|\b(?![.,]\d)))?|(?:(?:\s?[–-]\s?|\s(?:und|bis)\s)\d{1,2})?\s?Uhr\b)"
+    r"|(?<![\d.,])\d+\s*(?:hours?|시간|Stunden|heures|時間|horas)",  # a split, a clock time, a window of 24 hours
+    rf"\b{WEEK}\s\d{{1,2}}(?:(?:[–-]|\s(?:and|to|und|bis|et|e|à|a)\s)\d{{1,2}})?(?!\d|[.,]\d)|(?<!\d)\d{{1,2}}\s?주차|第\s?\d{{1,2}}\s?週",
+    r"\b\d{1,2}(?:st|nd|rd|th)\b",
+    r"[A-Za-z]+[-\d.]*\d")]
+
+
 def _num(tok):
     t = re.sub(r"[,   ]", "", tok)
     if re.fullmatch(r"\d{1,3}(?:\.\d{3})+", t):  # 1.383 as a thousands group (de, pt-BR)
@@ -151,15 +173,21 @@ def _num(tok):
         return None
 
 
+BIG = {"만": 10 ** 4, "万": 10 ** 4, "억": 10 ** 8, "億": 10 ** 8}
+AMOUNT = re.compile(r"(?<!\d/)(?<![\d.,])\d[\d,]*(?:\.\d+)?\s*[만억万億](?:\s*\d[\d,]*(?:\.\d+)?\s*[만万])?(?:\s*\d{1,3}(?:,\d{3})+|\s*\d{1,4}(?!\d|\s*[천千]))?")
+
+
+def _amount(text):
+    """(value, half of its last written digit) of a number in Korean or Japanese units of ten thousand:
+    "18만 7,000" is 187,000 to the unit, and "1억 2,340만" is 123,400,000 give or take 5,000."""
+    parts = re.findall(r"(\d[\d,]*(?:\.(\d+))?)\s*([만억万億])", text)
+    rest = re.search(r"[만억万億]\s*(\d[\d,]*)$", text)
+    value = sum(float(n.replace(",", "")) * BIG[u] for n, _, u in parts) + (float(rest.group(1).replace(",", "")) if rest else 0)
+    return round(value), 0 if rest else BIG[parts[-1][2]] / 10 ** len(parts[-1][1]) / 2
+
+
 def _spell(text):
-    """Korean units of ten thousand written out: "18만 7,000" is 187,000 and "1억 2,000만" is 120,000,000."""
-    big = {"만": 10 ** 4, "억": 10 ** 8}
-    f = lambda t: float(t.replace(",", ""))
-    def one(m):
-        parts = re.findall(r"(\d[\d,]*(?:\.\d+)?)\s*(만|억)", m.group(0))
-        rest = re.search(r"[만억]\s*(\d[\d,]*)$", m.group(0))
-        return f"{round(sum(f(n) * big[u] for n, u in parts) + (f(rest.group(1)) if rest else 0)):,}"
-    return re.sub(r"\d[\d,]*(?:\.\d+)?\s*[만억](?:\s*\d[\d,]*(?:\.\d+)?\s*만)?(?:\s*\d{1,3}(?:,\d{3})+|\s*\d{1,4}(?!\d|\s*천))?", one, text)
+    return AMOUNT.sub(lambda m: f"{_amount(m.group(0))[0]:,}", text)
 
 
 def _numbers(text):
@@ -179,24 +207,161 @@ def _numbers(text):
     return out
 
 
+POINTS = r"%p|pp\b|p\.p\.|Pp\.|pt\b|ポイント|퍼센트포인트"
+SIGNED = re.compile(rf"(?:(?<![\w.,/])|(?<=\d/))([+\-−]?)(?:[₩$€£¥]\s?)?(\d{{1,3}}(?:,\d{{3}})+(?:\.\d+)?|\d+(?:\.\d+)?)(?![\d,]*\d)\s?({POINTS}|%)?")
+RANGE = re.compile(r"\s*(?:~|〜|–|-|to|and|에서|부터|bis|à|a)\s*(?:[₩$€]|KRW\s)?")
+SCALE = {"k": 1e3, "K": 1e3, "M": 1e6, "Mio": 1e6, "mi": 1e6, "B": 1e9, "bn": 1e9, "Mrd": 1e9, "Md": 1e9, "bi": 1e9}
+SHOWN = re.compile(rf"{AMOUNT.pattern}|(\d[\d,]*(?:\.(\d+))?)\s*({POINTS}|%|(?:{'|'.join(SCALE)})(?![A-Za-z]))?")
+SHORT = rf"(?:[kKMB]|\s?(?:{'|'.join(x for x in SCALE if len(x) > 1)})|\s[kKM](?=\s?(?:[₩$€]|[A-Z]{{3}}\b))|\sB(?=\s?[₩$€]))(?![^\W\d_])"  # a lone B after a space is a variant
+SHORTENED = re.compile(rf"(?<![\w.,])\d(?:[\d.,\u202f\u00a0]*\d)?{SHORT}")  # ₩9.65M, 1.2k, 9,65 Mio., 9,65 M€
+HEAD_SCALE = {**SCALE, "천": 1e3, "千": 1e3, "thousand": 1e3, "Tsd": 1e3, "만": 1e4, "万": 1e4, "백만": 1e6, "百万": 1e6, "million": 1e6, "천만": 1e7,
+              "억": 1e8, "億": 1e8, "billion": 1e9}
+LEVELS = {80, 90, 95, 97.5, 98, 99, 99.7, 99.73, 99.9}
+LEVEL = re.compile(r"[\s-]*の?\s*(?:(?:CI|KI|IC)\b|interval|(?:one|two)-sided|upper|lower|confiden|credib|predict|konfiden|vertrauens|prognose|vorhersage|(?:ober|unter)?grenze"
+                   r"|de (?:confian|prédi|previs)|신뢰|예측|구간|단측|양측|상한|하한|信頼|予測|区間|片側|両側|上限|下限)", re.I)
+OF_LEVEL = re.compile(r"(?:(?:\b(?:CI|KI|IC)|(?:interval|confiden|konfiden)\w*(?: de \w+)?|区間|구간)\s*(?:à|a|de|von|zu|bei|at|of|[:(（])?"
+                      r"|(?:bound|limit|borne|grenze)\w*(?: \w+)?\s*(?:\b(?:à|de|bei|at)|[(（])|(?:상한|하한|上限|下限)\s*[(（])\s*$", re.I)  # 상한 90% alone is a value
+HEAD = re.compile(rf"[(\[]\s*(?:단위\s*:?\s*|in\s+)?(?:[₩$€]|[A-Z]{{3}}\b)?\s*({'|'.join(sorted(HEAD_SCALE, key=len, reverse=True))})(?![A-Za-rt-z])")
+
+
+def _plain(text):
+    """Full-width percent signs, and an en dash that stands for a minus, in the plain form."""
+    return re.sub(r"(^|[^\d%\s])(\s*)–(?=[₩$€£¥]?\d)", r"\1\2-", text.replace("％", "%"))
+
+
+def _unit(mark):
+    return "" if not mark else "%" if mark == "%" else "%p"
+
+
+def _rows(md):
+    """The numbers of each line of the data table, as (sign, number, unit, has decimals). In a range the unit at the end holds for both numbers.
+    A column headed (%) or (만 원), a row named 'Conversion (%)', a % in the cell before and the M of $1.2M give a number a second reading in that unit."""
+    commas = len(re.findall(r"(?<![\d.,/])\d{1,3}(?:[. \u202f\u00a0]?\d{3})*,\d{1,2}(?![\d,/])", md))
+    if commas > len(re.findall(r"(?<![\d.,/])\d{1,3}(?:,?\d{3})*\.\d{1,2}(?![\d./])", md)):  # a table kept with decimal commas
+        md = "\n".join(l10n.canon(x, None if l10n.load()["number"]["decimal"] == "," else "de") for x in md.splitlines())
+    rows, heads, last = [], [], ""
+    group = {".": "[.]", ",": None}.get(l10n.load()["number"]["group"], "[ \u202f\u00a0]")
+    grouped = group and re.compile(rf"(?<![\w.,/])([+\-−]?)(\d{{1,3}}(?:{group}\d{{3}})+)(?![.,]?\d)")
+    for text in map(_spell, map(_plain, md.splitlines())):
+        if re.fullmatch(r"[\s|:-]*--[\s|:-]*", text):
+            heads = [(_unit((re.search(rf"{POINTS}|%", c) or [None])[0]), HEAD_SCALE[m.group(1)] if (m := HEAD.search(c)) else 1) for c in last.split("|")]
+        elif "|" not in text:
+            heads = []
+        last = text
+        found = list(SIGNED.finditer(text))
+        cells = text.split("|")
+        name = re.search(rf"\(({POINTS}|%)\)\s*$", next((c for c in cells if c.strip()), "")) if len(cells) > 1 else None
+        rows.append([])
+        for m, after in zip(found, found[1:] + [None]):
+            mark = m.group(3)
+            if not mark and after and RANGE.fullmatch(text[m.end():after.start()]):
+                mark = after.group(3)
+            sign, v, unit, dec = m.group(1).replace("−", "-"), float(m.group(2).replace(",", "")), _unit(mark), "." in m.group(2)
+            rows[-1].append((sign, v, unit, dec))
+            short = re.match(SHORT, text[m.end(2):])
+            if short:
+                rows[-1].append((sign, round(v * SCALE[short.group(0).strip()], 6), "", dec))
+            of, scale = heads[at] if (at := text.count("|", 0, m.start())) < len(heads) else ("", 1)
+            if not of and 0 < at < len(cells):
+                beside = re.fullmatch(rf"\s*({POINTS}|%)\s*", cells[at - 1]) or re.fullmatch(rf"\s*({POINTS}|%)\s*", cells[at + 1] if at + 1 < len(cells) else "")
+                of = _unit((name or beside or [None, None])[1])
+            if of and not unit or scale != 1:
+                rows[-1].append((sign, round(v * scale, 6), unit or of, dec))
+        for m in grouped.finditer(text) if grouped else ():  # 4.836 or 2 250 in a table with no decimals to tell its style: a count too
+            rows[-1].append((m.group(1).replace("−", "-"), float(re.sub(r"\D", "", m.group(2))), "", False))
+    return rows
+
+
+def _values(shown):
+    """The numbers of a value as shown: (start, end, sign, value, half of its last digit, unit). In a range the unit at the end holds for both."""
+    text = re.sub(r"(\d)(\s*[~〜–-]\s*[+-]?\d[\d,.]*\s*)([만억万億])", r"\1\3\2\3", l10n.canon(_plain(shown)))
+    text = re.sub(r"(\d)-(?=%)", r"\1", text)  # 95-%-KI
+    text = re.sub(rf"(\d(?:\s?(?:{POINTS}|%))?)(?:-|\s+-\s+)(?=[₩$€]?\d)", r"\1~", text)  # between two numbers a hyphen is a range, not a minus
+    text = re.sub(r"(\d(?:\.(\d+))?)\s*[;,]\s+(?=[+-]?\d[\d,]*(?:\.(\d+))?[^\d()]*[])）])", lambda m: m.group(1) + "~" if len(m.group(2) or "") == len(m.group(3) or "") else m.group(0), text)  # [7.2, 10.8]
+    found = list(SHOWN.finditer(text))
+    out = []
+    for m, after in zip(found, found[1:] + [None]):
+        sign = re.search(r"(?<![\d%])([+-])[^\d+~%-]{0,4}$", text[:m.start()])
+        begin = sign.start() if sign else m.start()
+        if m.group(1) is None:
+            v, half = _amount(m.group(0))
+            out.append((begin, m.end(), sign and sign.group(1), v, half, ""))
+            continue
+        mark = m.group(3)
+        if not mark and after and after.group(1) and RANGE.fullmatch(re.sub(r"[+-]$", "", text[m.end():after.start()])):
+            mark = after.group(3)
+        scale = SCALE.get(mark, 1)
+        out.append((begin, m.end(), sign and sign.group(1), float(m.group(1).replace(",", "")) * scale, scale / 10 ** len(m.group(2) or "") / 2, _unit(None if mark in SCALE else mark)))
+    return out, text
+
+
+def _found(shown, rows, interval=False):
+    """Lines of the data table that hold every number of a value copied into the report, or None when it is words, and a hint when there is no such line.
+    The level of an interval is a label. The value may be rounded further, but a plus or minus sign has to agree. A number that stands without a unit counts for a %
+    only when it has decimals or its column is headed %, so a count of 34 does not vouch for 34%."""
+    values, text = _values(shown)
+    if not values:
+        return None, ""
+    after = [text[x[1]:y] for x, y in zip(values, [v[0] for v in values[1:]] + [None])]
+    ranges = [(i, i + 1) for i, gap in enumerate(after[:-1]) if RANGE.fullmatch(gap)]
+    ends = {i for pair in ranges for i in pair}
+    first, *rest = range(len(values))
+    keep = {first, *(i for i in rest if i in ends or values[i][5] or values[i][4] < 0.5 or values[i][3] >= 10)}  # 6 of 7 days: a small count beside a value needs no row of its own
+    for i, (start, _, _, v, _, unit) in enumerate(values):  # the level is a label: 95% CI +7.2 to +10.8 pp, IC à 95 % : 7,2 à 10,8, 95% upper bound 2.1%
+        if len(values) > 1 and unit == "%" and v in LEVELS and i not in ends and (LEVEL.match(after[i]) or OF_LEVEL.search(text[:start]) or interval and i == 0):
+            keep = keep - {i} or set(rest)
+            break
+    base = next((values[i][5] for i in sorted(keep) if values[i][5]), "")  # +9.0 pp (95% CI 7.2 to 10.8): the ends share its unit
+
+    def minus(i, row):
+        """How a row holds a number: with a minus (True), without one (False), both, or not at all."""
+        _, _, sign, value, half, unit = values[i]
+        unit = unit or (base if i in ends else "")
+        signs = {s == "-" for s, v, u, dec in row if abs(v - value) <= half * (1 + 1e-6) and (not sign or (s == "-") == (sign == "-")) and (u == unit or unit and not u and dec)}
+        return signs if value else signs and {True, False}  # -0.04 reads 0.0
+
+    def alike(i, j, n):
+        """0.5 to 4.9 is not -0.5 to +4.9: ends without a sign are both falls or both rises, and one beside a sign is a rise."""
+        a, b = held[i][n], held[j][n]
+        return (values[i][2] or False in a) and (values[j][2] or False in b) if values[i][2] or values[j][2] else a & b
+    held = {i: [minus(i, row) for row in rows] for i in keep}
+    near = {n for n in range(len(rows)) if all(held[i][n] for i in keep)}
+    lines = {n for n in near if all(alike(i, j, n) for i, j in ranges)}
+    return lines, "" if lines else ", where the table has a minus" if near else ", whose " + ("two ends stand in different rows: copy both from one row" if interval else "numbers stand in different rows: write one macro for each value") if len(keep) > 1 and all(map(any, held.values())) else ""
+
+
 def _sections(md):
-    """(heading, text) for each ## or ### section of the data table."""
-    parts, head, buf = [], "(top)", []
-    for line in md.splitlines():
+    """(heading, its line numbers) for each ## or ### section of the data table."""
+    parts = [("(top)", [])]
+    for i, line in enumerate(md.splitlines()):
         m = re.match(r"^#{2,3}\s+(.*)", line)
         if m:
-            parts.append((head, "\n".join(buf)))
-            head, buf = m.group(1).strip(), []
+            parts.append((m.group(1).strip(), []))
         else:
-            buf.append(line)
-    parts.append((head, "\n".join(buf)))
-    return [(h, t) for h, t in parts if t.strip()]
+            parts[-1][1].append(i)
+    return parts
+
+
+def _figures(raw):
+    """(start, end) of every outermost figure. A chart with tabs holds figures of its own."""
+    out, depth = [], 0
+    for m in re.finditer(r"<(/?)figure\b[^>]*>", raw):
+        if not m.group(1):
+            depth += 1
+            if depth == 1:
+                out.append([m.start(), len(raw)])
+        elif depth:
+            depth -= 1
+            if not depth:
+                out[-1][1] = m.end()
+    return out
 
 
 def _visible(raw, keep_figures=False):
-    t = re.sub(r"<(script|style|svg|nav|head|title)\b.*?</\1>", " ", raw, flags=re.S)
     if not keep_figures:
-        t = re.sub(r"<figure\b.*?</figure>", " ", t, flags=re.S)
+        for start, end in reversed(_figures(raw)):
+            raw = raw[:start] + " " + raw[end:]
+    t = re.sub(r"<(script|style|svg|nav|head|title)\b.*?</\1>", " ", raw, flags=re.S)
     t = re.sub(r'<section id="(?:sources|glossary)".*?</section>', " ", t, flags=re.S)
     t = re.sub(r'<span[^>]*data-ref="[^"]*"[^>]*>.*?</span>', " ", t, flags=re.S)  # floors, params, calc values are not counts read from data
     t = re.sub(r'<span[^>]*class="(?:ratio|delta)[^"]*"[^>]*>.*?</span>', " ", t, flags=re.S)  # traced through data-k and data-n
@@ -204,61 +369,141 @@ def _visible(raw, keep_figures=False):
     return htmlmod.unescape(t)
 
 
+TAG = re.compile(r"""<([a-zA-Z][\w-]*)\b(?=[^>]*\sdata-)(?:[^>"']|"[^"]*"|'[^']*')*>""")
+ATTR = re.compile(r"""([\w-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))""")
+
+
 def trace(report, data):
     """Numbers of the report not found in the data table, and data sections no number of the report comes from."""
-    raw = report.read_text(encoding="utf-8")
+    page = report.read_text(encoding="utf-8")
+    raw = re.sub(r'<td class="num ev-ba">.*?</td>', " ", page)  # what a past change did comes from the ledger, not from this report's data
     md = data.read_text(encoding="utf-8")
-    have = _numbers(md)
-    pairs = {}
-    # the author's own numbers: rate macros (r, rn, rci, ci, dci). Charts compute their cells from specs written from the same table
-    for m in re.finditer(r'<span\b[^>]*\bdata-m="(?:r|rn|rci|ci|dci)"[^>]*>', raw):
-        tag, line = m.group(0), raw.count("\n", 0, m.start()) + 1
-        kn = re.search(r'data-k="~?([\d.]+)" data-n="~?([\d.]+)"', tag)
-        if kn:
-            pairs.setdefault((float(kn.group(1)), float(kn.group(2))), line)
-        for c in re.findall(r'data-d?ci="([^"]+)"', tag):
-            for a, b in re.findall(r"~?([\d.]+)/~?([\d.]+)", c):
-                pairs.setdefault((float(a), float(b)), line)
-    bad_pairs = sorted(((k, n), line) for (k, n), line in pairs.items() if (k > 1 and k not in have) or n not in have)
-    text = _spell(_visible(raw))
     lang = re.search(r'<html[^>]*\slang="([^"]+)"', raw)
     l10n.use(lang.group(1) if lang else "en")
-    names = "|".join(re.escape(x) for x in l10n.load()["dates"]["months"])
-    months = rf"(?:{names})\.?\s*\d{{1,2}}(?:\s*(?:[~–-]|to|and|bis|au|a)\s*\d{{1,2}}(?![\d,./%]))?\b|\b\d{{1,2}}\.?\s*(?:de\s+)?(?:{names})" if names else ""  # dates such as Dec 18 or 18 de dez.
-    counts = {}
-    for snt in re.split(r"(?<=[.!?。])\s+|\n", text):
-        clean = re.sub(r"\d+\s*/\s*\d+(?:\s*/\s*\d+)?", " ", re.sub(r"\d{4}-\d{2}-\d{2}|\d{1,2}\s*(?:월|月)\s*\d{1,2}\s*(?:일|日)", " ", snt))
-        clean = re.sub(r"\b(?:1[0-2]|0?[1-9])/(?:3[01]|[12]\d|0?[1-9])(?:\s*[~〜–-]\s*(?:3[01]|[12]\d|0?[1-9])(?![\d,./]))?\b|\d+(?:[.,]\d+)?\s*(?:%|％|pp|%p|p\.p\.|Pp\.|pt|ポイント)", " ", clean)
-        clean = re.sub(r"\b\d{1,3}\s*:\s*\d{1,3}\b|\b\d+\s*(?:hours?|시간|Stunden|heures|時間|horas)", " ", clean)  # a split, a clock time, a duration
-        clean = re.sub(r"[A-Za-z]+[-\d.]*\d", " ", clean)
-        clean = re.sub(months, " ", clean, flags=re.I) if months else clean
+    rows = _rows(md)
+    have = _numbers(md) | {v for row in rows for _, v, _, _ in row}
+    pairs, computed, used, seen, copied, before = {}, [], set(), set(), 0, None
+    charts = _figures(raw)
+    only_pct = {v for row in rows for _, v, u, _ in row if u} - {v for row in rows for _, v, u, _ in row if not u}  # 4.65 stands in the table as 4.65% alone
+    # The author's own numbers: every macro, and a tag written by hand outside a chart. Charts compute their cells from specs written from the same table
+    for m in TAG.finditer(raw):
+        at = {k.lower(): htmlmod.unescape(x or y or z) for k, x, y, z in ATTR.findall(m.group(0))}
+        copy = at.get("data-ref") in ("calc", "ci") and not {"data-calc", "data-ci", "data-dci", "data-bound"} & at.keys()
+        own = copy or {"data-k", "data-d", "data-from", "data-ci", "data-dci", "data-calc"} & at.keys()
+        if "data-m" not in at and (not own or any(s <= m.start() < e for s, e in charts)):
+            continue
+        line = raw.count("\n", 0, m.start()) + 1
+        where = f"body source line {at['data-src']}" if "data-src" in at else f"report line {line}"
+        lone, lost = [], []  # numbers that stand without a denominator, and those the table does not have
+        num = lambda x: float(x.replace(",", "").strip("~≈+−- "))
+        try:
+            if "data-k" in at and "data-n" in at:
+                pairs.setdefault((num(at["data-k"]), num(at["data-n"])), line)
+            change = at.get("data-d") or f"{at.get('data-from', '')}>{at.get('data-to', '')}"  # from and to alone: a change written by hand
+            for side in ">".join([change, at.get("data-ci", ""), at.get("data-dci", "")]).split(">"):
+                k, _, n = side.partition("/")
+                if n:
+                    pairs.setdefault((num(k), num(n)), line)
+                elif k.strip():
+                    lone.append(num(k))
+            if "data-of" in at:
+                lone.append(num(at["data-of"]))
+        except ValueError:
+            computed.append((f"a number that cannot be read in {m.group(0)[:90]}", where))
+            continue
+        lost = [f"{v:.12g}" for v in lone if v not in have]
+        if lost:
+            computed.append((", ".join(lost) + (" as the n of an upper bound" if "data-of" in at else f" in the change {change}"), where))
+        used |= set(lone)
+        if "data-calc" in at:
+            try:
+                expr = formula(at["data-calc"])[0]
+                nums = evaluate(expr)[1]
+            except Bad as e:
+                computed.append((str(e), where))
+                continue
+            used |= {v for v, _ in nums}
+            times = lambda v: re.search(rf"[*×]\s*{v:.0f}(?![\d.])|(?<![\d./÷]){v:.0f}\s*[*×]", re.sub(r"[,\s]", "", expr))
+            # a whole number under 10 is a count of weeks or arms, and a number times 1,000 changes the unit
+            lost = [f"{v:.12g}{'%' if pc else ''}" for v, pc in nums
+                    if not (any((u or dec) and abs(v - x) < 1e-9 for row in rows for _, x, u, dec in row) if pc else
+                            v in have or v < 10 and v.is_integer() or v in (100, 1000, 10000) and times(v))]
+            lost += [f"{v:.12g} without its sign (the table has {v:.12g}%, and no row for a count of {v:.12g})" for v, pc in nums if not pc and v in only_pct and not (v in (100, 1000, 10000) and times(v))]
+            if lost:
+                computed.append((f"{', '.join(lost)} in the formula {at['data-calc']}", where))
+        elif copy:
+            close = raw.find(f"</{m.group(1)}>", m.end())
+            shown = htmlmod.unescape(re.sub(r"<[^>]+>|\u2060", "", raw[m.end():close])).strip()
+            lines, hint = _found(shown, rows, at["data-ref"] == "ci")
+            copied += bool(lines)
+            seen |= lines or set()
+            if lines is not None and not lines:
+                computed.append((shown + hint, where))
+            elif lines and before and at["data-ref"] == "ci" and not lines & before[1] and re.fullmatch(r"[^.!?。;]{0,60}", re.sub(r"<[^>]+>", "", re.sub(r"</(?:li|p|t[dh]|div|h\d|d[td])>", ".", raw[before[2]:m.start()]))):
+                computed.append((f"{before[0]} with its interval {shown} in one row", where))
+            before = (shown, lines, close) if lines and at["data-ref"] == "calc" else None
+    bad_pairs = sorted(((k, n), line) for (k, n), line in pairs.items() if (k > 1 and k not in have) or n not in have)
+    text = _visible(raw)
+    dates = l10n.load()["dates"]
+    names = "|".join([re.escape(x) for x in dates["months"]] + [MONTHS])
+    dot = r"\.?" if "{d}." in dates["md"] else ""  # am 12. Januar
+    own = rf"|(?<![\d.,]){DAY}\.(?:1[0-2]|0?[1-9])\.(?:\d{{4}}|\d\d)?(?!\d)" if dot else ""  # am 14.12.
+    if l10n.lang() == "en":
+        own = r"|(?<![\d.,])(?:1[0-2]|0?[1-9])\s?[ap]\.?m\b"  # at 10 am
+        text = re.sub(r"\b(Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)\.\s+(?=\d)", r"\1 ", text)  # the point of Dec. 14 ends no sentence
+    months = re.compile(rf"(?:{names})\.?\s*{DAY}(?:(?:,\s*{DAY})*{TO}{DAY})?(?!\d|[,./]\d)\b|\b(?:{DAY}{dot}{TO})?{DAY}{dot}\s*(?:de\s+)?(?:{names})(?![^\W\d_]){own}", re.I)  # Dec 18, 11 to 14 December, 18 de dez.
+    counts, decimals = {}, {}
+    for snt in re.split(r"(?<=[.!?。])\s+(?![a-zà-ÿ])" + (rf"(?!(?:{names}))" if dot else "") + r"|\n", text):
+        for m in AMOUNT.finditer(snt):  # written in units of ten thousand, so it is a rounded number
+            v, half = _amount(m.group(0))
+            if v >= 10 and not any(abs(x - v) <= half for x in have):
+                counts.setdefault(v, re.sub(r"\s+", " ", snt).strip()[:90])
+        for m in SHORTENED.finditer(snt):  # ₩9.65M is rounded too
+            for _, _, _, v, half, _ in _values(m.group(0))[0][:1]:
+                if not any(abs(x - v) <= half * (1 + 1e-6) for x in have):
+                    counts.setdefault(v, re.sub(r"\s+", " ", snt).strip()[:90])
+        clean = AMOUNT.sub(" ", SHORTENED.sub(" ", snt))
+        for pattern in (*NOT_COUNTS, months):
+            clean = pattern.sub(" ", clean)
+        for m in re.finditer(r"(?<![A-Za-z0-9_.,])\d{1,3}(?:,?\d{3})*\.(\d+)(?!\d|[.,]\d|[A-WYZa-wyz])", l10n.canon(clean)):  # 4.6회 and 1.65x too, 1.24.0 not
+            v = float(m.group(0).replace(",", ""))
+            if not any(abs(x - v) <= 0.5 / 10 ** len(m.group(1)) + 1e-9 for x in have):
+                decimals.setdefault(m.group(0), re.sub(r"\s+", " ", snt).strip()[:90])
         for m in re.finditer(r"(?<![\d.,])\d{1,3}(?:[,\u202f\u00a0]\d{3})+(?![\d])(?![.,]\d)|(?<![\d.,])\d{2,}(?![\d])(?![.,]\d)|(?<![\d.,])\d{1,3}(?:\.\d{3})+(?![\d])(?![.,]\d)", clean):
             v = _num(m.group(0))
-            if v is None or v < 10 or 1900 <= v <= 2100 or v in have:
+            if v is None or v < 10 or 1900 <= v <= 2100 and m.group(0).isdigit() or v in have:
                 continue
             counts.setdefault(v, re.sub(r"\s+", " ", snt).strip()[:90])
-    report_nums = _numbers(_visible(raw, keep_figures=True)) | {x for kn in pairs for x in kn}
+    report_nums = _numbers(_visible(page, keep_figures=True)) | {x for kn in pairs for x in kn} | used
     unused = []
-    for head, body in _sections(md):
-        nums = {v for v in _numbers(body) if v >= 10 and not 1900 <= v <= 2100}
-        if nums and not nums & report_nums:
+    plain = md.splitlines()
+    for head, at in _sections(md):
+        nums = {v for i in at for v in _numbers(plain[i]) | {v for _, v, _, _ in rows[i]} if v >= 10 and not 1900 <= v <= 2100}
+        if nums and not nums & report_nums and not seen & set(at):
             unused.append(head)
-    return bad_pairs, sorted(counts.items()), unused
+    return bad_pairs, sorted(counts.items()), unused, computed, copied, list(decimals.items())
 
 
 def trace_lines(report, data):
-    bad_pairs, counts, unused = trace(report, data)
+    bad_pairs, counts, unused, computed, copied, decimals = trace(report, data)
     out = []
     if bad_pairs:
-        out.append(f"- k/n pairs not in the data table ({len(bad_pairs)}): " + "; ".join(f"{k:g}/{n:g} (report line {line})" for (k, n), line in bad_pairs))
+        out.append(f"- k/n pairs not in the data table ({len(bad_pairs)}): " + "; ".join(f"{k:,.12g}/{n:,.12g} (report line {line})" for (k, n), line in bad_pairs))
+    if computed:
+        out.append(f"- computed values not in the data table ({len(computed)}): " + "; ".join(f"{what} ({where})" for what, where in computed))
     if counts:
-        out.append(f"- counts in the prose not in the data table ({len(counts)}): " + "; ".join(f"{v:g} in '{ctx}'" for v, ctx in counts[:15])
+        out.append(f"- counts in the prose not in the data table ({len(counts)}): " + "; ".join(f"{v:,.12g} in '{ctx}'" for v, ctx in counts[:15])
                    + (f"; and {len(counts) - 15} more" if len(counts) > 15 else ""))
     if unused:
         out.append(f"- data table sections no number of the report comes from ({len(unused)}): " + "; ".join(unused))
     if not out:
-        out.append("- every k/n pair and every count in the prose is in the data table, and every data section is used")
-    return out, bool(bad_pairs or counts)
+        out.append("- every k/n pair, computed value and count in the prose is in the data table, and every data section is used")
+    if decimals:
+        out.append(f"- decimals typed as plain text that the data table does not have, for you to check ({len(decimals)}): " + "; ".join(f"{v} in '{ctx}'" for v, ctx in decimals[:10])
+                   + (f"; and {len(decimals) - 10} more" if len(decimals) > 10 else "") + ". As {{calc ...}} or {{ref calc ...}} they would be looked up")
+    if copied:
+        out.append(f"- {copied} values typed by hand (ref calc, ref ci, a tag written by hand) were matched by number and sign alone. A slip that lands on another number of the table passes, so write arithmetic as {{{{calc formula unit}}}}")
+    return out, bool(bad_pairs or counts or computed)
 
 
 def cmd_trace(args):
@@ -267,7 +512,8 @@ def cmd_trace(args):
     src, data = _paths(args)
     lines, bad = trace_lines(src, data)
     print("\n".join(lines))
-    print("\nComputed values belong in the data table's computed table, or in a data-ref=\"calc\" macro in the report." if bad else "")
+    print("\nA number missing from the data table is a mistake or a missing row. Arithmetic belongs in {{calc formula unit}}, which the build works out; "
+          "a value a script printed belongs in the table's computed rows, with its sign." if bad else "")
     return 1 if bad else 0
 
 

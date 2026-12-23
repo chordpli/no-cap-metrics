@@ -78,12 +78,18 @@ Write every number that is a rate, a change or a % with a macro. The macro adds 
 | Change | `{{d 248/~2362>318/1546 %p}}` | +10.1 pp |
 | Interval of a change, of a rate | `{{dci 248/~2362>318/1546}}`, `{{ci 318/1546}}` | +7.7–+12.5 pp |
 | Upper bound for zero events | `{{rule3 141}}` | 2.1% |
-| Target, floor, assumption, reported or computed value | `{{ref floor 10%}}`, `{{ref target 20%}}`, `{{ref param 0.5%p}}`, `{{ref reported 12%}}`, `{{ref calc 3.1%p}}` | as written |
+| Your own arithmetic | `{{calc 210/1546-10% +%p}}`, `{{calc 1240*3 users}}` | +3.6 pp, 3,720 users |
+| Target, floor, assumption, reported value, a value `stats.py` printed | `{{ref floor 10%}}`, `{{ref target 20%}}`, `{{ref param 0.5%p}}`, `{{ref reported 12%}}`, `{{ref calc -4.3%p}}` | as written |
 | Principle | `{{src X16}}` | a link to its source row |
 
+- `calc` takes + - * / and parentheses, every percentage with its sign, and after a space the unit of the result: `%`, `%p`, `x`, a currency code, `number`, or the unit of a count. It refuses a formula it can tell would come out a hundred times off, like `45.2-43 %p`, but not every one, so read each result once. A plain `k/n` goes in `rn`, which shows the n. The checker works a formula out again, and `review.py trace` looks up its numbers in the data table.
+- Type numbers the same way in every language: `1546` or `1,546`, and a point before decimals. The build writes the marks, separators and units of the report language. Only `ref` prints its number as typed, so write that one as the report language does (`1.546 Nutzer`).
+- In plain text the lookup covers whole numbers from 10 up and shortened amounts such as ₩9.65M. It skips dates, week numbers and clock times, and a number of days that reads like a date (`12일까지`) with them. Other decimals are only listed when the table lacks them, so one that matters, such as a mean or a p-value, goes in `ref calc`.
+- The lookup reads a fall from its minus and a percentage from its sign. Write `-4.3 pp` and `10%` in the table, not `▼ 4.3`, `(4.3)` or `10 percent`.
+- `ref ci` holds the two ends and their unit. Words such as "95% CI" stand in front of the macro.
 - Statistical constants stay as text: "95% confidence interval", "significance level of 5%", "power of 80%".
 - Under 10 in the denominator, write counts without a percentage (U35).
-- `fill.py` without arguments prints every macro. Decimal marks, separators and units follow the report language.
+- `fill.py` without arguments prints every macro.
 
 ## 5. Choosing charts
 
@@ -146,7 +152,7 @@ Charts that read one table share a `data-set` block (`references/charts.md`, seg
 `scripts/check` reads text and structure. Overlap and overflow show only on screen.
 
 1. Start `python3 -I -m http.server 8731 --bind 127.0.0.1` in the report folder, in the background. Browser tools often block `file:`.
-2. Open the report at 1440x900, call `window.__reportCheck()`, and take a screenshot of the first screen and of the metrics.
+2. Open the report at 1440x900, call `window.__reportCheck()` (it measures the width with every folded block open), and take a screenshot of the first screen and of the metrics.
 3. Repeat at 390x844.
 4. Stop the server and delete the screenshots you took, by name. The browser tool may be shared: work in a new tab, and check the page title before trusting a screenshot.
 

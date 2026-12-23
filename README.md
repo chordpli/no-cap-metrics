@@ -141,7 +141,7 @@ Readers can filter the report by role. The chips (executive, marketing, product,
 ## Requirements
 
 - Claude Code
-- Python 3. The scripts use the standard library only.
+- Python 3.9 or later. The scripts use the standard library only.
 - Optional: a browser tool (for example Playwright) to open the report and check it visually. The method is in `references/visual.md` section 9.
 
 ## Usage
@@ -166,7 +166,7 @@ python3 -I scripts/check report.en.html --strict
 
 | File | What it does |
 |---|---|
-| `scripts/review.py` | Independent review: a packet of conclusions and data for a second analyst with a senior analyst checklist (baseline, attribution, cost, power, provenance and more), a trace of every number back to the data table, and a check that every finding is resolved |
+| `scripts/review.py` | Independent review: a packet of conclusions and data for a second analyst with a senior analyst checklist (baseline, attribution, cost, power, provenance and more), a trace of the numbers back to the data table, and a check that every finding is resolved |
 | `scripts/ledger.py` | Decision ledger for all your projects in the OS data folder (`%APPDATA%` on Windows, `~/Library/Application Support` on macOS, `~/.local/share` on Linux): past verdicts, thresholds and outcomes per project, decisions due for review, each project's A/B success rate, and an event log of deploys, features and campaigns with the metrics each should move and whether it did |
 | `scripts/stats.py` | Ratios, intervals, differences, back-calculation, threshold counts, sample size, MDE, false positive risk, reading a test early (`peek`), a lift that fades (`fade`), a test in the middle (`project`), cost per result (`cost`), SRM, means, mix shift, period grouping and comparison, process limits and signals on a baseline and a judged window, the pace needed to reach a target |
 | `scripts/periods.py` | Period grouping shared by `stats.py`, `charts.py`, and `check`: finds the smallest unit, regroups, and marks unfinished periods |
@@ -176,7 +176,7 @@ python3 -I scripts/check report.en.html --strict
 | `scripts/cite.py` | Finds knowledge items and builds the evidence table |
 | `scripts/check` | Checks a finished report |
 | `scripts/selftest.py` | Regression tests for the scripts and the template |
-| `evals/` | Four test questions with synthetic data and graders, to compare versions of the skill |
+| `evals/` | Six test questions with synthetic data and graders, to compare versions of the skill |
 | `scripts/verify_sources.py` | Checks the source format of the knowledge files |
 
 Run any script without arguments for its help; the exit code is 2.

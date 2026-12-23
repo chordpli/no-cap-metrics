@@ -19,9 +19,15 @@
      "fmt": "{n} bi KRW"
     },
     {
-     "min": 1000000.0,
+     "min": 10000000.0,
      "div": 1000000.0,
      "d": 1,
+     "fmt": "{n} mi KRW"
+    },
+    {
+     "min": 1000000.0,
+     "div": 1000000.0,
+     "d": 2,
      "fmt": "{n} mi KRW"
     },
     {
@@ -384,7 +390,8 @@
   "weak_day": "vazado: denominador de {a} a {b}",
   "small_days": "{n} dias com denominador abaixo de {m} ({list}) ficam fora da linha diária e aparecem como pontos cinza no eixo; ainda contam no valor de 7 dias.",
   "ev_log": "Mudanças e efeitos",
-  "ev_note": "Os números correspondem às linhas tracejadas dos gráficos. As datas são as registradas (uma data de merge ou lançamento pode vir antes do que o usuário vê). Um número marca o que veio depois, não uma causa.",
+  "ev_note_chart": "Os números correspondem às linhas tracejadas dos gráficos.",
+  "ev_note": "As datas são as registradas (uma data de merge ou lançamento pode vir antes do que o usuário vê). Um número marca o que veio depois, não uma causa.",
   "ev_overlap": "Mudanças a menos de 7 dias uma da outra: {list}. Efeitos nesse período não são atribuídos a uma única mudança.",
   "ev_kinds": {
    "deploy": "deploy",
@@ -416,7 +423,10 @@
   "sc_trend": "Tendência",
   "sc_none": "sem dados",
   "sc_counts": "{need} requerem explicação, {bad} abaixo do piso, {hold} sem veredito",
+  "sc_counts_short": ", {n} abaixo da meta",
   "sc_rule": "Sinal: o valor mais recente está fora dos limites naturais da métrica (XmR com os períodos anteriores, Laney p' para taxas) ou 8 períodos seguidos ficam de um lado do centro. Com menos de 6 períodos anteriores: histórico curto; com menos de 17: limites provisórios. Contra a meta: a barra é o valor, o traço longo a meta, o traço cinza curto o período anterior; as faixas são abaixo do piso, entre piso e meta e acima da meta. Amostra abaixo de {m}: sem veredito. Linhas com sinal ou abaixo do piso precisam de explicação. Vermelho marca só o lado ruim. Passe o mouse numa célula para ver o porquê.",
+  "sc_judged": "São avaliados os últimos {judge} períodos, não só o mais recente.",
+  "sc_limits": "Aqui os limites são calculados com {base}.",
   "query": "Consulta",
   "cmp": {
    "up": "Maior",
@@ -444,7 +454,8 @@
    "run_below": "▼ {n} períodos abaixo do centro",
    "short": "Histórico curto ({n} pontos)",
    "prov": "Limites provisórios ({n} pontos)",
-   "last": "Pelo último valor (período mais recente vazio)"
+   "last": "Pelo último valor (período mais recente vazio)",
+   "last_small": "Pelo último valor com {m} observações ou mais"
   },
   "sc_tgt": {
    "none": "Sem valor",
@@ -454,7 +465,9 @@
    "between": "Entre piso e meta",
    "above_floor": "Acima do piso",
    "open": "Sem meta",
-   "at_floor": "No piso (o intervalo o contém)"
+   "at_floor": "No piso (o intervalo o contém)",
+   "short": "Meta não atingida",
+   "at_target": "Na meta (o intervalo a contém)"
   },
   "sc_role": {
    "north_star": "North Star Metric",
@@ -474,7 +487,8 @@
   "sc_signal": "Sinal",
   "sc_vs_target": "Contra a meta",
   "sc_tip_sig": "Limites naturais {kind} de {lo} a {hi}, calculados com os {n} períodos anteriores",
-  "sc_tip_short": "Apenas {n} períodos anteriores para calcular os limites. São necessários 6 ou mais para indicar sinal",
+  "sc_tip_base": "Limites naturais {kind} de {lo} a {hi}, calculados com {n} períodos do período de base",
+  "sc_tip_short": "{n} períodos utilizáveis no período de base. São necessários 6 ou mais para indicar sinal",
   "sc_tip_target": "Base da meta: {basis}",
   "step_open": "Janela de observação em aberto; o valor pode aumentar",
   "attribution": "Atribuição: {rule}. Sem grupo de controle, essas participações refletem atribuição, não incrementalidade.",
@@ -530,9 +544,11 @@
    "changed": "Definição alterada, não comparável"
   },
   "weak_point": "amostra abaixo de {m}, fora da linha e dos limites",
-  "sg_short": "{n} pontos utilizáveis; os limites precisam de 6 no período de base.",
-  "sg_in": "Todos os {m} pontos avaliados estão dentro dos limites.",
+  "sg_short": "{n} pontos utilizáveis no período de base; os limites precisam de 6.",
+  "sg_in": "Nenhum ponto avaliado está fora dos limites (pontos avaliados: {m}).",
   "sg_out": "{n} dos {m} pontos avaliados estão fora dos limites",
+  "sg_together": "Os {m} pontos avaliados somam {v}, fora dos limites desse total ({lo} a {hi})",
+  "rare_note": "Quando se esperam menos de 5 eventos (ou não eventos), ou uma contagem tem média abaixo de 1 por período, os limites nunca são mais estreitos que os do teste exato de Fisher, e a soma dos períodos avaliados também é testada.",
   "sg_run": "{n} pontos seguidos de um lado do centro",
   "sg_neutral": "Uma mudança de volume, não contada como melhora nem como piora.",
   "sg_limits": "Limites de {lo} a {hi}, centro {c}.",

@@ -78,7 +78,8 @@ h1{margin:0;font-size:20px;line-height:1.3;font-weight:600}
 .kpi+.kpi::before{content:"";position:absolute;left:calc(var(--gutter) / -2);top:var(--space-3);bottom:var(--space-3);border-left:1px solid var(--line)}
 .kpi-head{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:22px}
 .kpi-label{margin:0;font-size:13px;font-weight:600;color:var(--ink-2)}
-.kpi-main{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.kpi-main{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;min-width:0}
+.kpi-main>figure{min-width:0}
 .kpi-value{margin:0;font-size:30px;line-height:1.2;font-weight:600;letter-spacing:-.015em}
 .kpi-value small{font-size:15px;font-weight:500;letter-spacing:0;color:var(--ink-2);margin-left:4px}
 .kpi-delta,.kpi-n{margin:0;font-size:13px;line-height:1.5}
@@ -490,7 +491,8 @@ main svg [data-tip]:hover,main svg[data-tip]:hover{opacity:.78}
 .slope-plot svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .c-line.s2{stroke:var(--s2)}.c-line.s3{stroke:var(--s3)}.c-line.s4{stroke:var(--s4)}.c-line.s5{stroke:var(--s5)}
 .table-view table{font-size:13px;min-width:min(320px,100%)}
-.table-view th,.table-view td{padding:4px 12px}
+.table-view th,.table-view td{padding:4px 12px;min-width:0}
+.table-view th[scope="row"]{min-width:8em}  /* a date stays on one line, a long name wraps */
 
 /* Charts: text uses the text color, series colors go on marks only. Text sits outside the SVG so it stays 12px at any width */
 .chart{margin:0}
@@ -969,7 +971,7 @@ footer{margin-top:var(--space-7);padding-top:var(--space-3);border-top:1px solid
   <p class="badge" data-status="hold">판단 보류</p>
   <p class="verdict-line"><span class="snt">A 문구를 그대로 두고 B로 바꾸지 않아요.</span> <span class="snt">50:50 배정이 깨진 원인부터 찾아요.</span></p>
   <p class="verdict-why"><span class="snt">표본 비율 불일치(SRM)⁠예요.</span> <span class="snt">그래서 구매 <span class="term" tabindex="0" data-term="전환율(CVR)" data-en="conversion rate" data-def="한 단계에 들어온 수 가운데 다음 단계로 넘어간 비율이에요">전환율</span> 차이를 문구의 효과로 읽지 않아요.</span></p>
-  <p class="verdict-guard"><b>악화된 <span class="term" tabindex="0" data-term="가드레일 지표" data-en="guardrail metric" data-def="목표 지표를 올리다 나빠지면 안 되는 지표예요. 나빠지면 판정과 따로 경고해요">가드레일 지표</span></b> 환불률 <span data-src="21" data-m="d" class="delta" data-from="4.13223" data-to="7.44102">+3.31%p</span>, <span class="term" tabindex="0" data-term="뉴컴 구간" data-en="Newcombe interval" data-def="두 비율의 차이에 대한 신뢰구간이에요. 각 구간이 겹치는지가 아니라 이 구간이 0을 포함하는지로 판단해요">차이 구간</span> <span data-src="21" data-m="dci" data-ref="ci" data-dci="20/484>41/551">+0.42~+6.19%p</span></p>
+  <p class="verdict-guard"><b>악화된 <span class="term" tabindex="0" data-term="가드레일 지표" data-en="guardrail metric" data-def="목표 지표를 올리다 나빠지면 안 되는 지표예요. 나빠지면 판정과 따로 경고해요">가드레일 지표</span></b> 환불률 <span data-src="21" data-m="d" class="delta" data-from="4.13223" data-to="7.44102" data-d="20/484&gt;41/551">+3.31%p</span>, <span class="term" tabindex="0" data-term="뉴컴 구간" data-en="Newcombe interval" data-def="두 비율의 차이에 대한 신뢰구간이에요. 각 구간이 겹치는지가 아니라 이 구간이 0을 포함하는지로 판단해요">차이 구간</span> <span data-src="21" data-m="dci" data-ref="ci" data-dci="20/484>41/551">+0.42~+6.19%p</span></p>
 </section>
 
 <section id="kpis" aria-label="핵심 숫자">
@@ -981,7 +983,7 @@ footer{margin-top:var(--space-7);padding-top:var(--space-3);border-top:1px solid
     <div class="kpi-main">
       <p class="kpi-value"><span data-src="31" data-m="r" class="ratio" data-k="10850" data-n="20950">51.79%</span></p>
     </div>
-    <p class="kpi-delta">설계 <span data-src="33" data-m="ref" data-ref="param">50%</span> 대비 <span data-src="33" data-m="d" class="delta" data-from="50" data-to="51.79">+1.79%p</span></p>
+    <p class="kpi-delta">설계 <span data-src="33" data-m="ref" data-ref="param">50%</span> 대비 <span data-src="33" data-m="d" class="delta" data-from="50" data-to="51.79" data-d="10475/20950&gt;10850/20950">+1.79%p</span></p>
     <p class="kpi-n">10,850/20,950명, 95% <span class="term" tabindex="0" data-term="신뢰구간" data-en="confidence interval" data-def="같은 방법으로 여러 번 재면 95%⁠가 참값을 담는 범위예요. 이 보고서의 구간은 모두 95% 신뢰구간이에요">신뢰구간</span> <span data-src="34" data-m="ci" data-ref="ci" data-ci="10850/20950">51.11~52.47%</span></p>
     <p class="kpi-conf" data-level="high"><span class="conf-bars" aria-hidden="true"><i></i><i></i><i></i></span><span><b><span class="term" tabindex="0" data-term="신뢰도" data-en="confidence grade" data-def="핵심 숫자 하나를 얼마나 믿을지예요. 높음은 받은 건수와 정의를 확인한 값, 중간은 역산했거나 정의를 확인하지 못한 값, 낮음은 먼저 의심할 값이에요">신뢰도</span> 높음</b> 제공받은 원 건수예요.</span></p>
   </article>
@@ -993,7 +995,7 @@ footer{margin-top:var(--space-7);padding-top:var(--space-3);border-top:1px solid
     <div class="kpi-main">
       <p class="kpi-value"><span data-src="43" data-m="r" class="ratio" data-k="551" data-n="10850">5.08%</span></p>
     </div>
-    <p class="kpi-delta">A 대비 <span data-src="45" data-m="d" class="delta" data-from="4.79208" data-to="5.07834">+0.29%p</span></p>
+    <p class="kpi-delta">A 대비 <span data-src="45" data-m="d" class="delta" data-from="4.79208" data-to="5.07834" data-d="484/10100&gt;551/10850">+0.29%p</span></p>
     <p class="kpi-n">551/10,850명, <span class="term" tabindex="0" data-term="뉴컴 구간" data-en="Newcombe interval" data-def="두 비율의 차이에 대한 신뢰구간이에요. 각 구간이 겹치는지가 아니라 이 구간이 0을 포함하는지로 판단해요">차이 구간</span> <span data-src="46" data-m="dci" data-ref="ci" data-dci="484/10100>551/10850">-0.30~+0.87%p</span></p>
     <p class="kpi-conf" data-level="low"><span class="conf-bars" aria-hidden="true"><i></i><i></i><i></i></span><span><b>신뢰도 낮음</b> <span class="term" tabindex="0" data-term="표본 비율 불일치(SRM)" data-en="sample ratio mismatch" data-def="실험 집단의 크기 비율이 설계와 다른 것이에요. SRM이면 다른 지표를 효과로 읽지 않아요">SRM</span>이라 원인 분석 단서로만 써요.</span></p>
   </article>
@@ -1005,7 +1007,7 @@ footer{margin-top:var(--space-7);padding-top:var(--space-3);border-top:1px solid
     <div class="kpi-main">
       <p class="kpi-value"><span data-src="55" data-m="r" class="ratio" data-k="41" data-n="551">7.44%</span></p>
     </div>
-    <p class="kpi-delta">A 대비 <span data-src="57" data-m="d" class="delta" data-from="4.13223" data-to="7.44102">+3.31%p</span></p>
+    <p class="kpi-delta">A 대비 <span data-src="57" data-m="d" class="delta" data-from="4.13223" data-to="7.44102" data-d="20/484&gt;41/551">+3.31%p</span></p>
     <p class="kpi-n">41/551건, 차이 구간 <span data-src="58" data-m="dci" data-ref="ci" data-dci="20/484>41/551">+0.42~+6.19%p</span></p>
     <p class="kpi-conf" data-level="low"><span class="conf-bars" aria-hidden="true"><i></i><i></i><i></i></span><span><b>신뢰도 낮음</b> 건수가 적고 집계일이 미상이에요.</span></p>
   </article>
@@ -1086,7 +1088,7 @@ footer{margin-top:var(--space-7);padding-top:var(--space-3);border-top:1px solid
   <h2>지표</h2>
   <p class="takeaway"><span class="snt"><span class="term" tabindex="0" data-term="표본 비율 불일치(SRM)" data-en="sample ratio mismatch" data-def="실험 집단의 크기 비율이 설계와 다른 것이에요. SRM이면 다른 지표를 효과로 읽지 않아요">SRM</span>이라 어떤 차이도 처리 효과로 해석하지 않아요.</span> <span class="snt">아래 수치는 원인 분석용 단서예요.</span></p>
   <dl class="sowhat">
-    <div class="sw-see"><dt>관측 결과</dt><dd><span class="snt">방문자 중 B 배정 비율은 <span data-src="126" data-m="rn" class="ratio" data-k="10850" data-n="20950">51.8% (10,850/⁠20,950명)</span>⁠이고 설계는 <span data-src="126" data-m="ref" data-ref="param">50%</span>⁠예요.</span> <span class="snt">구매 <span class="term" tabindex="0" data-term="전환율(CVR)" data-en="conversion rate" data-def="한 단계에 들어온 수 가운데 다음 단계로 넘어간 비율이에요">전환율</span> 차이는 <span data-src="126" data-m="d" class="delta" data-from="4.79208" data-to="5.07834">+0.29%p</span>이고 <span class="term" tabindex="0" data-term="뉴컴 구간" data-en="Newcombe interval" data-def="두 비율의 차이에 대한 신뢰구간이에요. 각 구간이 겹치는지가 아니라 이 구간이 0을 포함하는지로 판단해요">차이 구간</span>이 0을 포함해요.</span></dd></div>
+    <div class="sw-see"><dt>관측 결과</dt><dd><span class="snt">방문자 중 B 배정 비율은 <span data-src="126" data-m="rn" class="ratio" data-k="10850" data-n="20950">51.8% (10,850/⁠20,950명)</span>⁠이고 설계는 <span data-src="126" data-m="ref" data-ref="param">50%</span>⁠예요.</span> <span class="snt">구매 <span class="term" tabindex="0" data-term="전환율(CVR)" data-en="conversion rate" data-def="한 단계에 들어온 수 가운데 다음 단계로 넘어간 비율이에요">전환율</span> 차이는 <span data-src="126" data-m="d" class="delta" data-from="4.79208" data-to="5.07834" data-d="484/10100&gt;551/10850">+0.29%p</span>이고 <span class="term" tabindex="0" data-term="뉴컴 구간" data-en="Newcombe interval" data-def="두 비율의 차이에 대한 신뢰구간이에요. 각 구간이 겹치는지가 아니라 이 구간이 0을 포함하는지로 판단해요">차이 구간</span>이 0을 포함해요.</span></dd></div>
     <div class="sw-judge"><dt>판단</dt><dd><p class="sw-call"><span class="badge" data-status="hold">효과 해석 불가</span><span class="certainty">확인</span></p><p><span class="snt">방문자 배정이 SRM 검정에서 유의해서, 배정을 수정하기 전에는 변형 간 어떤 차이도 처리 효과로 해석할 수 없어요.</span> <span class="snt">그 전까지 차이는 원인 분석용 단서예요.</span></p></dd></div>
     <div class="sw-act"><dt>조치</dt><dd data-next="1" data-next-done="1"><p><a class="sw-ref" href="#decision">실행 항목 1</a><span class="what">배정, 노출, 집계 수를 변형별로 대조해 750명 차이가 생긴 단계를 찾아요</span></p><p class="meta"><span>담당 <b>실험 플랫폼 엔지니어</b></span><span>기한 <b>12/9</b></span></p><p class="sw-more">재검토일 12/9</p></dd></div>
   </dl>
@@ -1160,13 +1162,13 @@ footer{margin-top:var(--space-7);padding-top:var(--space-3);border-top:1px solid
     <details><summary>5개 지표의 차이 구간 비교표</summary>
       <div class="table-wrap">
         <table>
-          <thead><tr><th scope="col">지표</th><th scope="col">A 기존 문구</th><th scope="col">B <span class="term" tabindex="0" data-term="신규, 유지, 복귀" data-en="new, retained, resurrected" data-def="활성 사용자를 이번 기간에 처음 온 사람, 지난 기간에도 온 사람, 쉬었다 돌아온 사람으로 나눈 것이에요">신규</span> 문구</th><th scope="col" class="num">차이</th><th scope="col" class="num">차이 구간</th><th scope="col">0 포함 여부</th></tr></thead>
+          <thead><tr><th scope="col">지표</th><th scope="col">A 기존 문구</th><th scope="col">B 신규 문구</th><th scope="col" class="num">차이</th><th scope="col" class="num">차이 구간</th><th scope="col">0 포함 여부</th></tr></thead>
           <tbody>
-            <tr><th scope="row">체크아웃 시작률</th><td><span data-src="166" data-m="rn" class="ratio" data-k="1202" data-n="10100">11.9% (1,202/⁠10,100명)</span></td><td><span data-src="166" data-m="rn" class="ratio" data-k="1391" data-n="10850">12.8% (1,391/⁠10,850명)</span></td><td class="num"><span data-src="166" data-m="d" class="delta" data-from="11.901" data-to="12.8203">+0.92%p</span></td><td class="num"><span data-src="166" data-m="dci" data-ref="ci" data-dci="1202/10100>1391/10850">+0.03~+1.81%p</span></td><td>미포함, 경계선</td></tr>
-            <tr><th scope="row">구매 전환율</th><td><span data-src="167" data-m="rn" class="ratio" data-k="484" data-n="10100">4.8% (484/⁠10,100명)</span></td><td><span data-src="167" data-m="rn" class="ratio" data-k="551" data-n="10850">5.1% (551/⁠10,850명)</span></td><td class="num"><span data-src="167" data-m="d" class="delta" data-from="4.79208" data-to="5.07834">+0.29%p</span></td><td class="num"><span data-src="167" data-m="dci" data-ref="ci" data-dci="484/10100>551/10850">-0.30~+0.87%p</span></td><td>포함</td></tr>
-            <tr><th scope="row">환불 제외 구매율</th><td><span data-src="168" data-m="rn" class="ratio" data-k="464" data-n="10100">4.6% (464/⁠10,100명)</span></td><td><span data-src="168" data-m="rn" class="ratio" data-k="510" data-n="10850">4.7% (510/⁠10,850명)</span></td><td class="num"><span data-src="168" data-m="d" class="delta" data-from="4.59406" data-to="4.70046">+0.11%p</span></td><td class="num"><span data-src="168" data-m="dci" data-ref="ci" data-dci="464/10100>510/10850">-0.47~+0.68%p</span></td><td>포함</td></tr>
-            <tr><th scope="row">체크아웃 시작 대비 구매율</th><td><span data-src="169" data-m="rn" class="ratio" data-k="484" data-n="1202">40.3% (484/⁠1,202건)</span></td><td><span data-src="169" data-m="rn" class="ratio" data-k="551" data-n="1391">39.6% (551/⁠1,391건)</span></td><td class="num"><span data-src="169" data-m="d" class="delta" data-from="40.2662" data-to="39.6118">-0.65%p</span></td><td class="num"><span data-src="169" data-m="dci" data-ref="ci" data-dci="484/1202>551/1391">-4.43~+3.12%p</span></td><td>포함</td></tr>
-            <tr><th scope="row">환불률</th><td><span data-src="170" data-m="rn" class="ratio" data-k="20" data-n="484">4.1% (20/⁠484건)</span></td><td><span data-src="170" data-m="rn" class="ratio" data-k="41" data-n="551">7.4% (41/⁠551건)</span></td><td class="num"><span data-src="170" data-m="d" class="delta" data-from="4.13223" data-to="7.44102">+3.31%p</span></td><td class="num"><span data-src="170" data-m="dci" data-ref="ci" data-dci="20/484>41/551">+0.42~+6.19%p</span></td><td>미포함, 악화</td></tr>
+            <tr><th scope="row">체크아웃 시작률</th><td><span data-src="166" data-m="rn" class="ratio" data-k="1202" data-n="10100">11.9% (1,202/⁠10,100명)</span></td><td><span data-src="166" data-m="rn" class="ratio" data-k="1391" data-n="10850">12.8% (1,391/⁠10,850명)</span></td><td class="num"><span data-src="166" data-m="d" class="delta" data-from="11.901" data-to="12.8203" data-d="1202/10100&gt;1391/10850">+0.92%p</span></td><td class="num"><span data-src="166" data-m="dci" data-ref="ci" data-dci="1202/10100>1391/10850">+0.03~+1.81%p</span></td><td>미포함, 경계선</td></tr>
+            <tr><th scope="row">구매 전환율</th><td><span data-src="167" data-m="rn" class="ratio" data-k="484" data-n="10100">4.8% (484/⁠10,100명)</span></td><td><span data-src="167" data-m="rn" class="ratio" data-k="551" data-n="10850">5.1% (551/⁠10,850명)</span></td><td class="num"><span data-src="167" data-m="d" class="delta" data-from="4.79208" data-to="5.07834" data-d="484/10100&gt;551/10850">+0.29%p</span></td><td class="num"><span data-src="167" data-m="dci" data-ref="ci" data-dci="484/10100>551/10850">-0.30~+0.87%p</span></td><td>포함</td></tr>
+            <tr><th scope="row">환불 제외 구매율</th><td><span data-src="168" data-m="rn" class="ratio" data-k="464" data-n="10100">4.6% (464/⁠10,100명)</span></td><td><span data-src="168" data-m="rn" class="ratio" data-k="510" data-n="10850">4.7% (510/⁠10,850명)</span></td><td class="num"><span data-src="168" data-m="d" class="delta" data-from="4.59406" data-to="4.70046" data-d="464/10100&gt;510/10850">+0.11%p</span></td><td class="num"><span data-src="168" data-m="dci" data-ref="ci" data-dci="464/10100>510/10850">-0.47~+0.68%p</span></td><td>포함</td></tr>
+            <tr><th scope="row">체크아웃 시작 대비 구매율</th><td><span data-src="169" data-m="rn" class="ratio" data-k="484" data-n="1202">40.3% (484/⁠1,202건)</span></td><td><span data-src="169" data-m="rn" class="ratio" data-k="551" data-n="1391">39.6% (551/⁠1,391건)</span></td><td class="num"><span data-src="169" data-m="d" class="delta" data-from="40.2662" data-to="39.6118" data-d="484/1202&gt;551/1391">-0.65%p</span></td><td class="num"><span data-src="169" data-m="dci" data-ref="ci" data-dci="484/1202>551/1391">-4.43~+3.12%p</span></td><td>포함</td></tr>
+            <tr><th scope="row">환불률</th><td><span data-src="170" data-m="rn" class="ratio" data-k="20" data-n="484">4.1% (20/⁠484건)</span></td><td><span data-src="170" data-m="rn" class="ratio" data-k="41" data-n="551">7.4% (41/⁠551건)</span></td><td class="num"><span data-src="170" data-m="d" class="delta" data-from="4.13223" data-to="7.44102" data-d="20/484&gt;41/551">+3.31%p</span></td><td class="num"><span data-src="170" data-m="dci" data-ref="ci" data-dci="20/484>41/551">+0.42~+6.19%p</span></td><td>미포함, 악화</td></tr>
           </tbody>
         </table>
       </div>
@@ -1196,7 +1198,7 @@ footer{margin-top:var(--space-7);padding-top:var(--space-3);border-top:1px solid
           <li><a class="tag" href="#t-clicks">체크아웃 시작만 증가 가능성</a></li>
           <li><a class="tag" href="#t-srm">SRM</a></li>
         </ul>
-        <details><summary>계산과 정의</summary><p class="note"><span class="snt">체크아웃 시작 건수를 방문자로 나눈 2주 합계예요.</span> <span class="snt">차이 <span data-src="219" data-m="d" class="delta" data-from="11.901" data-to="12.8203">+0.92%p</span>, 차이 구간 <span data-src="219" data-m="dci" data-ref="ci" data-dci="1202/10100>1391/10850">+0.03~+1.81%p</span>, p 값 0.0435예요.</span> <span class="snt">한 방문자가 여러 번 시작했는지는 자료에 없어요.</span></p></details>
+        <details><summary>계산과 정의</summary><p class="note"><span class="snt">체크아웃 시작 건수를 방문자로 나눈 2주 합계예요.</span> <span class="snt">차이 <span data-src="219" data-m="d" class="delta" data-from="11.901" data-to="12.8203" data-d="1202/10100&gt;1391/10850">+0.92%p</span>, 차이 구간 <span data-src="219" data-m="dci" data-ref="ci" data-dci="1202/10100>1391/10850">+0.03~+1.81%p</span>, p 값 <span data-src="219" data-m="ref" data-ref="calc">0.0435</span>예요.</span> <span class="snt">한 방문자가 여러 번 시작했는지는 자료에 없어요.</span></p></details>
       </article>
       <article class="metric" id="m-purchase" data-roles="all">
         <div class="metric-head">
@@ -1209,15 +1211,15 @@ footer{margin-top:var(--space-7);padding-top:var(--space-3);border-top:1px solid
         <p class="metric-value"><span data-src="229" data-m="r" class="ratio" data-k="551" data-n="10850">5.08%</span><span class="n">B 551/10,850명, A <span data-src="229" data-m="rn" class="ratio" data-k="484" data-n="10100">4.8% (484/⁠10,100명)</span></span></p>
         <p class="metric-read"><span class="snt">차이 구간이 0을 포함해요.</span> <span class="snt">이 표본의 <span class="term" tabindex="0" data-term="최소 검출 효과(MDE)" data-en="minimum detectable effect" data-def="정한 표본 크기와 검정력으로 잡을 수 있는 가장 작은 차이예요. 이보다 작은 차이는 &quot;없음&quot;이 아니라 &quot;못 봄&quot;이에요">최소 검출 효과</span>(MDE)⁠보다 작은 차이예요.</span></p>
         <div class="diag" data-dg="1">
-<div class="dg-tier dg-read" data-call="hold"><p class="dg-h"><span class="dg-step" aria-hidden="true">1</span>1차 판독<span class="badge" data-status="hold">판독 보류</span></p><dl class="dg-rows"><div><dt>정상 패턴</dt><dd class="dg-norm"><span class="snt">문구 변경은 구매 전환율을 <span data-src="233" data-m="ref" data-ref="param">1%p</span> 미만으로 움직여요.</span> <span class="snt">이를 읽으려면 MDE가 실질적 유의성 기준보다 작아야 해요.</span> <span class="snt">이번 기준은 가정한 <span data-src="233" data-m="ref" data-ref="param">0.5%p</span>예요.</span></dd></div><div><dt>현재 상태</dt><dd class="dg-now"><span class="snt">차이는 <span data-src="234" data-m="d" class="delta" data-from="4.79208" data-to="5.07834">+0.29%p</span>, 구간은 <span data-src="234" data-m="dci" data-ref="ci" data-dci="484/10100>551/10850">-0.30~+0.87%p</span>이에요.</span> <span class="snt">MDE <span data-src="234" data-m="ref" data-ref="calc">+0.88%p</span>가 기준보다 커서 찾는 크기의 효과를 읽을 수 없어요.</span></dd></div></dl></div>
-<div class="dg-tier dg-hyps"><p class="dg-h"><span class="dg-step" aria-hidden="true">2</span>2차 원인 가설</p><div class="dg-list" role="list"><div class="dg-hyp" role="listitem" id="h-purchase-1" data-conf="mid" data-lead="1"><p class="dg-claim"><b class="dg-hno">H1</b> <span class="dg-ctext">B의 구매에 중복이 섞여 B가 부풀었어요(계측 오류).</span><span class="dg-conf" data-level="mid">신뢰도 중간</span><span class="dg-lead">검증 대상</span></p><details class="dg-ev"><summary>근거와 판별 데이터</summary><dl class="dg-rows"><div><dt>지지 근거</dt><dd class="dg-for">B의 매출은 30,000원 기준 519건 몫이라 기록된 551건보다 32건 적어요.</dd></div><div><dt>반대 근거</dt><dd class="dg-against">찾지 못했어요.</dd></div><div><dt>판별 데이터</dt><dd class="dg-split">주문 번호로 중복을 빼고 결제와 대조한 B의 구매 수예요.</dd></div></dl></details></div><div class="dg-hyp" role="listitem" id="h-purchase-2" data-conf="mid"><p class="dg-claim"><b class="dg-hno">H2</b> <span class="dg-ctext">문구는 기준보다 큰 효과가 없고, 이번 표본으로는 그것을 보일 수 없어요.</span><span class="dg-conf" data-level="mid">신뢰도 중간</span></p><details class="dg-ev"><summary>근거와 판별 데이터</summary><dl class="dg-rows"><div><dt>지지 근거</dt><dd class="dg-for">두 주의 차이가 비슷하고 두 구간 모두 0을 포함해요.</dd></div><div><dt>반대 근거</dt><dd class="dg-against">찾지 못했어요.</dd></div><div><dt>판별 데이터</dt><dd class="dg-split">군당 표본 32,607명, 약 7주의 재실험이에요.</dd></div></dl></details></div></div></div>
-<div class="dg-tier dg-test" data-hyp="h-purchase-1" data-by="2026-12-09" data-next="2"><p class="dg-h"><span class="dg-step" aria-hidden="true">3</span>3차 검증 액션<a class="dg-ref" href="#h-purchase-1">H1 검증</a></p><dl class="dg-rows"><div><dt>실행</dt><dd class="dg-do">B의 구매를 주문 번호로 중복 제거하고 결제 기록과 대조해요.</dd></div><div><dt>사전 예측</dt><dd class="dg-predict"><span class="snt">B의 고유 주문은 535건 미만이에요.</span> <span class="snt">매출 기준 519건까지 줄면 차이는 <span data-src="250" data-m="d" class="delta" data-from="4.79208" data-to="4.78341">-0.01%p</span>예요.</span> <span class="snt">12/9에 확인해요.</span></dd></div><div><dt>기각 기준</dt><dd class="dg-kill"><span class="snt">중복을 빼도 B의 고유 주문이 535건 이상이면 H1을 기각해요.</span> <span class="snt">535건은 모자란 32건의 절반을 중복이 설명하는 선이에요.</span></dd></div><div><dt>기각 시 학습</dt><dd class="dg-learn"><span class="snt">기각되면 매출 차이는 집계가 아니라 가격에서 와요(구매당 매출 카드).</span> <span class="snt">전환율은 7주 재실험으로만 읽을 수 있어요.</span></dd></div></dl><p class="meta dg-meta"><a class="sw-ref" href="#decision">실행 항목 2</a><span>확인일 <time datetime="2026-12-09">2026-12-09</time></span></p></div>
+<div class="dg-tier dg-read" data-call="hold"><p class="dg-h"><span class="dg-step" aria-hidden="true">1</span>1차 판독<span class="badge" data-status="hold">판독 보류</span></p><dl class="dg-rows"><div><dt>정상 패턴</dt><dd class="dg-norm"><span class="snt">문구 변경은 구매 전환율을 <span data-src="233" data-m="ref" data-ref="param">1%p</span> 미만으로 움직여요.</span> <span class="snt">이를 읽으려면 MDE가 실질적 유의성 기준보다 작아야 해요.</span> <span class="snt">이번 기준은 가정한 <span data-src="233" data-m="ref" data-ref="param">0.5%p</span>예요.</span></dd></div><div><dt>현재 상태</dt><dd class="dg-now"><span class="snt">차이는 <span data-src="234" data-m="d" class="delta" data-from="4.79208" data-to="5.07834" data-d="484/10100&gt;551/10850">+0.29%p</span>, 구간은 <span data-src="234" data-m="dci" data-ref="ci" data-dci="484/10100>551/10850">-0.30~+0.87%p</span>이에요.</span> <span class="snt">MDE <span data-src="234" data-m="ref" data-ref="calc">+0.88%p</span>가 기준보다 커서 찾는 크기의 효과를 읽을 수 없어요.</span></dd></div></dl></div>
+<div class="dg-tier dg-hyps"><p class="dg-h"><span class="dg-step" aria-hidden="true">2</span>2차 원인 가설</p><div class="dg-list" role="list"><div class="dg-hyp" role="listitem" id="h-purchase-1" data-conf="mid" data-lead="1"><p class="dg-claim"><b class="dg-hno">H1</b> <span class="dg-ctext">B의 구매에 중복이 섞여 B가 부풀었어요(계측 오류).</span><span class="dg-conf" data-level="mid">신뢰도 중간</span><span class="dg-lead">검증 대상</span></p><details class="dg-ev"><summary>근거와 판별 데이터</summary><dl class="dg-rows"><div><dt>지지 근거</dt><dd class="dg-for">B의 매출은 30,000원 기준 519건 몫이라 기록된 551건보다 32건 적어요.</dd></div><div><dt>반대 근거</dt><dd class="dg-against">찾지 못했어요.</dd></div><div><dt>판별 데이터</dt><dd class="dg-split">주문 번호로 중복을 빼고 결제와 대조한 B의 구매 수예요.</dd></div></dl></details></div><div class="dg-hyp" role="listitem" id="h-purchase-2" data-conf="mid"><p class="dg-claim"><b class="dg-hno">H2</b> <span class="dg-ctext">문구는 기준보다 큰 효과가 없고, 이번 표본으로는 그것을 보일 수 없어요.</span><span class="dg-conf" data-level="mid">신뢰도 중간</span></p><details class="dg-ev"><summary>근거와 판별 데이터</summary><dl class="dg-rows"><div><dt>지지 근거</dt><dd class="dg-for">두 주의 차이가 비슷하고 두 구간 모두 0을 포함해요.</dd></div><div><dt>반대 근거</dt><dd class="dg-against">찾지 못했어요.</dd></div><div><dt>판별 데이터</dt><dd class="dg-split"><span class="term" tabindex="0" data-term="표본 크기" data-en="sample size" data-def="실험 한 집단에 필요한 사람 수예요. 기준 비율과 MDE로 정해요">군당</span> 표본 32,607명, 약 7주의 재실험이에요.</dd></div></dl></details></div></div></div>
+<div class="dg-tier dg-test" data-hyp="h-purchase-1" data-by="2026-12-09" data-next="2"><p class="dg-h"><span class="dg-step" aria-hidden="true">3</span>3차 검증 액션<a class="dg-ref" href="#h-purchase-1">H1 검증</a></p><dl class="dg-rows"><div><dt>실행</dt><dd class="dg-do">B의 구매를 주문 번호로 중복 제거하고 결제 기록과 대조해요.</dd></div><div><dt>사전 예측</dt><dd class="dg-predict"><span class="snt">B의 고유 주문은 535건 미만이에요.</span> <span class="snt">매출 기준 519건까지 줄면 차이는 <span data-src="250" data-m="d" class="delta" data-from="4.79208" data-to="4.78341" data-d="484/10100&gt;519/10850">-0.01%p</span>예요.</span> <span class="snt">12/9에 확인해요.</span></dd></div><div><dt>기각 기준</dt><dd class="dg-kill"><span class="snt">중복을 빼도 B의 고유 주문이 535건 이상이면 H1을 기각해요.</span> <span class="snt">535건은 모자란 32건의 절반을 중복이 설명하는 선이에요.</span></dd></div><div><dt>기각 시 학습</dt><dd class="dg-learn"><span class="snt">기각되면 매출 차이는 집계가 아니라 가격에서 와요(구매당 매출 카드).</span> <span class="snt">전환율은 7주 재실험으로만 읽을 수 있어요.</span></dd></div></dl><p class="meta dg-meta"><a class="sw-ref" href="#decision">실행 항목 2</a><span>확인일 <time datetime="2026-12-09">2026-12-09</time></span></p></div>
 </div>
         <ul class="tags">
           <li><a class="tag" href="#t-totals">합계 기준 착시</a></li>
           <li><a class="tag" href="#t-srm">SRM</a></li>
         </ul>
-        <details><summary>계산과 정의</summary><p class="note"><span class="snt">구매 건수를 방문자로 나눈 2주 합계예요.</span> <span class="snt">차이 <span data-src="259" data-m="d" class="delta" data-from="4.79208" data-to="5.07834">+0.29%p</span>, 차이 구간 <span data-src="259" data-m="dci" data-ref="ci" data-dci="484/10100>551/10850">-0.30~+0.87%p</span>이에요.</span> <span class="snt">군당 10,100명일 때 MDE는 <span data-src="259" data-m="ref" data-ref="calc">+0.88%p</span> 예요(stats.py mde).</span> <span class="snt">주별 차이는 1주 <span data-src="259" data-m="d" class="delta" data-from="4.84375" data-to="5.1184">+0.27%p</span>, 2주 <span data-src="259" data-m="d" class="delta" data-from="4.73896" data-to="5.03731">+0.30%p</span>로 비슷하고 두 주 모두 구간이 0을 포함해요.</span></p></details>
+        <details><summary>계산과 정의</summary><p class="note"><span class="snt">구매 건수를 방문자로 나눈 2주 합계예요.</span> <span class="snt">차이 <span data-src="259" data-m="d" class="delta" data-from="4.79208" data-to="5.07834" data-d="484/10100&gt;551/10850">+0.29%p</span>, 차이 구간 <span data-src="259" data-m="dci" data-ref="ci" data-dci="484/10100>551/10850">-0.30~+0.87%p</span>이에요.</span> <span class="snt">군당 10,100명일 때 MDE는 <span data-src="259" data-m="ref" data-ref="calc">+0.88%p</span> 예요(stats.py mde).</span> <span class="snt">주별 차이는 1주 <span data-src="259" data-m="d" class="delta" data-from="4.84375" data-to="5.1184" data-d="248/5120&gt;281/5490">+0.27%p</span>, 2주 <span data-src="259" data-m="d" class="delta" data-from="4.73896" data-to="5.03731" data-d="236/4980&gt;270/5360">+0.30%p</span>로 비슷하고 두 주 모두 구간이 0을 포함해요.</span></p></details>
       </article>
       <article class="metric" id="m-net" data-roles="finance,cs">
         <div class="metric-head">
@@ -1237,7 +1239,7 @@ footer{margin-top:var(--space-7);padding-top:var(--space-3);border-top:1px solid
         <ul class="tags">
           <li><a class="tag" href="#t-refund">환불 미검증</a></li>
         </ul>
-        <details><summary>계산과 정의</summary><p class="note"><span class="snt">구매에서 환불을 뺀 수를 방문자로 나눴어요.</span> <span class="snt">차이 <span data-src="298" data-m="d" class="delta" data-from="4.59406" data-to="4.70046">+0.11%p</span>, 차이 구간 <span data-src="298" data-m="dci" data-ref="ci" data-dci="464/10100>510/10850">-0.47~+0.68%p</span>이에요.</span> <span class="snt">환불이 같은 기간의 구매에서 나온 것인지는 자료에 없어요.</span></p></details>
+        <details><summary>계산과 정의</summary><p class="note"><span class="snt">구매에서 환불을 뺀 수를 방문자로 나눴어요.</span> <span class="snt">차이 <span data-src="298" data-m="d" class="delta" data-from="4.59406" data-to="4.70046" data-d="464/10100&gt;510/10850">+0.11%p</span>, 차이 구간 <span data-src="298" data-m="dci" data-ref="ci" data-dci="464/10100>510/10850">-0.47~+0.68%p</span>이에요.</span> <span class="snt">환불이 같은 기간의 구매에서 나온 것인지는 자료에 없어요.</span></p></details>
       </article>
     </div>
   </div>
@@ -1262,7 +1264,7 @@ footer{margin-top:var(--space-7);padding-top:var(--space-3);border-top:1px solid
         <ul class="tags">
           <li><a class="tag" href="#t-refund">환불 미검증</a></li>
         </ul>
-        <details><summary>계산과 정의</summary><p class="note"><span class="snt">환불 건수를 구매 건수로 나눈 2주 합계예요.</span> <span class="snt">차이 <span data-src="342" data-m="d" class="delta" data-from="4.13223" data-to="7.44102">+3.31%p</span>, 차이 구간 <span data-src="342" data-m="dci" data-ref="ci" data-dci="20/484>41/551">+0.42~+6.19%p</span>이에요.</span> <span class="snt">환불이 20건과 41건뿐이에요.</span> <span class="snt">환불을 집계한 날짜와 환불할 수 있는 기간은 자료에 없어요.</span></p></details>
+        <details><summary>계산과 정의</summary><p class="note"><span class="snt">환불 건수를 구매 건수로 나눈 2주 합계예요.</span> <span class="snt">차이 <span data-src="342" data-m="d" class="delta" data-from="4.13223" data-to="7.44102" data-d="20/484&gt;41/551">+3.31%p</span>, 차이 구간 <span data-src="342" data-m="dci" data-ref="ci" data-dci="20/484>41/551">+0.42~+6.19%p</span>이에요.</span> <span class="snt">환불이 20건과 41건뿐이에요.</span> <span class="snt">환불을 집계한 날짜와 환불할 수 있는 기간은 자료에 없어요.</span></p></details>
       </article>
       <article class="metric" id="m-rpv" data-roles="exec,finance,data">
         <div class="metric-head">
@@ -1275,7 +1277,7 @@ footer{margin-top:var(--space-7);padding-top:var(--space-3);border-top:1px solid
         <p class="metric-value">1,435원<span class="n">B 1,557만 원/10,850명, A 1,438원</span></p>
         <p class="metric-read"><span class="snt">두 변형의 차이는 3원이에요.</span> <span class="snt">주문별 금액이 없어 신뢰구간을 산출하지 못해요.</span></p>
         <div class="diag" data-dg="1">
-<div class="dg-tier dg-read" data-call="hold"><p class="dg-h"><span class="dg-step" aria-hidden="true">1</span>1차 판독<span class="badge" data-status="hold">판독 보류</span></p><dl class="dg-rows"><div><dt>정상 패턴</dt><dd class="dg-norm"><span class="snt">방문자당 매출은 전환율과 구매당 매출의 곱이에요.</span> <span class="snt">문구가 전환율을 올리고 가격이 같으면 방문자당 매출도 같은 비율로 올라요.</span></dd></div><div><dt>현재 상태</dt><dd class="dg-now"><span class="snt">B 1,435원, A 1,438원으로 같아요.</span> <span class="snt">B의 전환율이 <span data-src="357" data-m="d" class="delta" data-from="4.79208" data-to="5.07834">+0.29%p</span> 높은데도 그래요.</span> <span class="snt">구매당 매출이 그 차이를 지워요.</span></dd></div></dl></div>
+<div class="dg-tier dg-read" data-call="hold"><p class="dg-h"><span class="dg-step" aria-hidden="true">1</span>1차 판독<span class="badge" data-status="hold">판독 보류</span></p><dl class="dg-rows"><div><dt>정상 패턴</dt><dd class="dg-norm"><span class="snt">방문자당 매출은 전환율과 구매당 매출의 곱이에요.</span> <span class="snt">문구가 전환율을 올리고 가격이 같으면 방문자당 매출도 같은 비율로 올라요.</span></dd></div><div><dt>현재 상태</dt><dd class="dg-now"><span class="snt">B 1,435원, A 1,438원으로 같아요.</span> <span class="snt">B의 전환율이 <span data-src="357" data-m="d" class="delta" data-from="4.79208" data-to="5.07834" data-d="484/10100&gt;551/10850">+0.29%p</span> 높은데도 그래요.</span> <span class="snt">구매당 매출이 그 차이를 지워요.</span></dd></div></dl></div>
 <div class="dg-tier dg-hyps"><p class="dg-h"><span class="dg-step" aria-hidden="true">2</span>2차 원인 가설</p><div class="dg-list" role="list"><div class="dg-hyp" role="listitem" id="h-rpv-1" data-conf="mid" data-lead="1"><p class="dg-claim"><b class="dg-hno">H1</b> <span class="dg-ctext">B의 구매는 두 번 세고 매출은 한 번만 세서, 늘어난 전환은 실제가 아니에요(계측 오류).</span><span class="dg-conf" data-level="mid">신뢰도 중간</span><span class="dg-lead">검증 대상</span></p><details class="dg-ev"><summary>근거와 판별 데이터</summary><dl class="dg-rows"><div><dt>지지 근거</dt><dd class="dg-for">B의 매출은 30,000원 기준 519건 몫이라 기록보다 32건 적어요.</dd></div><div><dt>반대 근거</dt><dd class="dg-against">찾지 못했어요.</dd></div><div><dt>판별 데이터</dt><dd class="dg-split">결제 기록의 변형별 결제 주문 수와 매출이에요.</dd></div></dl></details></div><div class="dg-hyp" role="listitem" id="h-rpv-2" data-conf="low"><p class="dg-claim"><b class="dg-hno">H2</b> <span class="dg-ctext">문구가 고객을 더 싼 상품으로 옮겼어요.</span><span class="dg-conf" data-level="low">신뢰도 낮음</span></p><details class="dg-ev"><summary>근거와 판별 데이터</summary><dl class="dg-rows"><div><dt>지지 근거</dt><dd class="dg-for">B의 구매당 매출은 주별 28,505원과 28,000원이에요.</dd></div><div><dt>반대 근거</dt><dd class="dg-against"><span class="snt">A는 두 주 모두 정확히 30,000원이라 단일 가격 상품으로 보여요.</span> <span class="snt">옮겨 갈 더 싼 상품이 없어요.</span></dd></div><div><dt>판별 데이터</dt><dd class="dg-split">변형별 주문 금액이에요.</dd></div></dl></details></div></div></div>
 <div class="dg-tier dg-test" data-hyp="h-rpv-1" data-by="2026-12-09" data-next="2"><p class="dg-h"><span class="dg-step" aria-hidden="true">3</span>3차 검증 액션<a class="dg-ref" href="#h-rpv-1">H1 검증</a></p><dl class="dg-rows"><div><dt>실행</dt><dd class="dg-do">B의 구매를 결제 기록과 대조해요.</dd></div><div><dt>사전 예측</dt><dd class="dg-predict"><span class="snt">B의 결제 주문은 535건 미만이에요.</span> <span class="snt">매출 기준 519건이면 전환율은 <span data-src="373" data-m="rn" class="ratio" data-k="519" data-n="10850">4.78% (519/⁠10,850명)</span>⁠로 A와 같은 수준이에요.</span> <span class="snt">12/9에 확인해요.</span></dd></div><div><dt>기각 기준</dt><dd class="dg-kill">B의 결제 주문이 535건 이상이면 H1을 기각해요.</dd></div><div><dt>기각 시 학습</dt><dd class="dg-learn"><span class="snt">기각되면 B는 더 낮은 금액에 팔렸어요.</span> <span class="snt">출시 전에 주문별 금액으로 방문자당 매출의 구간을 구해야 해요.</span></dd></div></dl><p class="meta dg-meta"><a class="sw-ref" href="#decision">실행 항목 2</a><span>확인일 <time datetime="2026-12-09">2026-12-09</time></span></p></div>
 </div>
@@ -1318,7 +1320,7 @@ footer{margin-top:var(--space-7);padding-top:var(--space-3);border-top:1px solid
   </dl>
   <div class="card" data-roles="pm,finance,ux,cs">
     <h3>A 기존 문구는 방문 10,100명 중 환불 제외 구매 464건으로 전환됐어요</h3>
-    <figure data-claim="방문에서 체크아웃 시작 사이 이탈이 8,898으로 가장 커요" class="chart funnel fv-trap" data-top="10100">
+    <figure data-claim="방문에서 체크아웃 시작 사이 이탈이 8,898로 가장 커요" class="chart funnel fv-trap" data-top="10100">
   <table class="rows" aria-label="A 기존 문구, 2주 합계">
     <thead><tr><th scope="col">단계</th><th scope="col" class="num">수</th><th scope="col">폭이 수에 정비례</th><th scope="col" class="num">앞 단계 대비</th><th scope="col" class="num">첫 단계 대비</th><th scope="col" class="num">이탈 수</th></tr></thead>
     <tbody>
@@ -1334,7 +1336,7 @@ footer{margin-top:var(--space-7);padding-top:var(--space-3);border-top:1px solid
         <th scope="row">체크아웃 시작<span class="row-note">활성화, 가장 큰 이탈, 8,898 감소, 단위 변경</span></th>
         <td class="num">1,202건</td>
         <td class="plot"><svg class="fv-shape" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><polygon points="44.050,0 55.950,0 52.396,10 47.604,10"/><title>체크아웃 시작 1,202건</title></svg></td>
-        <td class="num" data-label="앞 단계 대비"><span title="앞 단계 10,100 중 1,202이 전환했고 8,898이 이탈했어요"><span class="ratio" data-k="1202" data-n="10100">11.9% (1,202/10,100)</span></span></td>
+        <td class="num" data-label="앞 단계 대비"><span title="앞 단계 10,100 중 1,202가 전환했고 8,898이 이탈했어요"><span class="ratio" data-k="1202" data-n="10100">11.9% (1,202/10,100)</span></span></td>
         <td class="num" data-label="첫 단계 대비"><span class="ratio" data-k="1202" data-n="10100">11.9% (1,202/10,100)</span></td>
         <td class="num" data-lost="1" data-label="이탈 수">-8,898</td>
       </tr>
@@ -1342,7 +1344,7 @@ footer{margin-top:var(--space-7);padding-top:var(--space-3);border-top:1px solid
         <th scope="row">구매<span class="row-note">매출</span></th>
         <td class="num">484건</td>
         <td class="plot"><svg class="fv-shape" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><polygon points="47.604,0 52.396,0 52.297,10 47.703,10"/><title>구매 484건</title></svg></td>
-        <td class="num" data-label="앞 단계 대비"><span title="앞 단계 1,202 중 484이 전환했고 718이 이탈했어요"><span class="ratio" data-k="484" data-n="1202">40.3% (484/1,202)</span></span></td>
+        <td class="num" data-label="앞 단계 대비"><span title="앞 단계 1,202 중 484가 전환했고 718이 이탈했어요"><span class="ratio" data-k="484" data-n="1202">40.3% (484/1,202)</span></span></td>
         <td class="num" data-label="첫 단계 대비"><span class="ratio" data-k="484" data-n="10100">4.8% (484/10,100)</span></td>
         <td class="num" data-lost="1" data-label="이탈 수">-718</td>
       </tr>
@@ -1350,7 +1352,7 @@ footer{margin-top:var(--space-7);padding-top:var(--space-3);border-top:1px solid
         <th scope="row">환불 제외 구매<span class="row-note">매출</span></th>
         <td class="num">464건</td>
         <td class="plot"><svg class="fv-shape" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><polygon points="47.703,0 52.297,0 52.297,10 47.703,10"/><title>환불 제외 구매 464건</title></svg></td>
-        <td class="num" data-label="앞 단계 대비"><span title="앞 단계 484 중 464이 전환했고 20이 이탈했어요"><span class="ratio" data-k="464" data-n="484">95.9% (464/484)</span></span></td>
+        <td class="num" data-label="앞 단계 대비"><span title="앞 단계 484 중 464가 전환했고 20이 이탈했어요"><span class="ratio" data-k="464" data-n="484">95.9% (464/484)</span></span></td>
         <td class="num" data-label="첫 단계 대비"><span class="ratio" data-k="464" data-n="10100">4.6% (464/10,100)</span></td>
         <td class="num" data-lost="1" data-label="이탈 수">-20</td>
       </tr>
@@ -1359,8 +1361,8 @@ footer{margin-top:var(--space-7);padding-top:var(--space-3);border-top:1px solid
 </figure>
   </div>
   <div class="card" data-roles="marketing,pm,finance,ux,cs">
-    <h3>B <span class="term" tabindex="0" data-term="신규, 유지, 복귀" data-en="new, retained, resurrected" data-def="활성 사용자를 이번 기간에 처음 온 사람, 지난 기간에도 온 사람, 쉬었다 돌아온 사람으로 나눈 것이에요">신규</span> 문구는 방문 10,850명 중 환불 제외 구매 510건으로 전환됐어요</h3>
-    <figure data-claim="방문에서 체크아웃 시작 사이 이탈이 9,459으로 가장 커요" class="chart funnel fv-trap" data-top="10850">
+    <h3>B 신규 문구는 방문 10,850명 중 환불 제외 구매 510건으로 전환됐어요</h3>
+    <figure data-claim="방문에서 체크아웃 시작 사이 이탈이 9,459로 가장 커요" class="chart funnel fv-trap" data-top="10850">
   <table class="rows" aria-label="B 신규 문구, 2주 합계">
     <thead><tr><th scope="col">단계</th><th scope="col" class="num">수</th><th scope="col">폭이 수에 정비례</th><th scope="col" class="num">앞 단계 대비</th><th scope="col" class="num">첫 단계 대비</th><th scope="col" class="num">이탈 수</th></tr></thead>
     <tbody>
@@ -1376,7 +1378,7 @@ footer{margin-top:var(--space-7);padding-top:var(--space-3);border-top:1px solid
         <th scope="row">체크아웃 시작<span class="row-note">활성화, 가장 큰 이탈, 9,459 감소, 단위 변경</span></th>
         <td class="num">1,391건</td>
         <td class="plot"><svg class="fv-shape" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><polygon points="43.590,0 56.410,0 52.539,10 47.461,10"/><title>체크아웃 시작 1,391건</title></svg></td>
-        <td class="num" data-label="앞 단계 대비"><span title="앞 단계 10,850 중 1,391이 전환했고 9,459이 이탈했어요"><span class="ratio" data-k="1391" data-n="10850">12.8% (1,391/10,850)</span></span></td>
+        <td class="num" data-label="앞 단계 대비"><span title="앞 단계 10,850 중 1,391이 전환했고 9,459가 이탈했어요"><span class="ratio" data-k="1391" data-n="10850">12.8% (1,391/10,850)</span></span></td>
         <td class="num" data-label="첫 단계 대비"><span class="ratio" data-k="1391" data-n="10850">12.8% (1,391/10,850)</span></td>
         <td class="num" data-lost="1" data-label="이탈 수">-9,459</td>
       </tr>
@@ -1422,7 +1424,7 @@ footer{margin-top:var(--space-7);padding-top:var(--space-3);border-top:1px solid
     <dt>누락 데이터</dt><dd>배정 단위, 시작 전에 정한 목표 지표와 <span class="term" tabindex="0" data-term="실질적 유의성 기준" data-en="practical significance threshold" data-def="이만큼은 달라져야 결정을 바꾸겠다고 팀이 정한 차이예요. 팀이 정하지 않았으면 가정으로 두고 &quot;(가정)&quot;을 붙여요">실질적 유의성 기준</span>, 환불 집계일, 주문별 금액이 없어요.</dd>
   </dl>
   <details><summary>측정 조건 상세</summary>
-    <p class="note"><span class="snt">대상: 서비스 이름과 두 문구의 원문은 제공받지 못했어요.</span> <span class="snt">B가 <span class="term" tabindex="0" data-term="신규, 유지, 복귀" data-en="new, retained, resurrected" data-def="활성 사용자를 이번 기간에 처음 온 사람, 지난 기간에도 온 사람, 쉬었다 돌아온 사람으로 나눈 것이에요">신규</span> 문구예요.</span></p>
+    <p class="note"><span class="snt">대상: 서비스 이름과 두 문구의 원문은 제공받지 못했어요.</span> <span class="snt">B가 신규 문구예요.</span></p>
     <p class="note"><span class="snt">기간: 데이터에는 1주차와 2주차 구분만 있어요.</span> <span class="snt">같은 기간의 배포, 광고, 가격 변경 정보는 받지 못했어요.</span></p>
     <p class="note"><span class="snt">집계 단위: 방문자가 사용자인지 세션인지 자료에 없어요.</span> <span class="snt">한 방문자가 2회 구매했다면 구매 전환율이 과대 추정돼요.</span></p>
     <p class="note"><span class="snt">자료: 제공 데이터는 건수와 매출뿐이고 비율은 없었어요.</span> <span class="snt">비율, 차이, 구간은 scripts/stats.py로 계산했고 모두 95% 구간이에요.</span> <span class="snt">사업 단계는 결제 전환을 최적화하는 매출 단계로 가정했어요.</span></p>
@@ -1457,13 +1459,13 @@ footer{margin-top:var(--space-7);padding-top:var(--space-3);border-top:1px solid
         <span class="certainty">확인</span>
       </div>
       <dl>
-        <div><dt>관측 결과</dt><dd>구매가 <span data-src="513" data-m="d" class="delta" data-from="484" data-to="551">+13.8%</span>, 매출이 <span data-src="513" data-m="d" class="delta" data-from="14520000" data-to="15570000">+7.2%</span> 많아요.</dd></div>
-        <div><dt>해석 범위</dt><dd><span class="snt">방문자도 <span data-src="514" data-m="d" class="delta" data-from="10100" data-to="10850">+7.4%</span> 많아요.</span> <span class="snt">방문자당 매출은 같아요.</span></dd></div>
+        <div><dt>관측 결과</dt><dd>구매가 <span data-src="513" data-m="d" class="delta" data-from="484" data-to="551" data-d="484&gt;551">+13.8%</span>, 매출이 <span data-src="513" data-m="d" class="delta" data-from="14520000" data-to="15570000" data-d="14520000&gt;15570000">+7.2%</span> 많아요.</dd></div>
+        <div><dt>해석 범위</dt><dd><span class="snt">방문자도 <span data-src="514" data-m="d" class="delta" data-from="10100" data-to="10850" data-d="10100&gt;10850">+7.4%</span> 많아요.</span> <span class="snt">방문자당 매출은 같아요.</span></dd></div>
         <div><dt>검증 방법</dt><dd>변형은 합계가 아니라 방문자당 지표로 비교해요.</dd></div>
       </dl>
       <details><summary>상세</summary>
         <p class="note"><span class="snt">구매는 484건에서 551건, 매출은 1,452만 원에서 1,557만 원, 방문자는 10,100명에서 10,850명이에요.</span> <span class="snt">방문자당 매출은 A 1,438원, B 1,435원이에요.</span></p>
-        <p class="note"><span class="snt">구매 <span class="term" tabindex="0" data-term="전환율(CVR)" data-en="conversion rate" data-def="한 단계에 들어온 수 가운데 다음 단계로 넘어간 비율이에요">전환율</span> 차이 <span data-src="519" data-m="d" class="delta" data-from="4.79208" data-to="5.07834">+0.29%p</span>는 구간 <span data-src="519" data-m="dci" data-ref="ci" data-dci="484/10100>551/10850">-0.30~+0.87%p</span>이 0을 포함해요.</span> <span class="snt">주문별 금액을 확보하면 방문자당 매출의 구간도 계산할 수 있어요.</span></p>
+        <p class="note"><span class="snt">구매 <span class="term" tabindex="0" data-term="전환율(CVR)" data-en="conversion rate" data-def="한 단계에 들어온 수 가운데 다음 단계로 넘어간 비율이에요">전환율</span> 차이 <span data-src="519" data-m="d" class="delta" data-from="4.79208" data-to="5.07834" data-d="484/10100&gt;551/10850">+0.29%p</span>는 구간 <span data-src="519" data-m="dci" data-ref="ci" data-dci="484/10100>551/10850">-0.30~+0.87%p</span>이 0을 포함해요.</span> <span class="snt">주문별 금액을 확보하면 방문자당 매출의 구간도 계산할 수 있어요.</span></p>
       </details>
       <p class="src">근거 <a data-src="521" data-m="src" class="cite" href="#src-X33" title="Decomposing ratio metrics">X33</a> <a data-src="521" data-m="src" class="cite" href="#src-X17" title="Type II error and low power">X17</a></p>
     </article>
@@ -1478,7 +1480,7 @@ footer{margin-top:var(--space-7);padding-top:var(--space-3);border-top:1px solid
         <div><dt>검증 방법</dt><dd>재실험의 <span class="term" tabindex="0" data-term="목표 지표" data-en="goal metric" data-def="판정의 기준이 되는 지표예요. 실험에서는 시작 전에 정해요">목표 지표</span>를 구매 전환율 하나로 정하고 환불률을 <span class="term" tabindex="0" data-term="가드레일 지표" data-en="guardrail metric" data-def="목표 지표를 올리다 나빠지면 안 되는 지표예요. 나빠지면 판정과 따로 경고해요">가드레일 지표</span>로 둬요.</dd></div>
       </dl>
       <details><summary>상세</summary>
-        <p class="note"><span class="snt">차이 <span data-src="534" data-m="d" class="delta" data-from="11.901" data-to="12.8203">+0.92%p</span>의 구간은 <span data-src="534" data-m="dci" data-ref="ci" data-dci="1202/10100>1391/10850">+0.03~+1.81%p</span>예요.</span> <span class="snt">2주 합계로 비교한 비율 지표가 5개라, 효과가 없어도 1개 이상이 유의하게 나올 확률(다중 비교)⁠이 <span data-src="534" data-m="ref" data-ref="calc">22.6%</span>⁠예요.</span></p>
+        <p class="note"><span class="snt">차이 <span data-src="534" data-m="d" class="delta" data-from="11.901" data-to="12.8203" data-d="1202/10100&gt;1391/10850">+0.92%p</span>의 구간은 <span data-src="534" data-m="dci" data-ref="ci" data-dci="1202/10100>1391/10850">+0.03~+1.81%p</span>예요.</span> <span class="snt">2주 합계로 비교한 비율 지표가 5개라, 효과가 없어도 1개 이상이 유의하게 나올 확률(다중 비교)⁠이 <span data-src="534" data-m="calc" data-ref="calc" data-calc="1-95%*95%*95%*95%*95% %">22.6%</span>⁠예요.</span></p>
         <p class="note">시작한 뒤 구매로 가는 비율은 A <span data-src="535" data-m="rn" class="ratio" data-k="484" data-n="1202">40.3% (484/⁠1,202건)</span>, B <span data-src="535" data-m="rn" class="ratio" data-k="551" data-n="1391">39.6% (551/⁠1,391건)</span>⁠이에요.</p>
       </details>
       <p class="src">근거 <a data-src="537" data-m="src" class="cite" href="#src-X31" title="Borderline p-values">X31</a> <a data-src="537" data-m="src" class="cite" href="#src-X25" title="Multiple testing and alpha inflation">X25</a> <a data-src="537" data-m="src" class="cite" href="#src-X40" title="Conditional and unconditional success rates">X40</a></p>
@@ -1494,7 +1496,7 @@ footer{margin-top:var(--space-7);padding-top:var(--space-3);border-top:1px solid
         <div><dt>검증 방법</dt><dd>환불 가능 기간이 끝난 주문만으로 재집계해요.</dd></div>
       </dl>
       <details><summary>상세</summary>
-        <p class="note"><span class="snt">합계 차이 <span data-src="550" data-m="d" class="delta" data-from="4.13223" data-to="7.44102">+3.31%p</span>의 구간은 <span data-src="550" data-m="dci" data-ref="ci" data-dci="20/484>41/551">+0.42~+6.19%p</span>로 0을 포함하지 않아요.</span> <span class="snt">주별로는 1주차 <span data-src="550" data-m="dci" data-ref="ci" data-dci="9/248>19/281">-0.80~+7.08%p</span>, 2주차 <span data-src="550" data-m="dci" data-ref="ci" data-dci="11/236>22/270">-0.93~+7.87%p</span>로 2주 모두 0을 포함해요.</span></p>
+        <p class="note"><span class="snt">합계 차이 <span data-src="550" data-m="d" class="delta" data-from="4.13223" data-to="7.44102" data-d="20/484&gt;41/551">+3.31%p</span>의 구간은 <span data-src="550" data-m="dci" data-ref="ci" data-dci="20/484>41/551">+0.42~+6.19%p</span>로 0을 포함하지 않아요.</span> <span class="snt">주별로는 1주차 <span data-src="550" data-m="dci" data-ref="ci" data-dci="9/248>19/281">-0.80~+7.08%p</span>, 2주차 <span data-src="550" data-m="dci" data-ref="ci" data-dci="11/236>22/270">-0.93~+7.87%p</span>로 2주 모두 0을 포함해요.</span></p>
         <p class="note"><span class="snt">적은 건수에서 나온 큰 차이는 과대 추정되기 쉬워요.</span> <span class="snt">환불 집계일과 구매에서 환불까지의 소요 일수를 확보하고, 환불 사유를 변형별로 비교해요.</span></p>
       </details>
       <p class="src">근거 <a data-src="553" data-m="src" class="cite" href="#src-S40" title="Counter-metrics">S40</a> <a data-src="553" data-m="src" class="cite" href="#src-M24" title="Conversion lag">M24</a> <a data-src="553" data-m="src" class="cite" href="#src-X18" title="Winner&#x27;s curse">X18</a></p>
@@ -1530,7 +1532,7 @@ footer{margin-top:var(--space-7);padding-top:var(--space-3);border-top:1px solid
         <thead><tr><th scope="col">관점</th><th scope="col">본 보고서의 분석 항목</th><th scope="col">필요 데이터</th></tr></thead>
         <tbody>
           <tr data-view="acquisition"><th scope="row">획득과 비용</th><td>없음</td><td><span class="term" tabindex="0" data-term="유입 채널" data-en="acquisition channel(paid, owned, referral, direct)" data-def="사용자가 들어온 길이에요. paid는 광고, owned는 자체 채널이에요. referral은 다른 사이트와 공유 링크, direct는 출처를 모르는 유입이에요">유입 채널</span>과 광고비(문구 변경의 획득 비용 영향)</td></tr>
-          <tr data-view="experience"><th scope="row">경험과 행동</th><td><a href="#m-start">체크아웃 시작률</a>, <a href="#m-purchase">구매 전환율</a></td><td>결제 단계별 이탈 로그, <span class="term" tabindex="0" data-term="신규, 유지, 복귀" data-en="new, retained, resurrected" data-def="활성 사용자를 이번 기간에 처음 온 사람, 지난 기간에도 온 사람, 쉬었다 돌아온 사람으로 나눈 것이에요">신규</span> 문구 사용성 테스트</td></tr>
+          <tr data-view="experience"><th scope="row">경험과 행동</th><td><a href="#m-start">체크아웃 시작률</a>, <a href="#m-purchase">구매 전환율</a></td><td>결제 단계별 이탈 로그, 신규 문구 사용성 테스트</td></tr>
           <tr data-view="business"><th scope="row">사업과 전략</th><td><a href="#m-rpv">방문자당 매출</a>, <a href="#t-revenue">매출과 건수 불일치</a></td><td>주문별 금액과 원가(<span class="term" tabindex="0" data-term="공헌이익" data-en="contribution margin" data-def="매출에서 원가, 수수료, 배송비처럼 팔 때마다 드는 변동비를 뺀 돈이에요">공헌이익</span>), 이 문구의 <span class="term" tabindex="0" data-term="지표 트리" data-en="metric tree" data-def="큰 지표를 곱과 합으로 쪼갠 나무예요. 어느 가지가 움직였는지 찾을 때 써요">지표 트리</span>상 위치</td></tr>
           <tr data-view="trust"><th scope="row">실험과 신뢰</th><td><a href="#t-srm">SRM</a>, <a href="#m-refund">환불률 가드레일</a></td><td>시작 전에 정한 <span class="term" tabindex="0" data-term="목표 지표" data-en="goal metric" data-def="판정의 기준이 되는 지표예요. 실험에서는 시작 전에 정해요">목표 지표</span>와 실질적 유의성 기준</td></tr>
           <tr data-view="segment"><th scope="row">세그먼트 기준</th><td><a href="#t-totals">주별 분해</a></td><td>기기, 신규와 기존, 유입 채널별 결과</td></tr>
@@ -1578,7 +1580,7 @@ footer{margin-top:var(--space-7);padding-top:var(--space-3);border-top:1px solid
       </div>
       <details><summary>가정</summary>
         <p class="note"><span class="snt">주간 유입은 결제 단계에 도달해 문구를 보는 방문자 10,475명(두 군 합계, 이번 2주 평균)⁠이에요.</span> <span class="snt">유의수준 5%, <span class="term" tabindex="0" data-term="검정력" data-en="statistical power" data-def="실제로 차이가 있을 때 실험이 그 차이를 잡을 확률이에요. 보통 80%⁠로 정해요">검정력</span> 80% 예요(stats.py size).</span> <span class="snt">2주만 진행하면 <span class="term" tabindex="0" data-term="최소 검출 효과(MDE)" data-en="minimum detectable effect" data-def="정한 표본 크기와 검정력으로 잡을 수 있는 가장 작은 차이예요. 이보다 작은 차이는 &quot;없음&quot;이 아니라 &quot;못 봄&quot;이에요">MDE</span>는 <span data-src="633" data-m="ref" data-ref="calc">+0.86%p</span>예요.</span></p>
-        <p class="note"><span class="snt">7주 뒤 기준선은 판정이 날 수 있어요.</span> <span class="snt">B의 실제 전환율을 <span data-src="634" data-m="ref" data-ref="param">5.28%</span>⁠로 두고 stats.py threshold --expected로 계산했어요.</span> <span class="snt">B 군 32,607명의 구간 전체가 A <span data-src="634" data-m="rn" class="ratio" data-k="484" data-n="10100">4.8% (484/⁠10,100명)</span>⁠보다 위에 놓일 확률이 <span data-src="634" data-m="ref" data-ref="calc">98%</span>⁠예요.</span></p>
+        <p class="note"><span class="snt">7주 뒤 <span class="term" tabindex="0" data-term="기준선" data-en="threshold" data-def="이 값을 넘거나 밑돌면 결정을 바꾸겠다고 미리 정한 숫자예요">기준선</span>은 판정이 날 수 있어요.</span> <span class="snt">B의 실제 전환율을 <span data-src="634" data-m="ref" data-ref="param">5.28%</span>⁠로 두고 stats.py threshold --expected로 계산했어요.</span> <span class="snt">B 군 32,607명의 구간 전체가 A <span data-src="634" data-m="rn" class="ratio" data-k="484" data-n="10100">4.8% (484/⁠10,100명)</span>⁠보다 위에 놓일 확률이 <span data-src="634" data-m="ref" data-ref="calc">98%</span>⁠예요.</span></p>
         <p class="note"><span class="snt">팀이 정한 실질적 유의성 기준이 없어 상대 <span data-src="635" data-m="ref" data-ref="param">10%</span>⁠를 임시 기준으로 뒀어요.</span> <span class="snt">소규모 회사는 <span data-src="635" data-m="ref" data-ref="benchmark">10%</span> 이상의 개선을 찾는다는 기준을 따랐어요.</span> <span class="snt">문구 변경 하나로 그만큼의 효과를 기대하지 않으면 재실험 없이 A를 유지하는 편이 비용이 적어요.</span></p>
         <p class="note">12/18에 시작하면 7주 뒤는 2027-02-05이고, 연말과 새해 첫 주가 기간에 들어가요. <a data-src="636" data-m="src" class="cite" href="#src-X23" title="Minimum detectable effect (MDE)">X23</a> <a data-src="636" data-m="src" class="cite" href="#src-X50" title="Statistical vs practical significance">X50</a> <a data-src="636" data-m="src" class="cite" href="#src-X45" title="Experiment duration">X45</a> <a data-src="636" data-m="src" class="cite" href="#src-D35" title="Normalization and seasonality">D35</a></p>
       </details>
@@ -1593,7 +1595,7 @@ footer{margin-top:var(--space-7);padding-top:var(--space-3);border-top:1px solid
     <dt>판정</dt><dd><span class="snt">50:50으로 설계했지만 방문자가 A 10,100명, B 10,850명으로 배정됐어요.</span> <span class="snt"><span class="term" tabindex="0" data-term="표본 비율 불일치(SRM)" data-en="sample ratio mismatch" data-def="실험 집단의 크기 비율이 설계와 다른 것이에요. SRM이면 다른 지표를 효과로 읽지 않아요">SRM</span> 검정의 p 값이 2.2e-07이라 우연으로 보기 어렵고, 두 집단이 같은 조건이 아니에요.</span></dd>
     <dt>B 배정 비율</dt><dd><span class="snt">설계보다 B가 750명 많아요.</span> <span class="snt">방문자 집계 기준(사용자 또는 세션)⁠은 확인 전이에요.</span></dd>
     <dt>근거 1</dt><dd><span class="snt">B 배정 비율이 2주 모두 같은 방향으로 치우쳤어요.</span> <span class="snt">SRM이면 다른 지표의 차이를 효과로 읽지 않아요. <a data-src="648" data-m="src" class="cite" href="#src-X04" title="Sample Ratio Mismatch (SRM)">X04</a></span></dd>
-    <dt>근거 2</dt><dd><span class="snt">구매 <span class="term" tabindex="0" data-term="전환율(CVR)" data-en="conversion rate" data-def="한 단계에 들어온 수 가운데 다음 단계로 넘어간 비율이에요">전환율</span> 차이는 <span data-src="649" data-m="d" class="delta" data-from="4.79208" data-to="5.07834">+0.29%p</span>이고 구간 <span data-src="649" data-m="dci" data-ref="ci" data-dci="484/10100>551/10850">-0.30~+0.87%p</span>이 0을 포함해요.</span> <span class="snt">B가 낫다는 근거가 없어요. <a data-src="649" data-m="src" class="cite" href="#src-T03" title="Newcombe interval">T03</a></span></dd>
+    <dt>근거 2</dt><dd><span class="snt">구매 <span class="term" tabindex="0" data-term="전환율(CVR)" data-en="conversion rate" data-def="한 단계에 들어온 수 가운데 다음 단계로 넘어간 비율이에요">전환율</span> 차이는 <span data-src="649" data-m="d" class="delta" data-from="4.79208" data-to="5.07834" data-d="484/10100&gt;551/10850">+0.29%p</span>이고 구간 <span data-src="649" data-m="dci" data-ref="ci" data-dci="484/10100>551/10850">-0.30~+0.87%p</span>이 0을 포함해요.</span> <span class="snt">B가 낫다는 근거가 없어요. <a data-src="649" data-m="src" class="cite" href="#src-T03" title="Newcombe interval">T03</a></span></dd>
     <dt>근거 3</dt><dd><span class="snt">환불률은 A <span data-src="650" data-m="rn" class="ratio" data-k="20" data-n="484">4.1% (20/⁠484건)</span>⁠에서 B <span data-src="650" data-m="rn" class="ratio" data-k="41" data-n="551">7.4% (41/⁠551건)</span>⁠으로 높아요.</span> <span class="snt">롤백이 쉬운 문구여도 먼저 적용할 이점이 확인되지 않았어요. <a data-src="650" data-m="src" class="cite" href="#src-S40" title="Counter-metrics">S40</a></span></dd>
     <dt>기준선</dt><dd><span class="snt">집단별 5,070~5,405명은 총 10,475명(주간 유입)⁠에서 SRM이 검출되지 않는 범위예요(stats.py srm --tolerance).</span> <span class="snt">그 외 결과면 A를 유지해요. <a data-src="651" data-m="src" class="cite" href="#src-X50" title="Statistical vs practical significance">X50</a></span></dd>
     <dt>실행 항목의 완료 기준</dt><dd><span class="snt">1은 배정, 노출, 집계 수를 변형별로 정리한 표와 원인 요약 한 줄이에요.</span> <span class="snt">2는 결제 기록과 대조한 변형별 구매 수와 매출 표예요.</span> <span class="snt">3은 환불 가능 기간이 끝난 주문의 환불률이에요.</span> <span class="snt">4는 지표, <span class="term" tabindex="0" data-term="실질적 유의성 기준" data-en="practical significance threshold" data-def="이만큼은 달라져야 결정을 바꾸겠다고 팀이 정한 차이예요. 팀이 정하지 않았으면 가정으로 두고 &quot;(가정)&quot;을 붙여요">실질적 유의성 기준</span>, 종료일, 결정 규칙을 담은 실험 계획서 1부예요.</span></dd>
@@ -1641,7 +1643,7 @@ footer{margin-top:var(--space-7);padding-top:var(--space-3);border-top:1px solid
 
 <section id="glossary" class="block" data-q="trust" data-roles="all">
   <h2>용어 정의</h2>
-  <details class="glossary-box"><summary>용어 26개</summary><dl class="glossary">
+  <details class="glossary-box"><summary>용어 24개</summary><dl class="glossary">
     <dt>드라이버 지표</dt><dd>팀이 직접 움직여 North Star Metric이나 목표 지표를 끌어올리는 지표예요 <span class="en">driver metric, input metric</span></dd>
     <dt>목표 지표</dt><dd><span class="snt">판정의 기준이 되는 지표예요.</span> <span class="snt">실험에서는 시작 전에 정해요 <span class="en">goal metric</span></span></dd>
     <dt>가드레일 지표</dt><dd><span class="snt">목표 지표를 올리다 나빠지면 안 되는 지표예요.</span> <span class="snt">나빠지면 판정과 따로 경고해요 <span class="en">guardrail metric</span></span></dd>
@@ -1651,8 +1653,6 @@ footer{margin-top:var(--space-7);padding-top:var(--space-3);border-top:1px solid
     <dt>활성화</dt><dd><span class="snt">가입한 사람이 서비스의 핵심 가치를 처음 경험한 상태예요.</span> <span class="snt">무엇을 하면 활성화인지 팀이 정해요 <span class="en">activation</span></span></dd>
     <dt>전환율(CVR)</dt><dd>한 단계에 들어온 수 가운데 다음 단계로 넘어간 비율이에요 <span class="en">conversion rate</span></dd>
     <dt>유입 채널</dt><dd><span class="snt">사용자가 들어온 길이에요.</span> <span class="snt">paid는 광고, owned는 자체 채널이에요.</span> <span class="snt">referral은 다른 사이트와 공유 링크, direct는 출처를 모르는 유입이에요 <span class="en">acquisition channel(paid, owned, referral, direct)</span></span></dd>
-    <dt>신규, 유지, 복귀</dt><dd>활성 사용자를 이번 기간에 처음 온 사람, 지난 기간에도 온 사람, 쉬었다 돌아온 사람으로 나눈 것이에요 <span class="en">new, retained, resurrected</span></dd>
-    <dt>D7 리텐션</dt><dd><span class="snt">들어온 날로부터 7일째(또는 7일 안)⁠에 다시 온 비율이에요.</span> <span class="snt">정확히 N일째, N일 이후 아무 때나, 정한 구간 중 어느 기준인지 적어요 <span class="en">D7 retention</span></span></dd>
     <dt>신뢰구간</dt><dd><span class="snt">같은 방법으로 여러 번 재면 95%⁠가 참값을 담는 범위예요.</span> <span class="snt">이 보고서의 구간은 모두 95% 신뢰구간이에요 <span class="en">confidence interval</span></span></dd>
     <dt>윌슨 구간</dt><dd><span class="snt">비율의 신뢰구간이에요.</span> <span class="snt">표본이 작거나 비율이 0에 가까워도 범위가 0 아래로 내려가지 않아요 <span class="en">Wilson score interval</span></span></dd>
     <dt>뉴컴 구간</dt><dd><span class="snt">두 비율의 차이에 대한 신뢰구간이에요.</span> <span class="snt">각 구간이 겹치는지가 아니라 이 구간이 0을 포함하는지로 판단해요 <span class="en">Newcombe interval</span></span></dd>
@@ -2020,8 +2020,12 @@ footer{margin-top:var(--space-7);padding-top:var(--space-3);border-top:1px solid
     var d=document.documentElement,q=function(s){return document.querySelectorAll(s);};
     var bottomOf=function(e){return e?Math.round(e.getBoundingClientRect().bottom+window.scrollY):null;};
     var bottom=bottomOf(document.getElementById('decision')),recoB=bottomOf(document.querySelector('#decision .reco-line')),limit=Math.min(window.innerHeight,810);
+    // Folded blocks are open while the width is measured: a table that fits while closed can push the page sideways once opened
+    var folded=[].slice.call(q('details:not([open])'));folded.forEach(function(e){e.open=true;});
+    var spill=d.scrollWidth-d.clientWidth;
     var wide=[].filter.call(q('body *'),function(e){return !(e.parentElement&&e.parentElement.closest('.table-wrap,.card,.scroller,pre'))&&e.getBoundingClientRect().right>d.clientWidth+1;})
       .slice(0,5).map(function(e){return e.tagName.toLowerCase()+(e.id?'#'+e.id:'');});
+    folded.forEach(function(e){e.open=false;});
     var wrapped=[].filter.call(q('.kpi-delta,.kpi-n,.kpi-conf>span:last-child'),function(e){return e.getBoundingClientRect().height>parseFloat(getComputedStyle(e).lineHeight)*1.5;}).length;
     var min=99,small=0;
     [].forEach.call(q('body *'),function(e){
@@ -2115,7 +2119,7 @@ footer{margin-top:var(--space-7);padding-top:var(--space-3);border-top:1px solid
       statusShown:!!(roleStatus&&roleStatus.getClientRects().length&&roleStatus.textContent.trim()),statusText:roleStatus?roleStatus.textContent.trim():'',deadLinks:window.__deadLinks?window.__deadLinks():[],
       barHeight:bar?Math.round(bar.getBoundingClientRect().height):0};
     if(rolesWas)window.__rolePick(rolesWas);
-    return {roles:roleInfo,rail:railInfo,bar:barChk,anchorsCovered:anchors.covered,anchorsChecked:anchors.checked,viewport:[window.innerWidth,window.innerHeight],overflowX:d.scrollWidth-d.clientWidth,wide:wide,
+    return {roles:roleInfo,rail:railInfo,bar:barChk,anchorsCovered:anchors.covered,anchorsChecked:anchors.checked,viewport:[window.innerWidth,window.innerHeight],overflowX:spill,wide:wide,
       terms:terms.length,termsPerSectionMax:maxSec,termEmptyDef:emptyDef,tipOut:tipOut.length,tipOutAt:tipOut.slice(0,5),
       textOverlap:overlap.length,overlapAt:overlap.slice(0,5),tightGaps:tight.length,tightAt:tight.slice(0,5),
       decisionBottom:bottom,firstScreenLimit:limit,fitsFirstScreen:recoB===null?null:recoB<=limit,

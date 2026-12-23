@@ -18,9 +18,15 @@
      "fmt": "{n} Md KRW"
     },
     {
-     "min": 1000000.0,
+     "min": 10000000.0,
      "div": 1000000.0,
      "d": 1,
+     "fmt": "{n} M KRW"
+    },
+    {
+     "min": 1000000.0,
+     "div": 1000000.0,
+     "d": 2,
      "fmt": "{n} M KRW"
     },
     {
@@ -478,7 +484,8 @@
   "weak_day": "point creux : dénominateur de {a} à {b}",
   "small_days": "{n} jours avec un dénominateur inférieur à {m} ({list}) sont retirés de la ligne quotidienne et gardés en points gris sur l’axe ; ils comptent toujours dans la valeur sur 7 jours.",
   "ev_log": "Changements et effets",
-  "ev_note": "Les numéros correspondent aux pointillés des graphiques. Les dates sont celles enregistrées (une date de fusion ou de mise en ligne peut précéder ce que voient les utilisateurs). Un numéro marque ce qui suit, pas une cause.",
+  "ev_note_chart": "Les numéros correspondent aux pointillés des graphiques.",
+  "ev_note": "Les dates sont celles enregistrées (une date de fusion ou de mise en ligne peut précéder ce que voient les utilisateurs). Un numéro marque ce qui suit, pas une cause.",
   "ev_overlap": "Changements à moins de 7 jours d'intervalle : {list}. Les effets de cette période ne sont attribués à aucun changement en particulier.",
   "ev_kinds": {
    "deploy": "déploiement",
@@ -510,7 +517,10 @@
   "sc_trend": "Tendance",
   "sc_none": "aucune donnée",
   "sc_counts": "{need} à expliquer, {bad} sous le plancher, {hold} sans verdict",
+  "sc_counts_short": ", {n} sous la cible",
   "sc_rule": "Signal : la dernière valeur sort des limites naturelles de l’indicateur (XmR sur les périodes précédentes, Laney p' pour les taux) ou 8 périodes de suite sont du même côté du centre. Sous 6 périodes antérieures : historique trop court ; sous 17 : limites provisoires. Face à la cible : la barre est la valeur, le grand trait la cible, le petit trait gris la période précédente ; les bandes vont sous le plancher, entre plancher et cible, au-dessus de la cible. Sous {m} observations : pas de verdict. Les lignes avec un signal ou sous le plancher sont à expliquer. Le rouge ne marque que le mauvais côté. Survoler une cellule pour en voir la raison.",
+  "sc_judged": "Les {judge} dernières périodes sont évaluées, pas seulement la plus récente.",
+  "sc_limits": "Ici, les limites sont calculées sur {base}.",
   "query": "Requête",
   "cmp": {
    "up": "Plus haut",
@@ -538,7 +548,8 @@
    "run_below": "▼ {n} périodes sous le centre",
    "short": "Historique trop court ({n} points)",
    "prov": "Limites provisoires ({n} points)",
-   "last": "Sur la dernière valeur disponible (période récente sans données)"
+   "last": "Sur la dernière valeur disponible (période récente sans données)",
+   "last_small": "Sur la dernière valeur à {m} observations ou plus"
   },
   "sc_tgt": {
    "none": "Pas de valeur",
@@ -548,7 +559,9 @@
    "between": "Entre plancher et cible",
    "above_floor": "Au-dessus du plancher",
    "open": "Pas de cible",
-   "at_floor": "Au plancher (l’intervalle le contient)"
+   "at_floor": "Au plancher (l’intervalle le contient)",
+   "short": "Cible non atteinte",
+   "at_target": "À la cible (l’intervalle la contient)"
   },
   "sc_role": {
    "north_star": "North Star Metric",
@@ -568,7 +581,8 @@
   "sc_signal": "Signal",
   "sc_vs_target": "Face à la cible",
   "sc_tip_sig": "Limites naturelles {kind} de {lo} à {hi}, calculées sur les {n} périodes précédentes",
-  "sc_tip_short": "Seulement {n} périodes antérieures pour bâtir les limites. Un signal en demande au moins 6",
+  "sc_tip_base": "Limites naturelles {kind} de {lo} à {hi}, calculées sur {n} périodes de référence",
+  "sc_tip_short": "{n} périodes utilisables en référence. Un signal en demande au moins 6",
   "sc_tip_target": "Base de la cible : {basis}",
   "step_open": "Fenêtre de mesure encore ouverte, valeur susceptible d’augmenter",
   "attribution": "Attribution : {rule}. Sans groupe holdout, ces parts sont une attribution, pas un effet incrémental.",
@@ -624,9 +638,11 @@
    "changed": "Définition modifiée, non comparable"
   },
   "weak_point": "sous {m}, exclu de la ligne et des limites",
-  "sg_short": "{n} points utilisables ; il en faut 6 en référence pour les limites.",
-  "sg_in": "Les {m} points évalués sont tous dans les limites.",
+  "sg_short": "{n} points utilisables en référence ; il en faut 6 pour les limites.",
+  "sg_in": "Aucun point évalué ne sort des limites (points évalués : {m}).",
   "sg_out": "{n} des {m} points évalués sortent des limites",
+  "sg_together": "Les {m} points évalués totalisent {v}, hors des limites de ce total ({lo} à {hi})",
+  "rare_note": "Quand moins de 5 événements (ou non-événements) sont attendus, ou qu’un comptage est en moyenne inférieur à 1 par période, les limites ne sont jamais plus étroites que celles du test exact de Fisher, et le total des périodes évaluées est aussi testé.",
   "sg_run": "{n} points de suite du même côté du centre",
   "sg_neutral": "Un changement de volume, compté ni comme mieux ni comme pire.",
   "sg_limits": "Limites de {lo} à {hi}, centre {c}.",

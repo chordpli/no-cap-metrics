@@ -19,7 +19,7 @@ Usage:
   python3 -I scripts/stats.py fpr --success-rate 0.12     false positive risk of a significant win, from the team's past success rate.
                                                           Without --success-rate, prints the published range of success rates, marked assumed
   python3 -I scripts/stats.py peek 10 28 --p 0.02         a test read at day 10 of 28: false win rate of two looks, and the p an early stop needs
-  python3 -I scripts/stats.py project --done 428 14028 490 14024 --recent 306 10033 309 10029 --left 14000 --lift 0.10   a test in the middle: where it ends, the chance of reaching the goal, the line in counts, the cost of waiting
+  python3 -I scripts/stats.py project --done 300 10000 345 10000 --recent 150 5000 155 5000 --left 8000 --lift 0.10   a test in the middle: where it ends, the chance of reaching the goal, the line in counts, the cost of waiting
   python3 -I scripts/stats.py fade --early 90 3000 129 3000 --late 250 8000 252 8000   effect of B over A in an early and a late part, and whether it changed
                                                           (numerator and denominator of A, then of B)
   python3 -I scripts/stats.py cost 2400000 300 --goal 9000 --from 2000000 290 --next 4000000
@@ -46,14 +46,21 @@ Usage:
                                                           pace needed per period to reach a target. Under 8 points it gives no trend and no target-reach call
 Run without arguments, it prints this help and exits with code 2 (like the other scripts).
 Common options: --level 0.95 (interval), --alpha 0.05, --power 0.8, --one-sided
-                --comparisons 6 (with six metrics or segments compared, widens the intervals to match. Bonferroni correction)
+                --comparisons 6 (with six metrics or segments compared, divides alpha by six: wider intervals, larger samples. Bonferroni correction)
 """
 import argparse
+import ast
+import itertools
 import math
+import operator
+import os
+import re
 import sys
 from statistics import NormalDist
 
 sys.dont_write_bytecode = True  # the skill folder may be shared or read-only
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # -I leaves the script folder off the path
+import l10n  # noqa: E402
 
 N01 = NormalDist()
 
@@ -197,81 +204,114 @@ XMR_MIN, XMR_FIRM, RUN = 6, 17, 8  # fewer than 6 points: no limits; under 17: p
 
 def xmr(values):
     """Natural process limits from the values themselves (Wheeler): mean ± 2.66 × average moving range.
-    Returns None under XMR_MIN points, else dict(center, upper, lower, mr, points, firm)."""
+    Returns None under XMR_MIN points, else dict(center, upper, lower, firm)."""
     xs = [float(v) for v in values if v is not None]
     if len(xs) < XMR_MIN:
         return None
     mr = sum(abs(b - a) for a, b in zip(xs, xs[1:])) / (len(xs) - 1)
     c = sum(xs) / len(xs)
     lo = c - 2.66 * mr
-    return {"center": c, "upper": c + 2.66 * mr, "lower": max(lo, 0.0) if min(xs) >= 0 else lo, "mr": mr,
-            "points": len(xs), "firm": len(xs) >= XMR_FIRM, "upper_i": None, "lower_i": None}
+    return {"center": c, "upper": c + 2.66 * mr, "lower": max(lo, 0.0) if min(xs) >= 0 else lo, "firm": len(xs) >= XMR_FIRM}
 
 
 def laney(pairs):
-    """Laney p' limits for rates whose denominators change: pbar ± 3 × sigma_i × sigma_z, sigma_z from the moving range
-    of the standardized rates. Corrects the false alarms of plain binomial limits on large samples (overdispersion).
-    pairs: [(k, n), ...]. Returns None under XMR_MIN points, else dict with per-point limits upper_i, lower_i (rates 0..1)."""
+    """What Laney p' limits are built from, for rates whose denominators change: the overall rate, and sigma_z from the moving range of the
+    standardized rates. It corrects the false alarms of plain binomial limits on large samples (overdispersion). rate_limits turns it into limits.
+    pairs: [(k, n), ...]. Returns None under XMR_MIN points."""
     ps = [(k, n) for k, n in pairs if n]
     if len(ps) < XMR_MIN:
         return None
-    pbar = sum(k for k, _ in ps) / sum(n for _, n in ps)
-    if pbar <= 0 or pbar >= 1:
-        return None
-    sig = [math.sqrt(pbar * (1 - pbar) / n) for _, n in ps]
-    z = [(k / n - pbar) / s for (k, n), s in zip(ps, sig)]
-    sz = sum(abs(b - a) for a, b in zip(z, z[1:])) / (len(z) - 1) / 1.128
-    up = [min(1.0, pbar + 3 * s * sz) for s in sig]
-    lo = [max(0.0, pbar - 3 * s * sz) for s in sig]
-    return {"center": pbar, "upper": up[-1], "lower": lo[-1], "sigma_z": sz, "points": len(ps), "firm": len(ps) >= XMR_FIRM,
-            "upper_i": up, "lower_i": lo}
+    events, total = sum(k for k, _ in ps), sum(n for _, n in ps)
+    pbar = events / total
+    sz = 0.0
+    if 0 < pbar < 1:
+        z = [(k / n - pbar) / math.sqrt(pbar * (1 - pbar) / n) for k, n in ps]
+        sz = sum(abs(b - a) for a, b in zip(z, z[1:])) / (len(z) - 1) / 1.128
+    calm = sz < 1 and min(events, total - events) < RARE * len(ps)  # periods of a few events are mostly alike, which does not mean that they vary less than chance
+    return {"center": pbar, "sigma_z": 1.0 if calm else sz, "calm": calm, "base_k": events, "base_total": total, "firm": len(ps) >= XMR_FIRM}
 
 
-def latest_limits(values=None, pairs=None):
-    """Limits from the periods before the latest one, so a jump cannot widen its own limits (Wheeler's baseline).
-    The run rule still counts the latest point. Rates get their own limit at the latest denominator."""
-    if pairs is not None:
-        lim = laney(pairs[:-1])
-        if lim is None:
-            return None
-        k, n = pairs[-1]
-        s_ = math.sqrt(lim["center"] * (1 - lim["center"]) / n)
-        lim = dict(lim, upper=min(1.0, lim["center"] + 3 * s_ * lim["sigma_z"]), lower=max(0.0, lim["center"] - 3 * s_ * lim["sigma_z"]), upper_i=None, lower_i=None)
-        return lim
-    return xmr(values[:-1])
+RARE = 5            # an expected count under this: the normal curve behind Laney's limits does not hold, so the limit is a count
+ONE_SIDE = 0.00135  # the chance outside three sigma on one side
+PERIOD = 10 ** 6    # a rare count is read as a rate on this many chances in every period
 
 
-def signals(xs, lim):
-    """Wheeler's two main rules on the latest point: outside the limits (rule 1), and RUN in a row on one side of the center.
-    Returns (rule1 'above'|'below'|None, run 'above'|'below'|None, run length)."""
-    if lim is None or not xs:
-        return None, None, 0
-    last = xs[-1]
-    up = lim["upper_i"][-1] if lim.get("upper_i") else lim["upper"]
-    lo = lim["lower_i"][-1] if lim.get("lower_i") else lim["lower"]
-    rule1 = "above" if last > up else "below" if last < lo else None
-    side = lambda v: "above" if v > lim["center"] else "below" if v < lim["center"] else None
-    s, n = side(last), 0
-    for v in reversed(xs):
-        if s and side(v) == s:
-            n += 1
-        else:
-            break
-    return rule1, (s if n >= RUN else None), n
+def few(lim, n):
+    """Whether fewer than RARE events, or fewer than RARE non-events, are expected among n at the baseline's rate, or stand in the baseline itself."""
+    return round(min(lim["center"], 1 - lim["center"]) * min(n, lim["base_total"]), 6) < RARE  # rounded, or five events and five non-events read apart
+
+
+def rare_counts(base, values):
+    """Whether these are counts too rare for an XmR chart, which needs an average above 1.0 (Wheeler): whole numbers averaging under 1 in the baseline.
+    https://www.qualitydigest.com/static/magazine/dec96/toolkit.html"""
+    return sum(base) < len(base) and all(v >= 0 and float(v).is_integer() for v in values)
+
+
+def rate_limits(lim, n, least=0.0):
+    """(lower, upper) of a rate on n: Laney's p' limits from the baseline lim. The baseline is a sample too, so its size widens them a little
+    (6% after eight equal periods). Where the expected count is small they are never narrower than what Fisher's exact test calls ordinary.
+    A large period after calm ones of a few events gets the narrower of the two: the normal curve would let a stop pass.
+    least: the smallest sigma_z to use."""
+    c = lim["center"]
+    half = 3 * math.sqrt(c * (1 - c) * (1 / n + 1 / lim["base_total"])) * max(least, lim["sigma_z"])
+    lo, up = max(0.0, c - half), min(1.0, c + half)
+    small = few(lim, n)
+    if small or lim["calm"]:
+        n = round(n)
+        a, b = ordinary(round(lim["base_k"]), round(lim["base_total"]), n)
+        lo, up = (min(lo, a / n), max(up, b / n)) if small else (max(lo, a / n), min(up, b / n))
+    return lo, up
+
+
+def ordinary(k0, n0, n):
+    """Fewest and most events among n that are no surprise after k0 events among n0: Fisher's exact test, each side at ONE_SIDE."""
+    def choose(a, b):
+        return math.lgamma(a + 1) - math.lgamma(b + 1) - math.lgamma(a - b + 1)
+
+    def tail(k, step):
+        """Chance of k or more (step 1), or of k or fewer (step -1), events among n when k0 + k fall on n0 + n people at random."""
+        i, sum_, all_ = k, 0.0, choose(n0 + n, k0 + k)
+        while 0 <= i <= n and 0 <= k0 + k - i <= n0:
+            term = math.exp(choose(n, i) + choose(n0, k0 + k - i) - all_)
+            sum_ += term
+            if term <= 1e-9 * sum_:
+                break
+            i += step
+        return sum_
+
+    def furthest(ok, far):
+        """The largest step from 0 to far that is still ordinary."""
+        near = 0
+        while near < far:
+            mid = (near + far + 1) // 2
+            near, far = (mid, far) if ok(mid) else (near, mid - 1)
+        return near
+    mean = min(n, round(k0 * n / n0))
+    return mean - furthest(lambda j: tail(mean - j, -1) >= ONE_SIDE, mean), mean + furthest(lambda j: tail(mean + j, 1) >= ONE_SIDE, n - mean)
 
 
 MIN_N = 30      # a rate on fewer than this many is not judged: left out of limits, lines and scales, drawn hollow
 TREND_MIN = 8   # fewer points than this: no trend and no target-reach call (Wheeler; NHS Making Data Count asks for 15 or more)
 
 
-def spc(values=None, pairs=None, baseline=None, judge=1, higher=True, target=None, min_n=MIN_N):
-    """One signal rule for every chart of a report: limits from the baseline window, judged on the judge window.
+def fits(baseline, judge, periods):
+    """Whether declared windows fit into that many periods. A series no longer than its judged window has too little history, which is no slip."""
+    return baseline is None or periods <= judge or 1 <= baseline <= periods - judge
+
+
+def spc(values=None, pairs=None, baseline=None, judge=1, higher=True, target=None, min_n=MIN_N, count=True):
+    """One signal rule for every chart of a report: limits from the baseline window, judged on the judge window. Wheeler's two main rules:
+    a judged point outside the limits, or RUN in a row up to the latest on one side of the center. Where events are rare, a judged window is also added up.
     values: counts, or pairs: [(k, n), ...] for rates. None entries and rates on fewer than min_n are left out and counted in "dropped".
-    baseline: how many of the first usable points build the limits (default: all but the judged ones). judge: how many of the last points are judged.
+    count: False when whole numbers are measured and not counted (days, a percent without its n).
+    baseline: how many of the first periods build the limits (default: all but the judged ones). judge: how many of the last periods are judged.
     higher: True if up is good, False if down is good, None when the direction is neither (a count that spend buys).
     Returns cause 'short' | 'common' | 'special', side, sense ('improvement', 'concern', 'increase', 'decrease'),
-    the limits at the last judged point, and assurance against the target ('pass', 'fail', 'vary') in NHS Making Data Count terms."""
-    is_rate = pairs is not None
+    the limits at the last judged point, and assurance against the target ('pass', 'fail', 'vary') in NHS Making Data Count terms.
+    side_i: for each usable point "above" or "below" its own limits, or None. Charts draw from it, so a point and its verdict cannot disagree.
+    together: (k, n, fewest, most) of the judged window when only its periods added up are out of line (rare events), with what chance gives for that total.
+    n is None for a count."""
+    judge, is_rate = max(1, int(judge)), pairs is not None
     raw_pts = list(pairs if is_rate else values)
     if is_rate:
         idx = [i for i, p in enumerate(raw_pts) if p is not None and p[1] and p[1] >= min_n]
@@ -279,37 +319,31 @@ def spc(values=None, pairs=None, baseline=None, judge=1, higher=True, target=Non
         xs = [k / n for k, n in usable]
     else:
         idx = [i for i, v in enumerate(raw_pts) if v is not None]
-        usable = [float(raw_pts[i]) for i in idx]
-        xs = usable
+        usable = xs = [float(raw_pts[i]) for i in idx]
+    # A period left out makes its own window shorter, or one after a known change would slip into the baseline. With none left to judge, the latest usable period is judged
+    judged = sum(i >= len(raw_pts) - judge for i in idx) or min(1, len(xs))
+    base_n = min(len(xs) if baseline is None else sum(i < int(baseline) for i in idx), len(xs) - judged)
+    if count and not is_rate and rare_counts(xs[:base_n], xs):
+        r = spc(pairs=[None if v is None else (int(v), PERIOD) for v in raw_pts], baseline=baseline, judge=judge, higher=higher,
+                target=None if target is None else target / PERIOD)
+        back = lambda v: None if v is None else round(v * PERIOD, 6)
+        return dict(r, center=back(r["center"]), lower=back(r["lower"]), upper=back(r["upper"]), together=r["together"] and (r["together"][0], None, *r["together"][2:]),
+                    limits_i=r["limits_i"] and [(back(a), back(b)) for a, b in r["limits_i"]])
     dropped = len(raw_pts) - len(usable)
-    judge = max(1, int(judge))
     out = {"kind": "Laney p'" if is_rate else "XmR", "cause": "short", "key": "short", "side": None, "sense": None, "out_above": 0, "out_below": 0,
-           "run_n": 0, "center": None, "lower": None, "upper": None, "base_n": 0, "judge_n": min(judge, len(xs)), "firm": False,
-           "dropped": dropped, "assurance": None, "points": len(xs), "idx": idx, "limits_i": None}
-    if len(xs) <= judge:
-        return out
-    base_n = len(xs) - judge if baseline is None else int(baseline)
-    need(1 <= base_n <= len(xs) - judge, f"baseline {base_n} and judge {judge} do not fit in {len(xs)} usable points")
-    out["base_n"] = base_n
+           "run_n": 0, "center": None, "lower": None, "upper": None, "base_n": base_n, "judge_n": judged, "firm": False,
+           "dropped": dropped, "assurance": None, "points": len(xs), "idx": idx, "limits_i": None, "side_i": None, "run": None, "together": None}
     lim = laney(usable[:base_n]) if is_rate else xmr(usable[:base_n])
     if lim is None:
         return out
     c = lim["center"]
+    rare = is_rate and few(lim, usable[-1][1])
+    if rare:
+        out["kind"] = "Fisher exact"
 
-    def limits_at(i):
-        if not is_rate:
-            return lim["lower"], lim["upper"]
-        s_ = math.sqrt(c * (1 - c) / usable[i][1]) * lim["sigma_z"]
-        return max(0.0, c - 3 * s_), min(1.0, c + 3 * s_)
-
-    last_i = len(xs) - 1
-    sides = []
-    for i in range(len(xs) - judge, len(xs)):
-        lo, hi = limits_at(i)
-        if xs[i] > hi:
-            sides.append("above")
-        elif xs[i] < lo:
-            sides.append("below")
+    limits = [rate_limits(lim, n) for _, n in usable] if is_rate else [(lim["lower"], lim["upper"])] * len(xs)
+    side_i = ["above" if x > hi else "below" if x < lo else None for x, (lo, hi) in zip(xs, limits)]
+    sides = [s for s in side_i[-judged:] if s]
     above, below = sides.count("above"), sides.count("below")
     side_of = lambda v: "above" if v > c else "below" if v < c else None
     s_last, run_n = side_of(xs[-1]), 0
@@ -319,10 +353,22 @@ def spc(values=None, pairs=None, baseline=None, judge=1, higher=True, target=Non
         else:
             break
     run = s_last if run_n >= RUN else None
+    # Where events are rare a row of zeros is routine, and one period can hardly leave its limits. So periods are also read together:
+    # a run without RUN periods of a usual size counts only when its events are no longer ordinary after the baseline before it, and a judged window is one long period
+    total = lambda points: [sum(x) for x in zip(*points)]
+    if run and is_rate and sum(not few(lim, n) for _, n in usable[-run_n:]) < RUN:
+        (k, n), (k0, n0) = total(usable[-run_n:]), total(usable[:min(base_n, len(xs) - run_n)])
+        a, b = ordinary(round(k0), round(n0), round(n))
+        run = run if not a <= k <= b else None
+    if rare and judged > 1 and not sides:
+        k, n = total(usable[-judged:])
+        a, b = rate_limits(lim, n, least=1.0)  # periods added up vary at least as much as chance makes them
+        if not a <= k / n <= b:
+            sides, out["together"] = ["above" if k / n > b else "below"], (k, n, math.ceil(round(a * n, 6)), math.floor(round(b * n, 6)))
     side = ("above" if above > below else "below" if below > above else sides[-1]) if sides else run
-    lo, hi = limits_at(last_i)
-    out.update(center=c, lower=lo, upper=hi, firm=lim["firm"], out_above=above, out_below=below, run_n=run_n, side=side,
-               limits_i=[limits_at(i) for i in range(len(xs))])
+    lo, hi = limits[-1]
+    out.update(center=c, lower=lo, upper=hi, firm=lim["firm"], out_above=above, out_below=below, run_n=run_n, run=run, side=side,
+               limits_i=limits, side_i=side_i)
     if side is None:
         out.update(cause="common", key="none")
     else:
@@ -334,14 +380,14 @@ def spc(values=None, pairs=None, baseline=None, judge=1, higher=True, target=Non
             out["assurance"] = "pass"
         elif (hi < target) if higher else (lo > target):
             out["assurance"] = "fail"
-        else:
+        elif not rare or any((x < target) if higher else (x > target) for x in xs):  # few events and no miss so far: no call either way
             out["assurance"] = "vary"
     return out
 
 
-def pace(values, target, left, higher=True):
+def pace(values, target, left, higher=True, level=0.95):
     """Progress to a target. Always: the pace needed per period from the latest value. Only from TREND_MIN points:
-    a straight-line trend with a 95% prediction interval at the target period, and whether it reaches the target.
+    a straight-line trend with a prediction interval at the target period, and whether it reaches the target.
     Under TREND_MIN points the call is 'hold': two or three points are not a trend."""
     # An empty period keeps its place on the time axis: the trend is fitted on the real period numbers, so a gap
     # neither pulls the later points closer nor shortens the run to the target date
@@ -366,7 +412,7 @@ def pace(values, target, left, higher=True):
     resid = [x - (my + slope * (i - mx)) for i, x in at]
     s_ = math.sqrt(sum(r * r for r in resid) / (n - 2))
     fc = my + slope * (x0 - mx)
-    half = 2.0 * s_ * math.sqrt(1 + 1 / n + (x0 - mx) ** 2 / sxx)  # about 95%; with few points the true interval is wider
+    half = t_inv(1 - (1 - level) / 2, n - 2) * s_ * math.sqrt(1 + 1 / n + (x0 - mx) ** 2 / sxx)
     out.update(forecast=fc, lower=fc - half, upper=fc + half, slope=slope)
     good_lo, good_hi = (fc - half, fc + half) if higher else (-(fc + half), -(fc - half))
     t = target if higher else -target
@@ -375,7 +421,7 @@ def pace(values, target, left, higher=True):
 
 
 def cmd_pace(a):
-    r = pace([None if v.strip().lower() in ('', '-', 'none', 'na') else float(v) for v in a.values], a.target, a.left, higher=not a.lower_better)
+    r = pace([None if v.strip().lower() in ('', '-', 'none', 'na') else float(v) for v in a.values], a.target, a.left, higher=not a.lower_better, level=a.level)
     print(f"latest          {r['latest']:,.2f}  ({r['points']} points)")
     print(f"target          {r['target']:,.2f}  in {r['left']} periods")
     if r["call"] == "met":
@@ -387,7 +433,7 @@ def cmd_pace(a):
     if r["call"] == "hold":
         print(f"call            hold: {r['points']} points. A trend and a target-reach call need {TREND_MIN} or more. Show the pace needed only")
         return 0
-    print(f"trend           {r['slope']:+,.2f} per period; at the target date {r['forecast']:,.2f} (about 95% prediction interval {r['lower']:,.2f} ~ {r['upper']:,.2f})")
+    print(f"trend           {r['slope']:+,.2f} per period; at the target date {r['forecast']:,.2f} ({lvl(a.level)} prediction interval {r['lower']:,.2f} ~ {r['upper']:,.2f})")
     print("call            " + {"reach": "the whole interval is past the target: on course",
                                 "miss": "the whole interval is short of the target: not on course",
                                 "unsure": "the interval straddles the target: cannot tell"}[r["call"]])
@@ -401,37 +447,46 @@ def cmd_xmr(a):
             k, n = (int(x) for x in t.strip().split("/"))
             need_frac(k, n)
             pairs.append((k, n))
-        lim, xs = latest_limits(pairs=pairs), [k / n for k, n in pairs]
-        kind, show = "Laney p'", (lambda v: pct(v))
+        data, last, show = {"pairs": pairs}, pairs[-1][0] / pairs[-1][1], pct
+        need(len(pairs) >= 2, "give at least two periods")
     else:
         xs = [float(v) for v in a.values]
-        lim, kind, show = latest_limits(values=xs), "XmR", (lambda v: f"{v:,.1f}")
-    need(len(xs) >= 2, "give at least two periods")
-    if a.baseline or a.judge != 1 or a.target is not None or a.neutral or a.lower_better:
-        higher = None if a.neutral else (not a.lower_better)
-        tgt = a.target if (a.rates or a.target is None) else a.target
-        r = spc(pairs=pairs, baseline=a.baseline, judge=a.judge, higher=higher, target=tgt) if a.rates else spc(values=xs, baseline=a.baseline, judge=a.judge, higher=higher, target=tgt)
-        if r["dropped"]:
-            print(f"left out        {r['dropped']} points (empty, or a rate on fewer than {MIN_N})")
-        if r["cause"] == "short":
-            print(f"{r['points']} usable points: limits need {XMR_MIN} in the baseline. Say 'too little history' instead of a signal")
+        need(len(xs) >= 2, "give at least two periods")
+        data, last, show = {"values": xs}, xs[-1], (lambda v: f"{v:,.1f}")
+    points = len(pairs if a.rates else xs)
+    need(fits(a.baseline, a.judge, points), f"--baseline {a.baseline} and --judge {a.judge} do not fit in {points} points")
+    r = spc(**data, baseline=a.baseline, judge=a.judge, higher=None if a.neutral else not a.lower_better, target=a.target, count=not a.measure)
+    windows = a.baseline or a.judge != 1 or a.target is not None or a.neutral or a.lower_better
+    if r["dropped"]:
+        print(f"left out        {r['dropped']} points (empty, or a rate on fewer than {MIN_N})")
+    if a.rates and pairs[-1][1] < MIN_N:
+        print(f"latest          {pairs[-1][0]}/{pairs[-1][1]} is one of them. It is not judged: say 'sample too small' instead of a signal")
+        if not windows:
             return 0
+    if not a.rates and r["kind"] == "Fisher exact":
+        print("read as counts  whole numbers that average under 1 a period. For days, hours or percentages add --measure")
+    if r["cause"] == "short":
+        print(f"{r['base_n']} usable points in the baseline: limits need {XMR_MIN}. Say 'too little history' instead of a signal" if windows else
+              f"{r['points']} points: natural process limits need {XMR_MIN} before the latest one. Say 'too little history' instead of a signal")
+        return 0
+    if windows:
         print(f"{r['kind']} limits   baseline: the first {r['base_n']} points, judged: the last {r['judge_n']}. center {show(r['center'])}, limits at the latest {show(r['lower'])} ~ {show(r['upper'])}"
               + ("" if r["firm"] else f"  (provisional under {XMR_FIRM})"))
         print(f"outside         {r['out_above']} above, {r['out_below']} below in the judged window; {r['run_n']} in a row on one side of the center")
-        print("cause           " + ("common cause variation: do not explain single moves" if r["cause"] == "common" else f"special cause ({r['sense']})"))
+        if r["together"]:
+            k, n, lo, hi = r["together"]
+            print(f"together        {f'{k:,}/{n:,}' if n else f'{k:,}'} in the judged window{f' ({pct(k / n)})' if n else ''} is {r['side']} the limits for that many ({lo:,} to {hi:,})")
+        behind = f", on the last value with a sample of {MIN_N} or more" if a.rates and pairs[-1][1] < MIN_N else ""
+        print("cause           " + ("common cause variation: do not explain single moves" if r["cause"] == "common" else f"special cause ({r['sense']})") + behind)
         if r["assurance"]:
             print("assurance       " + {"pass": "the limits sit entirely on the good side of the target: target assured",
                                         "fail": "the limits sit entirely short of the target: not achievable without changing the process",
                                         "vary": "the limits straddle the target: hit and miss"}[r["assurance"]])
         return 0
-    if lim is None:
-        print(f"{len(xs)} points: natural process limits need {XMR_MIN} before the latest one. Say 'too little history' instead of a signal")
-        return 0
-    r1, run, n = signals(xs, lim)
-    print(f"{kind} limits   from the {lim['points']} periods before the latest. center {show(lim['center'])}, limits for the latest {show(lim['lower'])} ~ {show(lim['upper'])}  ({lim['points']} points"
-          + ("" if lim["firm"] else f", provisional under {XMR_FIRM}") + ")")
-    print(f"latest          {show(xs[-1])}")
+    r1, run, n = r["side_i"][-1], r["run"], r["run_n"]
+    print(f"{r['kind']} limits   from the {r['base_n']} periods before the latest. center {show(r['center'])}, limits for the latest {show(r['lower'])} ~ {show(r['upper'])}  ({r['base_n']} points"
+          + ("" if r["firm"] else f", provisional under {XMR_FIRM}") + ")")
+    print(f"latest          {show(last)}")
     print(f"rule 1          " + (f"signal: the latest point is {r1} the limits" if r1 else "no signal: inside the limits (routine variation)"))
     print(f"run of {RUN}        " + (f"signal: {n} in a row {run} the center" if run else f"no signal ({n} in a row on one side)"))
     if not (r1 or run):
@@ -527,7 +582,7 @@ def cmd_fpr(a):
             print(f"  success rate {pct(rate, 0):>4}  false positive risk {pct(fpr(rate, a.alpha, a.power, a.one_sided), 1):>6}  ({label})")
         r = fpr(0.10, a.alpha, a.power, a.one_sided)
         print(f"default for the report: {pct(r, 1)} (success rate 10%, assumed)")
-    print("  Write it next to the p-value of a significant goal metric. It is not the chance the result is wrong in general;")
+    print(f"  It holds for a win with p below {a.alpha:.3g}. Write it next to the p-value of that goal metric. It is not the chance the result is wrong in general;")
     print("  it is the share of significant wins that would be false, given how often ideas really work.")
     print("  Low power raises it, so state the power beside it. A surprising or very large lift needs")
     print("  a very low p-value, or a rerun or holdout, before a wide rollout (stats-checklist section 5).")
@@ -694,7 +749,8 @@ def cmd_size(a):
     n = size_two(p1, p2, a.alpha, a.power, a.one_sided)
     per = math.ceil(n)
     pb = (p1 + p2) / 2
-    rule = 16 * pb * (1 - pb) / (p2 - p1) ** 2
+    c = round(2 * (N01.inv_cdf(1 - a.alpha / (1 if a.one_sided else 2)) + N01.inv_cdf(a.power)) ** 2)  # 16 at alpha 0.05 and power 0.8
+    rule = c * pb * (1 - pb) / (p2 - p1) ** 2
     side = "one-sided" if a.one_sided else "two-sided"
     print(f"base {pct(p1)} to {pct(p2)} ({pp(p2 - p1)}, relative {100 * (p2 - p1) / p1:+.1f}%)")
     print(f"sample per arm  {per:,}  (alpha {a.alpha:g} {side}, power {a.power:g})")
@@ -706,8 +762,8 @@ def cmd_size(a):
         print(f"with {a.have:,} of the base already in hand  " + (f"{new:,} new" + (f", {new / per_week:.1f} weeks from now" if per_week else "") if new else "no amount of new data is enough; collect more history"))
         print("  This compares two periods, not two random groups: it can confirm a change, not its cause.")
         return 0
-    print(f"rule of thumb   {math.ceil(rule - 1e-9):,} per arm  (16 × p(1 − p) / δ², p is the mean of the two rates, for cross-checking)")
-    base = 16 * p1 * (1 - p1) / (p2 - p1) ** 2
+    print(f"rule of thumb   {math.ceil(rule - 1e-9):,} per arm  ({c} × p(1 − p) / δ², p is the mean of the two rates, for cross-checking)")
+    base = c * p1 * (1 - p1) / (p2 - p1) ** 2
     print(f"base rate rule  {math.ceil(base - 1e-9):,} per arm  (the same formula with the base rate only. It drifts from the value above when the difference is large)")
     if weekly:
         weeks = per * a.arms / weekly
@@ -724,7 +780,8 @@ def cmd_size(a):
 
 
 def mde_two(p, n, direction=1, alpha=0.05, power=0.8, one_sided=False):
-    """Smallest detectable difference from base rate p with n per arm, by inverting size_two. The delta chart uses it too, so a report shows one value."""
+    """Smallest detectable difference from base rate p with n per arm, by inverting size_two.
+    The delta chart uses it too, always for one comparison at 5% and 80% power: beside a value from mde --comparisons, say what each is for."""
     lo, hi = 1e-9, (1 - p - 1e-9) if direction > 0 else (p - 1e-9)
     for _ in range(200):
         mid = (lo + hi) / 2
@@ -838,7 +895,8 @@ def cmd_peek(a):
     print(f"read at {a.done:g} of {a.planned:g} ({pct(t)} of the plan), alpha {a.alpha:g} two-sided")
     print(f"with no real effect, p < {a.alpha:g} at either look   {pct(any_way, 1)}  (planned {pct(a.alpha, 1)}), a win or a loss")
     print(f"  of these, false wins for the new version       {pct(any_way / 2, 1)}  (planned {pct(a.alpha / 2, 1)}). Quote this one when the worry is shipping something that does nothing")
-    print(f"p needed at this look to stop early              {now:.4f}  (O'Brien-Fleming limit, then {last:.3f} at the end; the looser Pocock limit is {both:.3f} at both looks)")
+    early = "under 0.000001" if now < 1e-6 else f"{now:.{max(4, 1 - math.floor(math.log10(now)))}f}"  # two digits that say something, never 0.0000
+    print(f"p needed at this look to stop early              {early}  (O'Brien-Fleming limit, then {last:.3f} at the end; the looser Pocock limit is {both:.3f} at both looks)")
     print("  A plan that names no stopping rule has none: call this limit a common choice, not the plan's.")
     if a.p is not None:
         need(0 <= a.p <= 1, f"--p must be between 0 and 1. Got {a.p:g}")
@@ -864,13 +922,21 @@ def cmd_project(a):
         need_frac(ra, ma, "recent A"); need_frac(rb, mb, "recent B")
         rows.insert(0, ("at the recent rate", ra, ma, rb, mb))
     base = rows[0]
-    rows.append(("if B equals A from now", base[1], base[2], base[1] * base[4] / base[2], base[4]))
+    same = "if B equals A from now"
+    rows.append((same, base[1], base[2], base[1] * base[4] / base[2], base[4]))
     print(f"fixed so far     A {ka:,}/{na:,}, B {kb:,}/{nb:,}. Still to come: {left[0]:,} for A, {left[1]:,} for B")
     for name, x, n, y, m in rows:
         pa, pb = x / n, y / m
         end_a, end_b = ka + left[0] * pa, kb + left[1] * pb
         gap = end_b / eb - rel * end_a / ea - add
-        var = left[1] * pb * (1 - pb) * (1 + left[1] / m) / eb ** 2 + rel ** 2 * left[0] * pa * (1 - pa) * (1 + left[0] / n) / ea ** 2
+        # the spread of a rate; half an event more keeps it above zero when none has come yet, or when all have
+        sa, sb = ((h := e / t if 0 < e < t else (e + 0.5) / (t + 1)) * (1 - h) for e, t in ((x, n), (y, m)))
+        sb = sa if name == same else sb
+        var = left[1] * sb / eb ** 2 + rel ** 2 * left[0] * sa / ea ** 2  # the people still to come
+        if name == same:  # one rate, known from A only: being wrong about it moves both groups together
+            var += (left[1] / eb - rel * left[0] / ea) ** 2 * sa / n
+        else:
+            var += (left[1] / eb) ** 2 * sb / m + (rel * left[0] / ea) ** 2 * sa / n
         chance = N01.cdf(gap / math.sqrt(var)) if var else float(gap >= 0)
         print(f"{name:23}  A ends at {end_a:,.0f} ({pct(end_a / ea)}), B at {end_b:,.0f} ({pct(end_b / eb)}); chance that B is {goal}above A: {100 * chance:.0f}%")
     expect = ka + left[0] * base[1] / base[2]
@@ -980,19 +1046,146 @@ def cmd_srm(a):
     return 0
 
 
+FORMULA = re.compile(r"([\d.,\s+*/()×÷−~≈%-]+)\s(\+?)(×|[%％]\D*?|[^\W\d_]\D*?)(?:\s(\d))?")
+
+
+def formula(text):
+    """'210/1546-10% +%p 2' as (expression, unit, always show the sign, decimals or None)."""
+    text = re.sub(r"\s+", " ", text.strip())
+    need(not re.search("[₩$€£¥]", text), f"write money as a plain number and end with its code, like 5*3 EUR: {text}")
+    m = FORMULA.fullmatch(text)
+    glued = not m and re.fullmatch(r"([\d.,\s+*/()×÷−~≈%-]*[\d)%])([^\W\d_]\D*)", text)
+    need(not glued, f"put a space before the unit: {glued and glued.group(1)} {glued and glued.group(2)}")
+    need(m, f"write a formula and the unit of its result, like 210/1546-10% %p (the word number for a result without a unit): {text}")
+    return m.group(1), m.group(3), bool(m.group(2)), int(m.group(4)) if m.group(4) else None
+
+
+def evaluate(expr):
+    """Plain arithmetic: + - * / and parentheses, 1,546 and 38.5% (0.385) as they stand in a data table. Nothing else is accepted.
+    Returns the value, the numbers used as (number, is a %), and the formula as a tree for measure()."""
+    need(not re.search(r"[\d)%％]\s*[~≈]", expr), f"~ marks an estimate in front of its number, so it cannot stand between two: {expr}")
+    text = expr.translate(str.maketrans("×÷−", "*/-", "~≈")).strip()
+    need(re.fullmatch(r"[\d.,\s+*/()%-]+", text), f"only numbers, + - * / and parentheses: {expr}")
+    need(not re.search(r"\d\s+\d", text), f"a number has no space inside, like 1546 or 1,546: {expr}")
+    used = []
+
+    def number(m):
+        try:
+            used.append((l10n.read(m.group(1)), bool(m.group(2))))
+        except ValueError as e:
+            raise Bad(str(e))
+        v = m.group(1).replace(",", "")
+        return f"({v}@100)" if m.group(2) else v  # @ divides too, and keeps 38.5% apart from a typed 38.5/100
+    code = re.sub(r"(\d[\d.,]*)\s*(%?)", number, text)
+    need(len(used) > 1, f"nothing to work out in '{expr}'. A value a script printed is {{{{ref calc value}}}}, with its row in the data table")
+    try:
+        tree = ast.parse(code, mode="eval").body
+        return worth(tree), used, tree
+    except (SyntaxError, ZeroDivisionError) as e:
+        raise Bad(f"cannot work out '{expr}': {e.args[0]}")
+
+
+OPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv, ast.MatMult: operator.truediv}
+
+
+def worth(n):
+    """The value of a formula tree."""
+    if isinstance(n, ast.BinOp) and type(n.op) in OPS:
+        return OPS[type(n.op)](worth(n.left), worth(n.right))
+    if isinstance(n, ast.UnaryOp) and isinstance(n.op, (ast.USub, ast.UAdd)):
+        return worth(n.operand) * (-1 if isinstance(n.op, ast.USub) else 1)
+    need(isinstance(n, ast.Constant), "only numbers, + - * / and parentheses")
+    return n.value
+
+
+def measure(n):
+    """What a formula measures: 'share' when its percentages carry their sign, 'count' for users, money or percentages typed without a sign,
+    'open' when either reading holds (a ratio of two counts, a share times a number)."""
+    if isinstance(n, ast.Constant):
+        return "open" if n.value == 1 else "count"  # the 1 of 1 - 210/1546 is the whole
+    if isinstance(n, ast.UnaryOp):
+        return measure(n.operand)
+    if isinstance(n.op, ast.MatMult):
+        return "share"
+    a, b = measure(n.left), measure(n.right)
+    if isinstance(n.op, (ast.Add, ast.Sub)):
+        need({a, b} != {"share", "count"}, "a percentage and a plain number cannot be added. Give every percentage its sign, like 38.5%-36%, and write a share of 0.42 as 42%")
+        return "count" if "count" in (a, b) else "share" if "share" in (a, b) else "open"
+    if isinstance(n.op, ast.Mult):
+        return a if a == b else "open"
+
+    if b != "count" and not isinstance(n.right, ast.Constant):  # over 1 is a ratio like any other
+        return "count" if a == "count" else "open"
+    if a == "share":
+        need(not isinstance(n.right, ast.Constant) or float(n.right.value).is_integer(), "a percentage is divided by a number without a sign. Give every percentage its sign, like 4.42%/4.65%. "
+             "A count that is not whole goes in as a fraction, (5/2) for 2.5 years")
+        return a
+
+    def terms(x):
+        return terms(x.left) + terms(x.right) if isinstance(x, ast.BinOp) and isinstance(x.op, ast.Add) else [x]
+    # a mean is still what its values are: (45.2 + 43) / 2, or (0.47*200500 + 0.51*1800000) / 2000500, where the weights add up to the divisor
+    weights = [[abs(worth(y)) for y in (x.left, x.right)] if isinstance(x, ast.BinOp) and isinstance(x.op, ast.Mult) else [1] for x in terms(n.left)]
+    whole = abs(worth(n.right))
+    mean = 1 < len(weights) <= 12 and any(abs(sum(w) - whole) <= 0.005 * whole for w in itertools.product(*weights))
+    return a if mean else "open"
+
+
+def left_over(n):
+    """Plain numbers a formula multiplies, less those it divides by: 0 where they cancel, as in 408/2400."""
+    if isinstance(n, ast.Constant):
+        return 1
+    if isinstance(n, ast.UnaryOp):
+        return left_over(n.operand)
+    if isinstance(n.op, ast.MatMult):
+        return 0
+    a, b = left_over(n.left), left_over(n.right)
+    return a + b if isinstance(n.op, ast.Mult) else a - b if isinstance(n.op, ast.Div) else min(a, b)
+
+
+def spare_hundred(tree, share):
+    """Why the 100 in a formula is one too many, or None. 100.0 is a count. share: the result is a percentage, not a number of users or money.
+    In 60%*12/100 and (5%*60+3%*40)/100 the plain numbers cancel. In 4.65%*30%/100 and 60%*408/2400/100 they cancel without the 100."""
+    hundred = lambda x: hundred(x.operand) if isinstance(x, ast.UnaryOp) else isinstance(x, ast.Constant) and repr(x.value) == "100"
+    steps = [x for x in ast.walk(tree) if isinstance(x, ast.BinOp)]
+    has = lambda op, test=lambda x: True: any(isinstance(x.op, op) and test(x) for x in steps)
+    if share and has(ast.Mult, lambda x: hundred(x.left) or hundred(x.right)):
+        return "the unit already multiplies by it"
+    if has(ast.Div, lambda x: hundred(x.right)) and left_over(tree) < (0 if share else 1):  # 1200/12/100 % may be orders a week against 100
+        return "a percentage with its sign is a hundredth already" if has(ast.MatMult) else "what it divides is a share already" if share and has(ast.Mult) else None
+
+
+def t_inv(p, df):
+    """Quantile of Student's t for p above 0.5. df may be fractional (Welch). With t = sqrt(df) tan(x) the density is cos(x)^(df - 1)."""
+    if df > 200:
+        z = N01.inv_cdf(p)
+        return z + (z ** 3 + z) / (4 * df) + (5 * z ** 5 + 16 * z ** 3 + 3 * z) / (96 * df * df)
+    c = math.exp(math.lgamma((df + 1) / 2) - math.lgamma(df / 2)) / math.sqrt(math.pi)
+    if df < 2 and 1 - p < 2e-3:  # so far out sin(u) is u, and the integral below loses its last digits
+        return math.sqrt(df) / math.tan((df * (1 - p) / c) ** (1 / df))
+
+    def above_half(x, m=200):
+        h = x / m
+        return c * h / 3 * sum((1 if i in (0, m) else 4 if i % 2 else 2) * math.cos(i * h) ** (df - 1) for i in range(m + 1))
+    lo, hi = 0.0, math.pi / 2
+    for _ in range(50):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if above_half(mid) < p - 0.5 else (lo, mid)
+    return math.sqrt(df) * math.tan(lo)
+
+
 def mean_ci(xs, level):
     n = len(xs)
     m = sum(xs) / n
     if n < 2:
         return m, None, None
     sd = math.sqrt(sum((x - m) ** 2 for x in xs) / (n - 1))
-    return m, sd, NormalDist().inv_cdf(1 - (1 - level) / 2) * sd / math.sqrt(n)
+    return m, sd, t_inv(1 - (1 - level) / 2, n - 1) * sd / math.sqrt(n)
 
 
 def cmd_mean(a):
     """Mean of non-rate values such as amounts or durations. An interval needs per-user values."""
-    z = N01.inv_cdf(1 - (1 - a.level) / 2)
     lv = lvl(a.level)
+    few = "  n is below 30. The interval expects values spread evenly around the mean. Money and time have a long tail, and then the true interval is wider."
     if a.csv:
         need(a.col, "--csv needs --col <value column>")
         import csv
@@ -1011,16 +1204,20 @@ def cmd_mean(a):
             ci = f"{lv} CI {m - half:,.2f} ~ {m + half:,.2f}" if half is not None else "no interval (1 row)"
             zero = sum(1 for x in xs if x == 0)
             print(f"{g:<12}  mean {m:,.2f}  (n {len(xs):,}, sd {sd or 0:,.2f}, zero rows {zero:,})  {ci}")
+            if 1 < len(xs) < 30:
+                print(few)
             top = sorted(xs, reverse=True)[:max(1, len(xs) // 100)]
             if xs and sum(xs) > 0 and sum(top) / sum(xs) > 0.3:
                 print(f"  The top 1% hold {100 * sum(top) / sum(xs):.0f}% of the sum. A few people move the mean. Look at the median too.")
         if len(stats) == 2:
             (g1, (m1, s1, n1)), (g2, (m2, s2, n2)) = list(stats.items())
             if s1 is not None and s2 is not None:
-                se = math.sqrt(s1 ** 2 / n1 + s2 ** 2 / n2)
+                v1, v2 = s1 ** 2 / n1, s2 ** 2 / n2
+                df = (v1 + v2) ** 2 / (v1 ** 2 / (n1 - 1) + v2 ** 2 / (n2 - 1)) if v1 + v2 else n1 + n2 - 2
+                half = t_inv(1 - (1 - a.level) / 2, df) * math.sqrt(v1 + v2)
                 d = m2 - m1
-                print(f"difference ({g2} − {g1})  {d:+,.2f}  {lv} CI {d - z * se:+,.2f} ~ {d + z * se:+,.2f}  (Welch approximation)" + (f", relative {100 * d / m1:+.1f}%" if m1 else ""))
-                if (d - z * se) <= 0 <= (d + z * se):
+                print(f"difference ({g2} − {g1})  {d:+,.2f}  {lv} CI {d - half:+,.2f} ~ {d + half:+,.2f}  (Welch's t, {df:.0f} degrees of freedom)" + (f", relative {100 * d / m1:+.1f}%" if m1 else ""))
+                if d - half <= 0 <= d + half:
                     print("  The interval includes 0. Do not claim a direction.")
         return 0
     need(a.sum is not None and a.n, "give a --csv file, or --sum and --n")
@@ -1030,10 +1227,11 @@ def cmd_mean(a):
         print(f"mean            {m:,.2f}  ({num(a.sum)} / {num(a.n)}), no interval")
         print("  A sum and a count alone give no interval. Write 'no interval' in the report and ask for per-user values.")
         return 0
-    half = z * a.sd / math.sqrt(a.n)
+    need(a.n >= 2 and a.n.is_integer(), "an interval needs two or more whole values (--n)")
+    half = t_inv(1 - (1 - a.level) / 2, a.n - 1) * a.sd / math.sqrt(a.n)
     print(f"mean            {m:,.2f}  ({num(a.sum)} / {num(a.n)}), {lv} CI {m - half:,.2f} ~ {m + half:,.2f}")
     if a.n < 30:
-        print("  n is below 30, so the normal approximation interval may come out too narrow.")
+        print(few)
     return 0
 
 
@@ -1211,7 +1409,7 @@ def shrunk(b, c):
     return out
 
 
-def decompose(b, c, label=None):
+def decompose(b, c, label=None, level=0.95):
     """Prints the mix and rate split of one base against the comparison and returns its parts."""
     names = [x for x in b if x in c]
     need(names, "no segment is in both periods, so there is nothing to split")
@@ -1228,7 +1426,7 @@ def decompose(b, c, label=None):
     per = []
     if label:
         print(f"base {label}")
-    print(f"{'segment':<10} {'base rate':>10} {'share':>7}   {'comp. rate':>10} {'share':>7}   {'mix eff.':>9} {'rate eff.':>9}   segment difference (95% CI)")
+    print(f"{'segment':<10} {'base rate':>10} {'share':>7}   {'comp. rate':>10} {'share':>7}   {'mix eff.':>9} {'rate eff.':>9}   segment difference ({lvl(level)} CI)")
     for name in names:
         (k0, n0), (k1, n1) = b[name], c[name]
         r0, r1 = k0 / n0 if n0 else k1 / n1, k1 / n1 if n1 else k0 / n0
@@ -1242,7 +1440,7 @@ def decompose(b, c, label=None):
         if not n0 or not n1:
             print(f"{name:<10} {'-' if not n0 else pct(r0):>10} {pct(w0, 1):>7}   {'-' if not n1 else pct(r1):>10} {pct(w1, 1):>7}   {pp(m):>9} {'-':>9}   {'new' if not n0 else 'stopped'}, counted as mix")
             continue
-        lo, hi = newcombe(round(k0), round(n0), round(k1), round(n1))
+        lo, hi = newcombe(round(k0), round(n0), round(k1), round(n1), level)
         per.append((name, r, r1 - r0, lo, hi))
         print(f"{name:<10} {pct(r0):>10} {pct(w0, 1):>7}   {pct(r1):>10} {pct(w1, 1):>7}   {pp(m):>9} {pp(r):>9}   {pp(r1 - r0)} ({pp(lo)} ~ {pp(hi)})")
     print(f"overall         {pct(rb)} to {pct(rc)}  ({pp(rc - rb)})")
@@ -1292,12 +1490,12 @@ def cmd_mix(a):
     for i, (label, b) in enumerate(bases):
         if i:
             print()
-        rows.append(decompose(b, c, label))
+        rows.append(decompose(b, c, label, a.level))
     if len(rows) < 2 and not abnormal:
         return 0
     print()
     print("for citing (one row per base; cite the normal base in the headline and the cards):")
-    print(f"{'base':<14} {'normal':<7} {'overall':>10} {'mix eff.':>10} {'rate eff.':>10}   rate effect by segment, segment difference (95% CI)")
+    print(f"{'base':<14} {'normal':<7} {'overall':>10} {'mix eff.':>10} {'rate eff.':>10}   rate effect by segment, segment difference ({lvl(a.level)} CI)")
     for r in rows:
         segs = "; ".join(f"{n} {pp(e)}, {pp(d)} ({pp(lo)} ~ {pp(hi)})" for n, e, d, lo, hi in r["per"])
         normal = "no" if r["label"] in abnormal else "yes"
@@ -1317,7 +1515,7 @@ def main(argv):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--level", type=float, default=0.95)
-    common.add_argument("--comparisons", type=int, default=1, help="number of metrics or segments compared in one report. Widens the intervals using alpha divided by that number (Bonferroni)")
+    common.add_argument("--comparisons", type=int, default=1, help="number of metrics or segments compared in one report. Divides alpha by that number (Bonferroni): wider intervals, a larger sample")
     common.add_argument("--alpha", type=float, default=0.05)
     common.add_argument("--power", type=float, default=None, help="default 0.8")
     common.add_argument("--one-sided", action="store_true")
@@ -1365,6 +1563,7 @@ def main(argv):
     s.add_argument("--judge", type=int, default=1, help="how many of the last points are judged (default 1)")
     s.add_argument("--target", type=float, help="target, to print the assurance (a rate as 0.40)")
     s.add_argument("--lower-better", action="store_true"); s.add_argument("--neutral", action="store_true", help="the direction is neither good nor bad (a count that spend buys)")
+    s.add_argument("--measure", action="store_true", help="the values are measured, not counted (days, a percent without its n)")
     s.set_defaults(fn=cmd_xmr)
     s = sub.add_parser("pace", parents=[common]); s.add_argument("values", nargs="+"); s.add_argument("--target", type=float, required=True)
     s.add_argument("--left", type=int, required=True, help="periods left until the target date"); s.add_argument("--lower-better", action="store_true"); s.set_defaults(fn=cmd_pace)
@@ -1388,9 +1587,12 @@ def main(argv):
         a.power = 0.8 if a.power is None else a.power
         need(0 < a.power < 1, f"--power must be between 0 and 1. Got {a.power:g}")
         need(a.comparisons >= 1, f"--comparisons must be 1 or more. Got {a.comparisons}")
-        if a.comparisons > 1:
-            a.level = 1 - (1 - a.level) / a.comparisons
-            print(f"raised the confidence level to {lvl(a.level)} for {a.comparisons} comparisons (Bonferroni correction).")
+        if a.comparisons > 1 and a.cmd in ("change", "per", "back", "xmr", "project", "srm"):
+            print(f"--comparisons changes nothing here: {a.cmd} gives no confidence interval and no test of a metric.")
+        elif a.comparisons > 1:
+            a.level, a.alpha = 1 - (1 - a.level) / a.comparisons, a.alpha / a.comparisons
+            print(f"for {a.comparisons} comparisons: every interval is {lvl(a.level)}, every test at alpha {a.alpha:.4g} (Bonferroni correction).",
+                  file=sys.stderr if getattr(a, "spec", False) else sys.stdout)
         return a.fn(a)
     except Bad as e:
         print(e)

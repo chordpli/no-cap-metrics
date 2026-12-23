@@ -105,6 +105,37 @@ def us(unit):
     return (" " + unit) if unit[:1].isascii() and unit[:1].isalnum() else unit
 
 
+MEASURED = re.compile(  # percentages, then lengths of time, in the six report languages
+    r"[%％](?:p|포인트|ポイント)?|pp|p\.p|bps?|pct|per ?cent(?:age points?)?|퍼센트(?:포인트)?|パーセント(?:ポイント)?|ポイント|prozent(?:punkte?)?|pour ?cent|por ?cento"
+    r"|ms|[smhdjwy]|(?:min|sec|sek|seg|std|hr|wk|mo|yr|(?:(?:business|working) )?day|hour|minute|second|week|month|quarter|year|jour|heure|seconde|semaine|trimestre|année|an|dia|hora|minuto|segundo|semana|ano)s?"
+    r"|jours ouvrés|dias úteis|mois|m[eê]s(?:es)?|(?:werk)?tage?n?|stunden?|minuten?|sekunden?|wochen?|monate?n?|quartale?n?|jahre?n?"
+    r"|(?:영업)?일|시간|분|초|주|개월|달|분기|년|(?:営業)?日間?|時間|分間?|秒間?|週間?|[かカヵヶケ]?月間?|四半期|年間?", re.I)
+
+
+def whole(v):
+    return None if v is None else int(v)
+
+
+def baseline_of(name, baseline, judge, periods, longest=None):
+    """The declared baseline of one row. It names the first periods of the chart, so a row with fewer periods leaves open which ones are meant,
+    and a wrong guess would lose a signal without a word. A new metric, too short for limits anyway, holds what is left of the baseline.
+    Without longest, the row has a baseline of its own."""
+    from stats import fits, XMR_MIN
+    new = longest is not None and periods <= XMR_MIN and (baseline is None or baseline > 0)
+    longest = longest or periods
+    if not new and not fits(baseline, judge, longest):
+        raise ValueError(f'"baseline" {baseline} and "judge" {judge} do not fit in {longest} periods')
+    if baseline is not None and XMR_MIN < periods < longest:
+        raise ValueError(f'{name}: "baseline" {baseline} names the first periods of the chart, but this row has {periods} periods and another has {longest}. '
+                         'Give every row the same periods: null before the first value of a metric measured later, or a shorter history for the longer row')
+    return None if baseline is None else baseline - (longest - periods)
+
+
+def counted(r, unit):
+    """Whether the whole numbers of a row count events. A percent or a length of time does not; "count" in the spec settles it."""
+    return r.get("count", not MEASURED.fullmatch(str(unit or "").strip().rstrip(".")))
+
+
 def num(v):
     return l10n.num(v, 0 if float(v).is_integer() else 1)
 
@@ -143,6 +174,12 @@ def approx_of(p):
 def frac_text(k, n, approx=""):
     """Numerator/denominator. A back-calculated side gets ≈."""
     return f'{"≈" if "k" in approx else ""}{num(k)}/{"≈" if "n" in approx else ""}{num(n)}'
+
+
+def sum_text(res):
+    """What a judged window adds up to, beside what chance gives for that total: stats.spc's "together"."""
+    k, n, lo, hi = res["together"]
+    return T("charts.sg_together", m=num(res["judge_n"]), v=frac_text(k, n) if n else num(k), lo=num(lo), hi=num(hi))
 
 
 def ratio_span(k, n, d=1, with_n=True, unit="", approx=""):
@@ -344,7 +381,7 @@ def bars(spec):
             tips[i] = [str(p["x"]), tip]
             if p.get("prev") is not None:
                 tips[i].append(f'{prev_name} {show(p["prev"])}{"" if is_pct else us(unit)}')
-            tips[i] += [ref_w["above" if v > ln["value"] else "below" if v < ln["value"] else "at"].format(name=ln["label"], v=show_ref(ln["value"])) for ln in lines]
+            tips[i] += [l10n.particles(ref_w["above" if v > ln["value"] else "below" if v < ln["value"] else "at"].format(name=ln["label"], v=show_ref(ln["value"]))) for ln in lines]
             if base - y < 2:
                 marks.append(f'<rect class="{cls}" x="{x:.1f}" y="{base - 2:.1f}" width="{bw:.1f}" height="2"/>')
                 y = base - 2
@@ -399,9 +436,9 @@ def bars(spec):
     <div class="bars-x" style="--n:{len(pts)}">{below}</div>
   </div>{key}
   <details class="table-view"><summary>{T("charts.table_view")}</summary>
-    <table>
+    <div class="table-wrap"><table>
       {table}
-    </table>
+    </table></div>
   </details>
 </figure>'''
 
@@ -410,11 +447,11 @@ def spark(spec):
     vals = spec["values"]
     band = spec.get("band")
     if band or len(vals) >= 8:
-        from stats import latest_limits
+        from stats import spc
         series = [v for v in vals if v is not None]
         if band == "auto":
-            lim = latest_limits(values=series) if len(series) > 1 else None
-            band = (lim["lower"], lim["upper"]) if lim else None
+            lim = spc(values=series, count=counted(spec, spec.get("unit")))
+            band = None if lim["cause"] == "short" else (lim["lower"], lim["upper"])
         return spark_band(series, band).replace('class="sc-trend"', 'class="spark sc-trend"')
     bw, gap, h = 10, 5, 26
     w = len(vals) * bw + (len(vals) - 1) * gap
@@ -465,7 +502,7 @@ def funnel(spec):
             ghost = 100 * s.get("of", 0) / top if top else 0
             fill = 100 * v / s["of"] if s.get("of") else 0
             bar = (f'<div class="hbar-ghost" style="width:{max(ghost, 1.5):.2f}%">'
-                   f'{hbar(fill, "c-bar", f"{num(v)}/{num(s.get("of", 0))}")}</div>')
+                   + hbar(fill, "c-bar", f"{num(v)}/{num(s.get('of', 0))}") + "</div>")
         else:
             bar = hbar(100 * v / top if top else 0, "c-bar", f'{s["name"]} {num(v)}{us(unit)}')
         if i == 0:
@@ -515,6 +552,12 @@ def point_tip(q, shown, d):
 PCT_TEXT = re.compile(r"[+\-\u2212]?\d+(?:[.,]\d+)?\s?(?:%p|%|pp\b)")
 
 
+def mark_pct(kind, text):
+    """Escaped text with each % marked as a setting or a computed result. A result typed here is one that review.py trace looks up (data-m)."""
+    typed = ' data-m="ref"' if kind == "calc" else ""
+    return PCT_TEXT.sub(lambda m: f'<span{typed} data-ref="{kind}">{m.group(0)}</span>', esc(text))
+
+
 def decision_rule(spec):
     """The experiment's decision rule, written before the data, and the recommendation that follows from it
     (Spotify: success superior, guardrails non-inferior, no deterioration, quality checks pass; Booking.com, ExP).
@@ -546,8 +589,8 @@ def decision_rule(spec):
         v = c.get("pass")
         word = res["pass"] if v is True else res["fail"] if v is False else res["unknown"]
         mark = "pass" if v is True else "fail" if v is False else "unknown"
-        rows.append(f'<tr><th scope="row">{esc(kinds[c["kind"]])}</th><td>{PCT_TEXT.sub(lambda m: f'<span data-ref="param">{m.group(0)}</span>', esc(c["name"]))}</td>'
-                    f'<td><span class="dr-res" data-res="{mark}">{esc(word)}</span></td><td>{PCT_TEXT.sub(lambda m: f'<span data-ref="calc">{m.group(0)}</span>', esc(c.get("detail", "")))}</td></tr>')
+        rows.append(f'<tr><th scope="row">{esc(kinds[c["kind"]])}</th><td>{mark_pct("param", c["name"])}</td>'
+                    f'<td><span class="dr-res" data-res="{mark}">{esc(word)}</span></td><td>{mark_pct("calc", c.get("detail", ""))}</td></tr>')
     facts = [(w("dr_metric"), esc(spec.get("label") or spec.get("metric", "-"))), (w("dr_direction"), esc(w("dr_dirs").get(spec.get("direction"), spec.get("direction", "-")))),
              (w("dr_boundary"), f'<span data-ref="param">{esc(spec["boundary"])}</span>' if spec.get("boundary") else "-"),
              (w("dr_alpha"), f'<span data-ref="param">{esc(str(spec["alpha"] if spec.get("alpha") else 0.05))}</span>' + ("" if spec.get("alpha") else esc(T("charts.assumed")))),
@@ -1202,8 +1245,8 @@ def day_line(data, is_pct, fmt, events, label, dec=2, min_n=MIN_N, solid_n=SOLID
             + (f'      <p class="note">{T("charts.clipped", list=", ".join(f"{l10n.month_day(dates[i])} " + (ratio_span(ks[i], ns[i], dec) if is_pct else fmt(raw[i])) for i in clipped[:5]) + (T("charts.more") if len(clipped) > 5 else ""))}.</p>\n' if clipped else "")
             + (f'      <p class="note">{T("charts.small_days", n=l10n.num(len(small), 0), m=l10n.num(min_n, 0), list=", ".join(l10n.month_day(dates[i]) for i in small[:5]) + (T("charts.more") if len(small) > 5 else ""))}</p>\n' if small else "") + '    </div>\n'
             f'    <details class="table-view"><summary>{T("charts.table_14")}</summary>\n'
-            f'      <table><tr><th scope="col">{T("charts.date")}</th><th scope="col">{T("charts.day_value")}</th><th scope="col">{T("charts.ma7")}</th></tr>\n        '
-            + "\n        ".join(rows) + '\n      </table>\n    </details>')
+            f'      <div class="table-wrap"><table><tr><th scope="col">{T("charts.date")}</th><th scope="col">{T("charts.day_value")}</th><th scope="col">{T("charts.ma7")}</th></tr>\n        '
+            + "\n        ".join(rows) + '\n      </table></div>\n    </details>')
 
 
 def _cells(cls, texts, show_all):
@@ -1338,7 +1381,7 @@ def line_ci(spec):
                 out.append(tips[side].format(name=ln["label"], v=show_ref(ln["value"])))
             else:
                 side = "above" if q["value"] > ln["value"] else "below" if q["value"] < ln["value"] else "at"
-                out.append(ref_w[side].format(name=ln["label"], v=show_ref(ln["value"])))
+                out.append(l10n.particles(ref_w[side].format(name=ln["label"], v=show_ref(ln["value"]))))
         return out
 
     def clear(lt):
@@ -1434,9 +1477,9 @@ def line_ci(spec):
   </div>
   {key}{floor_note}{weak_note}
   <details class="table-view"><summary>{T("charts.table_view")}</summary>
-    <table>
+    <div class="table-wrap"><table>
       {table}
-    </table>
+    </table></div>
   </details>
 </figure>'''
 
@@ -1556,10 +1599,10 @@ def slope(spec):
     <div class="slope-side" style="width:{wr + 4:.0f}px;height:{max(H, hmax):.0f}px">{"".join(right)}</div>
   </div>
   <details class="table-view"><summary>{T("charts.table_view")}</summary>
-    <table>
+    <div class="table-wrap"><table>
       <tr><th scope="col">{T("charts.part")}</th><th scope="col">{esc(a_name)}</th><th scope="col">{esc(b_name)}</th></tr>
       {"".join(rows)}
-    </table>
+    </table></div>
   </details>
 </figure>'''
 
@@ -1578,17 +1621,18 @@ def scorecard(spec):
     from stats import spc
     periods = spec["periods"]
     spc_w = words("spc")
-    sigs = {}
+    sigs, windows = {}, {}
     C = l10n.load()["charts"]
     D = l10n.load(l10n.DEFAULT)["charts"]
     word = lambda key: C.get(key) or D[key]
     sig_w, tgt_w, role_w, okr_w = word("sc_sig"), word("sc_tgt"), word("sc_role"), word("sc_okr")
     min_n = spec.get("min_n", SC_MIN_N)
-    counts = {"need": 0, "bad": 0, "hold": 0}
+    counts = {"need": 0, "bad": 0, "hold": 0, "missed": 0, "rare": 0}
     base_i = spec.get("base")
     if base_i is not None and (not isinstance(base_i, int) or not 0 <= base_i < len(periods) - 1):
         raise ValueError(f'"base" is the index of an earlier period (0 to {len(periods) - 2}), the declared base the change column compares with')
     width = len(periods) + 5
+    longest = max((len(r.get("history", r["values"])) for g in spec["groups"] for r in g["rows"] if "baseline" not in r), default=0)
     main_rows, context_rows = [], []
 
     def val(v):
@@ -1619,8 +1663,8 @@ def scorecard(spec):
             if hist and r.get("history") and hist[-1][0] != vals[-1][0]:
                 raise ValueError(f'{code}: "history" must end with the latest value of "values"')
             higher = r.get("higher", True)
-            unit = r.get("unit", "")
-            is_rate = any(kn for _, kn in vals)
+            unit = r.get("unit") or ""
+            is_rate = any(kn for _, kn in vals + hist)  # weeks without a value yet, as D30 has them, do not make it a count
             d = r.get("decimals", 1)
             cur, cur_kn = vals[-1]
             prev, prev_kn = vals[-2] if len(vals) > 1 else (None, None)
@@ -1637,7 +1681,7 @@ def scorecard(spec):
                     return f'<span class="sc-none">{C["sc_none"]}</span>'
                 if kn:
                     return ratio_span(kn["k"], kn["n"], d, with_n=False, approx=approx_of(kn)) + f'<span class="sc-n">n{"≈" if "n" in approx_of(kn) else "="}{num(kn["n"])}</span>'
-                return f'{num(v)}{esc(us(unit))}'
+                return pc(v, d) if is_rate else f'{num(v)}{esc(us(unit))}'
 
             def tip_val(v, kn):
                 if v is None or not kn:
@@ -1652,6 +1696,8 @@ def scorecard(spec):
                     lo_, hi_ = newcombe(prev_kn["k"], prev_kn["n"], cur_kn["k"], cur_kn["n"])
                     change = f'<span data-ref="calc">{pp(cur - prev, d)}</span>'
                     change_tip = T("charts.sc_tip_diff" if lo_ <= 0 <= hi_ else "charts.sc_tip_diff_out", ci=rng(100 * lo_, 100 * hi_, "%p", d))
+                elif is_rate or l10n.PERCENT.fullmatch(unit.strip()):  # 43% to 45% without their n: +2.0 pp, for +2% reads as a fiftieth
+                    change = f'<span data-ref="calc">{pp(cur - prev, d)}</span>'
                 else:
                     change = f'{l10n.num(cur - prev, 0 if float(cur - prev).is_integer() else 1, True)}{esc(us(unit))}'
                     if prev >= SC_PCT_BASE:
@@ -1661,39 +1707,46 @@ def scorecard(spec):
             pts = [x for x in hist if x[0] is not None]
             is_pairs = is_rate and all(kn for _, kn in pts)
             direction = None if r.get("neutral") else higher
-            win = dict(baseline=r.get("baseline", spec.get("baseline")), judge=r.get("judge", spec.get("judge", 1)), higher=direction, min_n=min_n)
+            judge = int(r.get("judge", spec.get("judge", 1)))
+            declared = whole(r.get("baseline", spec.get("baseline")))
+            win = dict(baseline=baseline_of(code, declared, judge, len(hist), None if "baseline" in r else longest), judge=judge, higher=direction, min_n=min_n)
             if is_pairs:
-                res = spc(pairs=[(kn["k"], kn["n"]) for _, kn in pts], target=None if target is None else target / 100, **win)
+                res = spc(pairs=[kn and (kn["k"], kn["n"]) for _, kn in hist], target=None if target is None else target / 100, **win)
                 series = [100 * kn["k"] / kn["n"] for _, kn in pts]
                 scale = 100
             else:
-                res = spc(values=[v for v, _ in pts], target=target, **win)
+                res = spc(values=[None if kn and kn["n"] < min_n else v for v, kn in hist], target=target, count=counted(r, "%" if is_rate else unit), **win)
                 series = [v for v, _ in pts]
                 scale = 1
             kind = res["kind"]
             lim = None if res["cause"] == "short" else res
             alert = False
-            last_only = cur is None and lim is not None
+            small = cur_kn is not None and cur_kn["n"] < min_n
+            behind = "last" if cur is None else "last_small" if small else None  # the signal is then read on an earlier period
             if lim is None:
-                sig = f'<span class="sc-sig" data-sig="short">{esc(sig_w["short"].format(n=num(max(res["points"] - res["judge_n"], 0))))}</span>'
-                sig_tip = T("charts.sc_tip_short", n=num(max(res["points"] - res["judge_n"], 0)))
+                sig = f'<span class="sc-sig" data-sig="short">{esc(sig_w["short"].format(n=num(res["base_n"])))}</span>'
+                sig_tip = T("charts.sc_tip_short", n=num(res["base_n"]))
                 signal = None
             else:
                 signal = res["side"]
                 key = res["key"]
+                counts["rare"] += kind == "Fisher exact"
                 glyph = {"above": "▲ ", "below": "▼ "}.get(res["side"], "")
                 text = spc_w["common"] if res["cause"] == "common" else glyph + spc_w[res["sense"]]
                 alert = res["sense"] == "concern" and role != "context"
                 prov = "" if lim["firm"] else f'<span class="sc-n">{esc(sig_w["prov"].format(n=num(lim["base_n"])))}</span>'
                 if key.startswith("run_"):
                     prov += f'<span class="sc-n">{esc(sig_w[key].format(n=num(res["run_n"])).lstrip("▲▼ "))}</span>'
-                if last_only:
-                    prov += f'<span class="sc-n">{esc(sig_w["last"])}</span>'
+                if res["together"]:
+                    prov += f'<span class="sc-n">{esc(sum_text(res))}</span>'
+                if behind:
+                    prov += f'<span class="sc-n">{esc(sig_w[behind].format(m=num(min_n)))}</span>'
                 sig = f'<span class="sc-sig{" sc-alert" if alert else ""}" data-sig="{key}" data-sense="{res["sense"] or "common"}">{esc(text)}</span>{prov}'
-                sig_tip = T("charts.sc_tip_sig", kind=kind, lo=fmt(lim["lower"] * scale), hi=fmt(lim["upper"] * scale), n=num(lim["base_n"]))
-            sigs[str(r.get("metric") or code)] = res["key"]
+                sig_tip = T("charts.sc_tip_sig" if declared is None else "charts.sc_tip_base", kind=kind, lo=fmt(lim["lower"] * scale), hi=fmt(lim["upper"] * scale), n=num(lim["base_n"]))
+                if judge > 1:
+                    sig_tip += "\n" + T("charts.sc_judged", judge=num(judge))
+            sigs[str(r.get("metric") or code)], windows[str(r.get("metric") or code)] = res["key"], ["auto" if declared is None else declared, judge, len(hist)]
             # against target: one word plus a bullet graph
-            small = cur_kn is not None and cur_kn["n"] < min_n
             below = floor is not None and cur is not None and not small and ((cur < floor) if higher else (cur > floor))
             at_floor = False
             if below and cur_kn:
@@ -1702,6 +1755,12 @@ def scorecard(spec):
                 below = (hi_f < floor) if higher else (lo_f > floor)
                 at_floor = not below
             met = target is not None and cur is not None and not small and ((cur >= target) if higher else (cur <= target))
+            missed = spans = False
+            if target is not None and cur is not None and not small and not met:
+                # a target is missed, as a floor is, only when the whole interval falls short of it
+                a, b = (100 * x for x in wilson(cur_kn["k"], cur_kn["n"])) if cur_kn else (cur, cur)
+                spans = b >= target if higher else a <= target
+                missed = not spans
             if cur is None:
                 tkey, status = "none", "hold"
             elif small:
@@ -1711,13 +1770,16 @@ def scorecard(spec):
             elif below:
                 tkey, status = "below", "bad"
             elif met:
-                tkey, status = "met", "good"
+                tkey, status = "met", "warn" if alert else "good"
+            elif floor is None and target is not None:  # the target is the only line to judge against
+                tkey, status = ("at_target", "warn" if alert else "hold") if spans else ("short", "warn")
             else:
-                tkey, status = ("between" if floor is not None and target is not None else "above_floor" if floor is not None else "open"), ("warn" if alert else "good")
+                tkey, status = ("between" if target is not None else "above_floor" if floor is not None else "open"), ("warn" if alert else "good")
             need = ((bool(signal) and res["sense"] not in ("increase", "decrease")) or status == "bad") and role != "context"
             if role != "context":
-                counts["hold"] += tkey in ("hold", "at_floor")
+                counts["hold"] += status == "hold" and tkey != "none"
                 counts["bad"] += status == "bad"
+                counts["missed"] += missed
                 counts["need"] += need
             tgt = f'<span class="sc-tgt{" sc-alert" if status == "bad" and role != "context" else ""}" data-tgt="{tkey}">{esc(tgt_w[tkey].format(n=num(cur_kn["n"]) if cur_kn else ""))}</span>'
             if lim is not None and res["assurance"] and not small and cur is not None:
@@ -1739,9 +1801,9 @@ def scorecard(spec):
             # that names the period, gives the value with k/n and says whether it sits inside its own limits
             keep_n = min(SC_TREND, len(pts))
             trend = series[-keep_n:]
-            lim_at = dict(zip(res["idx"], res["limits_i"])) if lim else {}
-            limits = [tuple(x * scale for x in lim_at[j]) if j in lim_at else None for j in range(len(pts))][-keep_n:]
+            lim_at = {j: (lo * scale, hi * scale, side) for j, (lo, hi), side in zip(res["idx"], res["limits_i"], res["side_i"])} if lim else {}
             at_hist = [j for j, x in enumerate(hist) if x[0] is not None][-keep_n:]
+            limits = [lim_at.get(j) for j in at_hist]
             pt_tips = {}
             say = (lambda x: pc(x, d)) if is_rate else fmt  # a rate keeps its decimals in hover text, as in the cells
             for j, (h_i, v, lm) in enumerate(zip(at_hist, trend, limits)):
@@ -1750,8 +1812,7 @@ def scorecard(spec):
                 lines = [periods[len(periods) - 1 - back] if back < len(periods) else T("charts.sc_pt_ago", n=num(back)),
                          say(v) + (f' ({frac_text(kn["k"], kn["n"], approx_of(kn))})' if kn else "")]
                 if lm:
-                    side = "above" if v > lm[1] else "below" if v < lm[0] else "in"
-                    lines.append(T("charts.paren", a=T("charts.sc_pt_" + side), b=f'{say(lm[0])}{l10n.load()["number"]["range"]}{say(lm[1])}'))
+                    lines.append(T("charts.paren", a=T("charts.sc_pt_" + (lm[2] or "in")), b=f'{say(lm[0])}{l10n.load()["number"]["range"]}{say(lm[1])}'))
                 elif kn and kn["n"] < min_n:
                     lines.append(T("charts.weak_point", m=num(min_n)))
                 pt_tips[j] = lines
@@ -1771,10 +1832,10 @@ def scorecard(spec):
                         f'<td class="sc-signal" data-label="{esc(word("sc_signal"))}" title="{esc(sig_tip)}">{sig}{why}</td>'
                         f'<td class="sc-target" data-label="{esc(word("sc_vs_target"))}" title="{esc(tgt_tip)}">{bullet}<span class="sc-bounds">{bounds}{temp}</span>{tgt}{score}</td>'
                         f'<td class="sc-trendcell" data-label="{esc(word("sc_trend"))}" title="{esc(trend_tip)}">{svg}</td></tr>')
-            (context_rows if role == "context" else group_rows).append((0 if status == "bad" else 1 if need else 2, html_row))
+            (context_rows if role == "context" else group_rows).append((0 if status == "bad" else 1 if need or missed else 2, html_row))
         if group_rows:
             main_rows.append(f'<tr class="sc-group"><th colspan="{width}" scope="colgroup">{esc(g["name"])}</th></tr>')
-            # Worst first inside an objective: below the floor, then a signal to explain, then the rest (the sort keeps the given order otherwise)
+            # Worst first inside an objective: below the floor, then a signal to explain or a missed target, then the rest (the sort keeps the given order otherwise)
             main_rows.extend(row for _, row in sorted(group_rows, key=lambda x: x[0]))
     if context_rows:
         main_rows.append(f'<tr class="sc-group sc-context"><th colspan="{width}" scope="colgroup">{esc(word("sc_context_group"))}</th></tr>')
@@ -1783,10 +1844,13 @@ def scorecard(spec):
             + f'<th scope="col" class="num">{C["sc_change"]}</th>'
             + "".join(f'<th scope="col">{esc(word(k))}</th>' for k in ("sc_signal", "sc_vs_target", "sc_trend")))
     tally = T("charts.sc_counts", need=num(counts["need"]), bad=num(counts["bad"]), hold=num(counts["hold"]))
+    if counts["missed"]:
+        tally += T("charts.sc_counts_short", n=num(counts["missed"]))
     body = "\n      ".join(main_rows)
-    sig_blob = esc(json.dumps(sigs, ensure_ascii=False, separators=(",", ":")))
+    sig_blob, win_blob = (esc(json.dumps(x, ensure_ascii=False, separators=(",", ":"))) for x in (sigs, windows))
     judge_n = int(spec.get("judge", 1))
-    return f'''<figure class="chart scorecard" data-base="{"auto" if spec.get("baseline") is None else int(spec["baseline"])}" data-judge="{judge_n}" data-sigs="{sig_blob}">
+    windows_note = (" " + T("charts.sc_judged", judge=num(judge_n)) if judge_n > 1 else "") + ("" if spec.get("baseline") is None else " " + T("charts.sc_limits", base=T("charts.sg_base", n=num(int(spec["baseline"])))))
+    return f'''<figure class="chart scorecard" data-base="{"auto" if spec.get("baseline") is None else int(spec["baseline"])}" data-judge="{judge_n}" data-sigs="{sig_blob}" data-windows="{win_blob}">
   <p class="sc-tally">{tally}</p>
   <div class="table-wrap"><table class="scorecard" aria-label="{esc(spec.get("label", C["sc_label"]))}">
     <thead><tr>{head}</tr></thead>
@@ -1794,7 +1858,7 @@ def scorecard(spec):
       {body}
     </tbody>
   </table></div>
-  <figcaption class="note" data-ref="param">{T("charts.sc_rule", m=num(min_n))}{(" " + T("charts.sc_base", p=esc(periods[base_i]))) if base_i is not None else ""}</figcaption>
+  <figcaption class="note" data-ref="param">{T("charts.sc_rule", m=num(min_n))}{windows_note}{" " + T("charts.rare_note") if counts["rare"] else ""}{(" " + T("charts.sc_base", p=esc(periods[base_i]))) if base_i is not None else ""}</figcaption>
 </figure>'''
 
 
@@ -1825,13 +1889,13 @@ SC_TREND_W, SC_TREND_H = 132, 36  # its size (px): each of 12 periods keeps an 1
 
 def spark_band(series, band=None, w=100, h=20, limits=None):
     """A word-sized line: grey band for the natural limits, the latest value as a dot (Tufte).
-    band is one (lower, upper) for the whole line. limits gives a pair per point (None for a point left out of the limits):
-    the band then follows each point's own limits and a point outside them gets a dot of its own.
+    band is one (lower, upper) for the whole line. limits gives (lower, upper, side) per point (None for a point left out of the limits):
+    the band then follows each point's own limits and a point outside them, one with a side, gets a dot of its own.
     Each point sits in the middle of an equal slot, so hover columns laid over the line match its points."""
     if len(series) < 2:
         return ""
     lims = [(i, lm) for i, lm in enumerate(limits or []) if lm]
-    edge = [x for _, lm in lims for x in lm] + (list(band) if band else [])
+    edge = [x for _, lm in lims for x in lm[:2]] + (list(band) if band else [])
     lo_all, hi_all = min(series + edge), max(series + edge)
     span_ = (hi_all - lo_all) or 1
     pad = 3.0 if h > 24 else 2.0
@@ -1846,8 +1910,7 @@ def spark_band(series, band=None, w=100, h=20, limits=None):
         shade = f'<polygon class="sc-band" points="{" ".join(f"{a:.1f},{b:.1f}" for a, b in up + down[::-1])}"/>'
     elif band:
         shade = f'<rect class="sc-band" x="0" y="{y(band[1]):.1f}" width="{w}" height="{max(y(band[0]) - y(band[1]), 0.5):.1f}"/>'
-    out = "".join(f'<path class="sc-trend-out" d="M{xy[i][0]:.1f} {xy[i][1]:.1f}h0.01"/>' for i, lm in lims
-                  if (series[i] > lm[1] or series[i] < lm[0]) and i != len(series) - 1)
+    out = "".join(f'<path class="sc-trend-out" d="M{xy[i][0]:.1f} {xy[i][1]:.1f}h0.01"/>' for i, lm in lims if lm[2] and i != len(series) - 1)
     return (f'<svg class="sc-trend" viewBox="0 0 {w} {h}" width="{w}" height="{h}" aria-hidden="true">{shade}<polyline points="{line}"/>{out}'
             f'<path class="sc-trend-end" d="M{xy[-1][0]:.1f} {xy[-1][1]:.1f}h0.01"/></svg>')
 
@@ -1902,7 +1965,7 @@ def _signal_one(r, xs, baseline, judge, min_n, W):
         scale = 100.0
         show = lambda v: pc(v, d)
     else:
-        res = spc(values=pts, baseline=baseline, judge=judge, higher=higher, target=tgt, min_n=min_n)
+        res = spc(values=pts, baseline=baseline, judge=judge, higher=higher, target=tgt, min_n=min_n, count=counted(r, unit))
         vals = [None if v is None else float(v) for v in pts]
         scale = 1.0
         show = lambda v: f"{num(round(v, d))}{us(unit)}"
@@ -1941,7 +2004,6 @@ def _signal_one(r, xs, baseline, judge, min_n, W):
         marks.append(f'<line class="sg-center" x1="0" y1="{Y(res["center"] * scale):.2f}" x2="100" y2="{Y(res["center"] * scale):.2f}"/>')
     if not none_ok:
         marks.append(f'<polyline class="sg-line" points="{" ".join(f"{X(i):.2f},{Y(vals[i]):.2f}" for i in idx)}"/>')
-    out_n = 0
     near = (lambda v: show(round(v) if not is_rate and abs(v) >= 100 else v))  # a count limit of 3,388.2 reads as 3,388 beside the plot
     name_of = lambda i: str(xs[i] if xs else i + 1)
     spell = lambda i: show(vals[i]) + (f' ({frac_text(pts[i][0], pts[i][1])})' if is_rate else "")
@@ -1951,12 +2013,10 @@ def _signal_one(r, xs, baseline, judge, min_n, W):
         tips[i] = [name_of(i), spell(i)]
         cls = "sg-dot"
         if lim:
-            a, b = lim[j]
-            side = "above" if v > b * scale else "below" if v < a * scale else "in"
-            tips[i].append(T("charts.paren", a=T("charts.sc_pt_" + side), b=f'{near(a * scale)}{l10n.load()["number"]["range"]}{near(b * scale)}'))
-            if i in judged and side != "in":
+            (a, b), side = lim[j], res["side_i"][j]
+            tips[i].append(T("charts.paren", a=T("charts.sc_pt_" + (side or "in")), b=f'{near(a * scale)}{l10n.load()["number"]["range"]}{near(b * scale)}'))
+            if i in judged and side:
                 cls += " out"
-                out_n += 1
         if i in judged:
             tips[i].append(T("charts.sg_judge_tag"))
         if i == last:
@@ -1973,16 +2033,21 @@ def _signal_one(r, xs, baseline, judge, min_n, W):
         value = f'<span class="dim">{esc(T("charts.sg_none", m=num(min_n)))}</span>'
     glyph = {"above": "▲ ", "below": "▼ "}.get(res["side"], "")
     if res["cause"] == "short":
-        cause, detail, tkey, order = W["short"], T("charts.sg_short", n=num(res["points"])), "short", 4
+        cause, detail, tkey, order = W["short"], T("charts.sg_short", n=num(res["base_n"])), "short", 4
     elif res["cause"] == "common":
         cause, detail, tkey, order = W["common"], T("charts.sg_in", m=num(res["judge_n"])), "common", 3
     else:
+        out_n = res["out_above"] + res["out_below"]
         cause = W["changed"] if r.get("changed") else glyph + W[res["sense"]]
-        detail = r["changed"] + _stop() if r.get("changed") else (T("charts.sg_out", m=num(res["judge_n"]), n=num(out_n)) if out_n else T("charts.sg_run", n=num(res["run_n"])))
+        detail = r["changed"] + _stop() if r.get("changed") else (T("charts.sg_out", m=num(res["judge_n"]), n=num(out_n)) if out_n
+                                                                      else sum_text(res) if res["together"]
+                                                                      else T("charts.sg_run", n=num(res["run_n"])))
         if higher is None and not r.get("changed"):
             detail = detail.rstrip("。.") + _stop() + T("charts.sg_neutral")
         tkey = res["sense"] if res["sense"] in ("concern", "improvement") else "neutral"
         order = {"concern": 0, "improvement": 1, "neutral": 2}[tkey]
+    if lim and last < n_pts - judge:  # no period of the judged window counts, so an earlier one was judged: say so, as the scorecard does
+        detail = detail.rstrip("。.") + _stop() + words("sc_sig")["last" if vals[-1] is None else "last_small"].format(m=num(min_n))
     sense = res["sense"] or res["cause"]
     limits = ""
     lim_text = ""
@@ -2052,7 +2117,7 @@ def _signal_one(r, xs, baseline, judge, min_n, W):
             f'<p class="sg-cause"><b>{esc(cause)}</b> {esc(detail)}</p>{limits}{assure}{left_out}</div>{fig}</div>')
     row = (f'<tr><th scope="row">{esc(r["name"])}</th><td class="num">{value}</td><td>{lim_text or "-"}</td>'
            f'<td>{esc(cause)}{_stop()}{esc(detail)}</td><td>{assure_cell or "-"}</td></tr>')
-    return order, card, row, tkey, key, res["key"], r["name"], bool(lim), any(v is not None and i not in usable for i, v in enumerate(vals))
+    return order, card, row, tkey, key, res["key"], r["name"], bool(lim), any(v is not None and i not in usable for i, v in enumerate(vals)), res["kind"]
 
 
 def signals(spec):
@@ -2065,10 +2130,14 @@ def signals(spec):
     from stats import MIN_N
     W = words("spc")
     judge = int(spec.get("judge", 1))
-    baseline = spec.get("baseline")
+    baseline = whole(spec.get("baseline"))
     min_n = spec.get("min_n", MIN_N)
     xs = spec.get("x") or []
-    made = [_signal_one(r, xs, baseline, judge, min_n, W) for r in spec["rows"]]
+    own = next((r["name"] for r in spec["rows"] if "baseline" in r or "judge" in r), None)
+    if own is not None:
+        raise ValueError(f'{own}: "baseline" and "judge" stand beside "rows" and hold for every metric of a signals chart. Move them there, or give this metric a signals chart of its own')
+    sizes = [len(r["values"] if r.get("pairs") is None else r["pairs"]) for r in spec["rows"]]
+    made = [_signal_one(r, xs, baseline_of(r["name"], baseline, judge, n, max(sizes)), judge, min_n, W) for r, n in zip(spec["rows"], sizes)]
     tally = {k: sum(1 for m in made if m[3] == k) for k in ("concern", "improvement", "neutral", "common", "short")}
     made_sorted = sorted(enumerate(made), key=lambda t: (t[1][0], t[0]))
     ordered = [m for _, m in made_sorted]
@@ -2095,22 +2164,23 @@ def signals(spec):
     key = ('<p class="sg-key">' + "".join(f'<span><i class="k-{k}"></i>{esc(t)}</span>' for k, t in key_items)
            + f'<span class="sg-key-how">{esc(K["hover"])}</span></p>')
     rows = "\n      ".join(m[2] for m in ordered)
-    sigs = json.dumps({m[4]: m[5] for m in made}, ensure_ascii=False, separators=(",", ":"))
+    base = "auto" if baseline is None else int(baseline)
+    sigs, windows = (esc(json.dumps(x, ensure_ascii=False, separators=(",", ":"))) for x in ({m[4]: m[5] for m in made}, {m[4]: [base, judge, n] for m, n in zip(made, sizes)}))
     base_text = T("charts.sg_base_auto") if baseline is None else T("charts.sg_base", n=num(baseline))
     head = "".join(f'<th scope="col"{" class=" + chr(34) + "num" + chr(34) if i == 1 else ""}>{esc(t)}</th>' for i, t in enumerate(words("sg_cols")))
-    return f'''<figure class="chart signals" data-base="{"auto" if baseline is None else int(baseline)}" data-judge="{judge}" data-sigs="{esc(sigs)}">
+    return f'''<figure class="chart signals" data-base="{base}" data-judge="{judge}" data-sigs="{sigs}" data-windows="{windows}">
   <p class="sc-tally">{T("charts.sg_tally", concern=num(tally["concern"]), improvement=num(tally["improvement"]), neutral=num(tally["neutral"]), common=num(tally["common"]), short=num(tally["short"]))}</p>
   {key}
   {cards}
   <details class="table-view"><summary>{T("charts.table_view")}</summary>
-    <table>
+    <div class="table-wrap"><table>
       <thead><tr>{head}</tr></thead>
       <tbody>
       {rows}
       </tbody>
-    </table>
+    </table></div>
   </details>
-  <figcaption class="note" data-ref="param">{T("charts.sg_rule", base=base_text, judge=num(judge), m=num(min_n))}</figcaption>
+  <figcaption class="note" data-ref="param">{T("charts.sg_rule", base=base_text, judge=num(judge), m=num(min_n))}{" " + T("charts.rare_note") if any(m[7] and m[9] == "Fisher exact" for m in made) else ""}</figcaption>
 </figure>'''
 
 
@@ -2168,7 +2238,7 @@ def pace(spec):
     labels, tips = [], {}
     tip_w = words("pace_tip")
     gap_text = (lambda v: l10n.pp(abs(v), d, False)) if is_pct else (lambda v: f"{l10n.num(abs(v), d)}{us(unit)}")
-    vs_target = lambda v: tip_w["above" if v > target else "below" if v < target else "at"].format(t=show_t(target), d=gap_text(v - target))
+    vs_target = lambda v: l10n.particles(tip_w["above" if v > target else "below" if v < target else "at"].format(t=show_t(target), d=gap_text(v - target)))
     empty = len(runs) > 1
     for i, v in enumerate(vals):
         p = pts[i]
@@ -2252,10 +2322,10 @@ def pace(spec):
   {key}{floor_note}
   <dl class="facts pace-facts">{dl}</dl>
   <details class="table-view"><summary>{T("charts.table_view")}</summary>
-    <table>
+    <div class="table-wrap"><table>
       <tr><th scope="col">{T("charts.period")}</th><th scope="col" class="num">{T("charts.value")}</th></tr>
       {rows}
-    </table>
+    </table></div>
   </details>
 </figure>'''
 
@@ -2679,7 +2749,7 @@ def _funnel_trapezoid(spec):
             g, f = max(50 * of / top, .75) if top else 0, 50 * v / top if top else 0
             shape = (f'<svg class="fv-shape" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">'
                      f'<rect class="fv-ghost" x="{50 - g:.3f}" y="1" width="{2 * g:.3f}" height="8"/>'
-                     f'<rect x="{50 - f:.3f}" y="1" width="{2 * f:.3f}" height="8"/><title>{esc(f"{s['name']} {num(v)}/{num(of)}{us(unit)}")}</title></svg>')
+                     f'<rect x="{50 - f:.3f}" y="1" width="{2 * f:.3f}" height="8"/><title>' + esc(s["name"] + f" {num(v)}/{num(of)}{us(unit)}") + '</title></svg>')
             note = f'<span class="row-note">{esc(s["note"])}</span>' if s.get("note") else ""
             kept = (f'<span title="{esc(T("charts.funnel_tip", v=num(v), prev=num(of), lost=num(max(of - v, 0))))}">' + ratio_span(v, of, 1, True, "") + "</span>") if of else ""
             out.append(f'''<tr class="detached" data-v="{raw(v)}">
@@ -2775,12 +2845,12 @@ def _funnel_flow(spec):
   </div></div>
   <p class="note">{esc(T("charts.fv_flow_note"))}</p>
   <details class="table-view"><summary>{T("charts.table_view")}</summary>
-    <table>
+    <div class="table-wrap"><table>
       <thead><tr>{head}</tr></thead>
       <tbody>
       {"".join(table)}
       </tbody>
-    </table>
+    </table></div>
   </details>
 </figure>'''
 

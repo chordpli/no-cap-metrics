@@ -6,13 +6,17 @@ Language cases check number formats per language, the localized skeleton and ban
 Usage: python3 -I scripts/selftest.py   (exit code 1 if any case is missed)
 """
 import concurrent.futures
+import html as htmlmod
+import io
 import os
+import pathlib
 import re
 import subprocess
 import sys
 import json
 import shutil
 import tempfile
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -54,7 +58,7 @@ CASES = [
     ("rate differs from numerator/denominator", sub(r'(data-k="408" data-n="2400">)17\.0%', r"\g<1>18.0%"), "the shown value"),
     ("rate without n", sub(r'(<p class="verdict-why">)', r"\g<1>전환율이 42% 로 올랐어요. "), "a rate without n"),
     ("rate whose denominator is not visible", sub(r'<p class="kpi-n">가입 408명/방문 기기 2,400대', '<p class="kpi-n">기기 기준'), "the denominator 2400"),
-    ("change differs from before and after", sub(r'(data-from="430" data-to="520">)\+20\.9%', r"\g<1>+30.9%"), "the shown change"),
+    ("change differs from before and after", sub(r'(data-from="430" data-to="520"[^>]*>)\+20\.9%', r"\g<1>+30.9%"), "the shown change"),
     ("interval differs from the recomputed one", sub(r'(data-dci="244/3050>408/2400"[^>]*>)\+7\.2', r"\g<1>+6.2"), "the shown interval"),
     ("sentence span inside another", sub(r'<span class="snt">', '<span class="snt"><span class="snt">x</span> ', 1), "sits inside another"),
     ("em dash", sub(r'(<p class="verdict-why">)', "\\g<1>재사용이 막혔어요 — 광고는 그대로예요. "), "em dash"),
@@ -100,7 +104,8 @@ CASES = [
     ("next action link not expanded", sub(r' data-next-done="1"', ""), "data-next was not expanded"),
     # One metric, one value, one signal, one name
     ("one metric with two values for one period", sub(r'(data-obs="[^"]*&quot;p&quot;:&quot;11/27~12/3&quot;,&quot;k&quot;:)408', r"\g<1>409"), "One metric shows one value per period"),
-    ("one metric with two signals", sub(r'(class="chart signals"[^>]*data-sigs="[^"]*&quot;d7&quot;:&quot;)below', r"\g<1>none"), "one baseline window and one judged window"),
+    ("one metric with two signals", sub(r'(class="chart signals"[^>]*data-sigs="[^"]*&quot;d7&quot;:&quot;)below', r"\g<1>none"), 'and "none" here (baseline auto, judged 1, 10 periods). Use one baseline window'),
+    ("windows of a chart edited by hand", sub(r'(data-windows="[^"]*&quot;d7&quot;:\s?\[)&quot;auto&quot;,\s?', r"\g<1>"), "could not read data-obs, data-sigs or data-windows"),
     ("metric card named differently from the dictionary", sub(r'(<article class="metric" id="m-d7"[^>]*>.*?<h4>)D7 리텐션', r"\g<1>7일 재방문율"), "One metric keeps one name"),
     ("chart metric missing from the dictionary", sub(r'<tr data-metric="wau">', '<tr data-metric="wau2">'), "is not in the metric dictionary"),
     # Holds the charts apply and the text must not undo
@@ -266,6 +271,7 @@ AB_WARNS = [
     ("A/B without a funnel section", lambda t: re.sub(r'<a href="#funnel">퍼널</a>', "", re.sub(r'<section id="funnel".*?</section>', "", t, count=1, flags=re.S)), "a funnel section (the metrics span"),
     ("A/B without an SRM test", lambda t: t.replace("카이제곱", "검정 값"), "an SRM test"),
     ("A/B without a re-test sample size", lambda t: t.replace("군당 표본", "필요한 수"), "a re-test sample size"),
+    ("a formula's result changed by hand", sub(r'(data-calc="1-95%[^>]*>)22\.6%', r"\g<1>26.2%"), "differs from its formula"),
 ]
 
 
@@ -331,6 +337,13 @@ SEGS = ('{"segment_label":"channels","steps":[{"name":"Visit","unit":"devices"},
 SIGNALS = ('{"rows":[{"name":"D7","pairs":[[38,250],[44,262],[40,248],[36,240],[43,255],[39,251],[41,256],[12,244]]},'
            '{"name":"Use rate","pairs":[[168,240],[178,251],[163,236],[176,249],[170,244],[181,255],[172,248],[180,256]]}]}')
 # Chart and stats cases run in the default language (English)
+ZEROS = ",".join(["0/1000"] * 8)
+WEEKS = lambda *runs: ",".join(",".join([rate] * times) for rate, times in runs)
+TARGET_ONLY = '{"periods":["w1","w2"],"groups":[{"name":"O1","rows":[{"code":"K1","name":"Share","values":[{"k":20,"n":400},{"k":%d,"n":%d}],"target":40}]}]}'
+_share = lambda name, **lines: {"name": name, "code": name, "values": [{"k": 182, "n": 400}, {"k": 180, "n": 400}], **lines}  # 45%, 40.2% to 49.9%
+R8 = [(f"{k}/400", 1) for k in (184, 180, 176, 182, 185, 179, 181, 183)]
+MISSED = json.dumps({"periods": ["w1", "w2"], "groups": [{"name": "O1", "rows": [
+    _share("K1", floor=40, target=44), _share("K2", floor=40, target=47), _share("K3", target=55), _share("K4", floor=40, target=55), _share("K5", floor=40, target=60), _share("K6", floor=50, target=60)]}]})
 TOOLS = [
     ("cost per retained user pairs spend and people of the same weeks", ["charts.py", "campaigns", '{"reuse":{"goal":15},"currency_unit":" KRW","rows":[{"name":"S","k":222,"n":1200,"spend":615000,"cohort":{"k":32,"n":140,"spend":858000}}]}'], 0, "26,812 KRW"),
     ("without the cohort's spend it is today's cost over the cohort's rate", ["charts.py", "campaigns", '{"reuse":{"floor":10},"currency_unit":" KRW","rows":[{"name":"S","k":100,"n":1200,"spend":615000,"cohort":{"k":32,"n":140}}]}'], 0, "26,906 KRW"),
@@ -349,11 +362,12 @@ TOOLS = [
     ("a changed definition is not an improvement", ["charts.py", "signals", '{"x":["1","2","3","4","5","6","7"],"baseline":6,"judge":1,"rows":[{"name":"CVR","changed":"event moved","pairs":[[240,3100],[251,3180],[236,3050],[249,3120],[244,3010],[255,3150],[508,2400]]}]}'], 0, "Definition changed, not comparable"),
     ("two looks at 5% give 8.3% false wins", ["stats.py", "peek", "7", "14", "--p", "0.037"], 0, "either look   8.3%"),
     ("a false win for the new version is half of that", ["stats.py", "peek", "7", "14"], 0, "false wins for the new version       4.2%"),
-    ("a segment whose denominator alone moved is named", ["stats.py", "mix", "organic:728/13712,paid:767/16080,referral:315/4512,direct:311/14855", "organic:373/6810,paid:398/8055,referral:153/2252,direct:164/3239"], 0, "Check direct first: against the other segments its denominator went down 56%"),
-    ("a test in the middle is projected from what is in hand", ["stats.py", "project", "--done", "428", "14028", "490", "14024", "--recent", "306", "10033", "309", "10029", "--left", "14000", "--lift", "0.10"], 0, "at the recent rate       A ends at 855 (3.05%), B at 921 (3.29%); chance that B is +10% or more above A: 34%"),
-    ("the cost of waiting counts only the traffic without B", ["stats.py", "project", "--done", "428", "14028", "490", "14024", "--recent", "306", "10033", "309", "10029", "--left", "14000", "--lift", "0.10"], 0, "+4 at the recent rate, +62 at the rate so far"),
+    ("a segment whose denominator alone moved is named", ["stats.py", "mix", "organic:900/18000,paid:640/16000,referral:240/4000,direct:320/16000", "organic:460/9000,paid:328/8000,referral:122/2000,direct:168/3600"], 0, "Check direct first: against the other segments its denominator went down 55%"),
+    ("a test in the middle is projected from what is in hand", ["stats.py", "project", "--done", "300", "10000", "345", "10000", "--recent", "150", "5000", "155", "5000", "--left", "8000", "--lift", "0.10"], 0, "at the recent rate       A ends at 540 (3.00%), B at 593 (3.29%); chance that B is +10% or more above A: 49%"),
+    ("the cost of waiting counts only the traffic without B", ["stats.py", "project", "--done", "300", "10000", "345", "10000", "--recent", "150", "5000", "155", "5000", "--left", "8000", "--lift", "0.10"], 0, "+8 at the recent rate, +36 at the rate so far"),
+    ("if B equals A, both arms come from one unknown rate", ["stats.py", "project", "--done", "300", "10000", "345", "10000", "--recent", "150", "5000", "155", "5000", "--left", "8000", "--lift", "0.10"], 0, "B at 585 (3.25%); chance that B is +10% or more above A: 35%"),
     ("a projection needs one goal", ["stats.py", "project", "--done", "1", "10", "2", "10", "--left", "10"], 2, "give the goal as"),
-    ("a guardrail row is compared with its own limit", ["charts.py", "delta", '{"rows":[{"name":"Return","a":[2373,7585],"b":[2440,7623]},{"name":"Opt-out","a":[189,9485],"b":[251,9593],"limit":0.5}],"lines":[{"value":2}]}'], 0, "may be inside or over the limit"),
+    ("a guardrail row is compared with its own limit", ["charts.py", "delta", '{"rows":[{"name":"Return","a":[2700,9000],"b":[2790,9000]},{"name":"Opt-out","a":[200,10000],"b":[265,10000],"limit":0.5}],"lines":[{"value":2}]}'], 0, "may be inside or over the limit"),
     ("the early limit names its method", ["stats.py", "peek", "7", "14"], 0, "Pocock limit is 0.029"),
     ("an early stop at half needs p of 0.005", ["stats.py", "peek", "7", "14"], 0, "0.0052  (O'Brien-Fleming limit, then 0.048 at the end"),
     ("a finished test has no early look", ["stats.py", "peek", "14", "14"], 2, "less than the planned total"),
@@ -394,6 +408,59 @@ TOOLS = [
     ("counts against a base group", ["stats.py", "threshold", "9000", "--vs", "480", "4000"], 0, "1,193 or more"),
     ("threshold without a base", ["stats.py", "threshold", "100"], 2, "give one of"),
     ("multiple comparison correction", ["stats.py", "diff", "161", "730", "198", "1100", "--comparisons", "6"], 0, "99.17% CI"),
+    ("several comparisons need a larger sample", ["stats.py", "size", "0.10", "0.12", "--comparisons", "3"], 0, "5,124"),
+    ("several comparisons raise the smallest effect a test can find", ["stats.py", "mde", "0.10", "3000", "--comparisons", "3"], 0, "+2.65 pp"),
+    ("the interval of each segment in a mix follows the comparisons", ["stats.py", "mix", "ads:231/2178,other:17/184", "ads:300/1386,other:18/160", "--comparisons", "3"], 0, "+11.04 pp (+8.00 pp ~ +14.17 pp)"),
+    ("30 of 1,000 after eight periods of zero is a signal", ["stats.py", "xmr", "--rates", ZEROS + ",30/1000", "--lower-better"], 0, "special cause (concern)"),
+    ("one case after eight periods of zero is not", ["stats.py", "xmr", "--rates", ZEROS + ",1/1000", "--lower-better"], 0, "common cause"),
+    ("40 of 50 after eight periods of 100% is a signal", ["stats.py", "xmr", "--rates", ZEROS.replace("0/", "1000/") + ",40/50", "--baseline", "8"], 0, "special cause (concern)"),
+    ("two events a week after weeks of none are a signal once added up", ["stats.py", "xmr", "--rates", WEEKS(("0/500", 14), ("2/500", 7)), "--baseline", "14", "--judge", "7", "--lower-better"], 0, "14/3,500 in the judged window (0.40%) is above the limits for that many (0 to 6)\ncause           special cause (concern)"),
+    ("counts of rare events are added up the same way", ["stats.py", "xmr", *"0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 2 1 1 2 1 1".split(), "--baseline", "14", "--judge", "7", "--lower-better"], 0, "9 in the judged window is above the limits for that many (0 to 6)"),
+    ("one outage in twelve weeks makes no signal of the weeks without one", ["stats.py", "xmr", *"0 0 0 1 0 0 0 0 0 0 0 0".split()], 0, "run of 8        no signal (8 in a row on one side)"),
+    ("four outages after eight weeks without one are a signal", ["stats.py", "xmr", *"0 0 0 0 0 0 0 0 4".split()], 0, "center 0.0, limits for the latest 0.0 ~ 3.0  (8 points, provisional under 17)\nlatest          4.0\nrule 1          signal: the latest point is above the limits"),
+    ("a target of one rare event is hit and missed", ["stats.py", "xmr", *"0 0 2 0 0 1 0 0 1 0".split(), "--target", "1", "--lower-better"], 0, "hit and miss"),
+    ("eight events where seven were expected are chance", ["stats.py", "xmr", "--rates", WEEKS(("1/500", 14), ("2/500", 1), ("1/500", 6)), "--baseline", "14", "--judge", "7", "--lower-better"], 0, "common cause"),
+    ("a latest period many times larger than the others is held to what they can tell", ["stats.py", "xmr", "--rates", WEEKS(("0/100", 4), ("1/100", 1), ("0/100", 3), ("20/5000", 1))], 0, "no signal: inside the limits"),
+    ("a large latest period without an event is no improvement on one event before it", ["stats.py", "xmr", "--rates", WEEKS(("1/1000", 1), ("0/1000", 12), ("0/70000", 1)), "--lower-better"], 0, "common cause"),
+    ("a rate on 20 people is not judged", ["stats.py", "xmr", "--rates", WEEKS(("0/20", 8), ("8/20", 1))], 0, "say 'sample too small' instead of a signal"),
+    ("a second single event is not a signal", ["stats.py", "xmr", "--rates", WEEKS(("0/1000", 4), ("1/1000", 1), ("0/1000", 3), ("1/1000", 1)), "--lower-better"], 0, "common cause"),
+    ("zeros after a single event are not an improvement", ["stats.py", "xmr", "--rates", WEEKS(("1/1000", 1), ("0/1000", 12)), "--lower-better"], 0, "common cause"),
+    ("a run of single events after weeks of none is a signal", ["stats.py", "xmr", "--rates", WEEKS(("0/1000", 14), ("1/1000", 14))], 0, "signal: 14 in a row above the center"),
+    ("3 of 50 after weeks of 1% is chance", ["stats.py", "xmr", "--rates", WEEKS(("9/1000", 1), ("10/1000", 8), ("11/1000", 1), ("3/50", 1)), "--lower-better"], 0, "common cause"),
+    ("days that average under one are measured, not counted", ["stats.py", "xmr", *"0 0 1 0 0 0 1 0 3".split(), "--measure", "--lower-better"], 0, "XmR limits   baseline: the first 8 points, judged: the last 1. center 0.2, limits at the latest 0.0 ~ 1.8"),
+    ("the same whole numbers without --measure are read as counts, and the tool says so", ["stats.py", "xmr", *"0 0 1 0 0 0 1 0 3".split(), "--lower-better"], 0, "For days, hours or percentages add --measure\n"),
+    ("with a direction the period before a small sample is judged, and named", ["stats.py", "xmr", "--rates", WEEKS(*R8, ("120/400", 1), ("5/12", 1)), "--lower-better"], 0, "special cause (improvement), on the last value with a sample of 30 or more"),
+    ("periods left out of the limits are counted", ["stats.py", "xmr", "--rates", WEEKS(("5/12", 1), *R8, ("120/400", 1))], 0, "left out        1 points"),
+    ("three points are too little history", ["stats.py", "xmr", "5", "6", "5"], 0, "3 points: natural process limits need 6 before the latest one"),
+    ("windows longer than the series are refused", ["stats.py", "xmr", *"5 6 5 7 6 5 8".split(), "--baseline", "6", "--judge", "3"], 2, "--baseline 6 and --judge 3 do not fit in 7 points"),
+    ("three points for a judged window of seven are too little history", ["stats.py", "xmr", *"5 6 7".split(), "--baseline", "14", "--judge", "7"], 0, "0 usable points in the baseline: limits need 6"),
+    ("one period is no series", ["stats.py", "xmr", "5"], 2, "give at least two periods"),
+    ("one rate is no series", ["stats.py", "xmr", "--rates", "5/100"], 2, "give at least two periods"),
+    ("too few periods for a declared baseline are said so", ["stats.py", "xmr", "5", "6", "5", "7", "--lower-better"], 0, "3 usable points in the baseline: limits need 6"),
+    ("limits from a few periods are called provisional", ["stats.py", "xmr", "--rates", WEEKS(*R8, ("182/400", 1)), "--lower-better"], 0, "(provisional under 17)"),
+    ("half a person has no mean", ["stats.py", "mean", "--sum", "10", "--n", "2.5", "--sd", "1"], 2, ""),
+    ("a very early look needs a p far below what a table can hold", ["stats.py", "peek", "5", "28"], 0, "0.0000035"),
+    ("three events after weeks of 0% are a signal", ["stats.py", "xmr", "--rates", WEEKS(("0/44", 8), ("3/44", 1)), "--lower-better"], 0, "special cause (concern)"),
+    ("three misses after weeks of 100% are the same signal", ["stats.py", "xmr", "--rates", WEEKS(("44/44", 8), ("41/44", 1)), "--baseline", "8"], 0, "special cause (concern)"),
+    ("a projection from a group without an event yet stays open", ["stats.py", "project", "--done", "3", "1000", "9", "1000", "--recent", "0", "300", "1", "300", "--left", "5000", "--lift", "0.10"], 0, "B at 26 (0.43%); chance that B is +10% or more above A: 85%"),
+    ("scorecard: the summary counts the targets not met", ["charts.py", "scorecard", TARGET_ONLY % (20, 400)], 0, "1 target not met"),
+    ("scorecard: far below a target with no floor is a warning", ["charts.py", "scorecard", TARGET_ONLY % (20, 400)], 0, 'data-tgt="short"'),
+    ("scorecard: an interval across a target with no floor holds", ["charts.py", "scorecard", TARGET_ONLY % (150, 400)], 0, 'data-tgt="at_target"'),
+    ("scorecard: past a target with no floor is met", ["charts.py", "scorecard", TARGET_ONLY % (200, 400)], 0, 'data-tgt="met"'),
+    ("the forecast of a short series is as wide as its points allow", ["stats.py", "pace", *"10 12 13 15 16 18 19 22".split(), "--target", "40", "--left", "6"], 0, "30.89 (95% prediction interval 28.76 ~ 33.03)"),
+    ("several comparisons widen a forecast", ["stats.py", "pace", *"10 12 13 15 16 18 19 22".split(), "--target", "40", "--left", "6", "--comparisons", "3"], 0, "(98.33% prediction interval 28.03 ~ 33.76)"),
+    ("a command without an interval says that --comparisons changes nothing", ["stats.py", "srm", "5000", "5100", "--comparisons", "3"], 0, "--comparisons changes nothing here"),
+    ("a change of two counts says so too", ["stats.py", "change", "120", "150", "--comparisons", "3"], 0, "--comparisons changes nothing here"),
+    ("two looks follow the comparisons", ["stats.py", "peek", "10", "28", "--comparisons", "3"], 0, "at either look   3.0%  (planned 1.7%)"),
+    ("a strict early limit is printed with digits that say something", ["stats.py", "peek", "10", "28", "--comparisons", "3"], 0, "stop early              0.000062  ("),
+    ("a look at the very start has no limit of zero", ["stats.py", "peek", "1", "100000"], 0, "stop early              under 0.000001  ("),
+    ("the false positive risk names the level it holds for", ["stats.py", "fpr", "--comparisons", "3"], 0, "a win with p below 0.0167"),
+    ("a mean of a few values warns of a long tail", ["stats.py", "mean", "--sum", "100", "--n", "5", "--sd", "3"], 0, "n is below 30"),
+    ("a mean of a few values from a summary has the wide interval too", ["stats.py", "mean", "--sum", "100", "--n", "5", "--sd", "3"], 0, "95% CI 16.28 ~ 23.72"),
+    ("a projection takes the spread of the rate it has seen", ["stats.py", "project", "--done", "30", "3000", "33", "3000", "--recent", "2", "300", "0", "300", "--left", "1000", "--lift", "0"], 0, "B at 33 (0.83%); chance that B is above A: 27%"),
+    ("if B equals A, B spreads as A does", ["stats.py", "project", "--done", "3", "1000", "9", "1000", "--recent", "0", "300", "5", "3000", "--left", "5000", "--lift", "0.10"], 0, "B at 9 (0.15%); chance that B is +10% or more above A: 90%"),
+    ("the number of values behind a mean is whole", ["stats.py", "mean", "--sum", "4", "--n", "1.3", "--sd", "3"], 2, "two or more whole values"),
+    ("scorecard: the summary counts a missed target beside a floor", ["charts.py", "scorecard", MISSED], 0, "1 need explanation, 1 below the floor, 0 insufficient sample, 4 target not met"),
     ("p adjusted for comparisons", ["stats.py", "diff", "161", "730", "198", "1100", "--comparisons", "6"], 0, "p adjusted for 6 comparisons = 0.1946"),
     ("rule with the base rate only", ["stats.py", "size", "0.02", "0.10"], 0, "base rate rule  49 per arm"),
     ("denominator of 0", ["stats.py", "diff", "5", "0", "3", "10"], 2, "the denominator must be 1 or more"),
@@ -797,7 +864,7 @@ def ledger_cases(tmp):
     with open(tr_html, "w", encoding="utf-8") as f:
         f.write(clean_html.replace("<footer>", '<p><span data-src="1" data-m="rn" class="ratio" data-k="1" data-n="44513">0.0%</span> and 98765 orders</p><footer>', 1))
     code, o = tool(["review.py", "trace", tr_html])
-    out.append(("trace lists a pair and a count missing from the data table", code == 1 and "1/44513" in o and "98765" in o, o))
+    out.append(("trace lists a pair and a count missing from the data table", code == 1 and "1/44,513" in o and "98,765" in o, o))
     t3 = t2.replace("rebutted: shown as 51.8% |", "rebutted: it looks right |")
     with open(pkt, "w", encoding="utf-8") as f:
         f.write(t3)
@@ -1001,6 +1068,504 @@ def rebuild_cases(tmp):
     same = strip(after) == strip(open(GOOD, encoding="utf-8").read())
     rc, _ = run(path, "--strict")
     return [("finished report rebuilt twice is unchanged and passes", same and rc == 0, f"same={same}, exit code {rc}")]
+
+
+def value_cases(tmp):
+    """Values that once came out wrong with no check noticing: copied results, short series, units, particles, terms nobody wrote."""
+    import charts, fill, review, stats
+    out = []
+
+    def same(name, got, want):
+        try:
+            got = got()
+        except Exception as e:  # one broken value must not hide the others
+            got = f"{type(e).__name__}: {e}"
+        out.append((name, got == want, f"{str(got)[:300]} instead of {str(want)[:300]}"))
+
+    def refused(name, *calls, macro="calc"):
+        kept = []
+        for a in calls:
+            try:
+                kept.append(f"{a} => {fill.expand(macro, a, [])}")
+            except fill.Bad:
+                pass
+            except Exception as e:
+                kept.append(f"{a} => {type(e).__name__}")
+        out.append((name, not kept, "; ".join(kept)))
+
+    text = lambda name, args: re.sub(r"<[^>]+>", "", fill.expand(name, args, []))
+    l10n.use("en")
+    formulas = {"210/1546-10% +%p": "+3.6 pp", "(1,202 + 10,850 × 484/10,100) ÷ 20,950 %": "8.2%", "2.5%-4.1% %p 2": "−1.60 pp", "90/62 x": "1.45×",
+                "~180000*6.5% users": "≈11,700 users", "52000-64000 KRW": "−₩12,000", "8.4-8.9 USD": "−0.50 USD", "0.2-0.5 KRW": "₩0", "0.07*100 users": "7 users", "(3-2)/2 +%": "+50.0%", "(5-3)/2 +%": "+100.0%", "1.2/1-1 +%": "+20.0%", "100/250*30% %": "12.0%", "30/250*100% %": "12.0%", "100/3 number": "33.3",
+                "17%-8% points": "9.0 pp", "408/2400-10% percent": "7.0%", "1200-300 points": "900 points", "210%-320% +%p": "−110.0 pp", "0.04%-0.05% +%p": "0.0 pp", "0.46*0.5 orders": "0.23 orders",
+                "1300/1200 %": "108.3%", "0.1*3*10 users": "3 users", "3/1000 orders": "0.003 orders", "1200/4 calls per center": "300 calls per center", "5%/(5/2) %": "2.0%", "3500000/1000000-2200000/1000000 +%p": "+130.0 pp",
+                "60%*12/100 %": "7.2%", "60%/100*12 %": "7.2%", "(5%*60+3%*40)/100 %": "4.2%", "4.65*30/100/100 %": "1.4%", "1200/12/100 %": "100.0%", "38.5%/100.0 %": "0.4%", "100.0*12/3000 %": "40.0%", "100%*30/250 %": "12.0%",
+                "1200*4.65/100 orders": "55.8 orders", "1200*(5%*60+3%*40)/100 orders": "50.4 orders", "60%*1200/100.0 orders": "7.2 orders", "60%*1200/100 x": "7.20×", "1200/100 orders": "12 orders", "100*5% orders": "5 orders", "41427800*6.5% KRW": "₩2.69M",
+                "(0.47%*200500+0.51%*1800000)/2000500 % 2": "0.51%", "(4.42%-4.65%)/4.65% +% 2": "−4.95%", "38.5%/7 %": "5.5%", "38.5 %-36 % %p": "2.5 pp", "(2*210+3*150)/4000 %": "21.8%", "(1200*0.5+900*0.25)/3000 %": "27.5%", "4543/9248-5130/9089 +pct pts": "−7.3 pp", "41427800/629530000 % 2": "6.58%", "1-95%*95%*95% %": "14.3%", "1049000+0 KRW": "₩1.05M", "12300000+0 KRW": "₩12.3M"}
+    same("a formula is worked out by the build", lambda: {a: text("calc", a) for a in formulas}, formulas)
+    refused("a formula without a unit, with a percentage missing its sign, or with nothing to work out is refused",
+            "10 + 5", "38.5-36 %p", "6.4*0.2 %p", "5/0 %", "9**9 number", "12 users", "abc %")
+    refused("a formula that would come out a hundred times too large is refused", "0.75*0.3 %p", "408/2400*100 %", "100*408/2400 %", "5/146*100 %", "45.2/3.1 %", "0.84-0.72 %p", "(45.2+43+41)/3 %", "408/2400-208/2400 points",
+            "(1.2+0.8+1.3)/3 %", "5/50% %", "(0.47*200500+0.51*1800000)/2000500 % 2", "(200500*0.47+0.51*1800000)/(200500+1800000) %", "(0.47*200500+0.51*1800000)/2000000 %")
+    refused("a formula that would come out a hundred times too small is refused", "4.65%*30%/100 %", "60%*408/2400/100 %", "1-60%*408/2400/100 %", "210/1546*408/2400/100 %", "(45.2%-43%)/100 %p", "38.5%/100 %", "60%*408/(2400*100) %",
+            "1200*4.65%/100 orders", "41427800*6.5%/100 KRW", "-100*(4.65%-4.42%) %p", "4.65%*30%/-100 %")
+    refused("a difference of two plain numbers called percentage points is refused when it passes 100 of them", "(17-8)/3 %p", "(17-8)*40% %p", "(17%-8%)*40 %p")
+    refused("a ~ between two numbers is refused, not read as one long number", "1200~1500*3% KRW", "5~7*2 users")
+    refused("a percentage divided by a number that lost its sign is refused", "4.42%/4.65 %", "4.42%/4.65 x", "(4.42%-4.65%)/4.65 +% 2")
+    refused("a unit that speaks of percent in a way the build does not know is refused", "408/2400-10% bps", "408/2400 % of users", "408/2400-508/2400 basis points", "408/2400-10% % points", "1546*38.5 % users")
+    refused("the same unit is refused for a change", "408/2400>508/2400 bps", macro="d")
+    refused("a percentage added to a count, or shared out and called users, is refused", "450+10% users", "12%/3 users")
+    refused("a rate from a formula shows its numbers, so it belongs in rn", "408/2400 %", "~408/2400 %", "(408/2400) %", "+408/2400 %")
+    refused("a percentage sign on one side of a change alone is refused", "43%>45.2 %p", "43>45.2% %p", "43%>45.2% users", macro="d")
+    refused("a number or a unit nobody can read for certain is refused", "287-212명", "10,5%-3% %p", "17%-8% users")
+
+    def says(name, args):
+        try:
+            return fill.expand(name, args, [])
+        except fill.Bad as e:
+            return str(e)
+    same("a unit stuck to its number is told apart from a formula nobody can read", lambda: "put a space before the unit: 287-212 명" in says("calc", "287-212명"), True)
+    fixes = {"d 250>300 bps": ("250 bps is 2.5%", "d 2.5>3 %p", "+0.5 pp"), "calc 5%/2.5 %": ("(5/2) for 2.5 years", "calc 5%/(5/2) %", "2.0%"), "calc (5000-400)/400 +%": ("new/old with the unit x", "calc 5000/400 x", "12.50×"),
+             "calc (0.42+0.44)/2 %": ("a share of 0.42 as 42%", "calc (42%+44%)/2 %", "43.0%"), "calc 0.42-36% %p": ("a share of 0.42 as 42%", "calc 42%-36% %p", "6.0 pp"), "calc 100*12/3000 %": ("If this 100 is a count, write it as 100.0", "calc 100.0*12/3000 %", "40.0%"), "calc 1250*30%/100 USD 2": ("the same where it turns cents into dollars", "calc 1250*30%/100.0 USD 2", "3.75 USD"),
+             "calc 4.65%*30%/100 %": ("leave out the 100", "calc 4.65%*30% %", "1.4%"), "calc 17%-8% +% points": ("the unit as % or %p", "calc 17%-8% +%p", "+9.0 pp")}
+    same("a refusal says what to write instead, and that gives the right value", lambda: {k: (hint if hint in says(*k.split(" ", 1)) else says(*k.split(" ", 1)), fix, text(*fix.split(" ", 1))) for k, (hint, fix, _) in fixes.items()}, fixes)
+    words = {"%": ("%", "％", "pct", "percent", "percentage", "per cent", "Prozent", "pour cent", "pourcent", "por cento", "퍼센트", "프로", "パーセント"),
+             "%p": ("%p", "pp", "ppt", "p.p.", "p. p.", "percentage points", "percent point", "%-points", "% pts", "pct pts", "pct. points", "%-Punkte", "%ポイント", "pontos porcentuais", "Prozentpunkte", "points de pourcentage", "pontos percentuais", "ponto percentual", "퍼센트포인트", "% 포인트", "パーセントポイント"),
+             "points": ("points", "pt", "pts", "Punkte", "pontos", "포인트", "ポイント"), None: ("users", "NPS points", "프로젝트", "KRW", "percentile", "calls per center", "Basis-Abos", "users on a monthly basis")}
+    same("percent and points are known by their words in every report language", lambda: {k: [x for x in xs if l10n.share_unit(x) != k] for k, xs in words.items()}, {k: [] for k in words})
+    changes = {"0.05>0.04 %p": "0.0 pp", "450>1202 users": "+752 users", "43>45.2 points": "+2.2 points", "408/2400>508/2400 percentage points": "+4.2 pp", "-120>340 users": "+460 users", "0.46>0.49 notes": "+0.03 notes", "0.1>0.4 orders": "+0.3 orders",
+               "2.25>2.5 orders 2": "+0.25 orders", "12.34>12.38 USD 3": "+0.040 USD", "0.1>1.1 orders": "+1 orders", "2.2>2.21 orders": "+0.01 orders", "43%>45.2% %p": "+2.2 pp"}
+    same("a change takes its unit in words, and one that rounds to zero has no direction", lambda: {a: text("d", a) for a in changes}, changes)
+    l10n.use("ko")
+
+    def checked(shown):
+        """What the checker says about a change from 17 to 16.9958 or from 43 to 45.2 that shows this text."""
+        path = os.path.join(tmp, "change.html")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(open(GOOD, encoding="utf-8").read().replace('<p class="takeaway">', '<p class="takeaway">' + shown + " ", 1))
+        return "differs from" in run(path)[1]
+    moved = lambda a, b, shown: f'<span class="delta" data-from="{a}" data-to="{b}">{shown}</span>'
+    same("the checker accepts a change that rounds to 0.0 and refuses a wrong direction", lambda: [checked(x) for x in (fill.expand("d", "4080/24000>4079/24000 %p", {}), moved(43, 45.2, "+2.2%p"), moved(43, 45.2, "-2.2%p"), moved(17, 16.9958, "-0.1%p"))],
+         [False, False, True, True])
+    l10n.use("de")
+    same("a percentage in words is a percentage in German too", lambda: text("calc", "1.20%-0.75% +Pp. 2"), "+0,45\u00a0Pp.")
+    refused("1.546 in a German report is refused: a count to one reader, a decimal number to another", "1.546-1.200 Nutzer")
+    refused("the same number is refused in a rate", "1.202/15.460 Nutzer", macro="rn")
+    refused("the same number is refused in a change", "1.202>1.546 Nutzer", macro="d")
+    refused("the same number is refused as the n of an upper bound", "1.202", macro="rule3")
+    same("rule3 says why it cannot read such a number", lambda: "two ways" in says("rule3", "1.546"), True)
+
+    def points(lang):
+        l10n.use(lang)
+        return text("ref", "calc -4.3%p"), text("ref", "param 1,546 devices")
+    same("%p in a copied value takes the words of the report, and the rest stays as typed", lambda: [points(c) for c in ("en", "de", "ko")],
+         [("-4.3 pp", "1,546 devices"), ("-4.3\u00a0Pp.", "1,546 devices"), ("-4.3%p", "1,546 devices")])
+    l10n.use("en")
+    same("a currency sign is answered with its code", lambda: "like 5*3 EUR" in says("calc", "5*3 €"), True)
+
+    # review.py trace on a small report: each copied value, each number of a formula or a change
+    folder = os.path.join(tmp, "copied")
+    os.makedirs(folder, exist_ok=True)
+    page, data = pathlib.Path(folder, "r.en.html"), pathlib.Path(folder, "r.data.md")
+    data.write_text("| Value | How | Result |\n|---|---|---|\n| Drop | stats.py diff | -4.3 pp, 95% interval -6.1 to -2.4 pp |\n| Other drop | stats.py diff | -9.6 pp, 95% interval -11.4 to -7.8 pp |\n"
+                    "| Break-even | floor 10% | 74.3% |\n| Spend | sum | 21,684,700 KRW |\n| Orders | received | 1,202 / 10,100, then 450 |\n", encoding="utf-8")
+
+    def lost(*macros, lang="en", table=None, part=3):
+        """What trace reports for a paragraph of macros and ready markup: part 0 rates, 1 counts in the text, 2 unused sections of the table, 3 values."""
+        l10n.use(lang)
+        source = data
+        if table:
+            source = pathlib.Path(folder, "other.data.md")
+            source.write_text(table, encoding="utf-8")
+        spans = [m if m[0] in "<=" else re.sub("^<span", f'<span data-src="{i}" data-m="{m.split()[0]}"', fill.expand(*m.split(None, 1), [])) for i, m in enumerate(macros, 1)]
+        page.write_text(f'<html lang="{lang}"><body><main><p>{" with interval ".join(spans).replace("=", "", 1) if spans[0][0] == "=" else " with interval ".join(spans)}</p></main></body></html>', encoding="utf-8")
+        found = review.trace(page, source)[part]
+        return found if part == 2 else [x for x, _ in found]
+    same("trace passes values that stand in the data table, rounded or not",
+         lambda: lost("ref calc -4.3 pp", "ref ci -6.1 to -2.4 pp", "ref calc 4.3 pp", "ref calc 74%", "ref calc ₩21.68M", "d 450>1202 %", "calc 1202/10100-10% %p"), [])
+    same("trace catches a flipped sign", lambda: lost("ref calc +4.3 pp"), ["+4.3 pp"])
+    crossing = "| Diff | +2.2 pp | -0.5 to +4.9 pp |\n| Drop | -4.3 pp | -6.1 to -2.4 pp |\n"
+    same("trace catches an interval that lost a minus, and says so", lambda: lost("ref ci -0.5 to 4.9 pp", "ref ci -0.5 to +4.9 pp", "ref ci 6.1 to 2.4 pp", "ref calc 4.3 pp (2.4~6.1 pp)", "ref ci 0.5 to 4.9 pp", "ref ci 0.5 to +4.9 pp", "ref ci -6.1 to 2.4 pp",
+         "ref calc +2.2 pp (95% CI 0.5 to 4.9 pp)", "ref ci 0.0 to 4.9 pp", table=crossing + "| Close | -0.04 to 4.9 pp |\n"), [x + ", where the table has a minus" for x in ("0.5 to 4.9 pp", "0.5 to +4.9 pp", "-6.1 to 2.4 pp", "+2.2 pp (95% CI 0.5 to 4.9 pp)")])
+    same("two ends of an interval from two rows are sent back to one row, for in two macros nobody would see it", lambda: lost("ref ci 41.1% to 47.1%", table="| CVR A | 43.0% | 41.1% to 44.9% |\n| CVR B | 45.2% | 43.3% to 47.1% |\n"),
+         ["41.1% to 47.1%, whose two ends stand in different rows: copy both from one row"])
+    same("two values of two rows in one macro are told to part, a wrong one is not", lambda: lost("ref calc 2.2 pp vs 4.3 pp", "ref calc 2.2 pp vs 3.4 pp", table=crossing), ["2.2 pp vs 4.3 pp, whose numbers stand in different rows: write one macro for each value", "2.2 pp vs 3.4 pp"])
+    same("a wrong value in front of its interval is no level of it", lambda: [lost("ref calc 90% (CI 80.1% to 92.3%)", "ref calc 90% (80.1% to 92.3%)", "ref calc 85% (90% CI 80.1% to 92.3%)", table="| Success | 85% | 80.1% to 92.3% |\n"),
+         lost("ref calc 90%(신뢰구간 80.1~92.3%)", lang="ko", table="| Success | 85% | 80.1% to 92.3% |\n")], [["90% (CI 80.1% to 92.3%)", "90% (80.1% to 92.3%)"], ["90%(신뢰구간 80.1~92.3%)"]])
+    same("trace catches swapped digits", lambda: lost("ref calc 47.3%", "ref ci -6.1 to -4.2 pp"), ["47.3%", "-6.1 to -4.2 pp"])
+    same("trace catches a value from another row next to its interval", lambda: lost("ref calc -9.6 pp", "ref ci -6.1 to -2.4 pp"), ["-9.6 pp with its interval -6.1 to -2.4 pp in one row"])
+    same("trace catches a formula or a change on a number nobody received", lambda: lost("calc 1203/10100-11% %p", "d 451>1202 %"),
+         ["1203, 11% in the formula 1203/10100-11% %p", "451 in the change 451>1202"])
+    same("trace catches a value that is only a little off, or has another unit", lambda: lost("ref calc 74.2%", "ref calc 74.3 pp", "ref calc ₩21.69M"), ["74.2%", "74.3 pp", "₩21.69M"])
+    tag = lambda v, ref="calc": f'<span data-ref="{ref}">{v}</span>'
+    same("trace looks up a tag written by hand, but not the cells a chart computed", lambda: lost(tag("74.3%"), tag("73.4%"), tag("₩27.68M"), "<figure>" + tag("47.3%") + "</figure>"), ["73.4%", "₩27.68M"])
+    small = "| Orders | 210, 2.4 a user |\n| Churn | 0.72% to 7.2% |\n"
+    same("trace looks up small numbers of a change and a formula", lambda: lost("d 0.84>7.2 %p", "calc 4.2*210 orders", "d 0.72>7.2 %p", "calc 2.4*210 orders", "calc 210*3 orders", "calc 2.4*1000 orders", table=small),
+         ["0.84 in the change 0.84>7.2", "4.2 in the formula 4.2*210 orders"])
+    same("a 100 that divides needs a row, wherever the formula multiplies", lambda: lost("calc 4.65%/100*12 %", table="| CVR | 4.65% |\n| Months | 12 |\n"), ["100 in the formula 4.65%/100*12 %"])
+    same("100 or 1,000 needs no row only where it multiplies", lambda: lost("calc 1000-210 orders", "calc 210/1000*1000 orders", table=small), ["1000 in the formula 1000-210 orders"])
+    headed = "| Metric | %s |\n|---|---|\n| A | 45.2 |\n| B | 43 |\n"
+    same("a column headed (%) holds percentages", lambda: lost("calc 45.2%-43% %p", "ref calc 43%", "d 43>45.2 %p", table=headed % "Conversion (%)"), [])
+    same("a whole number in a column without a unit does not vouch for a percentage, one with decimals does", lambda: lost("ref calc 43%", "ref calc 45.2%", "calc 45.2%-43% %p", table=headed % "Users"),
+         ["43%", "43% in the formula 45.2%-43% %p"])
+    same("a heading holds for its own table only", lambda: lost("ref calc 43%", table=(headed % "Conversion (%)").replace("| B |", "Users of the day:\n| B |")), ["43%"])
+    same("a column headed (₩M) or (in KRW M) holds millions", lambda: [lost("ref calc ₩45.2M", "ref calc ₩54.2M", table=headed % f"Revenue ({x})") for x in ("₩M", "in KRW M")], [["₩54.2M"]] * 2)
+    same("in a table the unit at the end of a range holds for both ends", lambda: lost("ref ci 3 to 9 pp", "ref ci 4 to 9 pp", table="| Diff | 3 to 9 pp |\n"), ["4 to 9 pp"])
+    ends = "| Diff | +9.0 pp, 95% CI +7.2 to +10.8 pp |\n"
+    same("the level written before an interval is a label, not one of its ends", lambda: lost("ref ci 95% CI +7.2 to +10.8 pp", "ref ci 95% CI +7.2 to +30.8 pp", table=ends), ["95% CI +7.2 to +30.8 pp"])
+    same("the level written before an upper bound is a label too", lambda: lost("ref ci 95% upper bound 2.1%", "ref ci 95% upper bound 3.1%", table="| Bound | 2.1% |\n"), ["95% upper bound 3.1%"])
+    same("a value and an interval of two sentences are two rows", lambda: [lost("=" + tag("-9.6 pp") + x + tag("-6.1 to -2.4 pp", "ci")) for x in (" fell. The other drop is ", " fell; the other drop is ", "</li><li>", "</td><td>", " fell, interval ")],
+         [[], [], [], [], ["-9.6 pp with its interval -6.1 to -2.4 pp in one row"]])
+    parts = "## A\n| 210, 2.4 a user |\n## B\n| 665,200,000 KRW |\n## C\n| 14,520 |\n"
+    same("a section used by a formula or a rounded value is not listed as unused", lambda: lost("calc 2.4*210 orders", "ref calc ₩665M", table=parts, part=2), ["C"])
+    whole = "| Diff | +9.0 pp | +7.2 to +10.8 pp |\n| Rate | 17.0% | 408/2,400 users |\n| Plan | 94,025 per group | 18 weeks |\n| Bound | 92.1% |\n| Share | 85.2% to 92.1% |\n"
+    same("every number of a copied value is looked up, in one row", lambda: lost(
+        "ref ci 7.2-10.8 pp", "ref ci 85.2% to 92.1%", "ref calc +9.0 pp (95% CI +7.2 to +10.8 pp)", "ref calc 17.0% (408/2,400 users)", "ref calc 94,025 per group, 18 weeks", "ref calc 92.1% (95% upper bound)", "ref calc 17.0% on 6 of 7 days",
+        "ref ci 7.2-30.8 pp", "ref ci 58.2% to 92.1%", "ref calc +9.0 pp (95% CI +1.2 to +10.8 pp)", "ref calc 17.0% (999/5,000 users)", "ref calc 94,025 per group, 81 weeks", "ref calc 29.1% (95% upper bound)", table=whole),
+        ["7.2-30.8 pp", "58.2% to 92.1%", "+9.0 pp (95% CI +1.2 to +10.8 pp)", "17.0% (999/5,000 users)", "94,025 per group, 81 weeks", "29.1% (95% upper bound)"])
+    levels = "| 하한 | 82% ~ 90% |\n| Diff | +9.0 pp | 7.2 to 10.8 pp |\n| Rate | 90% | 84% |\n| Weeks | 3 to 7 weeks |\n"
+    same("a level is a label only as a usual one that is no end of the interval", lambda: [lost("ref ci 82%~90% 구간", "ref ci 82%~95% 구간", lang="ko", table=levels), lost(
+        "ref calc +9.0 pp (CI 95%: 7.2 to 10.8 pp)", "ref ci 95%: 7.2 to 10.8 pp", "ref ci 84% (82% to 90%)", "ref ci 3 to 7 weeks",
+        "ref calc +9.0 pp (CI 95%: 7.2 to 30.8 pp)", "ref ci 95%: 7.2 to 30.8 pp", "ref ci 86% (82% to 90%)", "ref calc 86% upper bound (+9.0 pp)", "ref ci 3 to 9 weeks", table=levels.replace("| 하한 |", "| 하한 | 84% |"))],
+        [["82%~95% 구간"], ["+9.0 pp (CI 95%: 7.2 to 30.8 pp)", "95%: 7.2 to 30.8 pp", "86% (82% to 90%)", "86% upper bound (+9.0 pp)", "3 to 9 weeks"]])
+    ways = {"en": ("+9.0 pp (95% CI +7.2 to {} pp)", "+9.0 pp (95% CI [7.2, {}])", "+9.0 pp (7.2 to {}, 95% CI)", "+9.0 pp, 95% two-sided interval 7.2 - {} pp", "+7.2 pp +9.0 to +{} pp"), "ko": ("+9.0%p(95% 신뢰구간 +7.2~+{}%p)", "+9.0%p(신뢰구간 95%, 7.2~{}%p)"),
+            "de": ("+9,0 Pp. (95-%-KI +7,2 bis +{} Pp.)", "+9,0 Pp. (95 %-Konfidenzintervall [7,2; {}])", "+9,0 Pp. (Konfidenzintervall bei 95 %: 7,2 bis {} Pp.)"), "fr": ("+9,0 p.p. (IC à 95 % : +7,2 à +{} p.p.)", "+9,0 p.p. (IC 95 % [7,2 ; {}])"),
+            "ja": ("+9.0ポイント（95%信頼区間 +7.2〜+{}ポイント）", "+9.0ポイント（95% CI [7.2, {}]）"), "pt-BR": ("+9,0 p.p. (IC de 95%: +7,2 a +{} p.p.)", "+9,0 p.p. (intervalo de confiança de 95%: 7,2 a {} p.p.)")}
+    bounds = {"en": "upper bound (95%): {}% ({} users)", "ko": "상한(95%) {}%({}명)", "de": "obere 95-%-Grenze {} % ({} Nutzer)", "fr": "borne supérieure à 95 % : {} % ({} utilisateurs)", "ja": "95%の片側上限は{}%（{}人）", "pt-BR": "limite superior de 95%: {}% ({} usuários)"}
+
+    def copied(lang):
+        point = lambda x: x.replace(".", ",") if lang in ("de", "fr", "pt-BR") else x
+        rows = "| Diff | +9.0 pp | +7.2 to +10.8 pp |\n| Bound | 2.1% | 141 |\n"
+        right = [w.replace("{}", point("10.8")) for w in ways[lang]] + [bounds[lang].format(point("2.1"), 141)]
+        wrong = [w.replace("{}", point("18.0")) for w in ways[lang]] + [bounds[lang].format(point("1.2"), 141), bounds[lang].format(point("2.1"), 114)]
+        return lost(*("ref calc " + x for x in right), lang=lang, table=rows), [x for x in wrong if x not in lost(*("ref calc " + x for x in wrong), lang=lang, table=rows)]
+    same("a value with its interval or its bound is read in the ways each language writes it", lambda: {c: copied(c) for c in ways}, {c: ([], []) for c in ways})
+    same("상한 90% alone is a value, not a level", lambda: lost("ref calc 상한 90%(141명)", lang="ko", table="| Bound | 2.1% | 141 |\n"), ["상한 90%(141명)"])
+    hand = ('<strong data-ref="calc">Was 9.7%</strong>', "<span data-ref='calc'>9.7%</span>", '<span class="ratio" data-k="9700" data-n="100000">9.7%</span>', '<b class="delta" data-from="4.42" data-to="9.7">+5.3 pp</b>',
+            '<span data-ref="ci" data-ci="9701/100000">9.5% to 9.9%</span>', '<span data-ref="calc" data-calc="97/1000-0% %">9.7%</span>', '<span class="ratio" data-k="4o8" data-n="2400">17.0%</span>')
+    same("a value written by hand is looked up in any element and either quote", lambda: [[lost(x, table=whole) for x in hand], lost(hand[2], hand[4], table=whole, part=0)], [
+        [["Was 9.7%"], ["9.7%"], [], ["4.42, 9.7 in the change 4.42>9.7"], [], ["97, 1000, 0% in the formula 97/1000-0% %"], ['a number that cannot be read in <span class="ratio" data-k="4o8" data-n="2400">']], [(9700.0, 100000.0), (9701.0, 100000.0)]])
+    units = "| Metric | Group | Unit | Value |\n|---|---|---|---|\n| Conversion | A | % | 43 |\n| Payment (%) | A | | 58 |\n| Fee | A | | $1.2M |\n| Users | A | users | 61 |\n"
+    same("a unit in its own column or in the name of the row holds for the number", lambda: [lost("ref calc 43%", "ref calc 58%", "ref calc $1.2M", "ref calc 61%", table=x) for x in (units, units.replace("| % | 43 |", "| 43 | % |"))], [["61%"]] * 2)
+    rates = "| Old | 4.65% |\n| New | 4.42% |\n| Fee | 3% |\n| Orders | 210 |\n| All | 100% |\n"
+    same("a number of a formula that stands in the table only as a percentage has lost its sign", lambda: lost("calc 210*3 orders", "calc 4.42%/4.65% x", "calc 210*4.65 orders", "calc 210*100 KRW", table=rates),
+         ["3 without its sign (the table has 3%, and no row for a count of 3) in the formula 210*3 orders", "4.65 without its sign (the table has 4.65%, and no row for a count of 4.65) in the formula 210*4.65 orders"])
+    same("a section used by a change alone is not listed as unused", lambda: lost("d 13.6>15.2 %p", table="## A\n| 13.6% to 15.2% |\n## B\n| 14,520 |\n", part=2), ["B"])
+    broken = '<span data-src="3" data-m="calc" data-ref="calc" data-calc="210/* %">1</span>'
+    same("a broken formula is reported and the rest is still read", lambda: [len(lost(broken)), lost(broken, "ref calc 73.4%")[1:]], [1, ["73.4%"]])
+    same("trace looks up the n of an upper bound and the counts of an interval", lambda: [lost("rule3 77"), lost("rule3 1202"), lost("dci 1202/10100>54/450", part=0), lost("ci 45/450", part=0)],
+         [["77 as the n of an upper bound"], [], [(54.0, 450.0)], [(45.0, 450.0)]])
+    dated = "=From Dec 1 to 14 and on 12 January 2026 we sent 13 emails. The count was 40. March was better."
+    same("a day of the month is not a count, and a count before a month name is", lambda: lost(dated, part=1), [13.0, 40.0])
+    same("a count before a word that starts like a month is a count", lambda: lost("=We sent 13 marketing emails and 14 decks.", part=1), [13.0, 14.0])
+    typed = {"Revenue was ₩9.65M and ₩21.68M.": [9650000.0], "Users of Nov 20–26: 347.": [347.0], "Week 48: 348 came.": [348.0], "999/5,000 users came, 1202/10,100 before.": [999.0, 5000.0], "Last week 2,050 came, in 2026.": [2050.0],
+             "From 11 to 14 December 36 came, on May 1,203 more.": [36.0, 1203.0], "KRW 1,202 B KRW 450": [], "Open 24/7, 1/3 of 12/2026.": [],
+             "On 2026-12-14 45 came, 12 pp more, for ENG-123.": [45.0], "Last week 45 came, this week 46 and per week 47.": [45.0, 46.0, 47.0], "Over 12 weeks 45 came, in two weeks 46.": [12.0, 45.0, 46.0],
+             "Sales rose in May. 12 left.": [12.0], "It took 1,546 hours, and within 24 hours 45 came.": [45.0, 1546.0]}
+    dated = {"en": "Sprint 14: 45. At 10 am, 45. Weeks 47 and 48 had 45. Dec 11, 12 and 13: 45. Dec. 14: 45. On the 14th 45. On December 14th, 45. Sept 14: 45. On Sept. 14 45 came. In December 45 came. From 13 to 26 November, 45. Between Dec 1 and Dec 14, 45.",
+             "de": "Am 14. Dez. 45. Kalenderwoche 48: 45. Um 14 Uhr 45. Zwischen 14 und 16 Uhr 45. Vom 11. bis 14. Dezember kamen 45. Es kamen 45. Mai war besser. Am 14.12. waren es 45. KW 48: 45.", "fr": "Le 14 déc. 45. Jour 28 : 45. À 14h30, 45. À 14 h 30, 45. Du 11 au 14 décembre, 45. Semaine 48 : 45. Le 14/12, 45. De 20,8 à 41,1 h, 45.",
+             "ja": "12月に45人。12月11日から14日まで45人。12月11日～14日に45人。14日に45人。14時30分に45人。第48週は45人。", "ko": "12월에 45명. 12월 11일부터 14일까지 45명. 14일에 45명. 12월 11, 12일에 45명. 오후 14시 30분에 45명. 12월 11일(금)~14일(월)에 45명. 48주차에 45명.",
+             "pt-BR": "Em 14 de dez. 45. De 11 a 14 de dezembro, 45. Entre 13/11 e 14/12, 45. Semana 48: 45."}
+    beside = {"en": "Week 48 – 45 users left. Total 46: most of them new. Variant 47: control 38. We spent $5M retention budget. <b>Cohort</b> 14: calm.", "de": "KW 48 – 45 Bestellungen. KW 48–49 war ruhig.", "ko": "가입자 45: 대부분 신규예요. 스프린트 14: 조용했어요.", "fr": "Étape 14 : 45."}
+    same("a count after a week and a dash or before a colon is one, a sprint is none", lambda: {c: lost("=" + s, lang=c, part=1) for c, s in beside.items()}, {"en": [38.0, 45.0, 46.0, 47.0, 5000000.0], "de": [45.0], "ko": [45.0], "fr": [45.0]})
+    same("dates, weeks and clock times are no counts in any report language", lambda: {c: lost("=" + s, lang=c, part=1) for c, s in dated.items()}, {c: [45.0] for c in dated})
+    after = {"en": "Last week 45 came.", "de": "Diese Woche 45. Pro Woche 46. In der letzten Woche 47.", "fr": "Cette semaine 45. Par semaine 46.", "pt-BR": "Nesta semana 45. Por semana 46. Às 14 h 1.546.", "ko": "평균 12일에서 48일까지 늘었어요. 14시 1,546명이 왔어요.", "ja": "平均45日で、14時 1,546人が来ました。"}
+    same("a count after this week, a clock time or a number of days is a count", lambda: {c: lost("=" + s, lang=c, part=1) for c, s in after.items()},
+         {"en": [45.0], "de": [45.0, 46.0, 47.0], "fr": [45.0, 46.0], "pt-BR": [45.0, 46.0, 1546.0], "ko": [12.0, 48.0, 1546.0], "ja": [45.0, 1546.0]})
+    plain = {"en": "It rose to 4.6. LTV to CAC is 1.65x, after 3.7 hours. Version 1.24.0.", "ko": "평균 4.6회 주문했고 1.65배예요. 3.7시간 걸렸어요.", "ja": "平均4.6回で1.65倍、3.7時間です。", "de": "Es stieg auf 4,6. Das 1,65-Fache, nach 3,7 Stunden. Am 14.12. und am 14.12.2026 nicht."}
+    same("a decimal is named before a word of any language and at the end of a sentence", lambda: {c: lost("=" + s, lang=c, part=5) for c, s in plain.items()}, {c: ["4.6", "1.65", "3.7"] for c in plain})
+    same("a decimal typed as plain text is named for the author to check, unless the table has it",
+         lambda: lost("=LTV to CAC was 1.65, orders a user 4.6, 1.2 before. In version 1.24.0 as well.", table="| Ratio | 1.649 |\n| Orders | 1.2 |\n", part=5), ["4.6"])
+    same("a week number is a date in Korean and Japanese too", lambda: [lost("=48주차에 47명이 왔어요.", lang="ko", part=1), lost("=第48週は47人でした。", lang="ja", part=1)], [[47.0], [47.0]])
+    same("counts, rates and shortened amounts typed as plain text are looked up, dates and weeks are not", lambda: {k: lost("=" + k, part=1) for k in typed}, typed)
+    past = '<td class="num ev-ba"><span class="delta" data-from="34.9593" data-to="13.1474">-21.8 pp</span><span class="ci" data-ref="ci" data-dci="172/492>33/251">-27.5 to -15.6 pp</span></td>'
+    same("what a past change did comes from the ledger, so the event log is not looked up", lambda: [lost(past, table="| 450 |\n", part=i) for i in (0, 1, 3)], [[], [], []])
+    inner = "<figure><figure>12 days</figure><p>61/365 periods</p></figure><p>62 users</p>"
+    same("the text of a chart inside a chart is not the author's", lambda: lost(inner, part=1), [62.0])
+    same("the last day of 12/11–14 is not a count, and a count after a rate is", lambda: lost("=On 12/11–14 and 12/21~27, 15 came. Of them 1202/10100 – 16 on foot – stayed until 12/11-14.", part=1), [15.0, 16.0])
+    signs = [(tag("43％"), "| CVR | 43％ |"), (tag("43%"), "| CVR | 43％ |"), (tag("–4.3 pp"), "| Drop | -4.3 pp |"), (tag("-4.3 pp"), "| Drop | –4.3 pp |"), (tag("-$1,200"), "| Loss | -$1,200 |"), (tag("+$1,200"), "| Loss | -$1,200 |"),
+             (tag("4.3–6.1 pp"), "| Drop | 4.3 – 6.1 pp |"), (tag("-6.1 pp"), "| Drop | 4.3–6.1 pp |"), (tag("-6.1 pp"), "| Drop | 4.3 –6.1 pp |"), ("ref calc -4.3 pp -6.1 to -2.4 pp", "| Drop | -4.3 pp | +6.1 to -2.4 pp |")]
+    same("a full-width percent, an en dash for a minus and a sign before the currency are read", lambda: [lost("=" + v if v[0] == "<" else v, table=t + "\n") for v, t in signs],
+         [[], [], [], [], [], ["+$1,200"], [], ["-6.1 pp"], ["-6.1 pp"], ["-4.3 pp -6.1 to -2.4 pp"]])
+    same("a shortened amount in front of a currency code is looked up", lambda: [lost("=Les ventes ont atteint 98,40 M KRW.", lang="fr", part=1, table=f"| Ventes | {v} M KRW |\n") for v in ("98,40", "97,10")], [[], [98400000.0]])
+    same("a table of counts without decimals is read in the notation of the report", lambda: [lost("=" + tag(v), lang=c, table=f"| Umsatz | {w} |\n") for c, v, w in (
+        ("de", "4.836 EUR", "4.836"), ("fr", "2 250 EUR", "2 250"), ("fr", "2 251 EUR", "2 250"), ("pt-BR", "-4.836 BRL", "-4.836"))], [[], [], ["2 251 EUR"], []])
+    same("a German day with its point is not a count", lambda: lost("=Am 12. Januar kamen 13 Nutzer.", lang="de", part=1), [13.0])
+    same("a German table with decimal commas is read", lambda: [lost("d 13.6>15.2 %p", "calc 15.2%-13.6% %p", "ref calc 13,6 %", "ref calc 2.250 EUR", "calc 4836-2250 EUR", lang="de", part=x, table="## A\n| 13,6 % |\n| 15,2 % |\n## B\n| 2.250,00 |\n| 4.836,00 |\n") for x in (2, 3)], [[], []])
+    same("a French table with spaces between thousands is read", lambda: lost("calc 2250*2 EUR", lang="fr", table="| 2 250,00 |\n| 13,6 % |\n"), [])
+    l10n.use("ko")
+    won = {"4500-1200 KRW": "3,300원", "1200-4500 KRW": "-3,300원", "14520000/1240 KRW": "11,710원", "14520000-13000000 KRW": "152만 원", "2.4*100000000 KRW": "2.40억 원", "104900+0 KRW": "104,900원", "1049000+0 KRW": "105만 원"}
+    same("a small amount in won is not rounded to units of ten thousand", lambda: {a: text("calc", a) for a in won}, won)
+    same("an amount in units of ten thousand is matched as a rounded number", lambda: lost("ref calc 2,168만 원", "ref calc 2,186만 원", lang="ko"), ["2,186만 원"])
+    same("a column headed (만 원) holds units of ten thousand", lambda: lost("ref calc 1,004.5만 원", "ref calc 1,040.5만 원", lang="ko", table="| 지표 | 매출 (만 원) |\n|---|---|\n| A | 1,004.5 |\n"), ["1,040.5만 원"])
+    same("both ends of a range in units of ten thousand are looked up", lambda: lost("ref ci 2,103~2,233만 원", "ref ci 2,130~2,233만 원", lang="ko", table="| 21,034,567 ~ 22,330,000원 |\n"), ["2,130~2,233만 원"])
+    same("a range of days in Korean is not a count", lambda: lost("=12월 1일~14일, 11월 20일~12월 13일, 12/11~14에 15명이 왔어요.", lang="ko", part=1), [15.0])
+    same("an amount spelled out in the text is looked up as a rounded number", lambda: lost("=매출은 2,168만 원이고 지출은 2,186만 원이에요.", lang="ko", part=1), [21860000.0])
+
+    # means of a few values
+    quantiles = {(0.975, 1): 12.706, (0.975, 3): 3.182, (0.975, 10): 2.228, (0.995, 4): 4.604, (0.975, 1000): 1.962, (0.999995, 1): 63661.977, (0.99995, 1.2): 1543.395, (0.9992, 1.05): 302.203}
+    same("Student's t matches its printed table", lambda: {k: round(stats.t_inv(*k), 3) for k in quantiles}, quantiles)
+    few = pathlib.Path(folder, "few.csv")
+    few.write_text("v\n10\n12\n9\n13\n", encoding="utf-8")
+    same("a mean of a few rows warns of a long tail too", lambda: "n is below 30" in tool(["stats.py", "mean", "--csv", str(few), "--col", "v"])[1], True)
+    few.write_text("g,v\n" + "".join(f"{g},{v}\n" for g, vs in (("A", (10, 12, 9, 13)), ("B", (14, 17, 15, 18))) for v in vs), encoding="utf-8")
+    same("the difference of two means of four values is as wide as six degrees of freedom allow", lambda: "95% CI +1.84 ~ +8.16" in tool(["stats.py", "mean", "--csv", str(few), "--col", "v", "--by", "g"])[1], True)
+    same("the mean of four values has the wide interval of three degrees of freedom", lambda: round(stats.mean_ci([10, 12, 9, 13], 0.95)[2], 3), 2.905)
+
+    # signals where few events are expected, and what a scorecard says of them
+    exact = {(0, 8000, 1000): (0, 3), (1, 8000, 1000): (0, 3), (40, 8000, 1000): (0, 14), (30, 240, 30): (0, 11), (352, 352, 44): (42, 44), (0, 240, 5000): (0, 139)}  # counted in whole fractions
+    same("the count limits are those of Fisher's exact test", lambda: {k: stats.ordinary(*k) for k in exact}, exact)
+    bursts = [(k, 1000) for k in (0, 8, 0, 9, 0, 7, 1, 8)]
+    same("where rare events come in bursts, the wider of the two limits holds", lambda: [stats.spc(pairs=bursts + [(k, 1000)], higher=False)["cause"] for k in (15, 30)], ["common", "special"])
+    cause = lambda *pairs, n=1000, **kw: stats.spc(pairs=[p if isinstance(p, tuple) else (p, n) for p in pairs], **kw)["cause"]
+    same("Fisher's limits take over under five expected events, not at three and not at ten", lambda: [cause(3, 5, 4, 2, 6, 4, 5, 3, 11), cause(6, 8, 7, 5, 9, 7, 8, 6, 15)], ["common", "special"])
+    same("a baseline of 800 people cannot make 11.7% of 5,000 stand out from 10%", lambda: [cause(10, 12, 8, 11, 9, 10, 12, 8, (k, 5000), n=100) for k in (585, 700)], ["common", "special"])
+    same("whether events are rare is read from the period that is judged", lambda: cause(12, 9, 11, 8, 12, 10, *[(0, 400)] * 8, n=6000), "common")
+    five = [(k, 200) for k in (0, 1, 1, 2, 1, 0, 0)] + [(27, 2000)]
+    same("a rate and its mirror read alike when the baseline holds just five events", lambda: [stats.spc(pairs=p)["key"] for p in (five, [(n - k, n) for k, n in five])], ["above", "below"])
+    same("counts leave the XmR chart only under one event a period", lambda: [stats.spc(values=v)["kind"] for v in ([1] * 8 + [3], [0] + [1] * 8 + [3], [0.5] * 8 + [3], [-1] * 8 + [3])], ["XmR", "Fisher exact", "XmR", "XmR"])
+    start = time.process_time()
+    stats.spc(pairs=[(3 + i % 2, 50000) for i in range(366)])
+    took = time.process_time() - start
+    out.append(("a year of days with rare events is judged at once", took < 2, f"{took:.1f} s"))
+    pick = lambda keys, **kw: tuple((lambda r: [r[k] for k in keys.split()])(stats.spc(**kw)))
+    same("an empty period of a rare count is left out of its baseline", lambda: pick("base_n upper dropped", values=[0, None, 0, 0, 0, 0, 0, 0, 0, 4]), (8, 3, 1))
+    same("a rare count keeps the baseline and the direction it was given", lambda: pick("kind base_n sense", values=[0] * 8 + [3, 4, 3, 5, 4, 3, 4, 2], baseline=8, higher=False), ("Fisher exact", 8, "concern"))
+    alike = [(k, 100) for k in [1] * 17 + [0] * 9]
+    outside = lambda points, last, turn=False: [r["out_above"] + r["out_below"] for r in (stats.spc(pairs=[(n - k, n) if turn else (k, n) for k, n in points + [x]]) for x in last)]
+    same("small periods that happen to look alike do not make the limits of a large one tight", lambda: [outside(alike, [(k, 5000) for k in (15, 25, 45, 90)], turn) for turn in (False, True)], [[0, 0, 0, 1]] * 2)
+    three = [(k, 400) for k in (3, 4, 2, 3, 3, 4, 3, 2, 3, 4, 3, 2, 3, 3)]
+    same("a stop in a large period after small ones is seen, by the exact test", lambda: [outside(three, [(k, 1200) for k in (0, 1, 2)], turn) for turn in (False, True)], [[1, 0, 0]] * 2)
+    weeks = [(k, 1000) for k in (100, 96, 104, 99, 101, 95, 105, 100, 98, 102, 97, 103, 99, 101, 109, 107, 110, 106, 108, 111, 107, 109, 108, 110)]
+    same("one small week does not take a run away from the large ones around it", lambda: [stats.spc(pairs=weeks[:i] + [(5, 40)] + weeks[i:], baseline=14)["key"] for i in (18, 24)], ["run_above"] * 2)
+    same("a decimal or a measured value is no rare count", lambda: [pick("kind key", values=[0, 0, 1, 0, 0, 0, 1, 0, x], count=c) for x, c in ((2.5, True), (3, False), (3, True))],
+         [("XmR", "above"), ("XmR", "above"), ("Fisher exact", "none")])
+    same("a rare count is recognised by the periods before the judged ones, and its center comes back as a count", lambda: pick("upper center", values=[0, 1, 0, 0, 1, 0, 0, 0, 3, 2, 3, 2, 3, 3, 2], judge=7), (4, 0.25))
+    same("the most a total can hold by chance is a whole number of events", lambda: stats.spc(pairs=[(k, 69) for k in (2, 2, 2, 2, 1, 1, 1, 1, 6, 6)], judge=2)["together"], (12, 138, 0, 11))
+    same("no total is given when a period of the window is out of line by itself", lambda: stats.spc(pairs=[(0, 500)] * 8 + [(9, 500), (1, 500), (1, 500)], judge=3)["together"], None)
+    same("a judged window of two periods is added up too", lambda: stats.spc(pairs=[(0, 500)] * 8 + [(3, 500)] * 2, judge=2)["key"], "above")
+    same("the limits of a total are never closer than chance alone makes them", lambda: [stats.spc(pairs=b + j, baseline=14, judge=len(j))["together"] for b, j in (
+        ([(k, 500) for k in (1, 0, 2, 1, 1, 0, 2, 1, 0, 2, 1, 1, 0, 2)], [(k, 500) for k in (2, 2, 3, 2, 3, 2, 3)]), ([(4, 1000)] * 14, [(1 + (i < 6), 1000) for i in range(14)]))],
+         [(17, 3500, 0, 16), (20, 14000, 28, 87)])
+    same("a run of rare events is weighed against the declared baseline alone", lambda: stats.spc(
+        pairs=[(k, 500) for k in (2, 2, 2, 2, 1, 3, 2, 2, *[8] * 6, *[1] * 9)], baseline=8, higher=False)["key"], "none")
+    same("a run of small periods is added up even when the latest is large", lambda: [stats.spc(pairs=[(1 if i in at else 0, 100) for i in range(26)] + [last], higher=False)["key"]
+         for at, last in (((1, 5, 9, 12, 15), (5, 5000)), ((), (0, 5000)), ((1, 3, 5, 7, 9, 11, 13, 15), (4, 5000)))], ["none", "none", "run_below"])
+    same("the total of a window is judged only where its latest period is rare", lambda: stats.spc(
+        pairs=[(k, 100) for k in (4, 0, 0, 5, 1, 0, 0, 2, 2, 0, 2, 1, 1, 1, 1, 1, 0, 0, 1, 0)] + [(12, 5000), (8, 3000)], judge=2)["key"], "run_below")
+    same("a process with a signal has no assurance", lambda: stats.spc(values=[10, 11, 10, 12, 11, 10, 11, 12, 40], target=5)["assurance"], None)
+    same("where a rate near 100% comes in bursts, its lower limit is the wider one", lambda: stats.spc(pairs=[(k, 1000) for k in (1000, 988, 1000, 986, 999, 987, 1000, 985)] + [(390, 400)])["key"], "none")
+    zero, full = [(0, 1000)] * 9, [(1000, 1000)] * 9
+    same("a target is neither promised nor doubted before the first event", lambda: [stats.spc(pairs=p, higher=h, target=t)["assurance"] for p, h, t in (
+        (zero, False, 0), (full, True, 0.999), (zero[:7] + [(2, 1000), (0, 1000)], False, 0.001), (zero, False, 0.01))], [None, None, "vary", "pass"])
+    falling = [{"k": k, "n": 400} for k in (240, 236, 243, 238, 241, 235, 244, 239, 200)]
+    same("a metric past its target that is getting worse is a warning", lambda: re.findall(r'data-status="(\w+)"|data-tgt="(\w+)"', charts.scorecard(
+        {"periods": ["w1", "w2"], "groups": [{"name": "O1", "rows": [{"code": f"K{t}", "name": "Share", "history": falling, "values": falling[-2:], "target": t} for t in (40, 52)]}]})),
+        [("warn", ""), ("", "met"), ("warn", ""), ("", "at_target")])
+    steady = lambda code, k, target: {"code": code, "name": "Share", "history": [{"k": k + d, "n": 400} for d in (0, 3, -2, 1, -3, 2, -1, 1, 0)], "values": [{"k": k + d, "n": 400} for d in (1, 0)], "target": target}
+    same("a missed target stands above the rows that need nothing", lambda: re.findall(r'class="sc-code">(\w+)|data-tgt="(\w+)"', charts.scorecard(
+        {"periods": ["w1", "w2"], "groups": [{"name": "O1", "rows": [steady("K1", 240, 40), steady("K2", 100, 52)]}]})), [("K2", ""), ("", "short"), ("K1", ""), ("", "met")])
+
+    l10n.use("en")
+    order = lambda spec: re.findall(r'class="sc-code">(\w+)', charts.scorecard(spec))
+    same("rows of an objective stand worst first: under the floor, a missed target, the rest", lambda: order(json.loads(MISSED)), ["K6", "K3", "K4", "K5", "K1", "K2"])
+    text_of = lambda html, cls: re.sub("<[^>]+>", " ", re.search(rf'class="{cls}".*?</(?:td|p|figcaption)>', html, re.S).group(0))
+    weeks = {"name": "Failed runs", "higher": False}
+    hist = [{"k": 0, "n": 500}] * 14 + [{"k": 2, "n": 500}] * 7
+    rare_card = {"periods": ["w1", "w2"], "baseline": 14, "judge": 7, "groups": [{"name": "O1", "rows": [dict(weeks, history=hist, values=hist[-2:])]}]}
+    total = "The 7 judged points add up to 14/3,500, outside the limits for that total (0 to 6)"
+    same("a window that is out of line only as a total says so beside the limits of that total", lambda: [
+        total in text_of(charts.scorecard(rare_card), "sc-signal"), total in text_of(charts.render("signals", {"baseline": 14, "judge": 7, "rows": [dict(weeks, pairs=[[h["k"], h["n"]] for h in hist])]}), "sg-cause"),
+        "add up to 9, outside the limits for that total (0 to 6)" in text_of(charts.render("signals", {"baseline": 14, "judge": 7, "rows": [dict(weeks, values=[0] * 14 + [1, 2, 1, 1, 2, 1, 1])]}), "sg-cause")], [True] * 3)
+    kn = lambda *ks: [{"k": k, "n": n} for k, n in ((x if isinstance(x, tuple) else (x, 400)) for x in ks)]
+    eight = kn(184, 180, 176, 182, 185, 179, 181, 183)
+    card_of = lambda *rows, **kw: charts.scorecard({"periods": ["w1", "w2"], "groups": [{"name": "O1", "rows": [dict({"name": f"M{i}", "values": r["history"][-2:]} if "history" in r else {"name": f"M{i}"}, **r) for i, r in enumerate(rows)]}], **kw})
+    marks = lambda html: re.findall(r'data-sig="(\w+)"', html)
+    same("whole days, whole percentages and rows marked so are measured, a plain number is counted", lambda: [marks(card_of(dict({"history": [0, 0, 1, 0, 0, 0, 1, 0, 3], "higher": False}, **x)))[0]
+        for x in ({"unit": "days"}, {"unit": "일"}, {"unit": "%"}, {"unit": " Std."}, {"unit": "bugs"}, {"count": False}, {"unit": "days", "count": True})], ["above", "above", "above", "above", "none", "above", "none"])
+    same("a rate row without a unit is measured where an older period has no n", lambda: marks(card_of({"higher": False, "history": [0] * 8 + kn((300, 10000))})), ["above"])
+    same("the metric dictionary can say that a metric is measured", lambda: fill.apply_metrics("scorecard", {"groups": [{"rows": [{"metric": "wait"}]}]}, {"wait": {"id": "wait", "name": "Wait", "count": False}})["groups"][0]["rows"][0]["count"], False)
+    same("the signals chart tells days from counts too", lambda: [re.findall(r'data-sense="(\w+)"', charts.render("signals", {"rows": [dict(weeks, values=[0, 0, 1, 0, 0, 0, 1, 0, 3], unit=u)]}))[:1] for u in ("days", "bugs")], [["concern"], ["common"]])
+    same("an error rate of 3% after weeks of 0% typed without n is a signal, as 3.01% is", lambda: marks(card_of(*({"unit": "%", "higher": False, "history": [0] * 8 + kn((k, 10000))} for k in (300, 301)))), ["above", "above"])
+    mixed = card_of({"unit": "%", "history": [46, *eight[1:], *kn((1, 12))]})
+    same("a small latest sample is not judged when an older period has no n", lambda: (marks(mixed), "On the last value with a sample of 30 or more" in mixed), (["none"], True))
+    same("an empty latest period is named, and so is a minimum sample of its own", lambda: ["On the last value (the latest period is empty)" in card_of({"history": [*eight, None]}),
+         "with a sample of 50 or more" in card_of({"history": [*eight, *kn((5, 40))]}, min_n=50)], [True, True])
+    d30 = kn(119, (286, 1000), 116, 132, 123, 107, 115, (278, 1000), 92)
+    same("a rate stays one where every period shown is empty", lambda: [(marks(p), "Floor 20% / Target 35%" in re.sub(r"\s+", " ", re.sub("<[^>]+>", " ", p))) for p in (card_of({"history": d30 + [None] * n, "unit": "users", "floor": 20, "target": 35}) for n in (2, 1, 0))],
+         [(["none"], True)] * 3)
+    typed = lambda **r: re.sub(r"\s+", " ", htmlmod.unescape(re.sub("<[^>]+>", " ", re.search(r"<tbody>.*?</tbody>", card_of(dict({"name": "Paid"}, **r)), re.S).group(0)))).split("Paid ")[1]
+    same("a percentage typed without its n changes in points, a count in its unit", lambda: [typed(history=h, unit=u).split(" Too little")[0] for h, u in (([43, 45], "%"), ([250, 300], "%"), ([kn(172)[0], 45], "users"), ([250, 300], "users"), ([250, 300], None))],
+         ["43% 45% +2.0 pp", "250% 300% +50.0 pp", "43.0% n=400 45.0% +2.0 pp", "250 users 300 users +50 users (+20%)", "250 300 +50 (+20%)"])
+    tips = lambda html: [htmlmod.unescape(x) for x in re.findall(r'title="([^"]*usual range[^"]*)"', html)]
+    same("hover text gives the limits in the unit of the row", lambda: [tips(charts.render("signals", {"rows": [dict(weeks, values=[0, 1, 0, 0, 1, 0, 0, 0, 5])]}))[-1].split("\n")[-2], tips(card_of({"history": [*eight, *kn(182)]}))[-1].split("\n")[-1]],
+         ["above the usual range (0–4)", "inside the usual range (42.6%–48.0%)"])
+    out_of = lambda k: charts.render("signals", {"rows": [{"name": "A", "pairs": [[x["k"], x["n"]] for x in eight] + [[k, 400]]}]})
+    same("a point outside its limits is drawn so and counted, above or below", lambda: [(out_of(k).count('class="sg-dot out'), "1 of 1 judged points" in out_of(k)) for k in (120, 260)], [(1, True), (1, True)])
+    same("a small latest sample ends a call without options", lambda: ["rule 1" in tool(["stats.py", "xmr", "--rates", WEEKS(*R8, ("120/400", 1), last)])[1] for last in (("5/12", 1), ("50/120", 1))], [False, True])
+    same("the trend of a row marks an earlier point outside", lambda: card_of({"history": [*eight, *kn(120, 182)], "baseline": 8, "judge": 1}).count("sc-trend-out"), 1)
+    same("a target is missed by a judged row on the wrong side of it, not by a small sample or a context row", lambda: re.findall(r"\d+ target not met", card_of(
+        {"higher": False, "values": kn(60, 60), "target": 10}, {"values": [90, 90], "target": 100}, {"values": kn(60, (1, 12)), "target": 40}, {"role": "context", "values": [90, 90], "target": 100})), ["2 target not met"])
+    same("a row with a signal stands above a plain one", lambda: re.findall(r">(Plain|Moved)", card_of({"name": "Plain", "values": eight[:2]}, {"name": "Moved", "history": [*eight, *kn(260)]}))[:2], ["Moved", "Plain"])
+    plain = {"periods": ["w1", "w2"], "groups": [{"name": "O1", "rows": [steady("K1", 240, 40)]}]}
+    same("a chart names Fisher's test where it used it, and only there", lambda: [[s in charts.scorecard(x) for s in ("Fisher exact natural process limits", "exact test gives")] for x in (rare_card, plain)]
+         + ["exact test gives" in charts.render("signals", {"rows": [dict(weeks, values=v)]}) for v in ([0] * 9, [5, 4, 6, 5, 3, 5, 6, 4, 5])], [[True, True], [False, False], True, False])
+    edge = [[0, 44]] * 4 + [[1, 44]] + [[0, 44]] * 4 + [[3, 44]]
+    card = charts.render("signals", {"rows": [dict(weeks, pairs=edge)]})
+    same("a dot on its limit is drawn as the verdict reads it", lambda: ["sg-dot out" in card, "above the usual range" in card, "No judged point is outside the limits (points judged: 1)." in card], [False, False, True])
+    edge = [{"k": k, "n": n} for k, n in edge]
+    row = charts.scorecard({"periods": ["w1", "w2"], "groups": [{"name": "O1", "rows": [dict(weeks, history=edge + edge[-1:], values=edge[-1:] * 2, baseline=9, judge=2)]}]})
+    same("a trend marks a point as the verdict reads it", lambda: ["sc-trend-out" in row, "above the usual range" in row], [False, False])
+    past = [{"k": k, "n": 400} for k in (180, 182, 178, 181, 183, 179, 180, 182, 120)]
+    late = lambda *more: text_of(charts.scorecard({"periods": ["w1", "w2"], "groups": [{"name": "O1", "rows": [dict(name="Share", history=past + list(more), values=[(past + list(more))[-2], (past + list(more))[-1]])]}]}), "sc-signal")
+    same("a signal on an earlier period says so when the latest has too few people", lambda: ["On the last value with a sample of 30 or more" in late(*x) for x in ([{"k": 5, "n": 12}], [])], [True, False])
+    same("a row without a value and a context row are not counted as open", lambda: text_of(charts.scorecard({"periods": ["w1", "w2"], "groups": [{"name": "O1", "rows": [
+        {"name": "Empty", "values": [None, None]}, dict(name="Weather", role="context", history=past, values=past[-2:], floor=40)]}]}), "sc-tally").split(">")[-1].strip(), "0 need explanation, 0 below the floor, 0 insufficient sample")
+    same("a context row never turns red", lambda: "sc-alert" in charts.scorecard({"periods": ["w1", "w2"], "groups": [{"name": "O1", "rows": [dict(name="Weather", role="context", history=past, values=past[-2:], floor=40)]}]}), False)
+    nine = [[k, 400] for k in (184, 180, 176, 182, 185, 179, 181, 198)] + [[1, 12]]
+    declared = {"baseline": 8, "judge": 1}
+    same("a small latest period does not stop a report with declared windows, and the one before it is judged on those before that", lambda: [marks(card_of({"unit": "%", "history": [{"k": k, "n": n} for k, n in nine]}, **declared)),
+         re.findall(r'data-sense="(\w+)"', charts.render("signals", dict(declared, rows=[{"name": "D7", "pairs": nine}])))], [["above"], ["improvement"]])
+    def refused(kind, spec):
+        try: charts.render(kind, spec)
+        except ValueError as e: return str(e)
+    same("a period left out makes its own window shorter: the judged one does not reach back into the baseline", lambda: [[r["base_n"], r["judge_n"], r["key"]] for r in (
+        stats.spc(values=[5, 6, 5, 7, 6, 5, 6, 40] + tail, baseline=8, judge=3) for tail in ([6, None, 5], [6, 7, 5], [None, None, None]))], [[8, 2, "none"], [8, 3, "none"], [7, 1, "above"]])
+    same("and a week after the change does not slip into the baseline for a small one before it", lambda: [stats.spc(pairs=[(100, 1000), x] + [(k, 1000) for k in (97, 102, 99, 103, 98, 101, 111, 112, 110, 112)], baseline=8)["key"]
+         for x in ((1, 12), None, (100, 1000))], ["above"] * 3)
+    both = lambda values, **w: [marks(card_of({"history": values}, **w)), re.findall(r'data-sense="(\w+)"', charts.render("signals", dict(w, rows=[{"name": "A", "values": values}])))]
+    gap = [100, 104, 97, 102, 99, 103, 98, 140, 101, None, 100]
+    rates = [v and [v, 1000] for v in gap]
+    same("the scorecard and the signals chart read an empty period alike", lambda: [both(gap, baseline=8, judge=3), both(gap[:8] + [None] * 3, baseline=8, judge=3), both([None] * 3 + gap[:9], baseline=8)],
+         [[["none"], ["common"]], [["above"], ["improvement"]], [["short"], ["short"]]])
+    same("and so for rates", lambda: [marks(card_of({"unit": "%", "history": [p and {"k": p[0], "n": p[1]} for p in rates]}, baseline=8, judge=3)),
+         re.findall(r'data-sense="(\w+)"', charts.render("signals", {"baseline": 8, "judge": 3, "rows": [{"name": "A", "pairs": rates}]}))], [["none"], ["common"]])
+    same("every point of a trend with a gap names its own limits", lambda: card_of({"history": gap}).count("inside the usual range"), 10)
+    early, late = [100, 98, 101, 97, 102, 99, 103, 98, 101, 99, 102, 100], [100, 97, 102, 99, 103, 98, 112, 113, 111, 113]
+    read = lambda page: json.loads(htmlmod.unescape(re.search(r'data-sigs="([^"]*)"', page).group(1)))["B"]
+    def said(make, row="B"):
+        try: return json.loads(htmlmod.unescape(re.search(r'data-sigs="([^"]*)"', make()).group(1)))[row]
+        except ValueError as e: return str(e)
+    in_both = lambda *rows, **w: [lambda: card_of(*(dict(name=n, history=v) for n, v in rows), **w), lambda: charts.render("signals", dict(w, rows=[dict(name=n, values=v) for n, v in rows]))]
+    same("a metric measured from later on has less of the baseline, in both charts", lambda: [said(f) for b in (8, 7) for f in in_both(("A", early), ("B", [None, None] + late), baseline=b)], ["above"] * 2 + ["short"] * 2)
+    uneven = 'B: "baseline" 8 names the first periods of the chart, but this row has 10 periods and another has 12. Give every row the same periods: null before the first value of a metric measured later, or a shorter history for the longer row'
+    same("rows of different length are refused where a baseline is declared, and only there", lambda: [said(f) == uneven for w in ({"baseline": 8}, {}, {"judge": 2}) for f in in_both(("A", early), ("B", late), **w)]
+         + ["has 7 periods" in said(f) for f in in_both(("A", early), ("B", late[-7:]), baseline=8)], [True] * 2 + [False] * 4 + [True] * 2)
+    same("a metric with too few periods for limits does not stop the others", lambda: [said(f, n) for f in in_both(("A", early), ("B", late[-6:]), baseline=8) for n in "AB"], ["none", "short"] * 2)
+    same("it counts what it holds of the baseline, with or without the empty periods before it", lambda: [w in f() for v in (late[-6:], [None] * 6 + late[-6:]) for f, w in zip(in_both(("A", early), ("B", v), baseline=8), ("Too little history (2 points)", "2 usable points in the baseline"))], [True] * 4)
+    same("a row with a baseline of its own does not set the periods of the others", lambda: said(lambda: card_of({"name": "A", "history": early, "baseline": 9}, {"name": "B", "history": late}, baseline=6)), "above")
+    turned = [100, 97, 102, 99, 103, 98, 112, 113, 111, 113, 112, 113]
+    same("the signals chart does not pass over windows written into a row, and a chart of its own reads them as the scorecard does", lambda: [said(lambda: charts.render("signals", {"baseline": 10, "rows": [{"name": "B", "values": turned, k: v}]})) for k, v in (("baseline", 6), ("judge", 2))]
+         + [said(lambda: card_of({"name": "B", "history": turned, "baseline": 6}, baseline=10)), said(lambda: charts.render("signals", {"baseline": 6, "rows": [{"name": "B", "values": turned}]}))],
+         ['B: "baseline" and "judge" stand beside "rows" and hold for every metric of a signals chart. Move them there, or give this metric a signals chart of its own'] * 2 + ["above"] * 2)
+    same("a new metric does not stop a chart whose long row has a baseline of its own", lambda: said(lambda: card_of({"name": "A", "history": early, "baseline": 9}, {"name": "B", "history": late[-5:]}, baseline=8)), "short")
+    noted = lambda **w: (lambda p: ([x in re.sub("<[^>]+>", "", p[p.rindex("<figcaption"):]) for x in ("The last 3 periods are judged, not only the latest.", "The limits here come from the first 7 points.")], re.search(r'title="([^"]*natural process limits[^"]*)"', p).group(1).split(", ")[1]))(card_of({"name": "B", "history": [5, 6, 5, 7, 6, 5, 6, 40, 6, 5]}, **w))
+    same("the note and the hover text of a scorecard name its declared windows", lambda: [noted(), noted(baseline=7), noted(judge=3), noted(baseline=7, judge=3)],
+         [([False, False], "computed from the 9 periods before"), ([False, True], "computed from 7 periods of the baseline"), ([True, False], "computed from the 7 periods before\nThe last 3 periods are judged"), ([True, True], "computed from 7 periods of the baseline\nThe last 3 periods are judged")])
+    same("a chart of new metrics only takes a baseline longer than itself, but no window of nothing", lambda: [[said(lambda: charts.render("signals", {"baseline": b, "rows": [{"name": "B", "values": late[-5:]}]})), said(lambda: card_of({"name": "B", "history": late[-5:]}, baseline=b))] for b in (8, "8", 0)],
+         [["short"] * 2] * 2 + [['"baseline" 0 and "judge" 1 do not fit in 5 periods'] * 2])
+    windows = lambda page: json.loads(htmlmod.unescape(re.search(r'data-windows="([^"]*)"', page).group(1)))
+    same("each chart keeps the windows of every metric for the checker", lambda: [windows(f()) for f in in_both(("A", early), ("B", late))] + [windows(card_of({"name": "A", "history": early, "baseline": 9, "judge": 2}, baseline=8))],
+         [{"A": ["auto", 1, 12], "B": ["auto", 1, 10]}] * 2 + [{"A": [9, 2, 12]}])
+    same("a row with its own baseline counts its own periods", lambda: read(card_of({"name": "A", "history": early}, {"name": "B", "history": late, "baseline": 6}, baseline=7)), "above")
+    begun = [None] * 3 + gap[:9]
+    same("a short history names the periods of the baseline", lambda: [w in card_of({"history": begun}, baseline=8) for w in ("Too little history (5 points)", "5 usable periods in the baseline. A signal needs 6")] + [
+         "5 usable points in the baseline" in charts.render("signals", {"baseline": 8, "rows": [{"name": "A", "values": begun}]})], [True] * 3)
+    same("a row can judge more periods than the rest", lambda: [marks(card_of(dict({"history": [5, 6, 5, 7, 6, 5, 6, 40, 6, 5]}, **x))) for x in ({}, {"judge": 3})], [["none"], ["above"]])
+    same("a signal read on an earlier period says so in the signals chart too", lambda: ["the latest period is empty" in charts.render("signals", {"judge": 2, "rows": [{"name": "A", "values": gap[:8] + tail}]}) for tail in ([None, None], [101, None])], [True, False])
+    same("so does a small one, and a history too short for limits says only that", lambda: ["a sample of 30 or more" in charts.render("signals", {"rows": [{"name": "A", "pairs": nine}]}),
+         "the latest period is empty" in charts.render("signals", {"rows": [{"name": "A", "values": gap[:3] + [None]}]})], [True, False])
+    same("so rare events are added up without the baseline, and samples that are all small leave nothing to judge", lambda: [stats.spc(pairs=[(1, 1000)] * 8 + [(5, 1000), None, (5, 1000)], baseline=8, judge=3)["together"][:2],
+         [stats.spc(pairs=[(1, 12)] * 9)[k] for k in ("base_n", "judge_n")]], [(10, 2000), [0, 0]])
+    same("windows longer than every series are refused", lambda: [refused("signals", {"baseline": b, "judge": 2, "rows": [{"name": "D7", "pairs": nine}, {"name": "D1", "pairs": nine[:5]}]}) for b in (7, 8, 0)],
+         [None, '"baseline" 8 and "judge" 2 do not fit in 9 periods', '"baseline" 0 and "judge" 2 do not fit in 9 periods'])
+    same("a series no longer than the judged window has too little history", lambda: both([5, 6, 7], baseline=14, judge=7), [["short"], ["short"]])
+    cards = lambda b, **own: {"periods": ["w1", "w2"], "baseline": b, "groups": [{"name": "O1", "rows": [{"name": "A", "values": [5, 6], "history": [5, 6] * 5}, dict({"name": "B", "values": [5, 6], "history": [5, 6] * 2}, **own)]}]}
+    same("a scorecard row with a short history is no reason to stop, a window too long for all rows or for its own row is", lambda: [refused("scorecard", s) for s in (cards(8), cards(10), cards(8, baseline=4))],
+         [None, '"baseline" 10 and "judge" 1 do not fit in 10 periods', '"baseline" 4 and "judge" 1 do not fit in 4 periods'])
+    same("time and percent units are measured in six languages, people and things are counted", lambda: [[u for u in us.split("|") if charts.counted({}, u) != c] for us, c in (
+        ("%|%p|pct|percent|percentage points|퍼센트|퍼센트포인트|パーセント|ポイント|Prozent|Prozentpunkte|pour cent|por cento|p.p.|bps|days|business days|quarters|yrs|years|일|영업일|달|분기|년|営業日|カ月|ヵ月|か月|四半期|年間|Werktage|Quartale|Jahre|Std.|jours ouvrés|trimestres|années|ans|dias úteis|anos", False),
+        ("users|bugs|orders|건|명|회|개|件|人|回|Fälle|Nutzer|cas|pessoas|tickets|원|KRW|", True))], [[], []])
+    same("only a judged point is drawn as outside", lambda: charts.render("signals", {"rows": [{"name": "Visits", "values": [10, 11, 10, 12, 30, 11, 10, 11, 12, 11, 10, 11]}]}).count("sg-dot out"), 0)
+    same("too few points draw no band", lambda: "sc-band" in charts.render("spark", {"values": [1, 2, 1, 2, 1], "band": "auto"}), False)
+    same("the word-sized line takes its band from the same rule", lambda: 'height="16.0"' in charts.render("spark", {"values": [0, 0, 1, 0, 0, 0, 0, 0, 0], "band": "auto"}), True)
+    spec_out = subprocess.run([sys.executable, "-I", os.path.join(HERE, "stats.py"), "period", "--csv", DAILY, "--date", "date", "--value", "revenue", "--spec", "--comparisons", "3"], capture_output=True, text=True).stdout
+    same("a chart spec stays JSON when comparisons are named", lambda: sorted(json.loads(spec_out))[:1] != [], True)
+
+    # units, particles, terms
+    same("the metric dictionary keeps the unit written in it, also for a count over a count",
+         lambda: re.findall(r'data-ref="floor">([^<]*)', fill.metric_table({"a": {"name": "WAU", "num": "users", "den": "week", "unit": "users", "floor": 450}, "b": {"name": "D7", "num": "back", "den": "joined", "floor": 10}})),
+         ["450 users", "10%"])
+    l10n.use("ko")
+    particles = {"1,440대(으)로": "1,440대로", "450명(으)로": "450명으로", "가입 화면(으)로": "가입 화면으로", "1,202이(가)": "1,202가", "54이(가)": "54가", "11.3%p이(가)": "11.3%p가", "8이(가)": "8이", "D7과(와)": "D7과"}
+    same("a particle after a filled-in value follows its last sound", lambda: {k: l10n.particles(k) for k in particles}, particles)
+    same("the fixed text of a chart picks the particle too", lambda: [l10n.t("charts.cl_funnel", step="가입", n=n) for n in ("450명", "1,440대")], ["가입 사이 이탈이 450명으로 가장 커요", "가입 사이 이탈이 1,440대로 가장 커요"])
+    same("a source ID does not bring in the glossary entry of a longer or shorter term", lambda: "D7" in fill.glossary_html("<p>근거는 D16과 D70이에요.</p>"), False)
+    written = {"D7 리텐션": "<p>D7 리텐션이 올랐어요.</p>", "신규, 유지, 복귀": "<p>WAU를 신규, 유지, 복귀로 나눠요.</p>"}
+    same("a term that was written brings in its entry, also one with a comma in its name", lambda: [t for t, text_ in written.items() if t not in fill.glossary_html(text_)], [])
+    same("the name a dashboard gives a metric brings in its entry", lambda: "D7 리텐션" in fill.glossary_html("<p>7일 재사용률이 올랐어요.</p>"), True)
+    l10n.use("en")
+    ev = [{"d": "2026-11-24", "label": "Ads start", "no": 1}]
+    same("the event log points at the dotted lines only when a chart draws them", lambda: ["dotted lines" in fill.event_section(ev, drawn=x) for x in (False, True)], [False, True])
+    days = {"label": "CVR", "unit": "%", "grain": "day", "points": [{"d": f"2026-11-{d}", "k": 40 + d, "n": 1000} for d in range(15, 29)]}
+    log = f'<script type="application/json" data-events>{json.dumps(ev)}</script>'
+
+    def built(chart):
+        src, done = os.path.join(folder, "ev.en.src.html"), os.path.join(folder, "ev.en.html")
+        pathlib.Path(src).write_text(f"<h1>t</h1>{chart}{log}", encoding="utf-8")
+        code, said = tool(["fill.py", src, "--out", done])
+        return "dotted lines" in pathlib.Path(done).read_text(encoding="utf-8") if code == 0 else said
+    same("a built report says so only when its own chart draws them", lambda: [built(""), built(f'<script type="application/json" data-chart="periods">{json.dumps(days)}</script>')], [False, True])
+
+    # folded tables on a phone, and the plugin manifest
+    folded = re.compile(r'<details class="table-view"[^>]*><summary>.*?</summary>\s*(<[^>]+>)', re.S)
+    pages = [os.path.join(ROOT, "examples", f) for f in sorted(os.listdir(os.path.join(ROOT, "examples"))) if f.endswith(".html") and not f.endswith(".src.html")]
+    loose = [os.path.basename(f) for f in pages for m in folded.finditer(pathlib.Path(f).read_text(encoding="utf-8")) if m.group(1) != '<div class="table-wrap">']
+    out.append(("every folded chart table scrolls inside its own box", not loose, f"{len(loose)} loose, first in {loose[:1]}"))
+    manifest = pathlib.Path(ROOT, ".claude-plugin", "plugin.json")
+    if manifest.is_file():  # a copy of the skill without the plugin has none
+        fields = json.loads(manifest.read_text(encoding="utf-8"))
+        out.append(("the plugin has no fixed version, so an installed copy gets every update", "version" not in fields, str(fields.get("version"))))
+    l10n.use(l10n.DEFAULT)
+    return out
+
+
+def old_python_cases():
+    """The scripts run on Python 3.9, the one Apple's command line tools install: no f-string that needs 3.12, no grammar or call newer than 3.9."""
+    import ast
+    import tokenize
+
+    def newer(source):
+        hits = [f"line {source.count(chr(10), 0, m.start()) + 1} {m.group(0)[:40]}" for m in
+                re.finditer(r"\.write_text\([^\n]*newline=|\bpairwise\(|\bbatched\(|\bstrict=(?:True|False)|\bdatetime\.UTC\b|\bimport tomllib|\.file_digest\(", source)]
+        try:
+            tree = ast.parse(source, feature_version=(3, 9))
+        except SyntaxError as e:
+            return hits + [f"line {e.lineno} {e.msg}"]
+        notes = [a for n in ast.walk(tree) for a in (getattr(n, "annotation", None), getattr(n, "returns", None)) if a is not None]
+        hits += [f"line {a.lineno} X | Y as a type" for a in notes if any(isinstance(x, ast.BinOp) for x in ast.walk(a))]
+        quotes = []  # an open f-string's quote may not come back inside its braces before 3.12, and neither may a backslash
+        for t in tokenize.generate_tokens(io.StringIO(source).readline):
+            kind, q = tokenize.tok_name[t.type], t.string.lstrip("rRfFbBuU")
+            if kind in ("FSTRING_START", "STRING") and quotes and (q[0] in [x for x in quotes if len(x) == 1] or kind == "STRING" and "\\" in t.string):
+                hits.append(f"line {t.start[0]} f-string")
+            if kind == "NL" and quotes and len(quotes[-1]) == 1:
+                hits.append(f"line {t.start[0]} a line break inside the braces of an f-string")
+            if kind == "FSTRING_START":
+                quotes.append(q)
+            elif kind == "FSTRING_END":
+                quotes.pop()
+        return hits
+    out = []
+    for name in sorted(os.listdir(HERE)):
+        if name.endswith(".py") or name == "check":
+            with open(os.path.join(HERE, name), encoding="utf-8") as f:
+                hits = newer(f.read())
+            out.append((f"{name} runs on Python 3.9", not hits, "; ".join(hits[:4])))
+    if sys.version_info >= (3, 12):  # an older Python cannot parse the samples, which is the point
+        samples = ['f"{d["a"]}"', "f'{\"\\n\".join(x)}'", "p.write_" + "text(t, newline='')", "match x:\n    case 1: pass", "def f(x: int | None): pass", "def f() -> int | None: pass", "f'{\n1}'"]
+        out.append(("the check for newer Python catches each kind", all(newer(x) for x in samples), str([newer(x) for x in samples])))
+    return out
 
 
 def rule_cases():
@@ -1250,8 +1815,8 @@ def lean_cases(tmp):
     built = brief_sources(cited)
     out.append(("a brief that cites a rule gets its references", "{{cite X17 X26}}" in built and 'href="#sources"' in built and built.count("\n") == cited.count("\n"), built[-300:]))
     out.append(("a brief that cites none gets none", brief_sources(cited.replace("{{src X17 X26}}", "")).count("sources") == 0 and "{{cite" not in brief, ""))
-    both = charts.delta({"sides": ["A", "B"], "rows": [{"name": "Return", "a": [2373, 7585], "b": [2440, 7623]}], "decimals": 2})
-    out.append(("the delta chart shows both sides", 'data-k="2373" data-n="7585"' in both and 'data-k="2440" data-n="7623"' in both, both[:300]))
+    both = charts.delta({"sides": ["A", "B"], "rows": [{"name": "Return", "a": [2700, 9000], "b": [2790, 9000]}], "decimals": 2})
+    out.append(("the delta chart shows both sides", 'data-k="2700" data-n="9000"' in both and 'data-k="2790" data-n="9000"' in both, both[:300]))
     # A brief carries charts, not a second set of its key numbers
     page = os.path.join(tmp, "nocards.en.html")
     good = open(os.path.join(ROOT, "examples", "2026-12-04-sample-checkout-ab.en.html"), encoding="utf-8").read().replace("<main", '<main data-size="brief"', 1)
@@ -1264,8 +1829,8 @@ def lean_cases(tmp):
         out.append((name, ("needs at least one chart" in said) == hit and "metric cards (.metric" not in said, said[-300:]))
     planned = lambda t: re.search(l10n.load()["check"]["planned_test"], t, re.I) is not None
     out.append(("a test still to come may be called a test", planned("Run an A/B test before the rollout") and not planned("The A/B test shows ads win"), ""))
-    goal = charts.delta({"rows": [{"name": "Return", "a": [2373, 7585], "b": [2440, 7623], "goal": 2}], "decimals": 2})
-    out.append(("a goal row reads its interval against the goal and keeps the MDE in the tooltip", "may fall short of what is worth it or pass it" in goal and goal.count("2.13") == 2, goal[-400:]))
+    goal = charts.delta({"rows": [{"name": "Return", "a": [2700, 9000], "b": [2790, 9000], "goal": 2}], "decimals": 2})
+    out.append(("a goal row reads its interval against the goal and keeps the MDE in the tooltip", "may fall short of what is worth it or pass it" in goal and goal.count("1.93") == 2, goal[-400:]))
     doc = open(os.path.join(ROOT, "references", "charts.md"), encoding="utf-8").read()
     for kind, spec in [(b.split("\n", 1)[0].strip(), m.group(1)) for b in re.split(r"(?m)^## ", doc)[1:] for m in [re.search(r"```json\n(.*?)```", b, re.S)] if m]:
         if not hasattr(charts, kind):
@@ -1331,17 +1896,20 @@ def main():
                 return True, f"- [caught] {name}"
             return False, f"- [missed] {name}: exit code {code}, expected '{expect}'"
 
-        # Each case is its own checker process, so they run side by side
+        # Each case is its own process, so they run side by side, and so do the groups that change no setting of this one
         with concurrent.futures.ThreadPoolExecutor(max_workers=max(2, (os.cpu_count() or 4) - 2)) as pool:
+            groups = [pool.submit(banned_cases, good, tmp)] + [pool.submit(f, tmp) for f in (cjk_cases, particle_cases, ja_adverb_cases)]
+            tools = pool.map(tool, [args for _, args, _, _ in TOOLS])
             for ok, line in pool.map(caught, enumerate(broken)):
                 print(line)
                 bad += 0 if ok else 1
-        lang_cases += banned_cases(good, tmp)
-        lang_cases += cjk_cases(tmp)
+            lang_cases += [case for g in groups for case in g.result()]
+            tools = list(tools)
         lang_cases += term_cases(tmp)
-        lang_cases += locale_cases() + guardrail_cases(tmp) + particle_cases(tmp) + doc_cases()
-        lang_cases += ledger_cases(tmp) + ja_adverb_cases(tmp) + rebuild_cases(tmp) + dashboard_cases(tmp) + diag_cases(tmp)
+        lang_cases += locale_cases() + guardrail_cases(tmp) + doc_cases()
+        lang_cases += ledger_cases(tmp) + rebuild_cases(tmp) + dashboard_cases(tmp) + diag_cases(tmp)
         lang_cases += lean_cases(tmp)
+        lang_cases += value_cases(tmp) + old_python_cases()
         lang_cases += rule_cases() + form_cases() + time_chart_cases() + sentence_cases()
     l10n.use("ko")  # the term and role cases are Korean samples
     for name, src, expect in TERMS:
@@ -1359,8 +1927,7 @@ def main():
     print(f"- [{'ok' if ok else 'wrong'}] glossary list folds into a details block (one layer even when run twice)")
     bad += 0 if ok else 1
     l10n.use(l10n.DEFAULT)
-    for name, args, want, expect in TOOLS:
-        code, out = tool(args)
+    for (name, args, want, expect), (code, out) in zip(TOOLS, tools):
         if code == want and expect in out:
             print(f"- [ok] {name}")
         else:

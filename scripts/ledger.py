@@ -198,7 +198,7 @@ def remember_folder(a, folder, project):
         m[k] = project
         f = home(a) / "folders.json"
         f.parent.mkdir(parents=True, exist_ok=True)
-        f.write_text(json.dumps(m, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+        f.write_bytes((json.dumps(m, ensure_ascii=False, indent=1) + "\n").encode("utf-8"))
 
 
 GENERIC = {"output", "outputs", "out", "report", "reports", "results"}
@@ -763,7 +763,7 @@ def cmd_rename(a):
         m[k] = new
     f = home(a) / "folders.json"
     f.parent.mkdir(parents=True, exist_ok=True)
-    f.write_text(json.dumps(m, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+    f.write_bytes((json.dumps(m, ensure_ascii=False, indent=1) + "\n").encode("utf-8"))
     print(f"renamed {old} to {new}: {sum(1 for r in rows if not r.get('type'))} decision(s) moved to {dst.resolve()}")
     return 0
 

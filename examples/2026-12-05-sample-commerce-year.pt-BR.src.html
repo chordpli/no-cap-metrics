@@ -251,7 +251,7 @@
           </div>
           <div class="dg-test" data-hyp="h-ltv-1" data-by="2026-12-12" data-next="5">
             <p class="dg-do">Obter com finanças o CMV real e o custo de frete, e recalcular o LTV.</p>
-            <p class="dg-predict">O CMV real fica fora da faixa de {{ref param 52%}} a {{ref param 58%}}, o que leva a razão LTV:CAC de redes sociais para fora de 1,55 a 1,75. Conferido até 12 de dez.</p>
+            <p class="dg-predict">O CMV real fica fora da faixa de {{ref param 52%}} a {{ref param 58%}}, o que leva a razão LTV:CAC de redes sociais para fora de 1,52 a 1,79. Conferido até 12 de dez.</p>
             <p class="dg-kill">Um CMV real entre {{ref param 52%}} e {{ref param 58%}} rejeita H1: o nível do LTV se mantém.</p>
             <p class="dg-learn">Se for rejeitada, o nível está correto e a diferença entre canais é a recompra (H2). A decisão de verba passa a se apoiar no ROAS incremental, não no LTV.</p>
           </div>
@@ -693,11 +693,11 @@
           <p class="badge" data-status="hold">Nível sazonal</p>
         </div>
         <p class="metric-value"><span data-ref="calc">6,70%</span><span class="n">44,58 mi KRW/665 mi KRW</span></p>
-        <p class="metric-read">Acima dos {{ref calc 6,09%}} de outubro, mas perto dos {{ref calc 6,58%}} de novembro passado. Pedidos da Black Friday têm mais reembolsos.</p>
+        <p class="metric-read">Acima dos {{calc 33125200/544259600 % 2}} de outubro, mas perto dos {{calc 41427800/629530000 % 2}} de novembro passado. Pedidos da Black Friday têm mais reembolsos.</p>
         <div class="diag">
           <div class="dg-read" data-call="hold">
-            <p class="dg-norm">Os reembolsos ficam perto de {{ref calc 6,0%}} a {{ref calc 6,1%}} da receita fora do pico e sobem em novembro e dezembro com a Black Friday ({{ref calc 6,58%}} e {{ref calc 6,24%}} no ano passado).</p>
-            <p class="dg-now">Novembro está em {{ref calc 6,70%}}, um pouco acima de novembro passado.</p>
+            <p class="dg-norm">Os reembolsos ficam perto de {{ref calc 6,0%}} a {{ref calc 6,1%}} da receita fora do pico e sobem em novembro e dezembro com a Black Friday ({{calc 41427800/629530000 % 2}} e {{calc 42972300/688666200 % 2}} no ano passado).</p>
+            <p class="dg-now">Novembro está em {{calc 44575100/665186400 % 2}}, um pouco acima de novembro passado.</p>
           </div>
           <div class="dg-hyp" id="h-refund-1" data-conf="low">
             <p class="dg-claim">Os reembolsos são lançados pela data do reembolso, então pedidos do fim de outubro caem em novembro (um erro de definição).</p>
@@ -707,7 +707,7 @@
           </div>
           <div class="dg-hyp" id="h-refund-2" data-conf="high">
             <p class="dg-claim">Pedidos da Black Friday têm mais reembolsos, como todo ano.</p>
-            <p class="dg-for">Novembro passado ficou em {{ref calc 6,58%}}, contra {{ref calc 6,0%}} a {{ref calc 6,1%}} nos outros meses.</p>
+            <p class="dg-for">Novembro passado ficou em {{calc 41427800/629530000 % 2}}, contra {{ref calc 6,0%}} a {{ref calc 6,1%}} nos outros meses.</p>
             <p class="dg-against">Nenhuma encontrada.</p>
             <p class="dg-split">Dezembro, que deveria voltar para perto de dezembro passado.</p>
           </div>
@@ -719,8 +719,8 @@
           </div>
           <div class="dg-test" data-hyp="h-refund-2" data-by="2027-01-10">
             <p class="dg-do">Fechar dezembro e comparar sua parcela de reembolsos com a de dezembro passado.</p>
-            <p class="dg-predict">Os reembolsos de dezembro caem para {{ref calc 6,3%}} da receita ou menos. Conferido em 10 de jan.</p>
-            <p class="dg-kill">Se dezembro ficar acima de {{ref calc 6,3%}}, H2 é rejeitada.</p>
+            <p class="dg-predict">Os reembolsos de dezembro caem para {{ref param 6,3%}} da receita ou menos. Conferido em 10 de jan.</p>
+            <p class="dg-kill">Se dezembro ficar acima de {{ref param 6,3%}}, H2 é rejeitada.</p>
             <p class="dg-learn">Se for rejeitada, os reembolsos subiram além da sazonalidade. H1 é conferida em seguida, e finanças recalcula a margem com a parcela de reembolsos mais alta.</p>
           </div>
         </div>
@@ -964,11 +964,11 @@
           <tbody>
             <tr><th scope="row">{{ref param 10%}} dos usuários, 200.500</th><td class="num">{{ref calc 13,3%}} relativo</td><td class="num">4 semanas</td></tr>
             <tr><th scope="row">{{ref param 20%}} dos usuários, cerca de 400.100</th><td class="num">{{ref calc 9,3%}} relativo</td><td class="num">4 semanas</td></tr>
-            <tr><th scope="row">Divisão igual, 511.742 por grupo</th><td class="num">{{ref calc 8,2%}} relativo</td><td class="num">3 semanas</td></tr>
+            <tr><th scope="row">Divisão igual, 511.742 por grupo</th><td class="num">{{calc 9180/1800000/(945/200500)-1 %}} relativo</td><td class="num">3 semanas</td></tr>
           </tbody>
         </table>
       </div>
-      <details><summary>Premissas</summary><p class="note">Supõe que a taxa de compra do holdout fique em {{ref param 0,47%}} (stats.py mde). A população elegível são os 2.000.500 usuários do último teste em 4 semanas, 500.125 por semana. Com divisão igual, são precisos 511.742 por grupo e 3 semanas (stats.py size 0.004713 0.0051 --weekly-total 500125) para detectar a diferença relativa vista de {{ref calc 8,2%}}. Um holdout de {{ref param 20%}} por 4 semanas fica abaixo disso, então o resultado fica no limite. Desligar anúncios para metade dos usuários custa mais do que vale o ganho de precisão.</p></details>
+      <details><summary>Premissas</summary><p class="note">Supõe que a taxa de compra do holdout fique em {{ref param 0,47%}} (stats.py mde). A população elegível são os 2.000.500 usuários do último teste em 4 semanas, 500.125 por semana. Com divisão igual, são precisos 511.742 por grupo e 3 semanas (stats.py size 0.004713 0.0051 --weekly-total 500125) para detectar a diferença relativa vista de {{calc 9180/1800000/(945/200500)-1 %}}. Um holdout de {{ref param 20%}} por 4 semanas fica abaixo disso, então o resultado fica no limite. Desligar anúncios para metade dos usuários custa mais do que vale o ganho de precisão.</p></details>
     </div>
 </section>
 

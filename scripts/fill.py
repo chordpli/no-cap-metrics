@@ -18,7 +18,8 @@ else a guess from the letters (Hangul is ko, otherwise en). Fixed text, number f
 Skeleton placeholders are double square brackets [[instructions]]; replace them with text. Macros are double braces
 {{name ...}}; put numbers in them. A macro-shaped placeholder such as {{r num/den}} is an error until it has numbers.
 
-Macros (inside double braces). Examples show the English format; other languages use their own decimal mark and units:
+Macros (inside double braces). Type numbers as 1546, 1,546 or 10.5 whatever the report language. Examples show the English output;
+other languages get their own decimal mark and units. ref prints its number as typed, so write that one as the report language does:
   r 210/1546            13.6%                                  measured rate
   rn 210/1546 devices   13.6% (210/1,546 devices)              rate with numerator and denominator
   rn 210/1546 users/devices   13.6% (210 users/1,546 devices)  different units, split with /
@@ -28,19 +29,22 @@ Macros (inside double braces). Examples show the English format; other languages
   d 145>214 %           +47.6%                                 relative change. Unit %p gives the difference, x gives a multiple (two decimals by default), anything else the count difference
   d 248/2362>318/1546 %p   +10.1 pp                            the two rates may be written as fractions
   dci 248/2362>318/1546    +7.7–+12.5 pp                       95% interval of the difference of two rates (Newcombe)
-  ref floor 10%         10%                                    a reference number or computed value, kinds below
+  calc 210/1546-10% +%p    +3.6 pp                             your own arithmetic on numbers of the data table, worked out by the build: + - * / and parentheses.
+                                                               Units: % and %p (times 100), x, a currency code (KRW), number (no unit), or the unit of a count. A + before the unit shows the plus sign too.
+                                                               Every percentage has its sign (38.5%-36%), and a plain k/n is rn
+  ref floor 10%         10%                                    a reference number or a value a script printed, kinds below
   src S20               S20                                    link to that row of the sources table
   cite S20 X03 D14      rows of the sources table (inside tbody)
   glossary              dt and dd rows for the terms used in the body, from the glossary of the report language. Wrapped in a folded box
 
 Industry terms in body text (the "find" words of the glossary) are wrapped once per section in a dotted-underline tooltip (span.term).
 Macro output, charts, links, code, and the sources and glossary sections are not wrapped (references/design.md section 11).
-  r, rn, rci, ci, dci, rule3 and d take a decimal count at the end (r 4/214 2, d 248/2362>318/1546 %p 2).
+  r, rn, rci, ci, dci, rule3, d and calc take a decimal count at the end (r 4/214 2, d 248/2362>318/1546 %p 2).
   Write a difference (d ... %p) and its interval (dci) with the same decimals. The checker recomputes dci and flags a mismatch.
   Back-calculated numbers get a leading ~. rn ~16/~480 devices prints 3.3% (≈16/≈480 devices).
   Numerator only is ~5/57, denominator only 248/~2362. d and dci accept it too (d ~2362>1546 %), and the checker reads the mark.
 
-ref kinds: target, floor, benchmark (industry value), ci (interval), calc (computed by a script),
+ref kinds: target, floor, benchmark (industry value), ci (interval), calc (printed by a script and copied from the data table: review.py trace looks it up there),
            level (confidence level), param (design value), axis (axis tick), quote, reported (rate received without n: the text around it must say so. A figure the user quoted whose n you know is calc), example (illustrative assumption)
 
 Chart specs (a chart replaces the spec. Kinds: bars, funnel, interval, delta, stack, spark and others. Fields: scripts/charts.py --help):
@@ -61,8 +65,10 @@ Blocks fill.py turns into markup (references/visual.md sections 6 and 15):
       div.dg-prev[data-result] for a test graded since the last report. Hypotheses are numbered H1..Hn, labels come from the locale
   Sections get data-q (now, why, do, trust) from their id, and the jump nav is regrouped into those four groups (Performance, Diagnosis, Recommendations, Methodology and caveats), with a rail for wide screens.
 """
+import ast
 import html
 import json
+import math
 import os
 import re
 import sys
@@ -72,12 +78,12 @@ sys.dont_write_bytecode = True  # the skill folder may be shared or read-only
 sys.path.insert(0, HERE)
 import charts  # noqa: E402
 import cite  # noqa: E402
-from stats import newcombe, wilson  # noqa: E402
+from stats import Bad as StatsBad, evaluate, measure, formula, newcombe, spare_hundred, wilson  # noqa: E402
 import l10n  # noqa: E402
 
 TEMPLATE = os.path.join(os.path.dirname(HERE), "assets", "template.html")
 MARKS = (("<!-- body start -->", "<!-- body end -->"),)
-NAMES = "glossary|rci|rn|rule3|ref|cite|src|dci|ci|r|d"
+NAMES = "glossary|rci|rn|rule3|ref|cite|calc|src|dci|ci|r|d"
 MACRO = re.compile(r"\{\{\s*(" + NAMES + r")(?:\s+([^{}]*?))?\s*\}\}")
 CHART = re.compile(r'<script\s+type="application/json"\s+data-chart="([\w-]+)"\s*>(.*?)</script>', re.S)
 EVENTS = re.compile(r'<script\s+type="application/json"\s+data-events\s*>(.*?)</script>', re.S)
@@ -168,9 +174,10 @@ def goal_basis(m, errors, line_of):
     return f'<dd{attrs}>{body.rstrip()} <span class="basis">{html.escape(label.strip())}</span></dd>'
 
 
-def event_section(events, bare=False, errors=None):
+def event_section(events, bare=False, errors=None, drawn=False):
     """The event log that replaces the report's event block: a whole section, or only its table when the author wrote the section around the block.
-    A change with others within 7 days of it cannot be marked as worked or made worse (Kohavi: no cause without a control)."""
+    A change with others within 7 days of it cannot be marked as worked or made worse (Kohavi: no cause without a control).
+    drawn: a chart of this report carries the numbers, so the note can point at its lines."""
     import datetime as _dt
     C = l10n.load()["charts"]
     D = l10n.load(l10n.DEFAULT)["charts"]
@@ -224,7 +231,7 @@ def event_section(events, bare=False, errors=None):
     if cur:
         groups.append(cur)
     overlap = [", ".join(str(e["no"]) for e in g) for g in groups if len(g) > 1]
-    notes = f'<p class="note">{html.escape(C["ev_note"])}</p>'
+    notes = f'<p class="note">{html.escape(((C["ev_note_chart"] + " ") if drawn else "") + C["ev_note"])}</p>'
     if overlap:
         notes += f'\n  <p class="note">{html.escape(C["ev_overlap"].format(list="; ".join(overlap)))}</p>'
     w = lambda k: C.get(k) or D[k]
@@ -256,11 +263,18 @@ def plain(v):
 FRAC = re.compile(r"\s*([~≈]?)([\d,.]+)\s*/\s*([~≈]?)([\d,.]+)\s*")
 
 
+def typed(text):
+    try:
+        return l10n.read(text)
+    except ValueError as e:
+        raise Bad(str(e))
+
+
 def frac(text):
     m = FRAC.fullmatch(text)
     if not m:
         raise Bad(f"not a numerator/denominator: {text}")
-    k, n = float(m.group(2).replace(",", "")), float(m.group(4).replace(",", ""))
+    k, n = typed(m.group(2)), typed(m.group(4))
     if n <= 0 or k < 0 or k > n:
         raise Bad(f"the denominator must be above 0 and the numerator at most the denominator: {text}")
     return k, n
@@ -313,17 +327,24 @@ def value(text):
     if "/" in text:
         k, n = frac(text)
         return 100 * k / n
-    try:
-        return float(text.replace(",", ""))
-    except ValueError:
+    m = re.fullmatch(r"([+−-]?)([\d.,]+)", text)
+    if not m:
         raise Bad(f"not a number: {text}")
+    return typed(m.group(2)) * (-1 if m.group(1) in ("-", "−") else 1)
 
 
 def change(args):
-    m = re.fullmatch(r"(\S+?)>(\S+)\s+(\S+)(?:\s+(\d))?", args)
+    m = re.fullmatch(r"(\S+?)>(\S+)\s+([^\d\s]\S*(?:\s+[^\d\s]\S*)*)(?:\s+(\d))?", args)
     if not m:
         raise Bad(f"d takes 'before>after unit': {args}")
-    a, b, unit = value(m.group(1)), value(m.group(2)), m.group(3)
+    before, after, unit = m.groups()[:3]
+    try:
+        unit = {"%": "%", "%p": "%p"}.get(l10n.share_unit(unit), unit)
+    except ValueError as e:
+        raise Bad(str(e))
+    if before[-1] in "%％" and after[-1] in "%％" and unit in ("%", "%p"):  # 43%>45.2% %p, as in calc
+        before, after = before[:-1], after[:-1]
+    a, b = value(before), value(after)
     times = unit in ("x", "×", "배")
     d = int(m.group(4)) if m.group(4) else (2 if times else 1)  # a multiple uses two decimals, like stats.py change
     if unit == "%p":
@@ -337,13 +358,60 @@ def change(args):
             raise Bad("no multiple from a base of 0")
         shown = l10n.times(b / a, d)
     else:
-        diff = b - a
-        shown = l10n.num(diff, 0 if float(diff).is_integer() else 1, sign=True) + html.escape(unit)
+        diff = round(b - a, 9)
+        fit = 0 if float(diff).is_integer() else max(1, math.ceil(-math.log10(abs(diff))))  # 0.03 orders would read 0.0 with one decimal
+        shown = l10n.num(diff, int(m.group(4)) if m.group(4) else fit, sign=True) + html.escape(charts.us(unit))
     g = lambda v: f"{v:.0f}" if float(v).is_integer() else f"{v:.6g}"
-    return f'<span class="delta" data-from="{g(a)}" data-to="{g(b)}"{mark(approx(m.group(1), m.group(2)))}>{shown}</span>'
+    return f'<span class="delta" data-from="{g(a)}" data-to="{g(b)}" data-d="{html.escape(f"{before}>{after}")}"{mark(approx(before, after))}>{shown}</span>'
+
+
+def calc(args):
+    """The author's own arithmetic, worked out here so the result is never typed. The formula stays in the tag: check works it out again, and
+    review.py trace looks its numbers up in the data table."""
+    try:
+        expr, unit, signed, d = formula(args)
+        written = l10n.share_unit(unit)
+        if written not in ("%", "%p") and re.search(r"\s\+?[%％]\s*$", expr):
+            raise Bad(f"this % could belong to the number or to the unit. Write 38.5% without a space, and the unit as % or %p: {args}")
+        v, used, tree = evaluate(expr)
+        v, what = round(v, 9), measure(tree)  # 0.07 * 100 is 7, not 7.000000000000001
+    except (StatsBad, ValueError) as e:
+        raise Bad(str(e))
+    if written == "points":  # plain points: percentage points after a share, a count of their own after counts
+        if what == "open" and 0 < abs(v) < 1:
+            raise Bad(f"write %p for percentage points, or name the points, like NPS points: {args}")
+        written = "%p" if what == "share" else None
+    spare = unit not in ("number", "x", "×", "배") and spare_hundred(tree, bool(written))
+    if spare:
+        raise Bad(f"leave out the 100: {spare}. If this 100 is a count, write it as 100.0, and the same where it turns cents into dollars: {args}")
+    if written:
+        if what == "count":
+            raise Bad(f"the unit {written} multiplies the result by 100, so give every percentage in the formula its sign, like 38.5%-36% or 1-95%*95%, and write a share of 0.42 as 42%: {args}")
+        # a reader weighs a rate by its n. Above a million (mostly money) the n moves it by less than 0.1 points
+        if written == "%" and re.fullmatch(r"[~≈+(\s]*[\d.,]+\s*[/÷]\s*[~≈]?[\d.,]+[)\s]*", expr) and v <= 1 and used[1][0] < 1e6:
+            raise Bad(f"a rate stands with its numbers: {{{{rn {expr} users}}}}, or {{{{r {expr}}}}} where the denominator stands beside it")
+        shown = (l10n.pct if written == "%" else l10n.pp)(100 * v, 1 if d is None else d, signed)
+        # 9/3 or 11*40% in points is a slip. A difference is not: a ROAS of 3.5 against one of 2.2 is 130 points
+        if abs(v) > 10 or written == "%p" and what == "open" and abs(v) > 1 and not isinstance(getattr(tree, "op", None), (ast.Add, ast.Sub)):
+            raise Bad(f"this comes to {shown}. Check that the numbers are in one unit and every percentage has its sign. A real change this large reads better as a multiple, new/old with the unit x: {args}")
+    elif what == "share" and unit not in ("number", "x", "×", "배"):
+        raise Bad(f"the result is a share, so its unit is % or %p, not {unit}: {args}")
+    elif unit in ("x", "×", "배"):
+        shown = l10n.times(v, 2 if d is None else d)
+    elif re.fullmatch(r"[A-Z]{3}", unit):
+        money = l10n.money(abs(v), unit, d)
+        shown = (l10n.num(-1 if v < 0 else 1, 0, signed)[:-1] if re.search("[1-9]", money) else "") + money
+    else:
+        # 0.034 orders a user would read 0.0 with one decimal
+        fit = 0 if float(v).is_integer() or abs(v) >= 100 else 1 if abs(v) >= 1 else max(2, math.ceil(-math.log10(abs(v))))
+        shown = l10n.num(v, fit if d is None else d, signed) + ("" if unit == "number" else html.escape(charts.us(unit)))
+    a = "v" if re.search("[~≈]", expr) else ""
+    return f'<span data-ref="calc" data-calc="{html.escape(args.strip())}"{mark(a)}>{"≈" if a else ""}{shown}</span>'
 
 
 def expand(name, args, items):
+    if name == "calc":
+        return calc(args)
     if name == "r":
         return ratio(args)
     if name == "rn":
@@ -367,19 +435,20 @@ def expand(name, args, items):
     if name == "rule3":
         args, d = split_digits(args)
         try:
-            n = float(args.replace(",", ""))
-        except ValueError:
-            raise Bad(f"rule3 takes one sample size: {args}")
+            n = l10n.read(args.strip())
+        except ValueError as e:
+            raise Bad(str(e) if "two ways" in str(e) else f"rule3 takes one sample size: {args}")
         if n <= 0:
             raise Bad("the sample size must be above 0")
-        return f'<span data-ref="ci" data-bound="rule3">{l10n.pct(min(100.0, 300 / n), d)}</span>'
+        return f'<span data-ref="ci" data-bound="rule3" data-of="{plain(n)}">{l10n.pct(min(100.0, 300 / n), d)}</span>'
     if name == "d":
         return change(args)
     if name == "ref":
         kind, _, text = args.partition(" ")
         if kind not in REFS or not text.strip():
             raise Bad(f"ref takes 'kind text' and the kind is one of {', '.join(sorted(REFS))}: {args}")
-        return f'<span data-ref="{kind}">{text.strip()}</span>'
+        text = re.sub(r"\s*%p(?![A-Za-z])", lambda _: l10n.pp(0, 0, False)[1:], text.strip())  # the rest is printed as typed
+        return f'<span data-ref="{kind}">{text}</span>'
     if name == "src":
         i = args.strip().upper()
         if i not in items:
@@ -410,7 +479,7 @@ def glossary_html(text):
     plain_text = re.sub(r"<[^>]+>", " ", CODE.sub(" ", text))
     out = []
     for g in load_glossary():
-        if any(w in plain_text for w in g["find"]):
+        if any(l10n.term_rx(w, inflected=True).search(plain_text) for w in g["find"]):
             en = f' <span class="en">{html.escape(g["en"])}</span>' if g["en"] and g["en"] != g["term"] else ""
             out.append(f'<dt>{html.escape(g["term"])}</dt><dd>{html.escape(g["def"])}{en}</dd>')
     return "\n    ".join(out) or f'<dt>{l10n.t("fill.glossary_empty_dt")}</dt><dd>{l10n.t("fill.glossary_empty_dd")}</dd>'
@@ -673,7 +742,7 @@ def question_nav(text):
         line = re.search(r'<p class="verdict-line"[^>]*>(.*?)</p>', verdict.group(1), re.S)
         if badge and line:
             memo = (f'  <a class="rail-verdict" href="#verdict"><span class="badge" data-status="{badge.group(1)}">{html.escape(_plain(badge.group(2)).strip())}</span>'
-                    f'<span class="rail-vline">{html.escape(re.sub(r"\s+", " ", _plain(line.group(1))).strip())}</span></a>\n')
+                    f'<span class="rail-vline">{html.escape(" ".join(_plain(line.group(1)).split()))}</span></a>\n')
     rail = f'<nav class="rail" id="rail" aria-label="{html.escape(sk["rail_aria"])}">\n{memo}' + "\n".join(rail_groups) + "\n</nav>"
     m = re.search(r"<main[^>]*>", text)
     return text[:m.end()] + "\n" + rail + text[m.end():]
@@ -923,7 +992,7 @@ def diag_blocks(text, errors):
 
 
 METRICS = re.compile(r'<script\s+type="application/json"\s+data-metrics\s*>(.*?)</script>', re.S)
-M_KEYS = ("name", "code", "floor", "target", "higher", "role", "unit", "target_basis", "neutral")
+M_KEYS = ("name", "code", "floor", "target", "higher", "role", "unit", "target_basis", "neutral", "count")
 M_STRICT = ("name", "floor", "target")
 
 
@@ -995,8 +1064,8 @@ def metric_table(metrics):
     roles = C.get("sc_role") or l10n.load(l10n.DEFAULT)["charts"]["sc_role"]
     rows = []
     for mid, M in metrics.items():
-        unit = "%" if M.get("num") and M.get("den") else M.get("unit", "")
-        show = lambda v: f'{l10n.num(v, 0 if float(v).is_integer() else 1)}{html.escape(unit)}'
+        unit = M.get("unit") or ("%" if M.get("num") and M.get("den") else "")
+        show = lambda v: (l10n.pct if unit == "%" else l10n.num)(v, 0 if float(v).is_integer() else 1) + ("" if unit == "%" else html.escape(charts.us(unit)))
         bounds = ", ".join(x for x in ((f'{html.escape(C["sc_floor"])} <span data-ref="floor">{show(M["floor"])}</span>' if M.get("floor") is not None else ""),
                                        (f'{html.escape(C["sc_goal"])} <span data-ref="target">{show(M["target"])}</span>' if M.get("target") is not None else "")) if x) or "-"
         code = f'<span class="sc-code">{html.escape(str(M["code"]))}</span> ' if M.get("code") else ""
@@ -1588,7 +1657,7 @@ def main(argv):
             # A block the author wrapped in <section id="events"> (with its claim and reading strip) becomes the table only
             sec = out.rfind("<section", 0, m.start())
             inside = sec >= 0 and "</section>" not in out[sec:m.start()] and re.match(r'<section\b[^>]*\bid="events"', out[sec:]) is not None
-            return event_section(events, bare=inside, errors=errors)
+            return event_section(events, bare=inside, errors=errors, drawn='class="c-evlabel"' in out)
         out, n_blocks = EVENTS.subn(ev_sub, out, count=1)
         out = EVENTS.sub("", out)
         if n_blocks:
