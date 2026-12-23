@@ -13,7 +13,23 @@ Usage:
   python3 -I scripts/ledger.py due [--all]               decisions past review (or 28 days old without a date), no outcome
   python3 -I scripts/ledger.py ls [--match checkout] [--last 10] [--all]
   python3 -I scripts/ledger.py rate [--match checkout] [--min 10]   the project's A/B success rate, for `stats.py fpr`
-  python3 -I scripts/ledger.py projects                  every project: decisions, open outcomes, due, last report, folders
+  python3 -I scripts/ledger.py projects                  every project: decisions, open outcomes, due, events, last report, folders
+
+Event log (deploys, features, campaigns, price changes, incidents, tracking changes), kept with the decisions:
+  python3 -I scripts/ledger.py event --date 2026-11-24 --kind campaign --title "Instagram ads start" [--end 2026-12-07]
+                                     [--metrics "Sign-up CVR,D7 retention"] [--expect "Sign-up CVR up, D7 flat"] [--ref <PR or ticket URL>]
+                                     [--review 2026-12-08]   one change. With --metrics, its effect is due for checking
+                                     (14 days after the date unless --review). The same date and title is not added twice
+  python3 -I scripts/ledger.py events [--since 2026-11-01] [--until 2026-12-07] [--match ads] [--json]
+                                     the log; --json prints [{"d","label","kind","id"}] for a report's event block
+  python3 -I scripts/ledger.py check E20261207-1 --result win [--note "Sign-up CVR +2.1 pp, interval above 0"] [--report r.html]
+                                     what the change did to its metrics: win, loss, flat or unknown
+  `due` lists events whose check is due along with decisions.
+
+Tests of the diagnosis ladder (div.dg-test in a metric card), recorded by `add` with the hypothesis, prediction, rejection criterion and date:
+  python3 -I scripts/ledger.py hyp H20261209-1 --result refuted [--note "D7 stayed at 2 of 141 after the fix"] [--on 2026-12-18]
+                                     grades one test: supported, refuted or unclear. `due` lists tests past their date without a grade;
+                                     the next report shows the grade in a div.dg-prev block of the same card
   python3 -I scripts/ledger.py rename reports acme/shop    fixes a project name; its folders follow the new name
   python3 -I scripts/ledger.py import old/decisions.jsonl --project acme/shop   moves a per-folder ledger in
 
@@ -31,6 +47,7 @@ Run without arguments, it prints this help and exits with code 2 (like the other
 import argparse
 import datetime as dt
 import hashlib
+import html
 import json
 import os
 import pathlib
@@ -38,12 +55,18 @@ import re
 import sys
 from html.parser import HTMLParser
 
+sys.dont_write_bytecode = True  # the skill folder may be shared or read-only
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import l10n  # noqa: E402
 from stats import wilson  # noqa: E402
 
 RESULTS = ("win", "loss", "flat", "unknown")
 STALE_DAYS = 28
+EVENT_KINDS = ("deploy", "feature", "campaign", "price", "incident", "tracking", "other")
+EVENT_REVIEW_DAYS = 14
+EVENT_ROWS = ("event", "check")
+TEST_ROWS = ("test", "grade")
+GRADES = ("supported", "refuted", "unclear")
 class Bad(Exception):
     pass
 
@@ -60,7 +83,7 @@ class Report(HTMLParser):
         self.status = None
         self.kind = "metric"
         self.text = {k: [] for k in self.WANT}
-        self.terms = []  # (dt text, dd text) of the measurement conditions
+        self.terms = []  # (dt text, dd text) of the metric definitions
         self.stack = []  # (tag, field) per open element
         self.in_title = False
         self.dt = None
@@ -75,7 +98,7 @@ class Report(HTMLParser):
             self.title = ""
         if "verdict" in classes and a.get("data-status") and self.status is None:
             self.status = a["data-status"]
-        if tag == "figure" and "diffs" in classes:
+        if tag == "figure" and "diffs" in classes and "over-time" not in classes:
             self.kind = "ab"
         elif tag == "figure" and "bars" in classes and self.kind == "metric":
             self.kind = "period"
@@ -178,6 +201,9 @@ def remember_folder(a, folder, project):
         f.write_text(json.dumps(m, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
 
 
+GENERIC = {"output", "outputs", "out", "report", "reports", "results"}
+
+
 def project_of(a, folder):
     """(name, root folder, how it was found)."""
     folder = folder.resolve()
@@ -190,6 +216,9 @@ def project_of(a, folder):
     name, root = git_remote(folder)
     if name:
         return name, root, "git"
+    # An output folder says nothing about the project; the folder around it does
+    while folder.name.lower() in GENERIC and folder.parent != folder.parent.parent:
+        folder = folder.parent
     return folder.name, folder, "folder"
 
 
@@ -262,11 +291,75 @@ def read(paths, project=None):
             except json.JSONDecodeError:
                 raise Bad(f"{path}: line {i} is not JSON. Fix or remove that line; the ledger is append-only")
             row["_file"] = str(path)
+            if row.get("type") in EVENT_ROWS + TEST_ROWS:
+                continue
             if row.get("type") == "outcome":
                 outcomes[row["id"]] = row
             elif project is None or row.get("project") == project:
                 entries.append(row)
     return entries, outcomes
+
+
+def read_events(paths, project=None):
+    """(events, checks by event id) from the same files."""
+    events, checks = [], {}
+    for path in paths:
+        if not path.exists():
+            continue
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            try:
+                row = json.loads(line)
+            except json.JSONDecodeError:
+                continue  # read() reports bad lines
+            row["_file"] = str(path)
+            if row.get("type") == "check":
+                checks[row["id"]] = row
+            elif row.get("type") == "event" and (project is None or row.get("project") == project):
+                events.append(row)
+    return events, checks
+
+
+def read_tests(paths, project=None):
+    """(tests, grades by test id) from the same files."""
+    tests, grades = [], {}
+    for path in paths:
+        if not path.exists():
+            continue
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            try:
+                row = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            row["_file"] = str(path)
+            if row.get("type") == "grade":
+                grades[row["id"]] = row
+            elif row.get("type") == "test" and (project is None or row.get("project") == project):
+                tests.append(row)
+    return tests, grades
+
+
+def strip_tags(s):
+    text = clean(html.unescape(re.sub(r"<[^>]+>", " ", s or "")))
+    return re.sub(r"\s+([),.])", r"\1", re.sub(r"\(\s+", "(", text))
+
+
+def diag_tests(page):
+    """Each rendered test of a diagnosis ladder: its card, the hypothesis it tests, prediction, rejection criterion, lesson and date."""
+    out = []
+    for m in re.finditer(r'<div class="dg-tier dg-test" data-hyp="([^"]*)" data-by="([^"]*)"[^>]*>(.*?)</div>\s*</div>', page, re.S):
+        hyp, by, body = m.groups()
+        field = lambda cls: strip_tags((re.search(rf'<dd class="{cls}">(.*?)</dd>', body, re.S) or [None, ""])[1])
+        claim = re.search(rf'<div class="dg-hyp" role="listitem" id="{re.escape(hyp)}"[^>]*>.*?<span class="dg-ctext">(.*?)</span>', page, re.S)
+        no = re.search(rf'<div class="dg-hyp" role="listitem" id="{re.escape(hyp)}"[^>]*><p class="dg-claim"><b class="dg-hno">(H\d+)</b>', page)
+        card = max(page.rfind("<h4>", 0, m.start()), page.rfind("<h3>", 0, m.start()))
+        out.append({"hyp_id": hyp, "hyp_no": no.group(1) if no else None, "hypothesis": strip_tags(claim.group(1)) if claim else "",
+                    "card": strip_tags(page[card + 4:page.find("</h", card)]) if card >= 0 else "",
+                    "action": field("dg-do"), "prediction": field("dg-predict"), "kill": field("dg-kill"), "learn": field("dg-learn"), "by": by})
+    return out
 
 
 def append(path, row):
@@ -276,14 +369,15 @@ def append(path, row):
         f.write(json.dumps(row, ensure_ascii=False) + "\n")
 
 
-def new_id(a):
-    """Unique across every project, so `outcome` needs only the id."""
+def new_id(a, prefix="D"):
+    """Unique across every project, so `outcome` and `check` need only the id."""
     stamp = dt.date.today().strftime("%Y%m%d")
-    taken = {e["id"] for e in read(files(a))[0]} | ({e["id"] for e in read([pathlib.Path(a.ledger)])[0]} if a.ledger else set())
+    paths = files(a) + ([pathlib.Path(a.ledger)] if a.ledger else [])
+    taken = {e["id"] for e in read(paths)[0]} | {e["id"] for e in read_events(paths)[0]} | {e["id"] for e in read_tests(paths)[0]}
     n = 1
-    while f"D{stamp}-{n}" in taken:
+    while f"{prefix}{stamp}-{n}" in taken:
         n += 1
-    return f"D{stamp}-{n}"
+    return f"{prefix}{stamp}-{n}"
 
 
 def scope(a):
@@ -323,9 +417,15 @@ def cmd_add(a):
         "review": day(a.review, "--review").isoformat() if a.review else None,
     }
     append(path, row)
+    tests = diag_tests(src.read_text(encoding="utf-8"))
+    for t in tests:
+        append(path, {"type": "test", "id": new_id(a, "H"), "project": project, "decision": row["id"], "report": row["report"],
+                      "added": row["added"], **t})
     if how == "given":
         remember_folder(a, src.parent, project)
     print(f"recorded {row['id']}  {row['status']}  {row['kind']}  {row['title']}")
+    if tests:
+        print(f"tests    {len(tests)} hypothesis test(s) from the diagnosis ladders; `due` lists each after its date, `hyp <id> --result` grades it")
     found = {"given": "given", "remembered": "remembered for this folder", "git": "from the git remote", "folder": "from the folder name"}[how]
     print(f"project  {project}  ({found})")
     if how == "folder":
@@ -380,8 +480,12 @@ def cmd_ls(a):
     if not hits:
         print(f"no past decisions{' matching ' + repr(a.match) if a.match else ''} in {where(project)}")
         return 0
+    tests, grades = read_tests(paths, project)
     for e in hits[: a.last]:
         show(e, outcomes.get(e["id"]), project is None)
+        for x in (x for x in tests if x.get("decision") == e["id"]):
+            g = grades.get(x["id"])
+            print(f"  test       {x['id']}  {x.get('hyp_no') or ''} by {x['by']}  {g['result'] if g else 'not graded'}  {x['hypothesis'][:70]}")
     return 0
 
 
@@ -398,8 +502,20 @@ def cmd_due(a):
     entries, outcomes = read(paths, project)
     today = day(a.today, "--today") if a.today else dt.date.today()
     due = [e for e in entries if is_due(e, outcomes, today)]
+    evs, checks = read_events(paths, project)
+    ev_due = [e for e in evs if event_due(e, checks, today)]
+    tests, grades = read_tests(paths, project)
+    t_due = [x for x in tests if x["id"] not in grades and x.get("by") and dt.date.fromisoformat(x["by"]) <= today]
+    if t_due:
+        print(f"{len(t_due)} hypothesis test(s) past their date without a grade in {where(project)}. Compare the prediction with the data, then run `hyp`:")
+        for x in t_due:
+            show_test(x, None, project is None)
+    if ev_due:
+        print(f"{len(ev_due)} change(s) whose effect is due for checking in {where(project)}. Compare the metrics before and after, then run `check`:")
+        for e in ev_due:
+            show_event(e, None, project is None)
     if not due:
-        print(f"nothing due on {today.isoformat()} in {where(project)}")
+        print(f"nothing due on {today.isoformat()} in {where(project)}" if not (ev_due or t_due) else f"no decisions due on {today.isoformat()}")
     else:
         print(f"{len(due)} decision(s) past review with no outcome on {today.isoformat()} in {where(project)}. Check each threshold, then run `outcome`:")
         for e in due:
@@ -409,6 +525,115 @@ def cmd_due(a):
         rest = sum(1 for e in others if e.get("project") != project and is_due(e, outs, today))
         if rest:
             print(f"  {rest} more due in other projects. `due --all` lists them.")
+    return 0
+
+
+def show_test(x, g, with_project):
+    print(f"{x['id']}  by {x['by']}  " + (f"[{x.get('project')}]  " if with_project else "") + f"{x.get('card') or ''} {x.get('hyp_no') or ''}: {x['hypothesis']}")
+    print(f"  predicted  {x['prediction']}")
+    print(f"  rejected if {x['kill']}")
+    print(f"  if wrong   {x['learn']}")
+    print(f"  grade      {g['result']} on {g['on']}" + (f"  {g['note']}" if g.get("note") else "") if g else "  grade      not recorded")
+    print(f"  report     {x['report']}  (decision {x.get('decision')})")
+
+
+def cmd_hyp(a):
+    tests, _ = read_tests(files(a) + ([pathlib.Path(a.ledger)] if a.ledger else []))
+    hit = next((x for x in tests if x["id"] == a.id), None)
+    if hit is None:
+        raise Bad(f"no hypothesis test {a.id}. `due --all` or `ls --all` shows the ids")
+    row = {"type": "grade", "id": a.id, "project": hit.get("project"), "result": a.result, "note": a.note,
+           "on": day(a.on, "--on").isoformat() if a.on else dt.date.today().isoformat()}
+    append(pathlib.Path(hit["_file"]), row)
+    print(f"graded   {a.id}  {a.result}  {hit.get('hyp_no') or ''} {hit['hypothesis']}" + (f"  {a.note}" if a.note else ""))
+    if a.result == "refuted":
+        print(f"  if wrong   {hit['learn']}")
+    return 0
+
+
+def event_due(e, checks, today):
+    return bool(e.get("review")) and e["id"] not in checks and dt.date.fromisoformat(e["review"]) <= today
+
+
+def show_event(e, c, with_project):
+    span = e["date"] + (f" ~ {e['end']}" if e.get("end") else "")
+    print(f"{e['id']}  {span}  {e['kind']:<8}  " + (f"[{e.get('project')}]  " if with_project else "") + e["title"])
+    if e.get("metrics"):
+        print(f"  metrics    {', '.join(e['metrics'])}" + (f"  (expect: {e['expect']})" if e.get("expect") else ""))
+    if e.get("ref"):
+        print(f"  ref        {e['ref']}")
+    if c:
+        print(f"  check      {c['result']} on {c['on']}" + (f"  {c['note']}" if c.get("note") else "") + (f"  {c['report']}" if c.get("report") else ""))
+    elif e.get("review"):
+        print(f"  check      not recorded (due {e['review']})")
+
+
+def cmd_event(a):
+    when = day(a.date, "--date")
+    end = day(a.end, "--end") if a.end else None
+    if end and end < when:
+        raise Bad("--end is before --date")
+    title = clean(a.title)
+    if not title:
+        raise Bad("--title is empty")
+    metrics = [clean(m) for m in (a.metrics or "").split(",") if clean(m)]
+    project, root, how = project_of(a, pathlib.Path(a.__dict__.get("from") or "."))
+    path = target(a, project)
+    evs, _ = read_events([path], project)
+    same = next((e for e in evs if e["date"] == when.isoformat() and e["title"].lower() == title.lower()), None)
+    if same:
+        print(f"already in the log: {same['id']}  {same['date']}  {same['title']}")
+        return 0
+    review = day(a.review, "--review") if a.review else ((end or when) + dt.timedelta(days=EVENT_REVIEW_DAYS) if metrics else None)
+    row = {"type": "event", "id": new_id(a, "E"), "project": project, "added": dt.date.today().isoformat(),
+           "date": when.isoformat(), "end": end.isoformat() if end else None, "kind": a.kind, "title": title,
+           "metrics": metrics, "expect": clean(a.expect) or None, "ref": a.ref, "review": review.isoformat() if review else None}
+    append(path, row)
+    if how == "given":
+        remember_folder(a, pathlib.Path(a.__dict__.get("from") or "."), project)
+    print(f"recorded {row['id']}  {row['date']}  {row['kind']}  {title}  ({project})")
+    if review:
+        print(f"  effect check due {row['review']}: `due` will list it")
+    return 0
+
+
+def cmd_events(a):
+    project, paths = scope(a)
+    evs, checks = read_events(paths, project)
+    since = day(a.since, "--since") if a.since else None
+    until = day(a.until, "--until") if a.until else None
+
+    def inside(e):
+        start, stop = dt.date.fromisoformat(e["date"]), dt.date.fromisoformat(e.get("end") or e["date"])
+        return (since is None or stop >= since) and (until is None or start <= until)
+    hits = sorted((e for e in evs if inside(e) and (not a.match or a.match.lower() in (e["title"] + " " + " ".join(e.get("metrics") or [])).lower())),
+                  key=lambda e: (e["date"], e["id"]))
+    if a.json:
+        def row(e):
+            c = checks.get(e["id"]) or {}
+            extra = {k: v for k, v in (("end", e.get("end")), ("metrics", e.get("metrics")), ("expect", e.get("expect")),
+                                       ("result", c.get("result")), ("note", c.get("note"))) if v}
+            return {"d": e["date"], "label": e["title"], "kind": e["kind"], "id": e["id"], **extra}
+        print(json.dumps([row(e) for e in hits], ensure_ascii=False))
+        return 0
+    if not hits:
+        print(f"no events in {where(project)}" + (f" between {a.since or '...'} and {a.until or '...'}" if since or until else ""))
+        return 0
+    for e in hits:
+        show_event(e, checks.get(e["id"]), project is None)
+    return 0
+
+
+def cmd_check(a):
+    evs, _ = read_events(files(a) + ([pathlib.Path(a.ledger)] if a.ledger else []))
+    hit = next((e for e in evs if e["id"] == a.id), None)
+    if hit is None:
+        raise Bad(f"no event {a.id}. `events --all` shows the ids")
+    row = {"type": "check", "id": a.id, "project": hit.get("project"), "result": a.result, "note": a.note,
+           "report": str(pathlib.Path(a.report).resolve()) if a.report else None,
+           "on": day(a.on, "--on").isoformat() if a.on else dt.date.today().isoformat()}
+    append(pathlib.Path(hit["_file"]), row)
+    print(f"check    {a.id}  {a.result}  {hit['title']}" + (f"  {a.note}" if a.note else ""))
     return 0
 
 
@@ -439,11 +664,12 @@ def cmd_rate(a):
 
 def cmd_projects(a):
     entries, outcomes = read(files(a))
+    all_events, _ = read_events(files(a))
     today = day(a.today, "--today") if a.today else dt.date.today()
-    if not entries:
+    if not entries and not all_events:
         print(f"no projects yet in {home(a) if not a.ledger else a.ledger}")
         return 0
-    by = {}
+    by = {e.get("project") or "(none)": [] for e in all_events}
     for e in entries:
         by.setdefault(e.get("project") or "(none)", []).append(e)
     print(f"{len(by)} project(s) in {home(a) if not a.ledger else a.ledger}")
@@ -452,10 +678,14 @@ def cmd_projects(a):
         open_ = sum(1 for e in es if e["id"] not in outcomes)
         due = sum(1 for e in es if is_due(e, outcomes, today))
         ab = [e for e in es if e["kind"] == "ab" and e["id"] in outcomes and outcomes[e["id"]]["result"] != "unknown"]
-        last = max(e.get("report_date") or e["added"] for e in es)
+        last = max((e.get("report_date") or e["added"] for e in es), default="none")
         roots = sorted({e["root"] for e in es if e.get("root")})
         print(f"{name}")
+        evs, checks = read_events(files(a), name)
+        ev_due = sum(1 for e in evs if event_due(e, checks, today))
         print(f"  decisions {len(es)}, without outcome {open_}, due {due}, A/B with outcome {len(ab)}, last report {last}")
+        if evs:
+            print(f"  events    {len(evs)}, effect checks due {ev_due}")
         for r in roots[:3]:
             print(f"  folder    {r}")
     return 0
@@ -534,7 +764,7 @@ def cmd_rename(a):
     f = home(a) / "folders.json"
     f.parent.mkdir(parents=True, exist_ok=True)
     f.write_text(json.dumps(m, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
-    print(f"renamed {old} to {new}: {sum(1 for r in rows if r.get('type') != 'outcome')} decision(s) moved to {dst.resolve()}")
+    print(f"renamed {old} to {new}: {sum(1 for r in rows if not r.get('type'))} decision(s) moved to {dst.resolve()}")
     return 0
 
 
@@ -561,6 +791,15 @@ def main(argv):
     s = sub.add_parser("rate", parents=[common, reading]); s.add_argument("--match"); s.add_argument("--min", type=int, default=10)
     s.set_defaults(fn=cmd_rate)
     s = sub.add_parser("projects", parents=[common]); s.add_argument("--today"); s.set_defaults(fn=cmd_projects)
+    s = sub.add_parser("event", parents=[common]); s.add_argument("--from", dest="from"); s.add_argument("--date", required=True)
+    s.add_argument("--end"); s.add_argument("--kind", required=True, choices=EVENT_KINDS); s.add_argument("--title", required=True)
+    s.add_argument("--metrics"); s.add_argument("--expect"); s.add_argument("--ref"); s.add_argument("--review"); s.set_defaults(fn=cmd_event)
+    s = sub.add_parser("events", parents=[common, reading]); s.add_argument("--since"); s.add_argument("--until"); s.add_argument("--match")
+    s.add_argument("--json", action="store_true"); s.set_defaults(fn=cmd_events)
+    s = sub.add_parser("check", parents=[common]); s.add_argument("id"); s.add_argument("--result", required=True, choices=RESULTS)
+    s.add_argument("--note"); s.add_argument("--report"); s.add_argument("--on"); s.set_defaults(fn=cmd_check)
+    s = sub.add_parser("hyp", parents=[common]); s.add_argument("id"); s.add_argument("--result", required=True, choices=GRADES)
+    s.add_argument("--note"); s.add_argument("--on"); s.set_defaults(fn=cmd_hyp)
     s = sub.add_parser("rename", parents=[common]); s.add_argument("old"); s.add_argument("new"); s.set_defaults(fn=cmd_rename)
     s = sub.add_parser("import", parents=[common]); s.add_argument("file"); s.set_defaults(fn=cmd_import)
     a = ap.parse_args(argv)

@@ -131,7 +131,12 @@ def main(argv):
     items, missing = load()
     if cmd == "find":
         pats = [re.compile(a, re.I) for a in args]
-        hits = [it for it in items.values() if all(p.search(" ".join(it["lines"][:3])) for p in pats)]
+        score = {i: sum(1 for p in pats if p.search(" ".join(it["lines"][:3]))) for i, it in items.items()}
+        hits = [items[i] for i, n in score.items() if n == len(pats)]
+        if not hits and len(pats) > 1 and max(score.values()):
+            best = max(score.values())
+            hits = [items[i] for i, n in score.items() if n == best][:15]
+            print(f"no item has all {len(pats)} words. Items with {best} of them:")
         for it in hits:
             print(f"{it['id']}  {it['name']}: {it['gist']}  [{it['file']}]")
         print(f"\n{len(hits)} items. Open them with brief or show.")

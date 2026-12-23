@@ -9,12 +9,12 @@ numbers are read back to one plain form first (l10n.canon), so the arithmetic ch
 
 What it checks (failures exit 1, warnings only exit 0, --strict fails on warnings too):
   single file   no outside resources (link, script src, img, iframe, @import, url(), fetch and the like), no placeholders left
-  first screen  verdict (#verdict), three key number cards (#kpis) and decision with next actions (#decision) come first, in that
+  first screen  verdict (#verdict), three key number cards (#kpis) and decision with action items (#decision) come first, in that
                 order, with every field filled. Estimates from line widths whether the verdict, the three numbers and the
                 recommendation fit the visible height of a 1440x900 window (about 810px)
-  sections      measurement conditions, metric cards, interpretation traps and sources exist. Every chart has a table or legend,
+  sections      metric definitions, metric cards, caveats and references exist. Every chart has a table or legend,
                 and a card holding a chart has a sentence as its title
-  states        data-status is good, warn, bad or hold and carries a word. Dark mode values exist. role=img has a name;
+  states        data-status is good, warn, bad or hold and carries a word. No dark mode values or display button (one light page). role=img has a name;
                 no text set below 12px and no SVG text that shrinks with width
   writing       no em dash, ellipsis, arrows, three items joined by middle dots, banned words of the language, formal Korean
                 endings (ko), or lists longer than five
@@ -22,20 +22,35 @@ What it checks (failures exit 1, warnings only exit 0, --strict fails on warning
                 (data-from, data-to) or a reference value (data-ref). Recomputed values match the shown ones, and the
                 denominator is visible in the same card or paragraph
   certainty     (warning) a back-calculated big number with high confidence, "guess:" inside a confirmed card, a confirmed
-                card resting only on back-calculated numbers, back-calculation or the rule of three not stated in the conditions
+                card resting only on back-calculated numbers, back-calculation or the rule of three not stated in the metric definitions
   body words    (warning) long sentences and lines with two or more glosses in the main text, the adverbs and habit patterns
                 of the language, glossary words to avoid, long direct quotes, Korean particles cut off after a parenthesis
   makeup        (warning) minimum content per data type. An A/B comparison has an SRM test, difference intervals, guardrails,
-                a funnel, three traps, a re-test sample size and next actions
+                three caveats, a re-test sample size and next actions, and a funnel when it spans two or more stages
   previous      (warning, --against) content units of the previous version (metrics, data, analysis, interpretation,
                 conditions, actions, sources) that went missing
+  diagnosis     a metric card that is warn, bad or hold has a diagnosis ladder (div.diag): the healthy pattern and the current state,
+                two or three cause hypotheses each with evidence for and against and a confidence, and exactly one test of a hypothesis
+                in the block with a check date, a prediction, a rejection criterion and what we learn if it is rejected.
+                (warning) a prediction without a number, a hypothesis without discriminating data, a test dated before the report
   sources       IDs in the sources table exist in references/knowledge
+  decision      (references/stats-checklist.md sections 15 and 16, references/frameworks.md sections 10 to 12)
+                baseline: a declared base listed as abnormal fails; (warning) one value compared with two bases outside
+                data-alt-baseline, period comparisons without a declared base. diagnosis: a test whose prediction and rejection
+                share no value and that has no unclear zone fails. (warnings) cost: a spend, acquisition or ads decision with no
+                cost metric and no cost request. design: a section comparing segments without data-design, or an observational
+                one using the word for experiment. power: a sizing without its eligible population or with another metric than
+                its action. consistency: a below-floor count that disagrees with the scorecard. unsupported: an absence claim
+                without a number. ownership: no decision owner on the threshold, or every next action unassigned
 """
+import html
+import json
 import pathlib
 import re
 import sys
 from html.parser import HTMLParser
 
+sys.dont_write_bytecode = True  # the skill folder may be shared or read-only
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script folder off the path
 from charts import PLOT_MIN, text_width  # noqa: E402
 from fill import wrap_terms  # noqa: E402
@@ -78,7 +93,12 @@ LIMIT_NAMES = {"verdict-line": "verdict line", "verdict-why": "verdict reason", 
 # First screen height estimate. The sizes (px) were measured from the CSS of assets/template.html at 1440x900; update them when the template changes
 FIRST_SCREEN_PX = 810  # visible height of a 1440x900 window without the address bar and tabs
 SLACK = 1.03  # the width estimate runs wider than the real text, so allow that much
-KPI_LINE = 311  # inner width of a key number card
+SLACK_LATIN = 1.06  # Latin letters run narrower than the estimate; this value fits the en, fr, de and pt-BR examples best
+SLACK_PHRASE = 0.97  # Japanese breaks between phrases, so a line ends before it is full
+WRAP_W = 1072  # text width of the page (1120 minus the side padding)
+KPI_LINE = 330  # width of one key number column: three columns, two 40px gutters
+RECO_W = 451  # text width of the decision column inside the panel (5 of 11 parts)
+NEXT_W = 509  # text width of a next action beside its number (6 of 11 parts)
 MIN_FONT = 12  # smallest text size drawn on screen
 
 
@@ -262,8 +282,13 @@ def check_one_file(root, raw, rep):
     if len(raw.encode("utf-8")) > 1_500_000:
         rep.warn("single file", 1, "the file is over 1.5MB")
     styles = "".join(c[0] for n in root.walk() if n.tag == "style" for c in n.children if not isinstance(c, Node))
-    if "prefers-color-scheme" not in styles or 'data-theme="dark"' not in styles:
-        rep.err("states", 1, 'dark mode values are missing (need both @media (prefers-color-scheme: dark) and [data-theme="dark"])')
+    # One light page only (design.md section 7): a dark palette or a display switch would need a second checked palette
+    if re.search(r"prefers-color-scheme\s*:\s*dark|data-theme", styles):
+        rep.err("states", 1, "the report has dark mode values; it ships one light page (remove @media (prefers-color-scheme: dark) and [data-theme])")
+    for n in root.walk():
+        if n.tag == "button" and "theme" in n.classes:
+            rep.err("states", n.line, "the report has a display (theme) button; it ships one light page, so remove it")
+            break
 
 
 def wrap_lines(text, width, px, bold=False):
@@ -272,9 +297,9 @@ def wrap_lines(text, width, px, bold=False):
     if not text:
         return 0
     if l10n.lang() in ("ja", "zh"):
-        # Japanese and Chinese break between any two characters
-        return max(1, -(-int(text_width(text, px, bold)) // int(width * SLACK)))
-    width *= SLACK
+        # Japanese and Chinese break between any two characters; Japanese keeps phrases whole (word-break: auto-phrase)
+        return max(1, -(-int(text_width(text, px, bold)) // int(width * (SLACK_PHRASE if l10n.lang() == "ja" else SLACK))))
+    width *= SLACK if l10n.lang() == "ko" else SLACK_LATIN
     gap = text_width(" ", px)
     lines, used = 1, 0.0
     for word in text.split():
@@ -304,19 +329,28 @@ def estimate_first_screen(root, v, k, d):
     said = []
     cell = lambda scope, cls: first(scope, has_class(cls)) if scope is not None else None
     text = lambda scope, cls: cell(scope, cls).text() if cell(scope, cls) is not None else ""
-    head = 26.0
+    # Masthead: report type, title, then one line of period, data and date. The reader's bar no longer sits above the verdict
+    head = 81.0
     top = first(root, has_class("top"))
     if top is not None:
         h1 = first(top, lambda n: n.tag == "h1")
         meta = cell(top, "top-meta")
         items = [c.text() for c in meta.children if isinstance(c, Node)] if meta is not None else []
-        left = text_width(text(top, "eyebrow"), 12) + 10 + text_width(h1.text() if h1 is not None else "", 20, True)
-        right = sum(text_width(t, 12) + 6 for t in items) + 16 * max(0, len(items) - 1)  # the view buttons moved to the bar
-        if left + 16 + right > 1072 * SLACK:
-            head = 49.2
-            said.append("the header wraps to two lines (a shorter title or data name saves 23px)")
-    verdict = (52.5 + 34.32 * wrap_lines(text(v, "verdict-line"), 884, 26, True) + 24 * wrap_lines(text(v, "verdict-why"), 900, 15)
-               + (40.9 if cell(v, "verdict-guard") is not None else 0))
+        if text_width(h1.text() if h1 is not None else "", 20, True) > WRAP_W * SLACK:
+            head += 26
+            said.append("the title wraps to two lines (a shorter title saves 26px)")
+        if sum(text_width(t, 12) + 6 for t in items) + 16 * max(0, len(items) - 1) > WRAP_W * SLACK:
+            head += 20
+            said.append("the period, data and date line wraps (a shorter data name saves 20px)")
+    # Verdict: question, SRM banner, badge, verdict line (30px), reason (16px), guardrail line
+    q, guard = text(v, "verdict-q"), cell(v, "verdict-guard")
+    # The verdict line (32px, 30em wide) is set 0.015em tighter per character, so it holds that much more than its 960px
+    vl = text(v, "verdict-line")
+    verdict = (38.2 + 40 * wrap_lines(vl, 960 / (1 - 0.48 * len(vl) / max(1.0, text_width(vl, 32, True))), 32, True) + 24.8 * wrap_lines(text(v, "verdict-why"), 992, 16)
+               + ((8 + 21 * wrap_lines(q, 840, 14)) if q else 0)
+               + (60 if cell(v, "srm-block") is not None else 0)
+               + ((24 + 22.4 * wrap_lines(guard.text(), 1045, 14)) if guard is not None else 0)
+               + ((8 + 19.5 * wrap_lines(text(v, "verdict-trust"), WRAP_W, 13)) if cell(v, "verdict-trust") is not None else 0))
     kpis, wrapped = 0.0, []
     for c in (allof(k, has_class("kpi")) if k is not None else []):
         rows = [(what, cell(c, cls), width, px) for what, cls, width, px in
@@ -327,36 +361,36 @@ def estimate_first_screen(root, v, k, d):
             counts.append(lines)
             if lines > 1:
                 wrapped.append((n, what, text_width(n.text(), px), width))
-        kpis = max(kpis, 98.85 + 19.5 * (counts[0] + counts[1]) + 18.75 * counts[2])
+        kpis = max(kpis, 98.05 + 19.5 * (counts[0] + counts[1]) + 18.75 * counts[2])
     reco = nxt = 0.0
     if d is not None:
         why = cell(d, "reco-why")
         items = [c for c in why.children if isinstance(c, Node) and c.tag == "li"] if why is not None else []
         th = cell(d, "threshold")
-        th_lines = wrap_lines(own_text(th, "b"), 416, 13.5) if th is not None else 0
-        reco = (98 + 26.98 * wrap_lines(text(d, "reco-line"), 440, 19, True) + sum(22.4 * wrap_lines(c.text(), 422, 14) for c in items)
+        th_lines = wrap_lines(own_text(th, "b"), RECO_W - 24, 13.5) if th is not None else 0
+        reco = (115.2 + 28 * wrap_lines(text(d, "reco-line"), RECO_W, 20, True) + sum(22.4 * wrap_lines(c.text(), RECO_W - 18, 14) for c in items)
                 + 2 * max(0, len(items) - 1) + 21.6 * th_lines)
         if th_lines > 4:
             said.append(f"the threshold takes {th_lines} lines (4 at most)")
         steps = [c for ol in allof(d, lambda n: n.tag == "ol") for c in ol.children if isinstance(c, Node) and c.tag == "li"]
-        nxt = 44.8 + 9 * max(0, len(steps) - 1)
+        nxt = 63 + 10 * max(0, len(steps) - 1)
         for st in steps:
             meta = cell(st, "meta")
             lines, used = (1, 0.0) if meta is not None else (0, 0.0)
             for t in ([c.text() for c in meta.children if isinstance(c, Node)] if meta is not None else []):
                 w = text_width(t, 12.5)
-                if used and used + 14 + w > 504 * SLACK:
+                if used and used + 14 + w > NEXT_W * SLACK:
                     lines, used = lines + 1, 0.0
                 used += (14 if used else 0) + w
-                extra = wrap_lines(t, 504, 12.5) - 1
+                extra = wrap_lines(t, NEXT_W, 12.5) - 1
                 if extra > 0:
-                    lines, used = lines + extra, 504.0
-            nxt += 21 * wrap_lines(text(st, "what"), 504, 14, True) + 1 + 18.75 * lines
-    # 8 above the header, 2 below, 92 for the bar (chip row and jump row), 12 below the bar. The recommendation starts 35.8 below the top of the decision block
-    pre = 8 + head + 2 + 92 + 12
-    lines = wrap_lines(text(d, "reco-line"), 440, 19, True) if d is not None else 0
-    reco_bottom = pre + verdict + 10 + kpis + 10 + 35.8 + 26.98 * lines
-    return reco_bottom, pre + verdict + 10 + kpis + 10 + max(reco, nxt), said, wrapped
+                    lines, used = lines + extra, float(NEXT_W)
+            nxt += 21 * wrap_lines(text(st, "what"), NEXT_W, 14, True) + 1 + 18.75 * lines
+    # 20 above the masthead, 24 between blocks. The recommendation starts 38 below the top of the decision panel (16 padding, 22 for its name)
+    pre = 20 + head + 24
+    lines = wrap_lines(text(d, "reco-line"), RECO_W, 20, True) if d is not None else 0
+    reco_bottom = pre + verdict + 24 + kpis + 24 + 38 + 28 * lines
+    return reco_bottom, pre + verdict + 24 + kpis + 24 + max(reco, nxt), said, wrapped
 
 
 def need_text(rep, area, scope, cls, what, required=True):
@@ -385,6 +419,18 @@ def check_first_screen(root, rep):
         if badge is None or not badge.text():
             rep.err("first screen", v.line, "the verdict word (badge) is missing. Color alone must not carry the verdict")
         need_text(rep, "first screen", v, "verdict-line", "verdict line")
+        vl = first(v, has_class("verdict-line"))
+        if vl is not None and vl.text().strip():
+            line = vl.text().strip()
+            if not re.search(r"[.!?。！？]\s*$", line):
+                rep.err("first screen", vl.line, f"the verdict line does not end as a sentence. If it only lacks its full stop, add it; otherwise it is a topic, not a claim. Write a sentence with an action and a direction (Minto): {line[:40]}")
+            elif re.search(r"(리뷰|현황|개요|정리|보고서|review|overview|summary|update|report|bilan|synthèse|Überblick|Bericht|レビュー|概要|まとめ|resumo|relatório)\s*[.。]?$", line, re.I):
+                rep.warn("first screen", vl.line, f"the verdict line ends like a topic. Say what to do and why: {line[:40]}")
+        if v.attrs.get("data-srm") == "fail" and v.attrs.get("data-status") != "hold":
+            rep.err("first screen", v.line, "SRM failed, so the results are invalid: the verdict must be hold (no call) until the cause is found (ExP)")
+        rule = first(root, has_class("decision-rule"))
+        if rule is not None and rule.attrs.get("data-derived") and v.attrs.get("data-status") != rule.attrs["data-derived"]:
+            rep.err("first screen", v.line, f'the verdict ({v.attrs.get("data-status")}) differs from what the decision rule gives ({rule.attrs["data-derived"]}). Change the verdict, or the rule if it was set wrongly before the data')
         need_text(rep, "first screen", v, "verdict-why", "verdict reason", required=False)
     k = first(root, lambda n: n.attrs.get("id") == "kpis")
     if k is None:
@@ -405,7 +451,7 @@ def check_first_screen(root, rep):
                     rep.err("first screen", conf.line, f'the confidence word does not match data-level ("{SK("conf")} {word}" must show)')
     d = first(root, lambda n: n.attrs.get("id") == "decision")
     if d is None:
-        rep.err("first screen", main.line, "the decision and next actions (#decision) are missing")
+        rep.err("first screen", main.line, "the decision and action items (#decision) are missing")
     else:
         lines = [n for n in allof(d, has_class("reco-line")) if n.text()]
         if len(lines) != 1:
@@ -460,17 +506,46 @@ def check_sections(root, rep):
         h = n.attrs.get("href", "")
         if n.tag == "a" and h.startswith("#") and len(h) > 1 and h[1:] not in ids:
             rep.err("sections", n.line, f"the link target does not exist: {h}")
+    for sc in [n for n in root.walk() if n.tag == "table" and "scorecard" in n.classes]:
+        judged = [n for n in sc.walk() if n.tag == "tr" and n.attrs.get("data-status") and "sc-context" not in n.classes]
+        if len(judged) > 6:
+            rep.warn("sections", sc.line, f"the scorecard judges {len(judged)} rows. Keep a north star, its inputs and a guardrail (5 or 6), and mark the rest as context (role: context)")
+    ctx = ids.get("context")
+    if ctx is None:
+        if not is_brief(root):  # the readers of a brief run the test or the campaign themselves
+            rep.err("sections", 1, "the background section (#context) is missing: what the service is, what each attempt is for, and where to look. Write it from the intent sources (references/sources.md section 2)")
+    else:
+        rows = [n for n in (first(ctx, has_class("ctx")) or ctx).walk() if n.tag == "dd" and n.text().strip()] if first(ctx, has_class("ctx")) else []
+        if len(rows) < 3:
+            rep.err("sections", ctx.line, "the background section needs the service in at least three filled rows (who it serves, when users get value, how it makes money, what is being tried)")
+        focus = first(ctx, has_class("ctx-focus"))
+        if focus is None or not [n for n in focus.walk() if n.tag == "li" and n.text().strip()]:
+            rep.err("sections", ctx.line, "the background section needs 'where to look': the metric to watch for this service and why")
     facts = first(ids["conditions"], has_class("facts")) if "conditions" in ids else None
     if facts is None:
-        rep.err("sections", 1, "the measurement conditions (dl.facts inside #conditions) are missing")
+        rep.err("sections", 1, "the metric definitions (dl.facts inside #conditions) are missing")
     else:
         rows = [n for n in facts.walk() if n.tag in ("dt", "dd")]
         said = any(a.tag == "dt" and SK("c_decision") in a.text() and b.tag == "dd" and b.text() for a, b in zip(rows, rows[1:]))
         if not said:
-            rep.err("sections", facts.line, "the conditions do not name the decision this report supports. Write in one line the choice the team makes with it, and mark it as an assumption if the user did not say")
+            rep.err("sections", facts.line, "the metric definitions do not name the decision this report supports. Write in one line the choice the team makes with it, and mark it as an assumption if the user did not say")
+        goal = next((b for a, b in zip(rows, rows[1:]) if a.tag == "dt" and SK("c_goal") in a.text() and b.tag == "dd"), None)
+        basis = goal.attrs.get("data-basis") if goal is not None else None
+        if goal is None or not goal.text():
+            rep.err("sections", facts.line, "the metric definitions do not name the goal: what the service or attempt is for and the metric that judges it. Read the intent sources first (references/sources.md section 2)")
+        elif basis not in ("stated", "direction", "assumed"):
+            rep.err("sections", goal.line, 'the goal has no data-basis: stated (a number and date written before the data), direction (a document gives only the direction) or assumed')
+        elif basis == "stated" and not goal.attrs.get("data-doc"):
+            rep.err("sections", goal.line, 'a stated goal needs data-doc: the document, with its date, that set the number before the data')
+        top = ids.get("verdict")
+        if basis in ("direction", "assumed") and top is not None and top.attrs.get("data-status") == "good":
+            rep.err("states", top.line, f'the verdict is good but the goal is {basis}. A goal not set as a number before the data caps the verdict at warn (X30)')
     m = ids.get("metrics")
     metrics = allof(m, has_class("metric")) if m else []
-    if not metrics:
+    if not metrics and is_brief(root):  # the key numbers are the cards of a brief; a second set only repeats them
+        if m is None or first(m, has_class("chart")) is None:
+            rep.err("sections", 1, "a brief needs at least one chart in #metrics: the one that proves the headline")
+    elif not metrics:
         rep.err("sections", 1, "the metric cards (.metric inside #metrics) are missing")
     for c in metrics:
         badge = first(c, lambda n: "badge" in n.classes and n.attrs.get("data-status"))
@@ -485,18 +560,22 @@ def check_sections(root, rep):
     t = ids.get("traps")
     traps = allof(t, has_class("trap")) if t else []
     if t is None:
-        rep.err("sections", 1, "the interpretation traps (#traps) are missing")
+        rep.err("sections", 1, "the caveats (#traps) are missing")
     elif not traps and not any(w in t.text().lower() for w in V("none_words")):
-        rep.err("sections", t.line, "the interpretation traps are empty. If there are none, say so in one line")
+        rep.err("sections", t.line, "the caveats are empty. If there are none, say so in one line")
     for c in traps:
         cert = first(c, has_class("certainty"))
         if cert is None or cert.text().strip().lower() not in {SK(k).lower() for k in ("cert_confirmed", "cert_suspected", "cert_possible")}:
-            rep.err("sections", c.line, "give each trap a certainty (confirmed, suspected or guess)")
+            rep.err("sections", c.line, "give each caveat a certainty (confirmed, suspected or guess)")
         if len(allof(c, lambda n: n.tag == "dt")) < 3:
-            rep.warn("sections", c.line, "a trap card has three fields: what shows, what it can mean, how to check")
-    if "sources" not in ids:
+            rep.warn("sections", c.line, "a caveat card has three fields: what shows, what it can mean, how to check")
+    if "sources" not in ids and (not is_brief(root) or first(root, lambda n: n.attrs.get("href", "").startswith("#src-")) is not None):
         rep.err("sections", 1, "the sources (#sources) are missing")
+    check_diag(root, rep)
     check_profile(root, ids, traps, rep)
+    check_reading(root, ids, rep)
+    check_rules(root, ids, rep)
+    check_forms(root, rep)
     for f in allof(root, lambda n: n.tag == "figure" and "chart" in n.classes):
         if first(f, lambda n: n.tag == "table" or "legend" in n.classes) is None:
             rep.err("sections", f.line, "a chart has no table or legend. The values must also be readable as text")
@@ -506,7 +585,8 @@ def check_sections(root, rep):
                if first(c, lambda n: n.tag == "figure" and "chart" in n.classes) is not None]
     for c in charted:
         h = first(c, lambda n: n.tag == "h3")
-        if h is None or sum(1 for o in charted if o.parent is c.parent) > 1:  # side-by-side charts of the same kind use their titles as panel names
+        side = c.parent is not None and ({"two", "cards"} & set(c.parent.classes))
+        if h is None or (side and sum(1 for o in charted if o.parent is c.parent) > 1):  # side-by-side charts of the same kind use their titles as panel names
             continue
         title = own_text(h, "small")
         if not re.search(V("title_sentence"), title):
@@ -519,6 +599,112 @@ def check_sections(root, rep):
         rep.warn("sections", 1, "use only one <h1>")
 
 
+DG_CALLS = ("good", "warn", "bad", "hold")
+REPORT_DATE = [None]  # from the file name (YYYY-MM-DD-...), to catch a test dated before the report
+
+
+def _bounds(text):
+    """The numbers a prediction or a rejection criterion sets, without dates, labels (H2, D7, KR1-2) and thousands separators."""
+    t = l10n.canon(text) if hasattr(l10n, "canon") else text
+    t = re.sub(r"\d{4}-\d{2}-\d{2}|(?<![\d.])(?:3[01]|[12]\d|0?[1-9])\.(?:1[0-2]|0?[1-9])\.(?!\d)|(?<!\d)(?:3[01]|[12]\d|0?[1-9])/(?:3[01]|[12]\d|0?[1-9])(?![\d/])"
+               r"|\d+\s*(?:월|月)\s*\d+\s*(?:일|日)?", " ", t)
+    months = "|".join(re.escape(m) for m in l10n.load()["dates"]["months"])
+    t = re.sub(rf"(?:{months})\.?\s*\d{{1,2}}\b|\b\d{{1,2}}\.?\s*(?:{months})", " ", t, flags=re.I)
+    t = re.sub(r"[A-Za-z]+[-\d.]*\d", " ", t)
+    out = set()
+    for m in re.finditer(r"(?<![\w.])\d[\d,]*(?:\.\d+)?", t):
+        try:
+            out.add(float(m.group(0).replace(",", "")))
+        except ValueError:
+            pass
+    return out
+
+
+def is_ab_chart(n):
+    """A delta chart compares two arms, unless its spec says "design":"periods" (one group before and after)."""
+    return n.tag == "figure" and "diffs" in n.classes and "over-time" not in n.classes
+
+
+def is_brief(root):
+    """A brief report (main data-size="brief", fill.py --skeleton --brief): one decision on a few metrics."""
+    main = first(root, lambda n: n.tag == "main")
+    return main is not None and main.attrs.get("data-size") == "brief"
+
+
+def check_diag(root, rep):
+    """The diagnosis ladder (references/writing.md section 3-4): a card that is not good says what healthy looks like, two or three
+    rival causes with evidence both ways, and one falsifiable test of the leading cause (P08, P09, P16, P17, X30).
+    A brief report needs one ladder, on the card its verdict rests on."""
+    enough = is_brief(root) and first(root, has_class("diag")) is not None
+    for c in allof(root, lambda n: n.tag == "article" and "metric" in n.classes):
+        if enough:
+            break
+        badge = first(c, lambda n: "badge" in n.classes and n.attrs.get("data-status"))
+        if badge is not None and badge.attrs["data-status"] in ("warn", "bad", "hold") and first(c, has_class("diag")) is None:
+            h4 = first(c, lambda n: n.tag == "h4")
+            rep.err("diagnosis", c.line, f"the metric card '{h4.text()[:30] if h4 is not None else c.attrs.get('id', '')}' is {badge.attrs['data-status']} but has no diagnosis ladder (div.diag): "
+                    "the healthy pattern and where it is now, two or three rival causes, and one test of the leading cause")
+    for d in allof(root, has_class("diag")):
+        if d.attrs.get("data-dg") != "1":
+            rep.err("diagnosis", d.line, "a div.diag was not rendered. Build the body with fill.py")
+            continue
+        filled = lambda node, cls: (lambda x: x is not None and bool(x.text().strip()))(first(node, has_class(cls)))
+        read = first(d, has_class("dg-read"))
+        if read is None or read.attrs.get("data-call") not in DG_CALLS:
+            rep.err("diagnosis", d.line, "the diagnosis has no reading call (div.dg-read with data-call good, warn, bad or hold)")
+        for cls, what in (("dg-norm", "the healthy pattern of this chart and why (dg-norm)"), ("dg-now", "where the chart is now and the call (dg-now)")):
+            if read is None or not filled(read, cls):
+                rep.err("diagnosis", d.line, f"the reading needs {what}")
+        hyps = allof(d, lambda n: "dg-hyp" in n.classes)
+        if len(hyps) < 2:
+            rep.err("diagnosis", d.line, f"the diagnosis has {len(hyps)} cause hypotheses. Write two or three that cannot all be true, the first a measurement or definition error when the number is surprising (P09, X03)")
+        elif len(hyps) > 3:
+            rep.warn("diagnosis", d.line, f"the diagnosis has {len(hyps)} cause hypotheses. Keep the two or three the data can tell apart")
+        ids = set()
+        for h in hyps:
+            if h.attrs.get("id"):
+                ids.add(h.attrs["id"])
+            else:
+                rep.err("diagnosis", h.line, "a cause hypothesis has no id, so no test can point at it")
+            if h.attrs.get("data-conf") not in LEVELS:
+                rep.err("diagnosis", h.line, "a cause hypothesis has no confidence (data-conf high, mid or low)")
+            for cls, what in (("dg-claim", "claim"), ("dg-for", "supporting evidence"), ("dg-against", "contrary evidence (write that none was found if so)")):
+                if not filled(h, cls):
+                    rep.err("diagnosis", h.line, f"a cause hypothesis has no {what} ({cls})")
+            backing = first(h, has_class("dg-for"))
+            if h.attrs.get("data-conf") in ("high", "mid") and backing is not None and not re.search(r"\d", backing.text()):
+                rep.warn("diagnosis", h.line, f'a cause hypothesis has confidence "{h.attrs["data-conf"]}" and no number that supports it. Give the number, or grade it low')
+            if not filled(h, "dg-split"):
+                rep.warn("diagnosis", h.line, "a cause hypothesis does not say which data would tell it from the others (dg-split)")
+        tests = allof(d, lambda n: "dg-test" in n.classes)
+        if len(tests) != 1:
+            rep.err("diagnosis", d.line, f"the diagnosis has {len(tests)} test actions. Write exactly one: the cheapest test of the leading hypothesis")
+        for tst in tests:
+            if tst.attrs.get("data-hyp") not in ids:
+                rep.err("diagnosis", tst.line, f'the test points at hypothesis "{tst.attrs.get("data-hyp", "")}", which is not in this diagnosis (data-hyp)')
+            try:
+                by = __import__("datetime").date.fromisoformat(tst.attrs.get("data-by", ""))
+            except ValueError:
+                rep.err("diagnosis", tst.line, f'the test has no valid check date (data-by="{tst.attrs.get("data-by", "")}", YYYY-MM-DD)')
+            else:
+                if REPORT_DATE[0] and by < REPORT_DATE[0]:
+                    rep.warn("diagnosis", tst.line, f"the test is checked on {by}, before the report date {REPORT_DATE[0]}. A prediction is set before its result")
+            for cls, what in (("dg-do", "action"), ("dg-predict", "pre-registered prediction"), ("dg-kill", "rejection criterion"), ("dg-learn", "lesson for when it is rejected")):
+                if not filled(tst, cls):
+                    rep.err("diagnosis", tst.line, f"the test has no {what} ({cls})")
+            pred = first(tst, has_class("dg-predict"))
+            kill = first(tst, has_class("dg-kill"))
+            if pred is not None and kill is not None and not filled(tst, "dg-unclear"):
+                a, b = _bounds(pred.text()), _bounds(kill.text())
+                # "151 or more" and "150 or fewer" leave no result between them
+                whole = all(x.is_integer() for x in a | b) and "%" not in pred.text() + kill.text()
+                if a and b and not (a & b) and not (whole and any(abs(x - y) == 1 for x in a for y in b)):
+                    rep.err("diagnosis", tst.line, f"the prediction ({', '.join(f'{x:g}' for x in sorted(a))}) and the rejection ({', '.join(f'{x:g}' for x in sorted(b))}) share no boundary, so some results "
+                            "decide nothing. Make them meet at one value, or add div.dg-unclear: the results in between and what is done then")
+            if pred is not None and pred.text().strip() and not re.search(r"\d", pred.text()):
+                rep.warn("diagnosis", pred.line, f"the prediction has no number. Write the metric, the direction, the size and the date: {pred.text()[:40]}")
+
+
 def check_profile(root, ids, traps, rep):
     """Minimum content per data type. Sentences can be cut, these units cannot (references/writing.md section 3-1)."""
     body = root.text()
@@ -528,19 +714,29 @@ def check_profile(root, ids, traps, rep):
     cond = ids.get("conditions")
     dts = " ".join(d.text() for d in allof(cond, lambda n: n.tag == "dt")) if cond is not None else ""
     common = [
-        ("3 or more interpretation traps (if none, one line on what was checked and why there are none)", len(traps) >= 3 or (ids.get("traps") is not None and not traps)),
+        ("3 or more caveats (if none, one line on what was checked and why there are none)", len(traps) >= 3 or (ids.get("traps") is not None and not traps)),
         ("a funnel section (the metrics span two or more funnel stages)", len(stages) < 2 or "funnel" in ids),
-        ("a gaps and next experiments section (#gaps)", gaps is not None),
-        ("the period and missing fields in the conditions", SK("period") in dts and SK("c_missing") in dts),
+        ("a data gaps and follow-up tests section (#gaps)", gaps is not None),
+        ("the period and missing fields in the metric definitions", SK("period") in dts and SK("c_missing") in dts),
         ("next actions", first(root, has_class("what")) is not None),
-        ("the time grain in the conditions (smallest grain and regrouped grains)", SK("c_grain") in dts),
+        ("the time grain in the metric definitions (smallest grain and regrouped grains)", SK("c_grain") in dts),
     ]
-    check_views(root, ids, rep)
     check_periods(root, ids, rep)
+    if is_brief(root):
+        # One decision on a few metrics: no views table, role rows, gaps section or minimum number of caveats. What is missing goes in the metric definitions
+        ab = first(root, is_ab_chart) is not None
+        need = [("the missing fields in the metric definitions", SK("c_missing") in dts), common[4], ("a caveat, or one line on what was checked", ids.get("traps") is not None)]
+        if ab:
+            need += [("an SRM test (one line with its p value)", "SRM" in body),
+                     ("a guardrail metric, or the line that none was set", any(w.lower() in body.lower() for w in ["guardrail"] + (V("guardrail") or [])))]
+        for what, ok in need:
+            if not ok:
+                rep.warn("makeup", 1, f"a brief report is missing {what}")
+        return
+    check_views(root, ids, rep)
     check_roles(root, ids, rep)
-    if first(root, lambda n: n.tag == "figure" and "diffs" in n.classes) is not None:
+    if first(root, is_ab_chart) is not None:
         kind, need = "variant comparison (A/B)", common + [
-            ("a funnel section (per variant, stage by stage)", "funnel" in ids),
             ("an SRM test (chi-square and p value)", "SRM" in body and V("chi_square").lower() in body.lower()),
             ("difference intervals per metric", len({n.attrs["data-dci"] for n in allof(root, lambda n: "data-dci" in n.attrs)}) >= 2),
             ("guardrail metric cards", any(w.lower() in tags.lower() for w in ["guardrail"] + (V("guardrail") or []))),
@@ -556,6 +752,199 @@ def check_profile(root, ids, traps, rep):
     for what, ok in need:
         if not ok:
             rep.warn("makeup", 1, f"the minimum content of a {kind} report is missing {what}. Sentences can be cut, content units must stay")
+
+
+QUESTIONS = ("now", "why", "do", "trust")
+READ_QS = ("now", "why", "do")  # sections that carry a reading strip; the trust sections are the frame, not findings
+TREND_MIN = 8
+SMALL_N = 30
+
+
+def check_reading(root, ids, rep):
+    """Every evidence section reads in three steps before its charts: what we see, so what (a state and a certainty), now what
+    (an owner and a date, or the next action it leads to). Also the order of the four groups (references/writing.md section 3-3)."""
+    main = first(root, lambda n: n.tag == "main")
+    secs = [c for c in (main.children if main is not None else []) if isinstance(c, Node) and c.tag == "section" and "block" in c.classes and c.attrs.get("data-q")]
+    certs = {SK(k).lower() for k in ("cert_confirmed", "cert_suspected", "cert_possible")}
+    last, last_id = 0, ""
+    for sec in secs:
+        q, sid = sec.attrs["data-q"], sec.attrs.get("id", "?")
+        if q not in QUESTIONS:
+            rep.err("reading", sec.line, f'#{sid}: data-q="{q}" is not one of {", ".join(QUESTIONS)}')
+            continue
+        at = QUESTIONS.index(q)
+        if at < last:
+            rep.warn("reading", sec.line, f"#{sid} ({q}) comes after #{last_id} ({QUESTIONS[last]}). Keep the sections in the order of the four groups: Performance, Diagnosis, Recommendations, Methodology and caveats")
+        last, last_id = max(last, at), sid if at >= last else last_id
+        if q not in READ_QS or sid == "context":
+            continue
+        strip = next((c for c in sec.children if isinstance(c, Node) and "sowhat" in c.classes), None)
+        if strip is None and is_brief(root):
+            continue  # a brief has few sections, and its one ladder already says what is seen, what it means and what to do
+        if strip is None:
+            rep.err("reading", sec.line, f"#{sid} has no reading strip (dl.sowhat) before its charts: what we see, so what, now what. A chart without its reading leaves the reader to do the analysis")
+            continue
+        see, judge, act = (first(strip, has_class(c)) for c in ("sw-see", "sw-judge", "sw-act"))
+        dd = lambda part: first(part, lambda n: n.tag == "dd") if part is not None else None
+        if dd(see) is None or not dd(see).text():
+            rep.err("reading", strip.line, f"#{sid}: the reading strip does not say what the charts show (.sw-see)")
+        badge = first(judge, lambda n: "badge" in n.classes and n.attrs.get("data-status")) if judge is not None else None
+        cert = first(judge, has_class("certainty")) if judge is not None else None
+        if badge is None or not badge.text():
+            rep.err("reading", strip.line, f"#{sid}: the judgment (.sw-judge) needs a state: a badge with data-status and a word")
+        if cert is None or cert.text().strip().lower() not in certs:
+            rep.err("reading", strip.line, f"#{sid}: the judgment (.sw-judge) needs a certainty (confirmed, suspected or guess), by the table in references/stats-checklist.md section 9")
+        said = dd(judge).text() if dd(judge) is not None else ""
+        for x in (badge, cert):
+            said = said.replace(x.text(), "", 1) if x is not None else said
+        if not said.strip():
+            rep.err("reading", strip.line, f"#{sid}: the judgment (.sw-judge) has a state but no sentence saying what it means for the decision")
+        a = dd(act)
+        if a is None or not a.text():
+            rep.err("reading", strip.line, f"#{sid}: the reading strip names no action (.sw-act). Point at a next action with data-next, write one with an owner and a due date, or say there is none with data-none and the date to look again")
+        elif "data-next" not in a.attrs and "data-none" not in a.attrs:
+            meta = first(a, has_class("meta"))
+            if first(a, has_class("what")) is None or meta is None or SK("owner") not in meta.text() or SK("due") not in meta.text():
+                rep.err("reading", a.line, f"#{sid}: an action written in a section needs .what and a .meta line with '{SK('owner')}' and '{SK('due')}' (who, by when)")
+        elif "data-next" in a.attrs and "data-next-done" not in a.attrs:
+            rep.err("reading", a.line, f"#{sid}: data-next was not expanded. Build the report with fill.py")
+        # under 8 points there is no trend: the chart holds its call and the section may not call it good
+        for f in allof(sec, lambda n: n.tag == "figure" and "pace" in n.classes):
+            pts, call = tonum(f.attrs.get("data-points")), f.attrs.get("data-pace")
+            if pts is not None and pts < TREND_MIN and call not in ("hold", "met"):
+                rep.err("reading", f.line, f"a progress chart with {pts:.0f} points says '{call}'. Under {TREND_MIN} points there is no trend and no target-reach call")
+            if call == "hold" and badge is not None and badge.attrs.get("data-status") == "good":
+                rep.err("reading", badge.line, f"#{sid}: the progress chart holds its call (under {TREND_MIN} points), so the section cannot be judged good. Use hold and show the pace needed")
+
+
+def plain_claim(text):
+    return re.sub(r"\s+", " ", text.replace("\u2060", "")).strip()
+
+
+def check_forms(root, rep):
+    """Rules the drop-off and segment charts apply and a hand edit must not undo: a computed title says what its chart computed,
+    the trapezoid is the funnel form shown first, a trapezoid is as wide as its count, a step or a cell is marked only when its interval is clear
+    and its sample large enough, an opportunity says it is simple arithmetic, and a signal plot is tall enough to read."""
+    figs = allof(root, lambda n: n.tag == "figure" and "chart" in n.classes)
+    for h in allof(root, lambda n: n.tag == "h3" and "data-claim" in n.attrs):
+        scope = h.parent if h.parent is not None else root
+        fig = first(scope, lambda n: n.tag == "figure" and n.attrs.get("data-claim"))
+        if fig is None:
+            rep.err("forms", h.line, "a title marked data-claim has no chart beside it that computes a claim. Remove data-claim or keep the chart in the same card")
+            continue
+        want = plain_claim(html.unescape(re.sub(r"<[^>]+>", "", fig.attrs["data-claim"])))
+        if plain_claim(h.text()) != want:
+            rep.err("forms", h.line, f"a computed card title differs from the claim its chart computed. Leave <h3 data-claim></h3> empty and rebuild: chart says '{want[:60]}'")
+    for f in figs:
+        cls = f.classes
+        if "funnel-views" in cls:
+            panels = [c for c in f.children if isinstance(c, Node) and "sw-panel" in c.classes]
+            shown = [c for c in panels if "hidden" not in c.attrs]
+            inner = first(shown[0], lambda n: n.tag == "figure" and "funnel" in n.classes) if len(shown) == 1 else None
+            if inner is None or "fv-trap" not in inner.classes:
+                rep.err("forms", f.line, "the funnel form shown first must be the trapezoid. Bars and flow sit behind the switch, because only the panel shown first appears without scripts and in print")
+        if "fv-trap" in cls:
+            top = tonum(f.attrs.get("data-top"))
+            for tr in allof(f, lambda n: n.tag == "tr" and tonum(n.attrs.get("data-v")) is not None):
+                poly = first(tr, lambda n: n.tag == "polygon")
+                xs = re.findall(r"(-?\d+(?:\.\d+)?),0(?:\s|$)", poly.attrs.get("points", "")) if poly is not None else []
+                if top and len(xs) == 2 and abs((float(xs[1]) - float(xs[0])) - 100 * tonum(tr.attrs["data-v"]) / top) > .2:
+                    rep.err("forms", tr.line, "a trapezoid step is not as wide as its count. The width is the count over the largest count, with no rounding up for small steps")
+        if "stepchange" in cls:
+            for tr in allof(f, lambda n: n.tag == "tr" and n.attrs.get("data-call")):
+                lo, hi = tonum(tr.attrs.get("data-lo")), tonum(tr.attrs.get("data-hi"))
+                small = min(tonum(tr.attrs.get("data-n1")) or 0, tonum(tr.attrs.get("data-n2")) or 0) < SMALL_N
+                if tr.attrs["data-call"] in ("worse", "better") and (small or lo is None or hi is None or lo <= 0 <= hi):
+                    rep.err("forms", tr.line, f"a step is marked {tr.attrs['data-call']} while " + (f"one side has fewer than {SMALL_N}" if small else "the interval of its difference includes 0")
+                            + ". Only a step whose interval excludes 0 takes a color")
+        if "step-table" in cls:
+            floor = tonum(f.attrs.get("data-min")) or SMALL_N
+            for td in allof(f, lambda n: n.tag == "td" and n.attrs.get("data-mark") in ("up", "down")):
+                n_ = tonum(td.attrs.get("data-cn"))
+                if n_ is None or n_ < floor:
+                    rep.err("forms", td.line, f"a cell on fewer than {floor:.0f} is marked above or below the average. Under that it shows its counts only")
+        if "opportunity" in cls and first(f, has_class("op-simple")) is None:
+            rep.err("forms", f.line, "an opportunity table must say it is simple arithmetic (the note with class op-simple). Later steps are held constant, so it is an upper bound, not a forecast")
+        if "signals" in cls:
+            for g in allof(f, lambda n: n.tag == "div" and "sg" in n.classes):
+                h_ = tonum(g.attrs.get("data-plot-h"))
+                if h_ is not None and h_ < 160:
+                    rep.err("forms", g.line, "a signal plot is under 160px tall. Give a metric with a signal its own row instead of shrinking every plot")
+                if first(g, has_class("sg-y")) is None:
+                    rep.err("forms", g.line, "a signal plot has no values beside it. The limits, the center and the latest value are written at their height")
+
+
+def check_rules(root, ids, rep):
+    """Rules the charts apply and the text must not undo: one value and one signal per metric, no scale or cut call without spend,
+    no cause for a change that overlaps another, no state on a rate from a small sample."""
+    figs = allof(root, lambda n: n.tag == "figure" and "chart" in n.classes)
+    seen, sig_seen = {}, {}
+    for f in figs:
+        try:
+            obs = json.loads(f.attrs["data-obs"]) if f.attrs.get("data-obs") else []
+            sigs = json.loads(f.attrs["data-sigs"]) if f.attrs.get("data-sigs") else {}
+        except ValueError:
+            rep.err("rules", f.line, "could not read data-obs or data-sigs. Do not edit chart markup by hand")
+            continue
+        for o in obs:
+            mid, period, k, n = o["m"], o["p"], o["k"], o["n"]
+            key = (mid, period)
+            if key in seen and seen[key][1:] != (k, n):
+                show = lambda a, b: f"{a:g}/{b:g}" if b is not None else f"{a:g}"
+                rep.err("rules", f.line, f'metric "{mid}" at "{period}" is {show(*seen[key][1:])} in the chart at line {seen[key][0]} and {show(k, n)} here. One metric shows one value per period')
+            seen.setdefault(key, (f.line, k, n))
+        window = (f.attrs.get("data-base"), f.attrs.get("data-judge"))
+        for mid, sig in sigs.items():
+            if mid in sig_seen and sig_seen[mid][1] != sig:
+                o = sig_seen[mid]
+                rep.err("rules", f.line, f'metric "{mid}" reads "{o[1]}" in the chart at line {o[0]} (baseline {o[2][0]}, judged {o[2][1]}) and "{sig}" here (baseline {window[0]}, judged {window[1]}). '
+                        "Use one baseline window and one judged window for the same metric in the whole report")
+            sig_seen.setdefault(mid, (f.line, sig, window))
+    table = first(root, lambda n: n.tag == "table" and "metric-dict" in n.classes)
+    if table is not None:
+        names = {}
+        for tr in allof(table, lambda n: n.tag == "tr" and n.attrs.get("data-metric")):
+            th = first(tr, lambda n: n.tag == "th")
+            names[tr.attrs["data-metric"]] = own_text(th, "span") if th is not None else ""
+        for c in allof(root, lambda n: n.tag == "article" and "metric" in n.classes and n.attrs.get("data-metric")):
+            mid = c.attrs["data-metric"]
+            h4 = first(c, lambda n: n.tag == "h4")
+            if mid not in names:
+                rep.err("rules", c.line, f'metric card data-metric="{mid}" is not in the metric dictionary')
+            elif h4 is not None and h4.text().strip() != names[mid].strip():
+                rep.err("rules", h4.line, f'metric "{mid}" is named "{h4.text().strip()}" on its card and "{names[mid].strip()}" in the dictionary. One metric keeps one name')
+        for mid, _ in seen:
+            if mid not in names:
+                rep.err("rules", table.line, f'a chart ties values to metric "{mid}", which is not in the metric dictionary')
+    elif seen:
+        rep.err("rules", 1, 'charts use "metric" ids but the report has no metric dictionary (table.metric-dict). Keep the data-metrics block in the body')
+    verdict = ids.get("verdict")
+    for f in figs:
+        if "campaigns" not in f.classes:
+            continue
+        spend = f.attrs.get("data-spend")
+        for tr in allof(f, lambda n: n.tag == "tr" and n.attrs.get("data-call")):
+            cells = [c for c in tr.children if isinstance(c, Node) and c.tag == "td"]
+            no_spend = len(cells) > 3 and first(cells[3], has_class("cp-none")) is not None
+            no_cohort = len(cells) > 2 and first(cells[2], has_class("cp-none")) is not None and tr.attrs.get("data-why") != "cost_over"
+            if tr.attrs["data-call"] in ("scale", "cut") and (no_spend or no_cohort):
+                rep.err("rules", tr.line, f'a campaign row says {tr.attrs["data-call"]} without ' + ("spend data" if no_spend else "a cohort of its own") + ". The call is hold until that data exists")
+        if verdict is not None and verdict.attrs.get("data-call") in ("scale", "cut") and spend != "all":
+            rep.err("rules", verdict.line, f'the verdict is a {verdict.attrs["data-call"]} call on ad spend (data-call), but the campaign table has spend for {"none" if spend == "none" else "only some"} of the campaigns. '
+                    "Without spend there is no scale-up or cut call: hold, and ask for the spend in the next actions")
+    if verdict is not None and verdict.attrs.get("data-call") in ("scale", "cut") and not any("campaigns" in f.classes for f in figs):
+        rep.err("rules", verdict.line, "the verdict is a scale or cut call on ad spend (data-call) but the report has no campaign table with spend (chart kind campaigns)")
+    for tr in allof(root, lambda n: n.tag == "tr" and tonum(n.attrs.get("data-overlap")) is not None):
+        res = first(tr, lambda n: "ev-res" in n.classes and n.attrs.get("data-result") in ("win", "loss"))
+        if res is not None and tonum(tr.attrs["data-overlap"]) > 0:
+            rep.err("rules", res.line, f'a change is marked "{res.text()}" while {tonum(tr.attrs["data-overlap"]):.0f} other changes fall within 7 days of it. Without a control group the move cannot be credited to one of them: record unknown')
+    for c in allof(root, lambda n: n.classes & {"kpi", "metric"} and n.tag == "article"):
+        val = first(c, lambda n: n.classes & {"kpi-value", "metric-value"})
+        badge = first(c, lambda n: "badge" in n.classes and n.attrs.get("data-status"))
+        rate = first(val, lambda n: "data-n" in n.attrs) if val is not None else None
+        n_ = tonum(rate.attrs.get("data-n")) if rate is not None else None
+        if n_ is not None and 0 < n_ < SMALL_N and badge is not None and badge.attrs["data-status"] in ("good", "bad"):
+            rep.warn("rules", badge.line, f"a rate on {n_:.0f} is judged {badge.attrs['data-status']}. Under {SMALL_N} the state is hold: write the counts and the interval, not a verdict")
 
 
 VIEWS = {"acquisition": "acquisition and cost", "experience": "experience and behavior", "business": "business and strategy", "trust": "experiments and trust", "segment": "segments"}
@@ -652,7 +1041,7 @@ def check_periods(root, ids, rep):
         if len(shown) != 1 or shown[0].attrs.get("data-unit") != default:
             rep.err("periods", f.line, "the panel shown at first must be the default grain only")
         if names[grain].lower() not in grain_text.lower():
-            rep.warn("periods", cond.line if cond is not None else f.line, f"write the data grain '{names[grain]}' in the time grain line of the conditions")
+            rep.warn("periods", cond.line if cond is not None else f.line, f"write the data grain '{names[grain]}' in the time grain line of the metric definitions")
 
 
 
@@ -691,7 +1080,7 @@ def inventory(root):
             inv["analysis"].add(label)
     for c in allof(root, has_class("trap")):
         h = first(c, lambda n: n.tag == "h3")
-        inv["interpretation"].add("trap: " + (c.attrs.get("id") or (h.text() if h is not None else "")))
+        inv["interpretation"].add("caveat: " + (c.attrs.get("id") or (h.text() if h is not None else "")))
     cond = ids.get("conditions")
     for dt in (allof(cond, lambda n: n.tag == "dt") if cond is not None else []):
         inv["conditions"].add(dt.text())
@@ -701,10 +1090,41 @@ def inventory(root):
         inv["actions"].add("threshold that changes the decision")
     gaps = ids.get("gaps")
     for th in (allof(gaps, lambda n: n.tag == "th" and n.attrs.get("scope") == "row") if gaps is not None else []):
-        inv["actions"].add("gaps and next experiments: " + th.text())
+        inv["actions"].add("data gaps: " + th.text())
     for n in allof(root, lambda n: n.tag == "tr" and (n.attrs.get("id") or "").startswith("src-")):
         inv["sources"].add(n.attrs["id"][4:])
     return inv
+
+
+# My own budget, not a published one: about five minutes of reading for Korean and Japanese, and twice the letters for Latin scripts
+BRIEF_OPEN = {"ko": 3500, "ja": 3500}
+
+
+def check_length(root, rep):
+    """How much text is open on the page, and how much is folded. A brief report that is not brief gets a warning."""
+    opened = folded = 0
+    skip = {"script", "style", "template", "svg"}
+
+    def walk(n, fold):
+        nonlocal opened, folded
+        for c in n.children:
+            if isinstance(c, Node):
+                if c.tag not in skip and "rail" not in c.classes and "bar" not in c.classes:
+                    walk(c, fold or (n.tag == "details" and c.tag != "summary"))
+            elif isinstance(c, tuple):
+                k = len(re.sub(r"\s", "", c[0]))
+                if fold or n.tag == "details":
+                    folded += k
+                else:
+                    opened += k
+    main = first(root, lambda n: n.tag == "main")
+    if main is None:
+        return
+    walk(main, False)
+    limit = BRIEF_OPEN.get(l10n.lang(), 6000)
+    rep.notes.append(f"open text {opened:,} characters without spaces, folded {folded:,}" + (f" (a brief: about {limit:,} at most)" if is_brief(root) else ""))
+    if is_brief(root) and opened > limit:
+        rep.warn("length", main.line, f"a brief report has {opened:,} characters open (about {limit:,} at most). Fold or cut what the decision does not rest on, or build the full report")
 
 
 def check_against(root, old_path, rep):
@@ -763,6 +1183,12 @@ def check_layout(root, raw, rep):
     """Checks that spacing tokens exist and that reference line labels of interval charts do not overlap in the narrowest plot. __reportCheck() in the browser measures drawn overlaps."""
     if not re.search(r"--space-4\s*:", raw):
         rep.err("layout", 1, "the spacing tokens (--space-1 to --space-6) are missing. Do not remove :root from the template")
+    for snt in allof(root, has_class("snt")):
+        up = snt.parent
+        while up is not None and "snt" not in up.classes:
+            up = up.parent
+        if up is not None:
+            rep.err("layout", snt.line, "a sentence span (span.snt) sits inside another. Rebuild with fill.py, which splits each element once and only at its top level")
     for scale in allof(root, has_class("iv-scale")):
         tr = scale.parent.parent if scale.parent is not None else None
         if tr is not None and "iv-axis" in tr.classes:
@@ -834,8 +1260,9 @@ def check_text(root, rep, allow_formal):
                 rep.err("writing", at, f"do not join three items with middle dots. Use commas: {show}")
             if re.search(r"[→⇒➜➔➝⟶←↔]|->|=>", row):
                 rep.err("writing", at, f"do not use an arrow in place of a sentence: {show}")
+            counted = re.sub(V("banned_ok"), " ", row) if V("banned_ok") else row  # "over 8,000 won" is a comparison, not a phrase
             for w in V("banned"):
-                if re.search(rf"(?<![\w]){re.escape(w)}(?![\w])" if re.match(r"[A-Za-zÀ-ÿ]", w) else re.escape(w), row, re.I if re.match(r"[A-Za-zÀ-ÿ]", w) else 0):
+                if re.search(rf"(?<![\w]){re.escape(w)}(?![\w])" if re.match(r"[A-Za-zÀ-ÿ]", w) else re.escape(w), counted, re.I if re.match(r"[A-Za-zÀ-ÿ]", w) else 0):
                     rep.err("writing", at, f"banned word '{w}': {show}")
             quoted = any(a.tag in ("q", "blockquote", "cite") for a in [parent] + list(parent.ancestors()))
             if V("formal") and not allow_formal and not quoted and re.search(V("formal"), QUOTED.sub(" ", row)):
@@ -850,8 +1277,11 @@ def check_text(root, rep, allow_formal):
             if count > 5:
                 rep.err("writing", n.line, f"a list has {count} items. Split it into groups of 5 at most or use a table")
         if n.tag in ("p", "li", "dd") and not n.in_svg():
-            for sent in re.split(V("sentence_split") or r"(?<=[.?!])\s+", n.text()):
-                if len(sent) > V("sentence"):
+            what, meta = first(n, has_class("what")), first(n, has_class("meta"))
+            # An action, its owner, its date and its done-when are separate lines on the page, not one sentence
+            parts = [what, *(c for c in meta.children if isinstance(c, Node))] if n.tag == "li" and what is not None and meta is not None else [n]
+            for sent in [x for part in parts for x in re.split(V("sentence_split") or r"(?<=[.?!])\s+", part.text())]:
+                if len(COUNTS.sub("", sent)) > V("sentence"):  # the counts behind a rate are required, so they do not make a sentence long
                     rep.warn("writing", n.line, f"a sentence of {len(sent)} characters. Split it in two: {sent[:30]}")
 
 
@@ -897,7 +1327,7 @@ def check_style(root, raw, rep):
             continue
         text = n.text()
         for sent in re.split(V("sentence_split") or r"(?<=[.?!])\s+", text):
-            if len(sent) > V("body_sentence"):
+            if len(COUNTS.sub("", sent)) > V("body_sentence"):
                 long_n += 1
                 rep.warn("body", n.line, f"a main text sentence has {len(sent)} characters. Keep the conclusion and numbers, move calculations, assumptions and definitions to details or a footnote: {sent[:30]}")
         glosses = [g for g in re.findall(V("gloss"), text) if len(g.strip()) >= 6]
@@ -965,6 +1395,9 @@ def check_mixed_terms(seen_text, rep):
         if used_good and used_bad:
             w, line = used_bad[0]
             rep.warn("words", line, f"two names for one concept: '{used_good[0]}' and '{w}'. Use '{g['term']}' throughout (glossary of the report language)")
+
+
+COUNTS = re.compile(r"\s*\(≈?[\d.,\s\u00a0\u202f]+/\s*≈?[\d.,\s\u00a0\u202f]*\d[^()]{0,14}\)")
 
 
 def scope_has_n(node, n):
@@ -1047,7 +1480,7 @@ def check_ratios(root, rep):
             if not close(m.group(1), 100 * k / d):
                 rep.err("rates", n.line, hint(n) + f"the shown value {m.group(1)}% differs from {a['data-k']}/{a['data-n']} = {100 * k / d:.2f}%")
             if not scope_has_n(n, d):
-                rep.err("rates", n.line, hint(n) + f"the denominator {a['data-n']} of {m.group(1)}% is not visible in the same card or paragraph. Add (numerator/denominator)")
+                rep.err("rates", n.line, hint(n) + f"the denominator {a['data-n']} of {m.group(1)}% is not visible in the same card or paragraph. Write {{{{rn {a['data-k']}/{a['data-n']} <unit>}}}} instead of {{{{r ...}}}}")
             counts["ratio"] += 1
         if "data-from" in a or "data-to" in a:
             x, y = tonum(a.get("data-from")), tonum(a.get("data-to"))
@@ -1108,17 +1541,196 @@ def check_ratios(root, rep):
     rep.notes.append(f"recomputed {counts['ratio']} rates, {counts['change']} changes and {counts.get('interval', 0)} intervals; {counts['ref']} reference numbers")
 
 
+def _rate_key(text):
+    """A compared value as one key: k/n becomes its rate in percent, a plain number stays itself (3 decimals)."""
+    text = (text or "").strip().lstrip("~≈")
+    try:
+        if "/" in text:
+            k, n = (float(x.replace(",", "")) for x in text.split("/", 1))
+            return round(100 * k / n, 3) if n else None
+        return round(float(text.replace(",", "")), 3)
+    except ValueError:
+        return None
+
+
+def _alt_base(n):
+    return any("data-alt-baseline" in a.attrs for a in [n, *n.ancestors()])
+
+
+def check_baselines(root, ids, rep):
+    """One base per report (references/stats-checklist.md section 15). A value measured against two bases (a normal week and a week
+    with paused ads) gives two different changes and two different attributions, so the headline and the cards disagree."""
+    seen = {}
+    for n in root.walk():
+        if n.attrs.get("data-m") not in ("d", "dci") or _alt_base(n):
+            continue  # the author's own comparisons; charts label their own bases (WoW, YoY) by rule
+        if "delta" in n.classes and "data-from" in n.attrs and "data-to" in n.attrs:
+            pair = (_rate_key(n.attrs["data-from"]), _rate_key(n.attrs["data-to"]))
+        elif "data-dci" in n.attrs and ">" in n.attrs["data-dci"]:
+            a, b = (x.strip().lstrip("~≈") for x in n.attrs["data-dci"].split(">", 1))
+            pair = (a, b)  # an interval names its counts, so 0/45 and 0/50 stay two values
+        else:
+            continue
+        if None in pair:
+            continue
+        seen.setdefault(pair[1], {}).setdefault(pair[0], n.line)
+    for to, froms in seen.items():
+        if len(froms) > 1:
+            lines = sorted(froms.values())
+            rep.warn("baseline", lines[1], f"the same value ({to}) is compared with {len(froms)} different bases ({', '.join(map(str, froms))}; lines {', '.join(map(str, lines))}). "
+                     "Measure every change against the one base declared in the metric definitions; a deliberate second base (a sensitivity check) sits inside an element with data-alt-baseline and says so")
+    cond = ids.get("conditions")
+    decl = first(cond, lambda n: n.tag == "dd" and "data-baseline" in n.attrs) if cond is not None else None
+    if seen and decl is None:
+        rep.warn("baseline", cond.line if cond is not None else 1, f"the report compares periods or groups but the metric definitions do not declare the base. Add a '{SK('c_baseline')}' row (dd data-baseline) naming the base, why it is normal, and the abnormal periods")
+    if decl is not None:
+        base = decl.attrs.get("data-baseline", "").strip()
+        bad = [x.strip() for x in re.split(r"[,;]", decl.attrs.get("data-abnormal", "")) if x.strip()]
+        if not base:
+            rep.warn("baseline", decl.line, "the base row has an empty data-baseline. Name the base period or group as written in the data table")
+        elif base in bad:
+            rep.err("baseline", decl.line, f"the declared base ({base}) is listed as abnormal. Measure changes against the last normal period and show the abnormal one only as a sensitivity check")
+
+
+def _text_of(nodes):
+    return " ".join(n.text() for n in nodes if n is not None)
+
+
+def check_cost(root, ids, rep):
+    """A spend, acquisition or ads decision shows cost (spend, CPC, cost per sign-up, cost per activated user, payback) or asks for it
+    in the next actions and lists it as missing (references/frameworks.md section 11)."""
+    topic_rx, cost_rx = V("spend_topic"), V("cost_terms")
+    if not topic_rx or not cost_rx:
+        return
+    cond = ids.get("conditions")
+    decision = ""
+    if cond is not None:
+        rows = [n for n in cond.walk() if n.tag in ("dt", "dd")]
+        decision = " ".join(b.text() for a, b in zip(rows, rows[1:]) if a.tag == "dt" and b.tag == "dd" and SK("c_decision") in a.text())
+    topic = " ".join([decision, _text_of(allof(root, lambda n: bool({"verdict-q", "verdict-line", "reco-line"} & set(n.classes))))])
+    if not re.search(topic_rx, topic, re.I):
+        return
+    skip = {"gaps", "conditions", "glossary", "sources", "traps"}
+    shown = any(re.search(cost_rx, n.text(), re.I) for n in root.walk()
+                if (n.tag in ("th", "h4") or {"kpi-label", "metric-tag"} & set(n.classes))
+                and not any(a.attrs.get("id") in skip for a in n.ancestors()))
+    missing = ""
+    if cond is not None:
+        rows = [n for n in cond.walk() if n.tag in ("dt", "dd")]
+        missing = " ".join(b.text() for a, b in zip(rows, rows[1:]) if a.tag == "dt" and b.tag == "dd" and SK("c_missing") in a.text())
+    asked = any(re.search(cost_rx, w.text(), re.I) for w in allof(root, has_class("what"))) and re.search(cost_rx, missing, re.I)
+    if not shown and not asked:
+        rep.warn("cost", 1, "the decision is about spend, acquisition or ads, but no cost metric (spend, CPC, cost per sign-up, cost per activated user, payback) is shown, "
+                 "and none is listed under missing data with a next action that requests it")
+
+
+SEGMENT_CHARTS = {"campaigns", "funnel-small", "step-table", "stagemix", "opportunity"}
+
+
+def check_design(root, rep):
+    """A comparison of segments says how the groups were formed. Without random assignment it is observational: its differences are
+    associations, and the word reserved for randomized tests (check.experiment_words) is not used for it."""
+    words = V("experiment_words")
+    for sec in allof(root, lambda n: n.tag == "section"):
+        compares = first(sec, lambda n: (n.tag == "figure" and "chart" in n.classes and SEGMENT_CHARTS & set(n.classes)) or ("iv-cmp" in n.classes and "st-call" not in n.classes))
+        design = sec.attrs.get("data-design")
+        if compares is not None and design not in ("observational", "randomized"):
+            rep.warn("design", sec.line, f"section #{sec.attrs.get('id', '')} compares segments but does not say how they were formed: data-design=\"observational\" (no random assignment) or \"randomized\"")
+        if design == "observational" and words:
+            for n in sec.walk():
+                if n.tag not in BLOCK and "what" not in n.classes:
+                    continue
+                if any(a.attrs.get("data-design") == "randomized" or "design-note" in a.classes for a in [n, *n.ancestors()]):
+                    continue
+                own = "".join(c[0] for c in n.children if not isinstance(c, Node))
+                if re.search(V("planned_test") or r"(?!)", own, re.I):
+                    continue  # the sentence is about a randomized test still to come
+                m = re.search(words, QUOTED.sub(" ", own), re.I)
+                if m:
+                    rep.warn("design", n.line, f"an observational comparison is called '{m.group(0)}'. That word is kept for randomized tests; write 'comparison' or 'campaign test (observational)', and say the difference is not causal")
+                    break
+
+
+def check_sizing(root, rep):
+    """A planned test sized here (data-sizes) states the eligible weekly population and uses the same goal metric as the action that runs it."""
+    whats = allof(first(root, lambda n: n.tag == "div" and "next" in n.classes and "panel" in n.classes) or root, has_class("what"))
+    for n in allof(root, lambda n: "data-sizes" in n.attrs):
+        metric = n.attrs["data-sizes"].strip()
+        if not n.attrs.get("data-eligible", "").strip():
+            rep.warn("power", n.line, f"the sizing of '{metric}' does not state the eligible weekly population (data-eligible). Size on the people who can see the change, not all sign-ups")
+        nx = n.attrs.get("data-next", "")
+        if nx.isdigit() and 1 <= int(nx) <= len(whats):
+            act = whats[int(nx) - 1].attrs.get("data-metric", "").strip()
+            if act != metric:
+                rep.warn("power", n.line, f"the sizing uses '{metric}' but next action {nx} uses '{act or 'no stated metric (data-metric)'}'. One goal metric from sizing to the action")
+        else:
+            rep.warn("power", n.line, "the sizing points at no next action (data-next). Tie it to the action that runs the test")
+
+
+def check_floor_counts(root, rep):
+    """A count of key results below the floor, written in a chip or badge, matches the scorecard rows with that status (one rule:
+    the whole interval below the floor is below; an interval across it is at the floor)."""
+    rx = V("below_floor_n")
+    if not rx:
+        return
+    for sc in allof(root, lambda n: n.tag == "table" and "scorecard" in n.classes):
+        sec = next((a for a in sc.ancestors() if a.tag == "section"), None)
+        if sec is None:
+            continue
+        rows = [n for n in sc.walk() if n.tag == "tr" and n.attrs.get("data-status") == "bad" and "sc-context" not in n.classes]
+        claims = [sec.attrs.get("data-chip", "")] + [b.text() for b in allof(sec, lambda n: "badge" in n.classes or "takeaway" in n.classes)]
+        for c in claims:
+            for m in re.finditer(rx, c, re.I):
+                said = int(next(g for g in m.groups() if g))
+                if said != len(rows):
+                    rep.warn("consistency", sec.line, f"the section says {said} below the floor but the scorecard has {len(rows)} judged rows below it. Count with the scorecard's rule (whole interval below the floor)")
+
+
+def check_unsupported(root, rep):
+    """An absence claim ('no bottleneck at first use') needs the number that shows it in the same sentence."""
+    rx = V("absence_claims")
+    if not rx:
+        return
+    for n in root.walk():
+        if n.tag not in ("p", "li", "dd", "td") or any(a.attrs.get("id") in ("glossary", "sources") for a in n.ancestors()):
+            continue
+        for snt in re.split(r"(?<=[.!?。])\s+|(?<=요\.)", QUOTED.sub(" ", n.text())):
+            m = re.search(rx, snt, re.I)
+            if m and not re.search(r"\d", snt):
+                rep.warn("unsupported", n.line, f"'{m.group(0)}' is asserted without a number. Put the count that shows it in the same sentence, or drop the claim")
+
+
+def check_owners(root, rep):
+    """Someone decides on the threshold date, and not every next action is unassigned."""
+    rx = V("unassigned")
+    th = first(root, has_class("threshold"))
+    if th is not None:
+        who = th.attrs.get("data-owner", "").strip()
+        if not who or (rx and re.search(rx, who, re.I)):
+            rep.warn("ownership", th.line, "the threshold names no decision owner (data-owner): the person or role who decides on that date")
+    panel = first(root, lambda n: n.tag == "div" and "next" in n.classes and "panel" in n.classes)
+    if panel is None or not rx:
+        return
+    owners = []
+    for li in allof(panel, lambda n: n.tag == "li"):
+        meta = first(li, has_class("meta"))
+        b = first(meta, lambda n: n.tag == "b") if meta is not None else None
+        owners.append(b.text() if b is not None else "")
+    if owners and all(re.search(rx, o, re.I) or not o.strip() for o in owners):
+        rep.warn("ownership", panel.line, f"all {len(owners)} next actions are unassigned. Name an owner (a person or a role the team has) for at least the first one")
+
+
 def check_grounds(root, rep):
     """Checks that claims resting on values not received as data are not written as certain. The rules are in references/stats-checklist.md section 9."""
     body = first(root, lambda n: n.tag == "body") or root
     cond = first(root, lambda n: n.attrs.get("id") == "conditions")
     said = cond.text() if cond is not None else ""
     approx = allof(body, lambda n: bool(n.attrs.get("data-approx")))
-    if approx and V("back_calc").lower() not in said.lower():
-        rep.warn("certainty", approx[0].line, f"there are back-calculated numbers (≈) but the conditions do not say '{V('back_calc')}'. State in one sentence on the data line what was back-calculated and how")
+    if approx and V("back_calc").lower() not in said.lower() and (V("projected") or V("back_calc")).lower() not in said.lower():
+        rep.warn("certainty", approx[0].line, f"there are back-calculated numbers (≈) but the metric definitions do not say '{V('back_calc')}' or '{V('projected')}'. State in one sentence on the data line what was back-calculated or projected, and how")
     rule3 = allof(body, lambda n: n.attrs.get("data-bound") == "rule3")
     if rule3 and V("rule3").lower() not in said.lower():
-        rep.warn("certainty", rule3[0].line, f"an upper bound for zero events uses the rule of three, but the conditions do not say so ('{V('rule3')}'). State on the calculation line that it is a one-sided 95% upper bound")
+        rep.warn("certainty", rule3[0].line, f"an upper bound for zero events uses the rule of three, but the metric definitions do not say so ('{V('rule3')}'). State on the calculation line that it is a one-sided 95% upper bound")
     for c in allof(body, has_class("kpi")):
         conf, val = first(c, has_class("kpi-conf")), first(c, has_class("kpi-value"))
         if conf is None or val is None or conf.attrs.get("data-level") != "high":
@@ -1166,6 +1778,12 @@ def main(argv):
         return 2
     path = pathlib.Path(args[0])
     shown = path.read_text(encoding="utf-8")
+    dm = re.match(r"(\d{4}-\d{2}-\d{2})", path.name)
+    if dm:
+        try:
+            REPORT_DATE[0] = __import__("datetime").date.fromisoformat(dm.group(1))
+        except ValueError:
+            pass
     m = re.search(r'<html[^>]*\slang="([^"]+)"', shown)
     l10n.use(m.group(1) if m else "en")
     rep = Report()
@@ -1185,7 +1803,16 @@ def main(argv):
     check_text(root, rep, "--allow-formal" in argv)
     check_ratios(root, rep)
     check_grounds(root, rep)
+    ids = {n.attrs["id"]: n for n in root.walk() if n.attrs.get("id")}
+    check_baselines(root, ids, rep)
+    check_cost(root, ids, rep)
+    check_design(root, rep)
+    check_sizing(root, rep)
+    check_floor_counts(root, rep)
+    check_unsupported(root, rep)
+    check_owners(root, rep)
     check_sources(root, rep)
+    check_length(root, rep)
     check_style(root, raw, rep)
     against = [a.split("=", 1)[1] for a in argv if a.startswith("--against=")]
     if against:

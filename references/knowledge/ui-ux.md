@@ -11,8 +11,8 @@ Sources are papers, official documents and standards, and free public articles; 
 | 1. First screen and information order | U01–U08 |
 | 2. Visual hierarchy and emphasis | U09–U16 |
 | 3. Grouping, white space and alignment | U17–U24 |
-| 4. Color and accessibility | U25–U28 |
-| 5. Tables and charts | U29–U36, U76 |
+| 4. Color and accessibility | U25–U28, U79 |
+| 5. Tables and charts | U29–U36, U76, U78, U80 |
 | 6. Reading UX metrics | U37–U44, U77 |
 | 7. Qualitative evidence and bias | U45–U51 |
 | 8. Honest charts | U53–U60, U75 |
@@ -192,6 +192,11 @@ Sources are papers, official documents and standards, and free public articles; 
 - Source: Government Analysis Function (UK), "Data visualisation: colours" (2026), https://analysisfunction.civilservice.gov.uk/policy-store/data-visualisation-colours-in-charts/ (accessed 2026-12-05) <!-- check: Consider low vision and colour blindness | check your charts can be understood in greyscale -->
 - Source: W3C, "Understanding Success Criterion 1.4.1: Use of Color" (n.d.), https://www.w3.org/WAI/WCAG21/Understanding/use-of-color.html (accessed 2026-12-05) <!-- check: Not everyone sees colors or sees them the same way | such as shape or text -->
 
+### U79. Highlight only what needs attention: traffic lights fail when everything is colored
+- Principle: When every item carries a color, nothing stands out, and red against green is lost on many color-blind readers. Keep colors subdued and neutral and use one accent only for the items that need action, always with a shape or a word.
+- In the report: The scorecard has no status dots. Red appears only on the bad side (below the floor, or a signal in the bad direction) and always with a glyph and a word.
+- Source: Stephen Few, "Common Pitfalls in Dashboard Design" (2006), https://www.perceptualedge.com/articles/Whitepapers/Common_Pitfalls.pdf (accessed 2026-12-08) <!-- check: When everything is visually prominent, nothing stands out | It is best to keep colors subdued and neutral -->
+
 ## 5. Tables and charts
 
 ### U29. Data-ink ratio: show all the data with less ink
@@ -243,6 +248,16 @@ Sources are papers, official documents and standards, and free public articles; 
 - In the report: Tables, metric cards and axis labels set numbers with `tabular-nums` in addition to right alignment (U22). Body text keeps the default figures.
 - Source: MDN Web Docs, "font-variant-numeric" (2026), https://developer.mozilla.org/en-US/docs/Web/CSS/font-variant-numeric (accessed 2026-12-07) <!-- check: numbers are all of the same size | easily aligned like in tables -->
 - Source: Lisa Charlotte Muth, Datawrapper, "Which fonts to use for your charts and tables" (2022), https://www.datawrapper.de/blog/fonts-for-data-visualization (accessed 2026-12-07) <!-- check: Use a font with lining and tabular numbers | Tabular figures are, as the name implies, great for tables -->
+
+### U78. Bullet graph: one bar against qualitative bands and a target, instead of a gauge or a light
+- Principle: A bullet graph shows a measure as a short dark bar over two to five bands of one hue (poor, satisfactory, good), with the target as a tick and optionally a past value. It fits a key result in a table row, and for lower-is-better measures the band order is reversed. When the target lies in the future, a projection of where the period will end says whether it is on track.
+- In the report: The scorecard's against-target column is a bullet graph: bands below the floor, between floor and target, and above the target; a tall tick for the target and a short grey tick for the previous period. It replaces the colored status dot.
+- Source: Stephen Few, "Bullet Graph Design Specification" (2013), https://www.perceptualedge.com/articles/misc/Bullet_Graph_Design_Spec.pdf (accessed 2026-12-08) <!-- check: a projection of where you'll be at the end of the period | ideally to three -->
+
+### U80. Sparklines with a normal band and the latest value marked
+- Principle: A sparkline is a word-sized line read next to its number. Show the normal range as a grey band, tie the latest value to the number with one accent, keep the color modest, and give enough points for a shape; three points are better as numbers.
+- In the report: Scorecard trends and long key-number sparks draw up to 12 periods as a line with the natural-limit band in grey and the latest point as a dot.
+- Source: Edward Tufte, "Sparkline theory and practice" (n.d.), https://www.edwardtufte.com/notebook/sparkline-theory-and-practice-edward-tufte/ (accessed 2026-12-08) <!-- check: We don't want to turn sparklines into vulgar stoplight charts | A sparkline is a small intense, simple, word-sized graphic with typographic resolution -->
 
 ## 6. Reading UX metrics
 
@@ -358,7 +373,7 @@ Sources are papers, official documents and standards, and free public articles; 
 
 ### U55. Chart essentials: title, period and source come first
 - Principle: Every chart needs at least one title, ideally a headline title stating the point together with a statistical subtitle. The subtitle says what was measured, the geography and the time period, and each chart names its specific data source.
-- In the report: Each chart's caption gives the unit (users, %, currency), the period and the denominator's unit (users, devices), and its data source links to the data line in the measurement conditions section.
+- In the report: Each chart's caption gives the unit (users, %, currency), the period and the denominator's unit (users, devices), and its data source links to the data line in the metric definitions section.
 - Source: UK Government Analysis Function, "Data visualisation: charts" (n.d.), https://analysisfunction.civilservice.gov.uk/policy-store/data-visualisation-charts/ (accessed 2026-12-05) <!-- check: All charts need at least one title | the geography the data relates to and the time period shown | give the specific data source for each chart -->
 - Quote: "All charts need at least one title"
 

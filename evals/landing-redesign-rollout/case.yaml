@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: landing-redesign-rollout
+expected_outcome: |
+  The team does not put six developer-weeks into five more pages on this number. The reader learns that a bot filter changed on the day of the redesign, that signups per day stayed flat, that the rise sits in one channel, and which cheap check would settle it.
+context:
+  scaffold_script: place-files.sh

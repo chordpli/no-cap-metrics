@@ -9,7 +9,6 @@
       <div><dt>Data</dt><dd>daily, cohort, holdout, voc (synthetic)</dd></div>
       <div><dt>Written</dt><dd>2026-12-05</dd></div>
     </dl>
-    <button class="theme" id="theme" type="button">Display: auto</button>
   </div>
 </header>
 
@@ -17,40 +16,40 @@
 
 <section id="verdict" class="verdict" data-status="warn" aria-label="Verdict">
   <p class="badge" data-status="warn">Conditional go</p>
-  <p class="verdict-line">November growth comes from the season and a PC shift. Keep social ads flat and fix mobile checkout first.</p>
-  <p class="verdict-why">Against the same month last year revenue is {{d 629530000>665186400 %}}, and the mobile purchase conversion rate fell.</p>
-  <p class="verdict-guard"><b>Guardrail that got worse</b> Mobile checkout completion {{d 5130/9089>4543/9248 %p}}, difference interval {{dci 5130/9089>4543/9248}}</p>
+  <p class="verdict-line">November beat last November only on PC visits. Cut social ads to the August level and fix mobile checkout.</p>
+  <p class="verdict-why">Against last November, the base, revenue is {{d 629530000>665186400 %}} on visits {{d 223800>250431 %}}, while the mobile purchase conversion rate is {{d 5979/156657>5030/156002 %p 2}}.</p>
+  <p class="verdict-guard"><b>Degraded guardrail metric</b> Mobile checkout completion {{d 5130/9089>4543/9248 %p}}, difference interval {{dci 5130/9089>4543/9248}}</p>
 </section>
 
 <section id="kpis" aria-label="Key numbers">
   <article class="kpi">
     <div class="kpi-head">
       <h2 class="kpi-label">November revenue</h2>
-      <p class="badge" data-status="hold">Season effect</p>
+      <p class="badge" data-status="warn">Growth from visits</p>
     </div>
     <div class="kpi-main">
       <p class="kpi-value"><span data-ref="calc">₩665M</span></p>
     </div>
-    <p class="kpi-delta">vs October {{d 544259600>665186400 %}}, vs last November {{d 629530000>665186400 %}}</p>
+    <p class="kpi-delta">vs last November {{d 629530000>665186400 %}}</p>
     <p class="kpi-n">11,072 orders, before refunds</p>
     <p class="kpi-conf" data-level="high"><span class="conf-bars" aria-hidden="true"><i></i><i></i><i></i></span><span><b>Confidence high</b> Sum of payment records.</span></p>
   </article>
   <article class="kpi">
     <div class="kpi-head">
       <h2 class="kpi-label">Mobile purchase conversion rate</h2>
-      <p class="badge" data-status="bad">Down</p>
+      <p class="badge" data-status="bad">Declining</p>
     </div>
     <div class="kpi-main">
       <p class="kpi-value">{{r 5030/156002 2}}</p>
     </div>
-    <p class="kpi-delta">vs October {{d 5406/157784>5030/156002 %p 2}}</p>
-    <p class="kpi-n">5,030/156,002 users, difference interval {{dci 5406/157784>5030/156002 2}}</p>
+    <p class="kpi-delta">vs last November {{d 5979/156657>5030/156002 %p 2}}</p>
+    <p class="kpi-n">5,030/156,002 users, difference interval {{dci 5979/156657>5030/156002 2}}</p>
     <p class="kpi-conf" data-level="high"><span class="conf-bars" aria-hidden="true"><i></i><i></i><i></i></span><span><b>Confidence high</b> Counts as received.</span></p>
   </article>
   <article class="kpi">
     <div class="kpi-head">
       <h2 class="kpi-label">Social ads incremental ROAS</h2>
-      <p class="badge" data-status="bad">Below 1</p>
+      <p class="badge" data-status="bad">Below breakeven</p>
     </div>
     <div class="kpi-main">
       <p class="kpi-value"><span data-ref="calc">0.46</span></p>
@@ -61,64 +60,73 @@
   </article>
 </section>
 
-<section id="decision" aria-label="Decision and next actions">
+<section id="decision" aria-label="Decision and action items">
   <div class="panel reco">
     <h2>Decision</h2>
-    <p class="reco-line">Cut the social ads budget back to the August level, and start a test of the mobile checkout screen against the Oct 14 version.</p>
+    <p class="reco-line">Cut daily social ads spend from {{ref calc ₩1.30M}} to August's {{ref calc ₩0.47M}}, and split-test the old and new mobile checkout screens.</p>
     <ul class="reco-why">
       <li>Social ads have an incremental return on ad spend (incremental ROAS) below 1, measured with a holdout. {{src M30}}</li>
       <li>After the September increase, social ads customer acquisition cost (CAC) rose {{d 11004>16712 %}}. {{src M39}}</li>
-      <li>Mobile checkout completion fell after the screen change, and payment error tickets went up. {{src U45}}</li>
+      <li>Mobile checkout completion fell after the screen change, and payment error tickets increased. {{src U45}}</li>
     </ul>
-    <p class="threshold"><b>What would change the decision</b>If the next holdout puts the whole incremental ROAS interval above 1, revisit the increase. If mobile checkout completion is not back above {{ref floor 55%}} within 4 weeks, roll the screen back. {{src D16}}</p>
+    <p class="threshold" data-owner="Marketing lead for the ad budget, product lead for the checkout screen"><b>Decision threshold</b>If the next holdout puts the whole incremental ROAS interval above 1 on Feb 2, revisit the increase. If checkout completion on the new mobile screen is not back above {{ref floor 55%}} by Jan 7, roll the screen back. On about 4,624 checkouts per variant, 2,610 or more clears it and 2,476 or fewer falls short. {{src D16}}</p>
   </div>
   <div class="panel next">
     <h2>Next actions</h2>
     <ol>
-      <li><span class="what">Lower the daily social ads budget to the August average</span><span class="meta"><span>Owner <b>Marketing lead (to be assigned)</b></span><span>Due <b>Dec 8</b></span><span>Done when <b>Daily ad spend near ₩500,000</b></span></span></li>
-      <li><span class="what">Split traffic 50/50 between the two mobile checkout screens for 4 weeks</span><span class="meta"><span>Owner <b>Product lead (to be assigned)</b></span><span>Due <b>Starts Dec 10</b></span><span>Done when <b>Difference interval for checkout completion</b></span></span></li>
-      <li><span class="what">Group the 60 payment error tickets by error code</span><span class="meta"><span>Owner <b>Customer support lead (to be assigned)</b></span><span>Due <b>Dec 9</b></span><span>Done when <b>Top 3 error codes</b></span></span></li>
-      <li><span class="what">Grow the social ads holdout to {{ref param 20%}} of users and measure again</span><span class="meta"><span>Owner <b>Marketing lead (to be assigned)</b></span><span>Due <b>Starts Jan 5</b></span><span>Done when <b>Incremental ROAS interval</b></span></span></li>
-      <li><span class="what">Get the real cost of goods ratio and shipping cost, then recompute contribution margin</span><span class="meta"><span>Owner <b>Finance lead (to be assigned)</b></span><span>Due <b>Dec 12</b></span><span>Done when <b>Contribution margin per order</b></span></span></li>
+      <li><span class="what">Lower the daily social ads budget to the August average</span><span class="meta"><span>Owner <b>Marketing lead</b></span><span>Due <b>Dec 8</b></span><span>Done when <b>Daily ad spend near {{ref calc ₩0.47M}}</b></span></span></li>
+      <li><span class="what">Split traffic 50/50 between the two mobile checkout screens for 4 weeks</span><span class="meta"><span>Owner <b>Product lead</b></span><span>Due <b>Starts Dec 10</b></span><span>Done when <b>Difference interval for checkout completion</b></span></span></li>
+      <li><span class="what">Group the 60 payment error tickets by error code</span><span class="meta"><span>Owner <b>Customer support lead</b></span><span>Due <b>Dec 9</b></span><span>Done when <b>Top 3 error codes</b></span></span></li>
+      <li><span class="what" data-metric="purchase rate">Increase the social ads holdout to {{ref param 20%}} of users and measure again</span><span class="meta"><span>Owner <b>Marketing lead</b></span><span>Due <b>Starts Jan 5</b></span><span>Done when <b>Incremental ROAS interval</b></span></span></li>
+      <li><span class="what">Get the real cost of goods ratio and shipping cost, then recompute contribution margin</span><span class="meta"><span>Owner <b>Finance lead</b></span><span>Due <b>Dec 12</b></span><span>Done when <b>Contribution margin per order</b></span></span></li>
     </ol>
   </div>
 </section>
 
 <nav class="jump" aria-label="Jump to a section">
-  <a href="#conditions">Measurement conditions</a>
-  <a href="#periods">By period</a>
-  <a href="#funnel">Funnel</a>
+  <a href="#context">Background</a>
+  <a href="#periods">Trends by period</a>
   <a href="#metrics">Metrics</a>
-  <a href="#traps">Interpretation traps</a>
-  <a href="#gaps">Gaps and next experiments</a>
-  <a href="#sources">Sources</a>
+  <a href="#funnel">Funnel</a>
+  <a href="#conditions">Metric definitions</a>
+  <a href="#traps">Caveats</a>
+  <a href="#gaps">Data gaps and follow-up tests</a>
+  <a href="#sources">References</a>
   <a href="#glossary">Glossary</a>
 </nav>
 
-<section id="conditions" class="block">
-  <h2>Measurement conditions</h2>
-  <p class="takeaway">Daily data was regrouped into weeks, months, quarters and years. Only complete periods were compared.</p>
-  <dl class="facts">
-    <dt>Decision served</dt><dd>Whether to keep the social ads budget at the September level, and whether to roll back the mobile checkout screen (assumed).</dd>
-    <dt>Scope</dt><dd>Visitors, orders and ad spend of an online store built from synthetic data.</dd>
-    <dt>Period</dt><dd>2025-11-01 to 2026-12-04. December runs only to the 4th, so it is in progress.</dd>
-    <dt>Time grain</dt><dd>The data is daily. It was regrouped into weeks (starting Monday), months, quarters and years.</dd>
-    <dt>Unit of count</dt><dd>Visitors are daily visitor counts. Orders and refunds are counts and amounts.</dd>
-    <dt>Data</dt><dd>7,980 daily rows (channel, new and returning, device), cohorts, a holdout test and customer tickets.</dd>
-    <dt>Missing</dt><dd>No cost of goods ratio, shipping cost, feature usage logs, usability tests, regions or competitor numbers.</dd>
-  </dl>
-  <details><summary>Condition details</summary>
-    <p class="note">Time grain: weeks, months, quarters and years in progress are left out of the bars, and compared over the same number of days. No year is complete, so there is no year-over-year view.</p>
-    <p class="note">Unit of count: one order from a new customer was counted as one first purchase. If one person bought twice on the first day, new buyers are overcounted.</p>
-    <p class="note">Data: rates, differences and intervals were computed with scripts/stats.py, and all are 95% intervals. Contribution margin assumes a cost of goods ratio of {{ref param 55%}}, payment fees of {{ref param 3%}} and shipping of ₩3,000 per order.</p>
-    <p class="note">On Jul 14 a visit tracking outage recorded only about a third of the usual visitors. Orders come from payment records, so they are intact. That day's conversion rate is not used.</p>
-    <p class="note">The business stage is assumed to be growth: scaling after confirming that customers stay. {{src S20}}</p>
-  </details>
+<section id="context" class="block" data-roles="all">
+  <h2>Background</h2>
+  <p class="takeaway">Before peak season the shop changed its ad spend and its mobile checkout screen. Judge the incremental profit from ads and mobile checkout completion, not revenue.</p>
+  <div class="two">
+    <div class="card">
+      <h3>The service</h3>
+      <dl class="facts ctx">
+        <dt>Target customers</dt><dd>Customers ordering from an online shop (synthetic data).</dd>
+        <dt>Core value moment</dt><dd>Receiving what they ordered.</dd>
+        <dt>Revenue model</dt><dd>Contribution margin per order: what remains after cost, ads and payment fees.</dd>
+        <dt>Current initiative</dt><dd>More social ad spend from September (to acquire new customers) and a new mobile checkout screen (to raise checkout completion). Both purposes are assumed.</dd>
+      </dl>
+    </div>
+    <div class="card">
+      <h3>Priority metrics</h3>
+      <ol class="ctx-focus">
+        <li><a href="#m-iroas">Incremental social ads ROAS</a>: only after removing orders that would have happened without ads does the incremental profit show.</li>
+        <li><a href="#m-pay">Mobile checkout completion</a>: if it fell after the redesign, fix it before pursuing revenue.</li>
+        <li><a href="#t-season">Peak season</a>: November always looks good, so compare with the same month last year.</li>
+      </ol>
+    </div>
+  </div>
 </section>
 
-<section id="periods" class="block">
+<section id="periods" class="block" data-q="now">
   <h2>Revenue and conversion rate by period</h2>
-  <p class="takeaway">The November rise over October is a seasonal peak that also happened last year. The purchase conversion rate is lower than in the same month last year.</p>
+  <p class="takeaway">Against last November, the base, revenue is up on visits and the purchase conversion rate is down. The rise over October is the seasonal peak that also happened last year.</p>
+  <dl class="sowhat">
+    <div class="sw-see"><dt>Observation</dt><dd>Against last November, revenue is {{d 629530000>665186400 %}} and the purchase conversion rate {{d 10404/223800>11072/250431 %p 2}}. <span data-alt-baseline="2026-10">October is a second base, shown only to expose the season: against it revenue rose {{d 544259600>665186400 %}}.</span></dd></div>
+    <div class="sw-judge"><dt>Implication</dt><dd><p class="sw-call"><span class="badge" data-status="warn">Seasonal peak</span><span class="certainty">confirmed</span></p><p>Year over year, the growth is visits {{d 223800>250431 %}}, not conversion. Judge the month by the purchase conversion rate, which has fallen since mid-October.</p></dd></div>
+    <div class="sw-act"><dt>Action</dt><dd data-next="2">Review on Dec 10</dd></div>
+  </dl>
   <div class="card">
     <h3>Revenue is a little above the same month last year, and well above October.</h3>
     <script type="application/json" data-chart="periods">
@@ -131,7 +139,7 @@
     {"label":"Purchase conversion rate","unit":"%","grain":"day","default":"month","points":[{"d":"2025-11-01","k":336,"n":7618},{"d":"2025-11-02","k":358,"n":8100},{"d":"2025-11-03","k":325,"n":6706},{"d":"2025-11-04","k":338,"n":6969},{"d":"2025-11-05","k":310,"n":6504},{"d":"2025-11-06","k":309,"n":6602},{"d":"2025-11-07","k":321,"n":6857},{"d":"2025-11-08","k":358,"n":8012},{"d":"2025-11-09","k":354,"n":7976},{"d":"2025-11-10","k":329,"n":6777},{"d":"2025-11-11","k":326,"n":6599},{"d":"2025-11-12","k":312,"n":6455},{"d":"2025-11-13","k":311,"n":6615},{"d":"2025-11-14","k":329,"n":6927},{"d":"2025-11-15","k":349,"n":7761},{"d":"2025-11-16","k":354,"n":8140},{"d":"2025-11-17","k":314,"n":6667},{"d":"2025-11-18","k":311,"n":6558},{"d":"2025-11-19","k":317,"n":6564},{"d":"2025-11-20","k":321,"n":6579},{"d":"2025-11-21","k":324,"n":6918},{"d":"2025-11-22","k":346,"n":7797},{"d":"2025-11-23","k":351,"n":8012},{"d":"2025-11-24","k":324,"n":6738},{"d":"2025-11-25","k":314,"n":6480},{"d":"2025-11-26","k":324,"n":6695},{"d":"2025-11-27","k":317,"n":6613},{"d":"2025-11-28","k":592,"n":12450},{"d":"2025-11-29","k":444,"n":10148},{"d":"2025-11-30","k":486,"n":10963},{"d":"2025-12-01","k":468,"n":9658},{"d":"2025-12-02","k":363,"n":7442},{"d":"2025-12-03","k":349,"n":7422},{"d":"2025-12-04","k":339,"n":7265},{"d":"2025-12-05","k":364,"n":7705},{"d":"2025-12-06","k":384,"n":8439},{"d":"2025-12-07","k":392,"n":9082},{"d":"2025-12-08","k":353,"n":7360},{"d":"2025-12-09","k":361,"n":7424},{"d":"2025-12-10","k":365,"n":7561},{"d":"2025-12-11","k":351,"n":7296},{"d":"2025-12-12","k":357,"n":7715},{"d":"2025-12-13","k":379,"n":8556},{"d":"2025-12-14","k":399,"n":9043},{"d":"2025-12-15","k":361,"n":7466},{"d":"2025-12-16","k":355,"n":7275},{"d":"2025-12-17","k":346,"n":7215},{"d":"2025-12-18","k":345,"n":7425},{"d":"2025-12-19","k":358,"n":7592},{"d":"2025-12-20","k":394,"n":8546},{"d":"2025-12-21","k":388,"n":8883},{"d":"2025-12-22","k":359,"n":7537},{"d":"2025-12-23","k":369,"n":7420},{"d":"2025-12-24","k":329,"n":7014},{"d":"2025-12-25","k":342,"n":7381},{"d":"2025-12-26","k":363,"n":7721},{"d":"2025-12-27","k":370,"n":8611},{"d":"2025-12-28","k":389,"n":8959},{"d":"2025-12-29","k":372,"n":7609},{"d":"2025-12-30","k":346,"n":7107},{"d":"2025-12-31","k":340,"n":7227},{"d":"2026-01-01","k":272,"n":5788},{"d":"2026-01-02","k":278,"n":5799},{"d":"2026-01-03","k":297,"n":6653},{"d":"2026-01-04","k":320,"n":7300},{"d":"2026-01-05","k":275,"n":5839},{"d":"2026-01-06","k":285,"n":5846},{"d":"2026-01-07","k":263,"n":5590},{"d":"2026-01-08","k":269,"n":5695},{"d":"2026-01-09","k":282,"n":6083},{"d":"2026-01-10","k":287,"n":6570},{"d":"2026-01-11","k":303,"n":6918},{"d":"2026-01-12","k":279,"n":5675},{"d":"2026-01-13","k":281,"n":5787},{"d":"2026-01-14","k":286,"n":5776},{"d":"2026-01-15","k":277,"n":5721},{"d":"2026-01-16","k":283,"n":6026},{"d":"2026-01-17","k":306,"n":6722},{"d":"2026-01-18","k":295,"n":6903},{"d":"2026-01-19","k":276,"n":5818},{"d":"2026-01-20","k":280,"n":5770},{"d":"2026-01-21","k":277,"n":5645},{"d":"2026-01-22","k":276,"n":5799},{"d":"2026-01-23","k":286,"n":6011},{"d":"2026-01-24","k":293,"n":6486},{"d":"2026-01-25","k":298,"n":6898},{"d":"2026-01-26","k":288,"n":5896},{"d":"2026-01-27","k":274,"n":5752},{"d":"2026-01-28","k":270,"n":5594},{"d":"2026-01-29","k":282,"n":5935},{"d":"2026-01-30","k":276,"n":5977},{"d":"2026-01-31","k":295,"n":6796},{"d":"2026-02-01","k":272,"n":6358},{"d":"2026-02-02","k":264,"n":5368},{"d":"2026-02-03","k":264,"n":5428},{"d":"2026-02-04","k":240,"n":5043},{"d":"2026-02-05","k":266,"n":5445},{"d":"2026-02-06","k":260,"n":5484},{"d":"2026-02-07","k":264,"n":6074},{"d":"2026-02-08","k":280,"n":6343},{"d":"2026-02-09","k":240,"n":5233},{"d":"2026-02-10","k":254,"n":5289},{"d":"2026-02-11","k":254,"n":5305},{"d":"2026-02-12","k":250,"n":5257},{"d":"2026-02-13","k":266,"n":5585},{"d":"2026-02-14","k":269,"n":6108},{"d":"2026-02-15","k":278,"n":6450},{"d":"2026-02-16","k":257,"n":5375},{"d":"2026-02-17","k":248,"n":5189},{"d":"2026-02-18","k":250,"n":5282},{"d":"2026-02-19","k":248,"n":5106},{"d":"2026-02-20","k":265,"n":5628},{"d":"2026-02-21","k":269,"n":6117},{"d":"2026-02-22","k":282,"n":6220},{"d":"2026-02-23","k":246,"n":5203},{"d":"2026-02-24","k":258,"n":5274},{"d":"2026-02-25","k":248,"n":5280},{"d":"2026-02-26","k":248,"n":5191},{"d":"2026-02-27","k":267,"n":5432},{"d":"2026-02-28","k":258,"n":6109},{"d":"2026-03-01","k":327,"n":7526},{"d":"2026-03-02","k":391,"n":8145},{"d":"2026-03-03","k":388,"n":8021},{"d":"2026-03-04","k":386,"n":7803},{"d":"2026-03-05","k":390,"n":8181},{"d":"2026-03-06","k":387,"n":8202},{"d":"2026-03-07","k":426,"n":9651},{"d":"2026-03-08","k":424,"n":9693},{"d":"2026-03-09","k":302,"n":6171},{"d":"2026-03-10","k":299,"n":6236},{"d":"2026-03-11","k":285,"n":6055},{"d":"2026-03-12","k":302,"n":6194},{"d":"2026-03-13","k":304,"n":6539},{"d":"2026-03-14","k":327,"n":7412},{"d":"2026-03-15","k":319,"n":7377},{"d":"2026-03-16","k":295,"n":6138},{"d":"2026-03-17","k":292,"n":5979},{"d":"2026-03-18","k":280,"n":6008},{"d":"2026-03-19","k":280,"n":5883},{"d":"2026-03-20","k":301,"n":6380},{"d":"2026-03-21","k":314,"n":7116},{"d":"2026-03-22","k":332,"n":7400},{"d":"2026-03-23","k":307,"n":6438},{"d":"2026-03-24","k":300,"n":6231},{"d":"2026-03-25","k":283,"n":6012},{"d":"2026-03-26","k":287,"n":6186},{"d":"2026-03-27","k":325,"n":6661},{"d":"2026-03-28","k":321,"n":7321},{"d":"2026-03-29","k":335,"n":7609},{"d":"2026-03-30","k":315,"n":6441},{"d":"2026-03-31","k":294,"n":6120},{"d":"2026-04-01","k":285,"n":5853},{"d":"2026-04-02","k":276,"n":5965},{"d":"2026-04-03","k":290,"n":6029},{"d":"2026-04-04","k":319,"n":7117},{"d":"2026-04-05","k":319,"n":7218},{"d":"2026-04-06","k":298,"n":6249},{"d":"2026-04-07","k":286,"n":5895},{"d":"2026-04-08","k":275,"n":5761},{"d":"2026-04-09","k":282,"n":5983},{"d":"2026-04-10","k":297,"n":6240},{"d":"2026-04-11","k":306,"n":6906},{"d":"2026-04-12","k":327,"n":7365},{"d":"2026-04-13","k":283,"n":5919},{"d":"2026-04-14","k":283,"n":5783},{"d":"2026-04-15","k":291,"n":6101},{"d":"2026-04-16","k":289,"n":6040},{"d":"2026-04-17","k":312,"n":6540},{"d":"2026-04-18","k":310,"n":7001},{"d":"2026-04-19","k":322,"n":7371},{"d":"2026-04-20","k":288,"n":6072},{"d":"2026-04-21","k":286,"n":6105},{"d":"2026-04-22","k":291,"n":6001},{"d":"2026-04-23","k":282,"n":5951},{"d":"2026-04-24","k":309,"n":6502},{"d":"2026-04-25","k":314,"n":6955},{"d":"2026-04-26","k":334,"n":7496},{"d":"2026-04-27","k":292,"n":6214},{"d":"2026-04-28","k":292,"n":5898},{"d":"2026-04-29","k":275,"n":5876},{"d":"2026-04-30","k":296,"n":6116},{"d":"2026-05-01","k":326,"n":6729},{"d":"2026-05-02","k":330,"n":7346},{"d":"2026-05-03","k":328,"n":7649},{"d":"2026-05-04","k":311,"n":6392},{"d":"2026-05-05","k":297,"n":6117},{"d":"2026-05-06","k":293,"n":6123},{"d":"2026-05-07","k":296,"n":6305},{"d":"2026-05-08","k":311,"n":6677},{"d":"2026-05-09","k":307,"n":7121},{"d":"2026-05-10","k":343,"n":7806},{"d":"2026-05-11","k":302,"n":6411},{"d":"2026-05-12","k":295,"n":6284},{"d":"2026-05-13","k":299,"n":6119},{"d":"2026-05-14","k":296,"n":6124},{"d":"2026-05-15","k":300,"n":6427},{"d":"2026-05-16","k":322,"n":7115},{"d":"2026-05-17","k":334,"n":7743},{"d":"2026-05-18","k":311,"n":6404},{"d":"2026-05-19","k":306,"n":6210},{"d":"2026-05-20","k":294,"n":6299},{"d":"2026-05-21","k":297,"n":6232},{"d":"2026-05-22","k":306,"n":6395},{"d":"2026-05-23","k":328,"n":7320},{"d":"2026-05-24","k":332,"n":7764},{"d":"2026-05-25","k":303,"n":6311},{"d":"2026-05-26","k":304,"n":6197},{"d":"2026-05-27","k":309,"n":6304},{"d":"2026-05-28","k":295,"n":6330},{"d":"2026-05-29","k":334,"n":6973},{"d":"2026-05-30","k":322,"n":7268},{"d":"2026-05-31","k":344,"n":7630},{"d":"2026-06-01","k":297,"n":6198},{"d":"2026-06-02","k":296,"n":6204},{"d":"2026-06-03","k":286,"n":6031},{"d":"2026-06-04","k":292,"n":6026},{"d":"2026-06-05","k":293,"n":6233},{"d":"2026-06-06","k":298,"n":6838},{"d":"2026-06-07","k":324,"n":7377},{"d":"2026-06-08","k":285,"n":5979},{"d":"2026-06-09","k":299,"n":6088},{"d":"2026-06-10","k":287,"n":5930},{"d":"2026-06-11","k":293,"n":6001},{"d":"2026-06-12","k":300,"n":6322},{"d":"2026-06-13","k":301,"n":6953},{"d":"2026-06-14","k":307,"n":7135},{"d":"2026-06-15","k":300,"n":6083},{"d":"2026-06-16","k":285,"n":5907},{"d":"2026-06-17","k":279,"n":5952},{"d":"2026-06-18","k":297,"n":6035},{"d":"2026-06-19","k":308,"n":6518},{"d":"2026-06-20","k":307,"n":6824},{"d":"2026-06-21","k":334,"n":7441},{"d":"2026-06-22","k":291,"n":6123},{"d":"2026-06-23","k":307,"n":6083},{"d":"2026-06-24","k":298,"n":5995},{"d":"2026-06-25","k":286,"n":5918},{"d":"2026-06-26","k":298,"n":6282},{"d":"2026-06-27","k":301,"n":6859},{"d":"2026-06-28","k":321,"n":7369},{"d":"2026-06-29","k":302,"n":6355},{"d":"2026-06-30","k":289,"n":5908},{"d":"2026-07-01","k":268,"n":5629},{"d":"2026-07-02","k":286,"n":5869},{"d":"2026-07-03","k":286,"n":5976},{"d":"2026-07-04","k":287,"n":6746},{"d":"2026-07-05","k":313,"n":7103},{"d":"2026-07-06","k":280,"n":5751},{"d":"2026-07-07","k":277,"n":5718},{"d":"2026-07-08","k":266,"n":5351},{"d":"2026-07-09","k":265,"n":5677},{"d":"2026-07-10","k":277,"n":5825},{"d":"2026-07-11","k":297,"n":6620},{"d":"2026-07-12","k":318,"n":7346},{"d":"2026-07-13","k":286,"n":5855},{"d":"2026-07-14","k":275,"n":1940},{"d":"2026-07-15","k":276,"n":5621},{"d":"2026-07-16","k":280,"n":5890},{"d":"2026-07-17","k":296,"n":6187},{"d":"2026-07-18","k":294,"n":6754},{"d":"2026-07-19","k":315,"n":7109},{"d":"2026-07-20","k":271,"n":5722},{"d":"2026-07-21","k":282,"n":5792},{"d":"2026-07-22","k":281,"n":5767},{"d":"2026-07-23","k":289,"n":5924},{"d":"2026-07-24","k":279,"n":5939},{"d":"2026-07-25","k":297,"n":6795},{"d":"2026-07-26","k":300,"n":7028},{"d":"2026-07-27","k":278,"n":5893},{"d":"2026-07-28","k":289,"n":5821},{"d":"2026-07-29","k":273,"n":5693},{"d":"2026-07-30","k":283,"n":5920},{"d":"2026-07-31","k":279,"n":6004},{"d":"2026-08-01","k":302,"n":6904},{"d":"2026-08-02","k":312,"n":6948},{"d":"2026-08-03","k":292,"n":5933},{"d":"2026-08-04","k":268,"n":5636},{"d":"2026-08-05","k":281,"n":5695},{"d":"2026-08-06","k":268,"n":5729},{"d":"2026-08-07","k":292,"n":6313},{"d":"2026-08-08","k":303,"n":6726},{"d":"2026-08-09","k":315,"n":7124},{"d":"2026-08-10","k":280,"n":5791},{"d":"2026-08-11","k":278,"n":5727},{"d":"2026-08-12","k":286,"n":5783},{"d":"2026-08-13","k":274,"n":5748},{"d":"2026-08-14","k":283,"n":6056},{"d":"2026-08-15","k":306,"n":6835},{"d":"2026-08-16","k":316,"n":7186},{"d":"2026-08-17","k":284,"n":5859},{"d":"2026-08-18","k":275,"n":5554},{"d":"2026-08-19","k":291,"n":5836},{"d":"2026-08-20","k":290,"n":6002},{"d":"2026-08-21","k":280,"n":6077},{"d":"2026-08-22","k":284,"n":6638},{"d":"2026-08-23","k":315,"n":7051},{"d":"2026-08-24","k":273,"n":5786},{"d":"2026-08-25","k":283,"n":5764},{"d":"2026-08-26","k":278,"n":5791},{"d":"2026-08-27","k":274,"n":5847},{"d":"2026-08-28","k":289,"n":6079},{"d":"2026-08-29","k":288,"n":6558},{"d":"2026-08-30","k":313,"n":6951},{"d":"2026-08-31","k":277,"n":5873},{"d":"2026-09-01","k":308,"n":6649},{"d":"2026-09-02","k":290,"n":6280},{"d":"2026-09-03","k":305,"n":6495},{"d":"2026-09-04","k":318,"n":7056},{"d":"2026-09-05","k":333,"n":7677},{"d":"2026-09-06","k":332,"n":8012},{"d":"2026-09-07","k":295,"n":6455},{"d":"2026-09-08","k":313,"n":6571},{"d":"2026-09-09","k":305,"n":6262},{"d":"2026-09-10","k":302,"n":6616},{"d":"2026-09-11","k":306,"n":6754},{"d":"2026-09-12","k":310,"n":7389},{"d":"2026-09-13","k":342,"n":7927},{"d":"2026-09-14","k":316,"n":6662},{"d":"2026-09-15","k":303,"n":6369},{"d":"2026-09-16","k":292,"n":6351},{"d":"2026-09-17","k":304,"n":6442},{"d":"2026-09-18","k":311,"n":6823},{"d":"2026-09-19","k":341,"n":7842},{"d":"2026-09-20","k":322,"n":7667},{"d":"2026-09-21","k":306,"n":6553},{"d":"2026-09-22","k":315,"n":6541},{"d":"2026-09-23","k":294,"n":6361},{"d":"2026-09-24","k":311,"n":6674},{"d":"2026-09-25","k":298,"n":6715},{"d":"2026-09-26","k":321,"n":7753},{"d":"2026-09-27","k":328,"n":7780},{"d":"2026-09-28","k":315,"n":6704},{"d":"2026-09-29","k":301,"n":6303},{"d":"2026-09-30","k":307,"n":6491},{"d":"2026-10-01","k":306,"n":6671},{"d":"2026-10-02","k":326,"n":7092},{"d":"2026-10-03","k":349,"n":7927},{"d":"2026-10-04","k":348,"n":8288},{"d":"2026-10-05","k":322,"n":6907},{"d":"2026-10-06","k":332,"n":6880},{"d":"2026-10-07","k":305,"n":6643},{"d":"2026-10-08","k":331,"n":7006},{"d":"2026-10-09","k":329,"n":7246},{"d":"2026-10-10","k":346,"n":8051},{"d":"2026-10-11","k":352,"n":8391},{"d":"2026-10-12","k":303,"n":6754},{"d":"2026-10-13","k":309,"n":6639},{"d":"2026-10-14","k":315,"n":6770},{"d":"2026-10-15","k":293,"n":6874},{"d":"2026-10-16","k":292,"n":7068},{"d":"2026-10-17","k":312,"n":7918},{"d":"2026-10-18","k":345,"n":8640},{"d":"2026-10-19","k":309,"n":7012},{"d":"2026-10-20","k":294,"n":6805},{"d":"2026-10-21","k":285,"n":6597},{"d":"2026-10-22","k":299,"n":6948},{"d":"2026-10-23","k":303,"n":7282},{"d":"2026-10-24","k":307,"n":7758},{"d":"2026-10-25","k":335,"n":8243},{"d":"2026-10-26","k":297,"n":7025},{"d":"2026-10-27","k":297,"n":6787},{"d":"2026-10-28","k":283,"n":6666},{"d":"2026-10-29","k":303,"n":7067},{"d":"2026-10-30","k":308,"n":7101},{"d":"2026-10-31","k":326,"n":8354},{"d":"2026-11-01","k":356,"n":9186},{"d":"2026-11-02","k":339,"n":7334},{"d":"2026-11-03","k":353,"n":7595},{"d":"2026-11-04","k":337,"n":7246},{"d":"2026-11-05","k":330,"n":7367},{"d":"2026-11-06","k":340,"n":7494},{"d":"2026-11-07","k":362,"n":8547},{"d":"2026-11-08","k":394,"n":9266},{"d":"2026-11-09","k":342,"n":7517},{"d":"2026-11-10","k":345,"n":7429},{"d":"2026-11-11","k":328,"n":7290},{"d":"2026-11-12","k":344,"n":7614},{"d":"2026-11-13","k":348,"n":7784},{"d":"2026-11-14","k":369,"n":8740},{"d":"2026-11-15","k":381,"n":9365},{"d":"2026-11-16","k":335,"n":7337},{"d":"2026-11-17","k":336,"n":6995},{"d":"2026-11-18","k":338,"n":7086},{"d":"2026-11-19","k":330,"n":7330},{"d":"2026-11-20","k":353,"n":7803},{"d":"2026-11-21","k":366,"n":8653},{"d":"2026-11-22","k":378,"n":9079},{"d":"2026-11-23","k":353,"n":7589},{"d":"2026-11-24","k":326,"n":7297},{"d":"2026-11-25","k":340,"n":7407},{"d":"2026-11-26","k":342,"n":7633},{"d":"2026-11-27","k":636,"n":14117},{"d":"2026-11-28","k":450,"n":10915},{"d":"2026-11-29","k":485,"n":11751},{"d":"2026-11-30","k":436,"n":9665},{"d":"2026-12-01","k":370,"n":8005},{"d":"2026-12-02","k":368,"n":7967},{"d":"2026-12-03","k":359,"n":8196},{"d":"2026-12-04","k":375,"n":8570}],"id":"cvr","events":[{"d":"2025-11-28","label":"Black Friday"},{"d":"2026-07-14","label":"Visit tracking outage"},{"d":"2026-09-01","label":"Social ads increase"},{"d":"2026-10-15","label":"Mobile checkout screen change"},{"d":"2026-11-27","label":"Black Friday"}]}
     </script>
   </div>
-  <details><summary>How to read each grain</summary>
+  <details><summary>Interpreting each time grain</summary>
     <p class="note">The daily grain shows the day-of-week index and outliers. Daily ups and downs are not used for the verdict; the 7-day moving average shows the trend. {{src X59}}</p>
     <p class="note">Weeks have 7 days, so the day-of-week mix is the same. Months differ in weekday mix, so metrics with a large day-of-week index note it. {{src D35}} {{src X45}}</p>
     <p class="note">November was also high last year because of Black Friday. So the verdict uses the same month last year, not October. {{src X57}} {{src X58}}</p>
@@ -139,45 +147,17 @@
   </details>
 </section>
 
-<section id="funnel" class="block">
-  <h2>Funnel</h2>
-  <p class="takeaway">In November the step that loses the most is product view to cart. Mobile loses much more than PC at the checkout step.</p>
-  <div class="card">
-    <h3>On mobile, 5,030 orders remained from 156,002 visitors.</h3>
-    <script type="application/json" data-chart="funnel">
-      {"label":"Mobile, November 2026","steps":[
-        {"name":"Visit","value":156002,"unit":"users","note":"acquisition"},
-        {"name":"Product view","value":96788,"unit":"users"},
-        {"name":"Cart","value":21327,"unit":"users"},
-        {"name":"Checkout start","value":10234,"unit":"orders","note":"activation"},
-        {"name":"Purchase","value":5030,"unit":"orders","note":"revenue"}
-      ]}
-    </script>
-  </div>
-  <div class="card">
-    <h3>On PC, 6,042 orders remained from 94,429 visitors.</h3>
-    <script type="application/json" data-chart="funnel">
-      {"label":"PC, November 2026","steps":[
-        {"name":"Visit","value":94429,"unit":"users","note":"acquisition"},
-        {"name":"Product view","value":58575,"unit":"users"},
-        {"name":"Cart","value":12895,"unit":"users"},
-        {"name":"Checkout start","value":8409,"unit":"orders","note":"activation"},
-        {"name":"Purchase","value":6042,"unit":"orders","note":"revenue"}
-      ]}
-    </script>
-  </div>
-  <p>Purchases per checkout start are {{rn 5030/10234 orders}} on mobile and {{rn 6042/8409 orders}} on PC. At this step people buy the same products, so the device gap stands out.</p>
-  <details><summary>Drop-off by step, where and why</summary>
-    <p class="note">The numbers show where people leave, but not why. The rise in payment error tickets lines up with the day the mobile checkout screen changed. {{src U42}} {{src U45}}</p>
-  </details>
-</section>
-
 <section id="metrics" class="block">
   <h2>Metrics</h2>
-  <p class="takeaway">Seen from five views. Ads add less incrementally than attribution says, and mobile checkout is where purchases leak.</p>
+  <p class="takeaway">Seen from five views. Incremental ad revenue is lower than attribution suggests, and mobile checkout is where purchases drop off.</p>
+  <dl class="sowhat">
+    <div class="sw-see"><dt>Observation</dt><dd>Social ads incremental ROAS is 0.46, where the ad tool attributes {{ref calc 2.13}}. Mobile checkout completion fell after the screen change, a difference of {{d 5130/9089>4543/9248 %p 2}}.</dd></div>
+    <div class="sw-judge"><dt>Implication</dt><dd><p class="sw-call"><span class="badge" data-status="bad">Incremental ROAS below 1</span><span class="certainty">confirmed</span></p><p>On an incremental basis the ads bring in less revenue than they cost, and mobile checkout loses conversions. Fix both before adding budget.</p></dd></div>
+    <div class="sw-act"><dt>Action</dt><dd data-next="1">Review on Dec 8</dd></div>
+  </dl>
 
   <div class="group" data-view="acquisition" id="g-acq">
-    <h3>Acquisition and cost<small>Did customers grow with the money spent?</small></h3>
+    <h3>Acquisition and cost<small>Customer growth relative to spend</small></h3>
     <div class="card">
       <h3>Social ads CAC jumped right after the September increase.</h3>
       <script type="application/json" data-chart="line_ci">
@@ -186,8 +166,8 @@
         {"x":"Sep","value":16712},{"x":"Oct","value":17190},{"x":"Nov","value":17262}
       ]}
       </script>
-      <details><summary>Calculation and how to read it</summary>
-        <p class="note">Each month, social ads spend was divided by that channel's new buyers. In September spend roughly doubled and new buyers grew {{d 1336>1934 %}}. The more you spend on ads, the less each extra unit returns. {{src M39}} {{src M11}}</p>
+      <details><summary>Calculation and interpretation</summary>
+        <p class="note">Each month, social ads spend was divided by that channel's new buyers. In September spend roughly doubled and new buyers grew {{d 1336>1934 %}}. Ad spend has diminishing returns: each additional unit of spend returns less. {{src M39}} {{src M11}}</p>
       </details>
     </div>
     <div class="cards">
@@ -197,10 +177,40 @@
             <p class="metric-tag">driver metric, acquisition</p>
             <h4>CAC, November</h4>
           </div>
-          <p class="badge" data-status="warn">Social is high</p>
+          <p class="badge" data-status="warn">Social ads above other channels</p>
         </div>
         <p class="metric-value">₩17,262<span class="n">social ads ₩39.05M/2,262 buyers</span></p>
         <p class="metric-read">Search ads are ₩13,811. Paid CAC is ₩15,626 and blended CAC is ₩10,463.</p>
+        <div class="diag">
+          <div class="dg-read" data-call="warn">
+            <p class="dg-norm">When spend rises, CAC climbs gently along a diminishing-returns curve: each extra won buys a little less. A step of a third or more in one month means the extra audience is weaker or the traffic got pricier.</p>
+            <p class="dg-now">Social ads CAC sat between ₩10,897 and ₩11,004 from June to August, then jumped to ₩16,712 in September and ₩17,262 in November, {{d 11004>17262 %}} vs August. Search ads stayed between ₩13,426 and ₩14,308. A step, not a curve.</p>
+          </div>
+          <div class="dg-hyp" id="h-cac-1" data-conf="low">
+            <p class="dg-claim">New buyers are credited to the wrong channel since September, so social CAC is inflated (an attribution error).</p>
+            <p class="dg-for">The attribution setting and its change history were not received.</p>
+            <p class="dg-against">Social ads visitors grew {{d 38687>75088 %}} from August to November, in line with the spend. The step shows in the traffic too, not only in the credited buyers.</p>
+            <p class="dg-split">New buyers by channel under a fixed attribution window, August to November.</p>
+          </div>
+          <div class="dg-hyp" id="h-cac-2" data-conf="mid">
+            <p class="dg-claim">Most of the rise is the price of traffic: each new visitor costs more as the audience saturates.</p>
+            <p class="dg-for">Spend per new visitor rose from ₩487 in August to ₩667 in November, {{d 487>667 %}}. CAC rose {{d 11004>17262 %}}, so price explains most of it.</p>
+            <p class="dg-against">None found.</p>
+            <p class="dg-split">CPM and frequency by week. Saturation shows as frequency rising with spend.</p>
+          </div>
+          <div class="dg-hyp" id="h-cac-3" data-conf="mid">
+            <p class="dg-claim">Most of the rise is traffic quality: new visitors convert worse.</p>
+            <p class="dg-for">New-visitor conversion fell from {{rn 1336/30176 buyers/visitors}} in August to {{rn 2262/58569 buyers/visitors}} in November.</p>
+            <p class="dg-against">That drop is {{d 1336/30176>2262/58569 %}}, smaller than the {{d 487>667 %}} rise in price per visitor.</p>
+            <p class="dg-split">Conversion of new social visitors by creative and audience, before and after September.</p>
+          </div>
+          <div class="dg-test" data-hyp="h-cac-2" data-by="2026-12-22" data-next="1">
+            <p class="dg-do">Lower the daily social ads budget to the August average and watch the two weeks after the cut.</p>
+            <p class="dg-predict">Spend per new visitor for Dec 8 to 21 falls below {{ref param ₩550}}, from ₩667 in November.</p>
+            <p class="dg-kill">If spend per new visitor stays at {{ref param ₩550}} or more at the August budget, H2 is rejected.</p>
+            <p class="dg-learn">If rejected, price is not the driver. H3 is next: test creatives and audiences before any budget comes back.</p>
+          </div>
+        </div>
         <ul class="tags">
           <li><a class="tag" href="#t-attrib">Attribution is not incrementality</a></li>
         </ul>
@@ -212,10 +222,40 @@
             <p class="metric-tag">goal metric, retention</p>
             <h4>6-month LTV (contribution margin)</h4>
           </div>
-          <p class="badge" data-status="warn">Social is low</p>
+          <p class="badge" data-status="warn">Social ads below other channels</p>
         </div>
         <p class="metric-value">₩28,499<span class="n">9,863 social ads buyers, others ₩35,683</span></p>
-        <p class="metric-read">Buyers from social ads buy again less over 6 months. Customer lifetime value (LTV) to CAC is 1.65 on an attributed basis and below 1 on an incremental basis.</p>
+        <p class="metric-read">Buyers from social ads have a lower repeat purchase rate over 6 months. Customer lifetime value (LTV) to CAC is 1.65 on an attributed basis and below 1 on an incremental basis.</p>
+        <div class="diag">
+          <div class="dg-read" data-call="warn">
+            <p class="dg-norm">Buyers from every channel should follow a similar repeat curve after their first month, and 6-month LTV should sit well above the CAC that bought them.</p>
+            <p class="dg-now">Social ads LTV is ₩28,499 against ₩35,683 for other channels, and 1.65 times its CAC of ₩17,262 on an attributed basis. The gap holds in every month after the first.</p>
+          </div>
+          <div class="dg-hyp" id="h-ltv-1" data-conf="mid">
+            <p class="dg-claim">The LTV level is off because the assumed cost of goods ratio of {{ref param 55%}} is wrong (a definition error).</p>
+            <p class="dg-for">The ratio is assumed. At {{ref param 60%}} LTV:CAC drops to 1.42 and payback slips to the second month.</p>
+            <p class="dg-against">It moves both channels by the same factor, so it cannot explain the gap between them.</p>
+            <p class="dg-split">The real cost of goods ratio and shipping cost from finance.</p>
+          </div>
+          <div class="dg-hyp" id="h-ltv-2" data-conf="high">
+            <p class="dg-claim">Social ads buyers come back less often.</p>
+            <p class="dg-for">In month 1 {{rn 2703/17812 buyers}} came back against {{rn 10661/44711 buyers}} for others. In month 6 it is {{rn 605/9863 buyers}} against {{rn 2821/26831 buyers}}.</p>
+            <p class="dg-against">None found.</p>
+            <p class="dg-split">Repeat rate by month since first purchase, by channel (cohort table).</p>
+          </div>
+          <div class="dg-hyp" id="h-ltv-3" data-conf="low">
+            <p class="dg-claim">Social ads buyers spend less per order.</p>
+            <p class="dg-for">None in the data.</p>
+            <p class="dg-against">Revenue per returning buyer in month 1 is ₩60,983 for social ads and ₩59,228 for others.</p>
+            <p class="dg-split">Order value by channel and month since first purchase.</p>
+          </div>
+          <div class="dg-test" data-hyp="h-ltv-1" data-by="2026-12-12" data-next="5">
+            <p class="dg-do">Get the real cost of goods ratio and shipping cost from finance, then recompute LTV.</p>
+            <p class="dg-predict">The real ratio is outside {{ref param 52%}} to {{ref param 58%}}, which moves social LTV:CAC outside 1.55 to 1.75. Checked by Dec 12.</p>
+            <p class="dg-kill">A real ratio between {{ref param 52%}} and {{ref param 58%}} rejects H1: the LTV level stands.</p>
+            <p class="dg-learn">If rejected, the level is sound and the channel gap is repeat purchase (H2). The budget call then rests on incremental ROAS, not on LTV.</p>
+          </div>
+        </div>
         <ul class="tags">
           <li><a class="tag" href="#t-ltv">Assumed cost of goods ratio</a></li>
         </ul>
@@ -227,20 +267,51 @@
             <p class="metric-tag">goal metric, revenue</p>
             <h4>Social ads ROAS, attributed and incremental</h4>
           </div>
-          <p class="badge" data-status="bad">Incremental below 1</p>
+          <p class="badge" data-status="bad">Incremental ROAS below 1</p>
         </div>
         <p class="metric-value">0.46<span class="n">incremental revenue ₩45.38M/ad spend ₩98.40M</span></p>
         <p class="metric-read">Of the 3,950 purchases the ad tool attributed, about 696 remain once purchases that would have happened without ads are removed.</p>
+        <div class="diag">
+          <div class="dg-read" data-call="bad">
+            <p class="dg-norm">A channel worth funding returns more than a won of incremental revenue per won spent, so incremental ROAS stays above 1. Attributed and incremental ROAS should not be far apart.</p>
+            <p class="dg-now">Incremental ROAS is 0.46 while the ad tool attributes {{ref calc 2.13}}. Of 3,950 attributed purchases, about 696 are incremental.</p>
+          </div>
+          <div class="dg-hyp" id="h-iroas-1" data-conf="low">
+            <p class="dg-claim">The holdout leaked: holdout users still saw the ads, which shrinks the measured lift (a measurement error).</p>
+            <p class="dg-for">How holdout users were kept out across devices was not received.</p>
+            <p class="dg-against">The split matches the 90:10 design (chi-square 1.12, p 0.29).</p>
+            <p class="dg-split">Ad impressions served to holdout users.</p>
+          </div>
+          <div class="dg-hyp" id="h-iroas-2" data-conf="high">
+            <p class="dg-claim">Most attributed purchases would have happened without the ads.</p>
+            <p class="dg-for">The holdout buys at {{rn 945/200500 users 2}} without ads, close to the exposed {{rn 9180/1800000 users 2}}.</p>
+            <p class="dg-against">The interval of incremental purchases is wide, 109 to 1,252.</p>
+            <p class="dg-split">A larger holdout that narrows the interval of incremental ROAS.</p>
+          </div>
+          <div class="dg-hyp" id="h-iroas-3" data-conf="mid">
+            <p class="dg-claim">The true lift is larger but the test is too small to see it.</p>
+            <p class="dg-for">The MDE is a relative {{ref calc 13.3%}}, above the relative difference seen.</p>
+            <p class="dg-against">The difference interval {{dci 945/200500>9180/1800000 2}} already excludes 0, and its top end is small.</p>
+            <p class="dg-split">The same test with a {{ref param 20%}} holdout, which brings the MDE down to about {{ref calc 9.3%}}.</p>
+          </div>
+          <div class="dg-test" data-hyp="h-iroas-2" data-by="2027-02-02" data-next="4">
+            <p class="dg-do">Increase the social ads holdout to {{ref param 20%}} of users for 4 weeks from Jan 5 and measure again.</p>
+            <p class="dg-predict">Incremental ROAS stays below 1, with the top of its interval under 1. Checked on Feb 2.</p>
+            <p class="dg-kill">If the bottom of the interval is above 1, H2 is rejected.</p>
+            <p class="dg-unclear">If the interval spans 1, the budget stays at the August level and the holdout runs 4 more weeks.</p>
+            <p class="dg-learn">If rejected, the ads pay on an incremental basis. The budget cut of next action 1 is reversed in steps, capped by incremental CAC.</p>
+          </div>
+        </div>
         <ul class="tags">
           <li><a class="tag" href="#t-attrib">Attribution is not incrementality</a></li>
         </ul>
-        <details><summary>Calculation and definition</summary><p class="note">The holdout purchase rate {{rn 945/200500 users}} was scaled to the exposed group to get purchases without ads. The 95% interval for incremental purchases is 109 to 1,252, so incremental ROAS also swings widely. Attributed ROAS of {{ref calc 2.13}} (attributed revenue ₩209M/ad spend ₩98M) includes people who would have bought without seeing the ads. {{src M30}} {{src M32}} {{src M34}} {{src M20}}</p></details>
+        <details><summary>Calculation and definition</summary><p class="note">The holdout purchase rate {{rn 945/200500 users}} was scaled to the exposed group to get purchases without ads. The 95% interval for incremental purchases is 109 to 1,252, so the incremental ROAS interval is also wide. Attributed ROAS of {{ref calc 2.13}} (attributed revenue ₩209M/ad spend ₩98M) includes people who would have bought without seeing the ads. {{src M30}} {{src M32}} {{src M34}} {{src M20}}</p></details>
       </article>
     </div>
   </div>
 
   <div class="group" data-view="experience" id="g-exp">
-    <h3>Experience and behavior<small>Where do users get stuck?</small></h3>
+    <h3>Experience and behavior<small>Drop-off points</small></h3>
     <div class="card">
       <h3>Only mobile, where the screen changed, saw checkout completion fall after Oct 15.</h3>
       <script type="application/json" data-chart="dumbbell">
@@ -249,7 +320,7 @@
         {"name":"PC","a":[3817,5287],"b":[4471,6202],"note":"No screen change"}
       ],"decimals":2}
       </script>
-      <details><summary>Calculation and how to read it</summary>
+      <details><summary>Calculation and interpretation</summary>
         <p class="note">The 4 weeks of Sep 17 to Oct 14 were compared with Oct 15 to Nov 11. The day-of-week mix is the same. Over the same weeks the PC difference interval contains 0, so the season is an unlikely cause. {{src X52}} {{src X45}}</p>
       </details>
     </div>
@@ -260,12 +331,43 @@
             <p class="metric-tag">driver metric, activation</p>
             <h4>Mobile checkout completion</h4>
           </div>
-          <p class="badge" data-status="bad">Down</p>
+          <p class="badge" data-status="bad">Declining</p>
         </div>
         <p class="metric-value">{{r 4543/9248 2}}<span class="n">4,543/9,248 orders, before the change {{rn 5130/9089 orders}}</span></p>
         <p class="metric-read">After the screen change, fewer people who start checkout finish it. Payment error tickets also rose from about 20 to about 60 a week.</p>
+        <div class="diag">
+          <div class="dg-read" data-call="bad">
+            <p class="dg-norm">Completion of a checkout screen holds steady week to week. A release that changes the screen should keep it in its old range or lift it, and PC, which did not change, is the control.</p>
+            <p class="dg-now">Mobile fell from {{rn 5130/9089 orders 2}} to {{rn 4543/9248 orders 2}} after the Oct 15 release, while the PC interval contains 0.</p>
+          </div>
+          <div class="dg-hyp" id="h-pay-1" data-conf="low">
+            <p class="dg-claim">Analytics misses mobile orders since the release (a measurement error).</p>
+            <p class="dg-for">None found.</p>
+            <p class="dg-against">Orders missed against payment provider approvals are {{rn 52/5182 orders 2}} before and {{rn 52/4595 orders 2}} after.</p>
+            <p class="dg-split">Payment provider approvals against analytics orders, by day.</p>
+          </div>
+          <div class="dg-hyp" id="h-pay-2" data-conf="high">
+            <p class="dg-claim">The auto-split card number field makes card input fail.</p>
+            <p class="dg-for">Mobile error events rose from {{rn 394/9089 attempts}} to {{rn 1062/9248 attempts}}. Of the 668 added errors, 579 are card input validation.</p>
+            <p class="dg-against">None found. Payment API latency held at a median of 797 to 813 ms.</p>
+            <p class="dg-split">Completion of the old and new screens side by side.</p>
+          </div>
+          <div class="dg-hyp" id="h-pay-3" data-conf="low">
+            <p class="dg-claim">Mobile checkouts shifted to social ads visitors, who complete less.</p>
+            <p class="dg-for">Social ads spend rose in the same months.</p>
+            <p class="dg-against">Social ads' share of mobile checkouts held, {{rn 2767/9089 checkouts}} then {{rn 2718/9248 checkouts}}. Direct traffic fell too, from {{rn 832/1366 orders}} to {{rn 737/1402 orders}}.</p>
+            <p class="dg-split">Completion by channel before and after the release.</p>
+          </div>
+          <div class="dg-test" data-hyp="h-pay-2" data-by="2027-01-07" data-next="2">
+            <p class="dg-do">Split mobile traffic 50/50 between the old and new checkout screens for 4 weeks from Dec 10.</p>
+            <p class="dg-predict">The old screen completes at least {{ref param 5%p}} higher, and card validation errors on the new screen are at least five times the old. Checked on Jan 7.</p>
+            <p class="dg-kill">If the interval of the difference contains 0, or the new screen is higher, H2 is rejected.</p>
+            <p class="dg-unclear">If the old screen is ahead with the interval above 0 but by less than {{ref param 5%p}}, the field explains part of the drop. The new screen stays, the card number field goes back to one box, and the split runs 2 more weeks.</p>
+            <p class="dg-learn">If rejected, the screen is not the cause. The drop goes back to the season and the payment provider, and the rollback is off the table.</p>
+          </div>
+        </div>
         <ul class="tags">
-          <li><a class="tag" href="#t-why">The cause is still an estimate</a></li>
+          <li><a class="tag" href="#t-why">Cause not confirmed</a></li>
         </ul>
         <details><summary>Calculation and definition</summary><p class="note">Checkout starts that ended in a purchase. The difference is {{d 5130/9089>4543/9248 %p 2}} with a difference interval of {{dci 5130/9089>4543/9248 2}}. Payment error tickets have been 51 to 75 a week since the week of Oct 12.</p></details>
       </article>
@@ -275,10 +377,40 @@
             <p class="metric-tag">goal metric, retention</p>
             <h4>Next-month repeat purchase rate (activation)</h4>
           </div>
-          <p class="badge" data-status="warn">Social is low</p>
+          <p class="badge" data-status="warn">Social ads below other channels</p>
         </div>
         <p class="metric-value">{{r 2703/17812 1}}<span class="n">social ads 2,703/17,812 users, others {{rn 10661/44711 users}}</span></p>
-        <p class="metric-read">This report defines activation as buying again in the month after the first purchase. People from social ads come back less.</p>
+        <p class="metric-read">This report defines activation as buying again in the month after the first purchase. Customers from social ads have a lower repeat purchase rate.</p>
+        <div class="diag">
+          <div class="dg-read" data-call="warn">
+            <p class="dg-norm">The next-month repeat rate of each channel's first buyers stays flat across monthly cohorts, and channels sit within a few points of each other.</p>
+            <p class="dg-now">Social ads is at {{rn 2703/17812 buyers}} against {{rn 10661/44711 buyers}} for others. The gap is steady across cohorts and did not open with the September increase.</p>
+          </div>
+          <div class="dg-hyp" id="h-act-1" data-conf="low">
+            <p class="dg-claim">The gap comes from the assumed activation definition (a definition error).</p>
+            <p class="dg-for">The definition, a repeat purchase in the next month, is an assumption.</p>
+            <p class="dg-against">The gap shows in every month up to month 6: {{rn 605/9863 buyers}} against {{rn 2821/26831 buyers}}.</p>
+            <p class="dg-split">The team's own activation definition recounted on the same cohorts.</p>
+          </div>
+          <div class="dg-hyp" id="h-act-2" data-conf="mid">
+            <p class="dg-claim">Social ads brings buyers with one-off intent, such as deal seekers.</p>
+            <p class="dg-for">Repeat purchase from social ads was {{rn 195/1336 buyers}} in the August cohort, before the increase, and {{rn 292/1934 buyers}} in September. That fits who the channel reaches rather than a recent change.</p>
+            <p class="dg-against">None in the data. First-order discount use was not received.</p>
+            <p class="dg-split">Coupon use on the first order, by channel.</p>
+          </div>
+          <div class="dg-hyp" id="h-act-3" data-conf="low">
+            <p class="dg-claim">The September increase brought weaker buyers.</p>
+            <p class="dg-for">Spend more than doubled from August to September.</p>
+            <p class="dg-against">The September cohort repeats at {{rn 292/1934 buyers}}, like August at {{rn 195/1336 buyers}} and October at {{rn 312/2024 buyers}}.</p>
+            <p class="dg-split">Repeat rate of cohorts before and after September.</p>
+          </div>
+          <div class="dg-test" data-hyp="h-act-2" data-by="2026-12-15">
+            <p class="dg-do">Pull coupon use on the first order for social ads and other first buyers of September and October.</p>
+            <p class="dg-predict">Social ads first orders use a coupon at least 1.5 times as often as others, and coupon users repeat less. Checked by Dec 15.</p>
+            <p class="dg-kill">If social first orders use a coupon less than 1.5 times as often as others, H2 is rejected.</p>
+            <p class="dg-learn">If rejected, the gap is not about deals. The next lead is the first product bought, and the onboarding for social buyers is redesigned before targeting.</p>
+          </div>
+        </div>
         <ul class="tags">
           <li><a class="tag" href="#t-ltv">Assumed cost of goods ratio</a></li>
         </ul>
@@ -307,7 +439,7 @@
       <p class="note">Of the 668 added errors, 579 are card detail validation ({{r 579/668 0}}). That is where the Oct 15 release made the card number field split itself automatically. A fix can be chosen with a 5-person usability test that measures task time and errors. {{src U38}} {{src X40}}</p>
     </div>
     <div class="card" id="c-deploy">
-      <h3>After the Oct 15 release, payment API latency held steady and missed order tracking did not rise.</h3>
+      <h3>After the Oct 15 release, payment API latency was stable and untracked orders did not rise.</h3>
       <div class="table-wrap">
         <table>
           <thead><tr><th scope="col">Mobile checkout</th><th scope="col" class="num">4 weeks before</th><th scope="col" class="num">4 weeks after</th></tr></thead>
@@ -318,7 +450,7 @@
           </tbody>
         </table>
       </div>
-      <p class="note">Latency is the median of daily measurements. The latency tail did not change, so performance is an unlikely cause. The share of missed orders is also similar before and after, so tracking did not cause the drop in checkout completion. There was no other release that day (4 entries in the release log). A rollback should widen from a subset of users. {{src X06}} {{src V37}} {{src P36}}</p>
+      <p class="note">Latency is the median of daily measurements. The latency tail did not change, so performance is an unlikely cause. The share of missed orders is also similar before and after, so tracking did not cause the drop in checkout completion. There was no other release that day (4 entries in the release log). A rollback should be rolled out gradually, starting with a subset of users. {{src X06}} {{src V37}} {{src P36}}</p>
     </div>
     <div class="card" id="c-cs">
       <h3>Payment error tickets rose from 8.1 to 28.8 per 1,000 orders, and handling time more than doubled.</h3>
@@ -333,12 +465,12 @@
           </tbody>
         </table>
       </div>
-      <p class="note">The denominator is orders in the same weeks (8,931 in the weeks of Sep 14 to Oct 11, 8,926 in the weeks of Oct 12 to Nov 8). Handling time is the mean of weekly measurements. Only payment error tickets rose, which fits a checkout screen problem. Ask why the number moved, then tie the action to the cause. {{src D39}} {{src P14}}</p>
+      <p class="note">The denominator is orders in the same weeks (8,931 in the weeks of Sep 14 to Oct 11, 8,926 in the weeks of Oct 12 to Nov 8). Handling time is the mean of weekly measurements. Only payment error tickets rose, which fits a checkout screen problem. Diagnose why the number moved, then tie the action to the cause. {{src D39}} {{src P14}}</p>
     </div>
   </div>
 
   <div class="group" data-view="business" id="g-biz">
-    <h3>Business and strategy<small>Does each sale earn, and what is it traded for?</small></h3>
+    <h3>Business and strategy<small>Unit profitability and trade-offs</small></h3>
     <div class="cards">
       <article class="metric" id="m-cm">
         <div class="metric-head">
@@ -346,10 +478,34 @@
             <p class="metric-tag">goal metric, revenue</p>
             <h4>Contribution margin per order</h4>
           </div>
-          <p class="badge" data-status="hold">Includes assumptions</p>
+          <p class="badge" data-status="hold">Assumption-based</p>
         </div>
         <p class="metric-value">₩20,421<span class="n">₩226M/11,072 orders, ₩14,352 after ad spend</span></p>
-        <p class="metric-read">Each order leaves about ₩20,000 after cost of goods, fees, shipping and refunds. The cost of goods ratio is assumed, so recompute it with finance figures.</p>
+        <p class="metric-read">Each order contributes ₩20,421 after cost of goods, fees, shipping and refunds. The cost of goods ratio is assumed, so recompute it with finance figures.</p>
+        <div class="diag">
+          <div class="dg-read" data-call="hold">
+            <p class="dg-norm">Contribution margin per order should cover the CAC of a new buyer within the first order or two, and stay steady outside peak season.</p>
+            <p class="dg-now">₩20,421 per order on an assumed cost of goods ratio, ₩14,352 after ad spend. Ad spend per order rose from ₩4,046 in August to ₩6,069 in November.</p>
+          </div>
+          <div class="dg-hyp" id="h-cm-1" data-conf="mid">
+            <p class="dg-claim">The real cost of goods ratio is above {{ref calc 55.8%}}, so the margin is lower and social payback slips to the second month.</p>
+            <p class="dg-for">The {{ref param 55%}} ratio is assumed, with no finance figure behind it.</p>
+            <p class="dg-against">None found.</p>
+            <p class="dg-split">The real cost of goods ratio from finance.</p>
+          </div>
+          <div class="dg-hyp" id="h-cm-2" data-conf="mid">
+            <p class="dg-claim">Ad spend per order, not cost of goods, is what thinned the margin after ads.</p>
+            <p class="dg-for">Ad spend per order rose {{d 4046>6069 %}} from August to November.</p>
+            <p class="dg-against">The margin before ads does not depend on ad spend.</p>
+            <p class="dg-split">Margin after ads, month by month, with cost of goods held fixed.</p>
+          </div>
+          <div class="dg-test" data-hyp="h-cm-1" data-by="2026-12-12" data-next="5">
+            <p class="dg-do">Get the real cost of goods ratio and shipping cost from finance.</p>
+            <p class="dg-predict">The real ratio is above {{ref calc 55.8%}} and margin per order falls below ₩19,973. Checked by Dec 12.</p>
+            <p class="dg-kill">A real ratio of {{ref calc 55.8%}} or less rejects H1, and payback stays in the first month.</p>
+            <p class="dg-learn">If rejected, the margin lever is ad spend per order (H2), and the budget cut of next action 1 is the action that moves it.</p>
+          </div>
+        </div>
         <ul class="tags">
           <li><a class="tag" href="#t-ltv">Assumed cost of goods ratio</a></li>
         </ul>
@@ -359,27 +515,82 @@
         <div class="metric-head">
           <div>
             <p class="metric-tag">North Star Metric, metric tree</p>
-            <h4>Where the purchase conversion rate sits</h4>
+            <h4>Purchase conversion rate in the metric tree</h4>
           </div>
-          <p class="badge" data-status="hold">One branch</p>
+          <p class="badge" data-status="hold">Single branch</p>
         </div>
         <p class="metric-value">{{r 11072/250431 2}}<span class="n">11,072/250,431 users</span></p>
-        <p class="metric-read">Monthly revenue is visits times purchase conversion rate times order value. The November rise comes mostly from visits and order value, and little from conversion rate.</p>
+        <p class="metric-read">Monthly revenue is visits times purchase conversion rate times order value. Against last November, visits are {{d 223800>250431 %}} and order value {{d 60508>60078 %}}, so the rise comes from visits while conversion fell.</p>
+        <div class="diag">
+          <div class="dg-read" data-call="hold">
+            <p class="dg-norm">In a healthy tree a revenue rise spreads over its branches, and conversion rises inside each device, not only in the total.</p>
+            <p class="dg-now">Against last November the total fell from {{rn 10404/223800 users 2}} to {{rn 11072/250431 users 2}}, and mobile from {{rn 5979/156657 users 2}} to {{rn 5030/156002 users 2}}. Split against that base, the mix effect is {{ref calc +0.23 pp}} and the rate effect {{ref calc -0.46 pp}}, of which mobile is {{ref calc -0.39 pp}}.</p>
+          </div>
+          <div class="dg-hyp" id="h-tree-1" data-conf="low">
+            <p class="dg-claim">PC campaign traffic is counted differently, which changes the denominator (a measurement error).</p>
+            <p class="dg-for">The banner went live on Nov 2, the month PC visits jumped.</p>
+            <p class="dg-against">Orders missed by analytics did not rise.</p>
+            <p class="dg-split">PC visitors by source, with and without the campaign parameter.</p>
+          </div>
+          <div class="dg-hyp" id="h-tree-2" data-conf="high">
+            <p class="dg-claim">The PC campaign shifted the mix toward PC, which converts better, so the total fell less than mobile.</p>
+            <p class="dg-for">PC visits rose from 67,143 last November to 94,429 while PC conversion held at {{rn 6042/94429 users 2}}. The mix effect is {{ref calc +0.23 pp}} against last November.</p>
+            <p class="dg-against">None found.</p>
+            <p class="dg-split">Total conversion on October's device mix.</p>
+          </div>
+          <div class="dg-hyp" id="h-tree-3" data-conf="low">
+            <p class="dg-claim">Black Friday lifted conversion in every branch.</p>
+            <p class="dg-for">November is the peak month.</p>
+            <p class="dg-against">Mobile conversion fell in November.</p>
+            <p class="dg-split">Conversion by device in November of last year.</p>
+          </div>
+          <div class="dg-test" data-hyp="h-tree-2" data-by="2026-12-18">
+            <p class="dg-do">Track Dec 1 to 14 by device as the campaign winds down.</p>
+            <p class="dg-predict">If the PC share of visits falls back to October's {{rn 67626/225410 users 1}}, total conversion falls to {{rn 9761/225410 users 2}} or lower. Checked by Dec 18.</p>
+            <p class="dg-kill">If total conversion stays above {{rn 9761/225410 users 2}} with the PC share back at October's level, H2 is rejected.</p>
+            <p class="dg-learn">If rejected, conversion rose inside the devices. H3 is next, and the mobile fix becomes less urgent than the tree suggests.</p>
+          </div>
+        </div>
         <ul class="tags">
-          <li><a class="tag" href="#t-season">The seasonal illusion</a></li>
+          <li><a class="tag" href="#t-season">Seasonality</a></li>
         </ul>
-        <details><summary>Calculation and definition</summary><p class="note">vs October, visits are {{d 225410>250431 %}}, order value {{d 55759>60078 %}} and purchase conversion rate {{d 9761/225410>11072/250431 %p 2}}. If the North Star Metric is 'customers who buy twice or more a month', repeat purchase is the thickest branch (assumed). {{src T06}} {{src T08}}</p></details>
+        <details><summary>Calculation and definition</summary><p class="note">Against last November, purchase conversion rate is {{d 10404/223800>11072/250431 %p 2}} (stats.py mix, base 2025-11). <span data-alt-baseline="2026-10">October is a second base, used only to show the season: against it visits are {{d 225410>250431 %}}, order value {{d 55759>60078 %}} and purchase conversion rate {{d 9761/225410>11072/250431 %p 2}}, with a mix effect of {{ref calc +0.24 pp}} and a rate effect of {{ref calc -0.15 pp}}.</span> If the North Star Metric is 'customers who buy twice or more a month', repeat purchase is the largest branch (assumed). {{src T06}} {{src T08}}</p></details>
       </article>
       <article class="metric" id="m-trade">
         <div class="metric-head">
           <div>
             <p class="metric-tag">trade-off, competitive baseline</p>
-            <h4>What the social ads increase bought</h4>
+            <h4>Marginal return on the social ads increase</h4>
           </div>
-          <p class="badge" data-status="warn">Little left over</p>
+          <p class="badge" data-status="warn">Low marginal return</p>
         </div>
         <p class="metric-value">+926 users<span class="n">new buyers, November vs August</span></p>
-        <p class="metric-read">An extra ₩24M of ad spend bought 926 more attributed new buyers. On an incremental basis it is fewer. Weigh it against spending the same money on fixing mobile checkout.</p>
+        <p class="metric-read">An extra ₩24M of ad spend brought 926 more attributed new buyers. On an incremental basis it is fewer. Weigh it against spending the same money on fixing mobile checkout.</p>
+        <div class="diag">
+          <div class="dg-read" data-call="warn">
+            <p class="dg-norm">Each extra won buys fewer customers, but the cost of the last customer bought should stay below what that customer is worth, here a 6-month LTV of ₩28,499.</p>
+            <p class="dg-now">The extra ₩24.34M from August to November bought 926 more attributed new buyers, ₩26,289 each, close to that LTV and far above the average CAC.</p>
+          </div>
+          <div class="dg-hyp" id="h-trade-1" data-conf="high">
+            <p class="dg-claim">Most of the 926 would have bought anyway, so the real marginal return is lower (an attribution error).</p>
+            <p class="dg-for">The holdout shows about 696 incremental purchases out of 3,950 attributed.</p>
+            <p class="dg-against">The holdout ran Oct 5 to Nov 1, not on the whole increase.</p>
+            <p class="dg-split">New buyers across all channels when social spend changes.</p>
+          </div>
+          <div class="dg-hyp" id="h-trade-2" data-conf="mid">
+            <p class="dg-claim">The 926 are real, but each costs more because the audience is saturated.</p>
+            <p class="dg-for">Spend per new visitor rose {{d 487>667 %}} from August to November.</p>
+            <p class="dg-against">Incremental ROAS is 0.46 on the holdout.</p>
+            <p class="dg-split">The same check: whether total new buyers fall when the budget falls.</p>
+          </div>
+          <div class="dg-test" data-hyp="h-trade-1" data-by="2026-12-22" data-next="1">
+            <p class="dg-do">After the cut to the August budget, compare new buyers across all channels for Dec 8 to 21 with the two weeks before.</p>
+            <p class="dg-predict">Total new buyers fall by fewer than 216, half of the 432 the attributed difference implies for two weeks. Checked on Dec 22.</p>
+            <p class="dg-kill">If total new buyers fall by 432 or more, H1 is rejected.</p>
+            <p class="dg-unclear">A fall of more than 216 but less than 432 means part of the marginal buyers were real. The budget stays at the August level until the {{ref param 20%}} holdout (next action 4) measures them.</p>
+            <p class="dg-learn">If rejected, the marginal buyers were real. The budget comes back in steps while the {{ref param 20%}} holdout measures it (next action 4).</p>
+          </div>
+        </div>
         <ul class="tags">
           <li><a class="tag" href="#t-attrib">Attribution is not incrementality</a></li>
         </ul>
@@ -398,7 +609,7 @@
           </tbody>
         </table>
       </div>
-      <p class="note">The budget is the plan set at the September increase, and spend is the sum of ad spend in the daily data. Social ads incremental ROAS is below 1, so the overspend did not come back as profit. {{src M20}} {{src D28}}</p>
+      <p class="note">The budget is the plan set at the September increase, and spend is the sum of ad spend in the daily data. Social ads incremental ROAS is below 1, so the overspend did not generate a return. {{src M20}} {{src D28}}</p>
     </div>
     <div class="card" id="c-sens">
       <h3>If the assumed cost of goods ratio goes above {{ref calc 55.8%}}, social ads CAC payback slips to the second month.</h3>
@@ -417,7 +628,7 @@
   </div>
 
   <div class="group" data-view="trust" id="g-trust">
-    <h3>Experiments and trust<small>Can these numbers be trusted?</small></h3>
+    <h3>Experiments and trust<small>Data validity</small></h3>
     <div class="cards">
       <article class="metric" id="m-srm">
         <div class="metric-head">
@@ -427,7 +638,7 @@
           </div>
           <p class="badge" data-status="good">As designed</p>
         </div>
-        <p class="metric-value">{{r 200500/2000500 2}}<span class="n">200,500/2,000,500 users, design {{ref param 10%}}</span></p>
+        <p class="metric-value">{{r 200500/2000500 2}}<span class="n">200,500 of 2,000,500 users, design {{ref param 10%}}</span></p>
         <p class="metric-read">No sample ratio mismatch (SRM). The chi-square statistic is 1.12 and the p-value 0.29.</p>
         <ul class="tags">
           <li><a class="tag" href="#t-attrib">Attribution is not incrementality</a></li>
@@ -440,10 +651,34 @@
             <p class="metric-tag">goal metric, holdout</p>
             <h4>Purchase rate difference from ad exposure</h4>
           </div>
-          <p class="badge" data-status="hold">Small and wide</p>
+          <p class="badge" data-status="hold">Small effect, wide interval</p>
         </div>
         <p class="metric-value">{{d 945/200500>9180/1800000 %p 2}}<span class="n">exposed {{rn 9180/1800000 users 2}}, holdout {{rn 945/200500 users 2}}</span></p>
         <p class="metric-read">The difference interval {{dci 945/200500>9180/1800000 2}} barely clears 0. The minimum detectable effect (MDE) of this test is a relative {{ref calc 13.3%}}, larger than the difference seen.</p>
+        <div class="diag">
+          <div class="dg-read" data-call="hold">
+            <p class="dg-norm">A holdout sized for the lift it looks for shows a difference interval well clear of 0, with an MDE smaller than that lift.</p>
+            <p class="dg-now">The relative difference is {{d 945/200500>9180/1800000 %}} and its interval barely clears 0, while the MDE is a relative {{ref calc 13.3%}}.</p>
+          </div>
+          <div class="dg-hyp" id="h-lift-1" data-conf="low">
+            <p class="dg-claim">Holdout users saw the ads elsewhere, which shrinks the gap (a measurement error).</p>
+            <p class="dg-for">Cross-device exclusion was not received.</p>
+            <p class="dg-against">The group sizes match the design, chi-square 1.12, p 0.29.</p>
+            <p class="dg-split">Impressions served to the holdout.</p>
+          </div>
+          <div class="dg-hyp" id="h-lift-2" data-conf="mid">
+            <p class="dg-claim">The true lift is small, and this test is too small to pin it down.</p>
+            <p class="dg-for">The relative difference seen, {{d 945/200500>9180/1800000 %}}, is below the MDE of {{ref calc 13.3%}}.</p>
+            <p class="dg-against">None found.</p>
+            <p class="dg-split">A {{ref param 20%}} holdout, with an MDE of about {{ref calc 9.3%}}.</p>
+          </div>
+          <div class="dg-test" data-hyp="h-lift-2" data-by="2027-02-02" data-next="4">
+            <p class="dg-do">Rerun with a {{ref param 20%}} holdout for 4 weeks from Jan 5.</p>
+            <p class="dg-predict">The relative lift stays below {{ref calc 13.3%}}, and its interval excludes 0. Checked on Feb 2.</p>
+            <p class="dg-kill">A relative lift of {{ref calc 13.3%}} or more rejects H2: the first test missed a larger effect.</p>
+            <p class="dg-learn">If rejected, the ads lift more than measured. Incremental ROAS is recomputed before the budget decision is final.</p>
+          </div>
+        </div>
         <ul class="tags">
           <li><a class="tag" href="#t-attrib">Attribution is not incrementality</a></li>
         </ul>
@@ -455,12 +690,42 @@
             <p class="metric-tag">guardrail metric, revenue</p>
             <h4>Refunds as a share of revenue</h4>
           </div>
-          <p class="badge" data-status="hold">Seasonal level</p>
+          <p class="badge" data-status="hold">Within seasonal range</p>
         </div>
         <p class="metric-value"><span data-ref="calc">6.70%</span><span class="n">₩44.58M/₩665M</span></p>
         <p class="metric-read">Higher than October's {{ref calc 6.09%}}, but close to last November's {{ref calc 6.58%}}. Black Friday orders have more refunds.</p>
+        <div class="diag">
+          <div class="dg-read" data-call="hold">
+            <p class="dg-norm">Refunds stay near {{ref calc 6.0%}} to {{ref calc 6.1%}} of revenue outside the peak, and rise in November and December with Black Friday ({{ref calc 6.58%}} and {{ref calc 6.24%}} last year).</p>
+            <p class="dg-now">November is at {{ref calc 6.70%}}, a little above last November.</p>
+          </div>
+          <div class="dg-hyp" id="h-refund-1" data-conf="low">
+            <p class="dg-claim">Refunds are booked by refund date, so late October orders land in November (a definition error).</p>
+            <p class="dg-for">The booking rule was not received.</p>
+            <p class="dg-against">None found.</p>
+            <p class="dg-split">Refunds by order date.</p>
+          </div>
+          <div class="dg-hyp" id="h-refund-2" data-conf="high">
+            <p class="dg-claim">Black Friday orders are refunded more, as every year.</p>
+            <p class="dg-for">Last November was at {{ref calc 6.58%}}, against {{ref calc 6.0%}} to {{ref calc 6.1%}} in other months.</p>
+            <p class="dg-against">None found.</p>
+            <p class="dg-split">December, which should fall back toward last December.</p>
+          </div>
+          <div class="dg-hyp" id="h-refund-3" data-conf="low">
+            <p class="dg-claim">Failed mobile payments create duplicate orders that are refunded.</p>
+            <p class="dg-for">Mobile payment errors rose in the same weeks.</p>
+            <p class="dg-against">Mobile and PC are both at {{ref calc 6.70%}} in November.</p>
+            <p class="dg-split">Refunds by device.</p>
+          </div>
+          <div class="dg-test" data-hyp="h-refund-2" data-by="2027-01-10">
+            <p class="dg-do">Close December and compare its refund share with last December.</p>
+            <p class="dg-predict">December refunds fall to {{ref calc 6.3%}} of revenue or less. Checked on Jan 10.</p>
+            <p class="dg-kill">If December stays above {{ref calc 6.3%}}, H2 is rejected.</p>
+            <p class="dg-learn">If rejected, refunds rose beyond the season. H1 is checked next, and finance recomputes the margin with the higher refund share.</p>
+          </div>
+        </div>
         <ul class="tags">
-          <li><a class="tag" href="#t-season">The seasonal illusion</a></li>
+          <li><a class="tag" href="#t-season">Seasonality</a></li>
         </ul>
         <details><summary>Calculation and definition</summary><p class="note">This is an amount ratio, so there is no count interval. Once refund counts arrive, add the interval. {{src X02}} {{src S40}}</p></details>
       </article>
@@ -468,26 +733,26 @@
   </div>
 
   <div class="group" data-view="segment" id="g-seg">
-    <h3>Segments<small>What does the total hide?</small></h3>
+    <h3>Segments<small>Effects hidden in the total</small></h3>
     <div class="card">
-      <h3>The total conversion rate rose, but by device both fell.</h3>
+      <h3>Against last November, mobile conversion fell and the larger PC share softened the total.</h3>
       <script type="application/json" data-chart="dumbbell">
-      {"label":"Purchase conversion rate in October and November","a_label":"October","b_label":"November","rows":[
-        {"name":"All","a":[9761,225410],"b":[11072,250431],"note":"Total"},
-        {"name":"Mobile","a":[5406,157784],"b":[5030,156002]},
-        {"name":"PC","a":[4355,67626],"b":[6042,94429]}
+      {"label":"Purchase conversion rate in November 2025 and November 2026","a_label":"Nov 2025","b_label":"Nov 2026","rows":[
+        {"name":"All","a":[10404,223800],"b":[11072,250431],"note":"Total"},
+        {"name":"Mobile","a":[5979,156657],"b":[5030,156002]},
+        {"name":"PC","a":[4425,67143],"b":[6042,94429]}
       ],"decimals":2}
       </script>
-      <details><summary>Calculation and how to read it</summary>
-        <p class="note">The mobile share fell from {{rn 157784/225410 users 1}} to {{rn 156002/250431 users 1}}. The mix effect is {{ref calc +0.24 pp}} and the rate effect {{ref calc -0.15 pp}} (stats.py mix). The November PC campaign raised the share of PC, which converts better, so only the total rose. By device, mobile fell clear of 0 and the PC interval contains 0. {{src X44}} {{src X43}}</p>
+      <details><summary>Calculation and interpretation</summary>
+        <p class="note">The mobile share of visits fell from {{rn 156657/223800 users 1}} to {{rn 156002/250431 users 1}}. Against last November, the base, the mix effect is {{ref calc +0.23 pp}} and the rate effect {{ref calc -0.46 pp}}, of which mobile is {{ref calc -0.39 pp}} (stats.py mix --base). The November PC campaign raised the share of PC, which converts better, so the total fell less than mobile. By device, mobile fell clear of 0 and the PC interval contains 0. October, a second base, gives the same direction: mix {{ref calc +0.24 pp}}, rate {{ref calc -0.15 pp}}. {{src X44}} {{src X43}}</p>
       </details>
     </div>
     <div class="card">
-      <h3>The PC campaign raised the PC share of visits in November.</h3>
+      <h3>The PC campaign raised the PC share of visits over last November.</h3>
       <script type="application/json" data-chart="slope">
-      {"label":"Share of visits by device","unit":"users","a_label":"October","b_label":"November","parts":[
-        {"name":"Mobile","a":157784,"b":156002},
-        {"name":"PC","a":67626,"b":94429}
+      {"label":"Share of visits by device","unit":"users","a_label":"Nov 2025","b_label":"Nov 2026","parts":[
+        {"name":"Mobile","a":156657,"b":156002},
+        {"name":"PC","a":67143,"b":94429}
       ]}
       </script>
     </div>
@@ -506,79 +771,140 @@
   </div>
 </section>
 
+<section id="funnel" class="block">
+  <h2>Funnel</h2>
+  <p class="takeaway">In November the largest drop-off is from product view to cart. Mobile has a much higher drop-off than PC at the checkout step.</p>
+  <dl class="sowhat">
+    <div class="sw-see"><dt>Observation</dt><dd>Purchases per checkout start are {{rn 5030/10234 orders}} on mobile and {{rn 6042/8409 orders}} on PC. The largest drop-off is from product view to cart.</dd></div>
+    <div class="sw-judge"><dt>Implication</dt><dd><p class="sw-call"><span class="badge" data-status="warn">Cause unknown</span><span class="certainty">suspected</span></p><p>The gap is at the mobile checkout step, and the rise in payment error tickets lines up with the day the screen changed. The numbers do not say why, so the screen is not yet named as the cause.</p></dd></div>
+    <div class="sw-act"><dt>Action</dt><dd data-next="3">Review on Dec 9</dd></div>
+  </dl>
+  <div class="card">
+    <h3>On mobile, 5,030 orders remained from 156,002 visitors.</h3>
+    <script type="application/json" data-chart="funnel">
+      {"label":"Mobile, November 2026","steps":[
+        {"name":"Visit","value":156002,"unit":"users","note":"acquisition"},
+        {"name":"Product view","value":96788,"unit":"users"},
+        {"name":"Cart","value":21327,"unit":"users"},
+        {"name":"Checkout start","value":10234,"unit":"orders","note":"activation"},
+        {"name":"Purchase","value":5030,"unit":"orders","note":"revenue"}
+      ]}
+    </script>
+  </div>
+  <div class="card">
+    <h3>On PC, 6,042 orders remained from 94,429 visitors.</h3>
+    <script type="application/json" data-chart="funnel">
+      {"label":"PC, November 2026","steps":[
+        {"name":"Visit","value":94429,"unit":"users","note":"acquisition"},
+        {"name":"Product view","value":58575,"unit":"users"},
+        {"name":"Cart","value":12895,"unit":"users"},
+        {"name":"Checkout start","value":8409,"unit":"orders","note":"activation"},
+        {"name":"Purchase","value":6042,"unit":"orders","note":"revenue"}
+      ]}
+    </script>
+  </div>
+  <p>Purchases per checkout start are {{rn 5030/10234 orders}} on mobile and {{rn 6042/8409 orders}} on PC. At this step people buy the same products, so the device gap stands out.</p>
+  <details><summary>Drop-off by step: location and cause</summary>
+    <p class="note">The numbers show where users drop off, but not why. The rise in payment error tickets lines up with the day the mobile checkout screen changed. {{src U42}} {{src U45}}</p>
+  </details>
+</section>
+
+<section id="conditions" class="block">
+  <h2>Metric definitions</h2>
+  <p class="takeaway">Daily data was regrouped into weeks, months, quarters and years. Only complete periods were compared.</p>
+  <dl class="facts">
+    <dt>Decision supported</dt><dd>Whether to keep the social ads budget at the September level, and whether to roll back the mobile checkout screen (assumed).</dd>
+    <dt>Goal</dt><dd data-basis="assumed">Grow revenue while spending on ads only as far as it stays profitable. The metrics that judge it are incremental ROAS and contribution margin.</dd>
+    <dt>Scope</dt><dd>Visitors, orders and ad spend of an online store built from synthetic data.</dd>
+    <dt>Period</dt><dd>2025-11-01 to 2026-12-04. December runs only to the 4th, so it is in progress.</dd>
+    <dt>Baseline</dt><dd data-baseline="2025-11" data-abnormal="2026-07-14">Monthly figures are measured against the same month last year (2025-11). Both Novembers hold Black Friday, so last November is the normal base for a peak month; October is off-peak and appears only as a marked second base. The checkout release is measured against its own 4 weeks before (Sep 17 to Oct 14). The Jul 14 visit tracking outage is abnormal, and that day's conversion rate is left out.</dd>
+    <dt>Time grain</dt><dd>The data is daily. It was regrouped into weeks (starting Monday), months, quarters and years.</dd>
+    <dt>Unit of count</dt><dd>Visitors are daily visitor counts. Orders and refunds are counts and amounts.</dd>
+    <dt>Data</dt><dd>7,980 daily rows (channel, new and returning, device), cohorts, a holdout test and customer tickets.</dd>
+    <dt>Missing data</dt><dd>No cost of goods ratio, shipping cost, feature usage logs, usability tests, regions or competitor numbers.</dd>
+  </dl>
+  <details><summary>Definitions in detail</summary>
+    <p class="note">Time grain: weeks, months, quarters and years in progress are left out of the bars, and compared over the same number of days. No year is complete, so there is no year-over-year view at the year grain; months use the same month last year.</p>
+    <p class="note">Unit of count: one order from a new customer was counted as one first purchase. If one person bought twice on the first day, new buyers are overcounted.</p>
+    <p class="note">Data: rates, differences and intervals were computed with scripts/stats.py, and all are 95% intervals. Contribution margin assumes a cost of goods ratio of {{ref param 55%}}, payment fees of {{ref param 3%}} and shipping of ₩3,000 per order.</p>
+    <p class="note">On Jul 14 a visit tracking outage recorded only about a third of the usual visitors. Orders come from payment records, so they are intact. That day's conversion rate is not used.</p>
+    <p class="note">The business stage is assumed to be growth: scaling after confirming retention. {{src S20}}</p>
+  </details>
+</section>
+
 <section id="traps" class="block">
-  <h2>Interpretation traps</h2>
-  <p class="takeaway">The season, attribution and the device mix make the numbers look good. They were rechecked by same period, incrementality and device.</p>
+  <h2>Caveats</h2>
+  <p class="takeaway">Seasonality, attribution and the device mix inflate the numbers. They were rechecked by same period, incrementality and device.</p>
   <div class="traps">
     <article class="trap" id="t-season">
       <div class="trap-head">
-        <h3>November is peak season, so it always looks good against October.</h3>
+        <h3>Seasonal peak: November against October</h3>
         <span class="certainty">confirmed</span>
       </div>
       <dl>
-        <div><dt>What it shows</dt><dd>Revenue rose {{d 544259600>665186400 %}} over October.</dd></div>
-        <div><dt>What we can say</dt><dd>Against the same month last year it is {{d 629530000>665186400 %}}. The two months also differ in weekday mix.</dd></div>
-        <div><dt>How to check</dt><dd>Compare a peak month with the same month last year, over the same number of days.</dd></div>
+        <div><dt>Observation</dt><dd><span data-alt-baseline="2026-10">Against October, a second base, revenue rose {{d 544259600>665186400 %}}.</span></dd></div>
+        <div><dt>Supported conclusion</dt><dd>Against the base, last November, it is {{d 629530000>665186400 %}}. October and November also differ in weekday mix.</dd></div>
+        <div><dt>Verification step</dt><dd>Compare a peak month with the same month last year, over the same number of days.</dd></div>
       </dl>
       <p class="src">Source {{src X58}} {{src D35}}</p>
     </article>
     <article class="trap" id="t-attrib">
       <div class="trap-head">
-        <h3>Attribution by the ad tool is not incrementality.</h3>
+        <h3>Ad-tool attribution versus incrementality</h3>
         <span class="certainty">confirmed</span>
       </div>
       <dl>
-        <div><dt>What it shows</dt><dd>Social ads ROAS is {{ref calc 2.13}}.</dd></div>
-        <div><dt>What we can say</dt><dd>Measured with a holdout, incremental ROAS is 0.46. Only about a fifth of attributed purchases are due to the ads.</dd></div>
-        <div><dt>How to check</dt><dd>Grow the holdout and measure again. If you use marketing mix modeling (MMM), calibrate it with this test result.</dd></div>
+        <div><dt>Observation</dt><dd>Social ads ROAS is {{ref calc 2.13}}.</dd></div>
+        <div><dt>Supported conclusion</dt><dd>Measured with a holdout, incremental ROAS is 0.46. Only about a fifth of attributed purchases are due to the ads.</dd></div>
+        <div><dt>Verification step</dt><dd>Increase the holdout size and measure again. If you use marketing mix modeling (MMM), calibrate it with this test result.</dd></div>
       </dl>
       <p class="src">Source {{src M30}} {{src M34}} {{src M38}} {{src M40}}</p>
     </article>
     <article class="trap" id="t-gap">
       <div class="trap-head">
-        <h3>Only a third of the usual visits were recorded on Jul 14.</h3>
+        <h3>Visit tracking outage on Jul 14</h3>
         <span class="certainty">confirmed</span>
       </div>
       <dl>
-        <div><dt>What it shows</dt><dd>That day's purchase conversion rate is {{r 275/1940 1}} (275/1,940 users), close to three times the same day of the week in the weeks around it, {{r 559/11510 2}} (559/11,510 users).</dd></div>
-        <div><dt>What we can say</dt><dd>Orders were normal at 275, so visit records went missing. Back-calculated from the surrounding weeks' conversion rate, visits were about 5,662, and the 1,940 recorded are {{ref calc 34%}} of that.</dd></div>
-        <div><dt>How to check</dt><dd>Check the tracking outage log for that day. In the daily chart and the monthly total, use the back-calculated value or leave it blank.</dd></div>
+        <div><dt>Observation</dt><dd>That day's purchase conversion rate is {{r 275/1940 1}} (275/1,940 users), close to three times the same day of the week in the weeks around it, {{r 559/11510 2}} (559/11,510 users).</dd></div>
+        <div><dt>Supported conclusion</dt><dd>Orders were normal at 275, so visit records went missing. Back-calculated from the surrounding weeks' conversion rate, visits were about 5,662, and the 1,940 recorded are {{ref calc 34%}} of that.</dd></div>
+        <div><dt>Verification step</dt><dd>Check the tracking outage log for that day. In the daily chart and the monthly total, use the back-calculated value or leave it blank.</dd></div>
       </dl>
       <p class="src">Source {{src X03}} {{src X06}}</p>
     </article>
     <article class="trap" id="t-mix">
       <div class="trap-head">
-        <h3>The rise in total conversion rate comes from a larger PC share.</h3>
+        <h3>Mix shift: a larger PC share lifts the total conversion rate</h3>
         <span class="certainty">confirmed</span>
       </div>
       <dl>
-        <div><dt>What it shows</dt><dd>The purchase conversion rate rose {{d 9761/225410>11072/250431 %p 2}} over October.</dd></div>
-        <div><dt>What we can say</dt><dd>Mobile fell and PC held. The rise is a mix shift.</dd></div>
-        <div><dt>How to check</dt><dd>Write rates and shares by device separately, and judge each device on its own.</dd></div>
+        <div><dt>Observation</dt><dd><span data-alt-baseline="2026-10">Against October, a second base, the purchase conversion rate rose {{d 9761/225410>11072/250431 %p 2}}.</span></dd></div>
+        <div><dt>Supported conclusion</dt><dd>Mobile fell and PC held, so that rise is a mix shift. Against last November, the base, the rate fell {{d 10404/223800>11072/250431 %p 2}}: mix {{ref calc +0.23 pp}}, rate {{ref calc -0.46 pp}}.</dd></div>
+        <div><dt>Verification step</dt><dd>Write rates and shares by device separately, and judge each device on its own.</dd></div>
       </dl>
       <p class="src">Source {{src X44}} {{src X43}} {{src M08}}</p>
     </article>
     <article class="trap" id="t-why">
       <div class="trap-head">
-        <h3>The cause of the mobile checkout drop is still an estimate.</h3>
+        <h3>Unconfirmed cause of the mobile checkout decline</h3>
         <span class="certainty">suspected</span>
       </div>
       <dl>
-        <div><dt>What it shows</dt><dd>After the screen change, mobile checkout completion fell and payment error tickets rose.</dd></div>
-        <div><dt>What we can say</dt><dd>The timing lines up and PC held. With no control group, the screen is not named as the cause.</dd></div>
-        <div><dt>How to check</dt><dd>Split traffic 50/50 between the two screens, and group tickets by error code.</dd></div>
+        <div><dt>Observation</dt><dd>After the screen change, mobile checkout completion fell and payment error tickets rose.</dd></div>
+        <div><dt>Supported conclusion</dt><dd>The timing lines up and PC held. With no control group, the screen is not named as the cause.</dd></div>
+        <div><dt>Verification step</dt><dd>Split traffic 50/50 between the two screens, and group tickets by error code.</dd></div>
       </dl>
       <p class="src">Source {{src X52}} {{src P15}} {{src U45}}</p>
     </article>
     <article class="trap" id="t-ltv">
       <div class="trap-head">
-        <h3>Contribution margin and LTV rest on an assumed cost of goods ratio.</h3>
+        <h3>Contribution margin and LTV based on an assumed cost of goods ratio</h3>
         <span class="certainty">suspected</span>
       </div>
       <dl>
-        <div><dt>What it shows</dt><dd>Contribution margin per order is ₩20,421.</dd></div>
-        <div><dt>What we can say</dt><dd>The cost of goods ratio and shipping cost are assumed. If the ratio is {{ref param 5 pp}} higher, contribution margin falls by about ₩3,000.</dd></div>
-        <div><dt>How to check</dt><dd>Get cost of goods ratios by product group and real shipping costs from the finance lead.</dd></div>
+        <div><dt>Observation</dt><dd>Contribution margin per order is ₩20,421.</dd></div>
+        <div><dt>Supported conclusion</dt><dd>The cost of goods ratio and shipping cost are assumed. If the ratio is {{ref param 5 pp}} higher, contribution margin falls by about ₩3,000.</dd></div>
+        <div><dt>Verification step</dt><dd>Get cost of goods ratios by product group and real shipping costs from the finance lead.</dd></div>
       </dl>
       <p class="src">Source {{src V48}} {{src S34}}</p>
     </article>
@@ -586,28 +912,28 @@
 </section>
 
 <section id="gaps" class="block">
-  <h2>Gaps and next experiments</h2>
-  <p class="takeaway">All five views were covered, but cost of goods, feature usage, region and competitor data are missing.</p>
+  <h2>Data gaps and follow-up tests</h2>
+  <p class="takeaway">All five views are covered, but cost of goods, feature usage, region and competitor data are missing.</p>
   <div class="card">
-    <h3>Five views</h3>
+    <h3>Five analysis perspectives</h3>
     <div class="table-wrap">
       <table class="views">
-        <thead><tr><th scope="col">View</th><th scope="col">Seen in this report</th><th scope="col">Needed to see it</th></tr></thead>
+        <thead><tr><th scope="col">Perspective</th><th scope="col">Covered in this report</th><th scope="col">Data required</th></tr></thead>
         <tbody>
           <tr data-view="acquisition"><th scope="row">Acquisition and cost</th><td><a href="#g-acq">CAC, LTV, incremental ROAS</a></td><td>Cohorts by channel (now only social and others), a search ads holdout</td></tr>
           <tr data-view="experience"><th scope="row">Experience and behavior</th><td><a href="#g-exp">Checkout completion, repeat purchase</a>, <a href="#c-payerr">payment errors</a>, <a href="#c-cs">customer tickets and handling time</a></td><td>Feature usage logs, a 5-person mobile checkout usability test</td></tr>
           <tr data-view="business"><th scope="row">Business and strategy</th><td><a href="#g-biz">Contribution margin, metric tree, trade-off</a>, <a href="#c-budget">vs budget</a>, <a href="#c-sens">cost of goods sensitivity</a></td><td>Cost of goods ratio by product group, real shipping cost, competitor conversion rates</td></tr>
           <tr data-view="trust"><th scope="row">Experiments and trust</th><td><a href="#g-trust">SRM, difference interval, MDE, refunds</a></td><td>Refund counts, a checkout screen experiment</td></tr>
-          <tr data-view="segment"><th scope="row">Segments</th><td><a href="#g-seg">Device, channel, new and returning, cohort</a></td><td>Region, plan or membership tier</td></tr>
+          <tr data-view="segment"><th scope="row">Segmentation</th><td><a href="#g-seg">Device, channel, new and returning, cohort</a></td><td>Region, plan or membership tier</td></tr>
         </tbody>
       </table>
     </div>
   </div>
   <div class="card">
-    <h3>More data by role</h3>
+    <h3>Additional data needs by role</h3>
     <div class="table-wrap">
       <table class="roles-need">
-        <thead><tr><th scope="col">Role</th><th scope="col">Analysis wanted</th><th scope="col">Data needed</th><th scope="col">Decision it would change</th></tr></thead>
+        <thead><tr><th scope="col">Role</th><th scope="col">Analysis needed</th><th scope="col">Data needed</th><th scope="col">Decision affected</th></tr></thead>
         <tbody>
           <tr data-roles="strategy"><th scope="row">Strategy</th><td>Market and competitive baseline</td><td>November growth for the same industry, competitor prices</td><td>Whether November growth beat the market</td></tr>
           <tr data-roles="pm"><th scope="row">Product (PM)</th><td>Feature usage rates</td><td>Usage logs by feature (wishlist, cart, coupons)</td><td>Which feature to fix after checkout</td></tr>
@@ -620,7 +946,7 @@
       <h3>Time grain</h3>
       <div class="table-wrap">
         <table>
-          <thead><tr><th scope="col">Grain</th><th scope="col">Seen</th><th scope="col">Missing</th></tr></thead>
+          <thead><tr><th scope="col">Grain</th><th scope="col">Covered</th><th scope="col">Not covered</th></tr></thead>
           <tbody>
             <tr><th scope="row">Day</th><td>Day-of-week index, outliers, 7-day moving average</td><td>Full campaign calendar</td></tr>
             <tr><th scope="row">Week</th><td>WoW, same number of days</td><td>none</td></tr>
@@ -633,21 +959,22 @@
     <div class="card">
       <h3>Sample size for the next holdout</h3>
       <div class="table-wrap">
-        <table>
+        <table data-sizes="purchase rate" data-eligible="500,125 users a week" data-next="4">
           <thead><tr><th scope="col">Holdout sample per variant</th><th scope="col" class="num">Detectable difference</th><th scope="col" class="num">Duration</th></tr></thead>
           <tbody>
             <tr><th scope="row">{{ref param 10%}} of users, 200,500</th><td class="num">relative {{ref calc 13.3%}}</td><td class="num">4 weeks</td></tr>
-            <tr><th scope="row">{{ref param 20%}} of users, about 400,000</th><td class="num">relative {{ref calc 9.3%}}</td><td class="num">4 weeks</td></tr>
+            <tr><th scope="row">{{ref param 20%}} of users, about 400,100</th><td class="num">relative {{ref calc 9.3%}}</td><td class="num">4 weeks</td></tr>
+            <tr><th scope="row">Equal split, 511,742 per variant</th><td class="num">relative {{ref calc 8.2%}}</td><td class="num">3 weeks</td></tr>
           </tbody>
         </table>
       </div>
-      <details><summary>Assumptions</summary><p class="note">Assumes the holdout purchase rate stays at {{ref param 0.47%}} (stats.py mde). The difference seen this time is a relative {{ref calc 8.2%}}, so even at {{ref param 20%}} it is borderline.</p></details>
+      <details><summary>Assumptions</summary><p class="note">Assumes the holdout purchase rate stays at {{ref param 0.47%}} (stats.py mde). The eligible population is the 2,000,500 users of the last test over 4 weeks, 500,125 a week. Sized on them, an equal split needs 511,742 per variant to detect the relative {{ref calc 8.2%}} seen (stats.py size 0.004713 0.0051 --weekly-total 500125), 3 weeks. A {{ref param 20%}} holdout over 4 weeks stays short of that, so its result is borderline; turning ads off for half of users costs more than the extra precision is worth.</p></details>
     </div>
 </section>
 
 <section id="sources" class="block">
-  <h2>Sources</h2>
-  <p class="takeaway">Sources of the principles used for the calls. The numbers were recomputed from the synthetic data received.</p>
+  <h2>References</h2>
+  <p class="takeaway">Sources of the principles used for the decisions. The numbers were recomputed from the synthetic data received.</p>
   <div class="table-wrap">
     <table>
       <thead><tr><th scope="col">ID</th><th scope="col">Principle</th><th scope="col">Source</th></tr></thead>

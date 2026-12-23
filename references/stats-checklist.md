@@ -1,6 +1,6 @@
 # Checklist for recomputing the numbers
 
-Read in step 2 (recomputing the numbers) and step 4 (interpretation traps).
+Look up a section in step 3 when its case comes up; `scripts/stats.py` applies the formulas.
 Do not do the math in your head. Use `scripts/stats.py`. Copying a received rate misses a wrong denominator.
 IDs in parentheses are entries in `references/knowledge/`.
 
@@ -19,7 +19,11 @@ IDs in parentheses are entries in `references/knowledge/`.
 | 9. Confidence grades | |
 | 10. State what kind of number it is | |
 | 11. Formulas and sources | |
-| 12. Compare time grains | `period` |
+| 12. Watch a weekly metric | `xmr`, `xmr --rates`, `xmr --baseline --judge` |
+| 13. Compare time grains | `period` |
+| 14. Calls that wait for data | `pace` |
+| 15. One normal baseline | `mix --base --abnormal` |
+| 16. Thresholds and tests that can decide | `threshold --expected`, `size --observe-days` |
 
 Every command has the form `python3 -I scripts/stats.py <command> ...`. Run without arguments, it prints help.
 
@@ -30,18 +34,21 @@ If you received an image, write the values you read into the table again, and le
 
 - If you have both numerator and denominator, recompute the rate and check it matches the received value.
 - Check that parts add up to the whole. If sign-ups by source do not add up to total sign-ups, a group such as "no source" is missing.
-- Check whether units are mixed. If a rate divides a user count by a device count, say so in the measurement conditions (X34).
-- If a metric with the same name has different values in different data, the definitions differ (D43). Raise it as an interpretation trap.
+- Check whether units are mixed. If a rate divides a user count by a device count, say so in the metric definitions (X34).
+- If a metric with the same name has different values in different data, the definitions differ (D43). Raise it as a caveat.
+- Two metrics with similar names and different denominators (conversion per visit vs per sign-up) get a "Commonly confused with" line in their definitions.
+- When comparing a segment (a campaign, a channel) with a total, take the total without that segment. A total that includes the segment pulls toward it and shrinks the gap, most for the largest segment.
+- A percent change on a small base misleads ("46 to 369 is +702%"). Below a base of 100, write the difference in counts first.
 - Do not compute or write observations you did not receive. If you received only daily visit counts, you can say "daily n swings from 48 to 444 devices". "The daily rate fluctuates" is a value you did not receive.
 
-If the cohort size differs from the number of sign-ups in that period, write both, and state in the measurement conditions that you did not receive the cohort entry condition.
+If the cohort size differs from the number of sign-ups in that period, write both, and state in the metric definitions that you did not receive the cohort entry condition.
 
 Back-calculate like this.
 
 - With a rate and a numerator only, back-calculate the denominator. `back 10.5 --k 248` gives the range of denominators that round to 10.5%.
 - A numerator obtained by multiplying a back-calculated denominator by another rate is also back-calculated. Get it with `back 3.3 --n 480`.
 - Mark every back-calculated number, numerator or denominator. In text macros it is a leading `~` (`rn ~16/~480 devices`), in chart specs `approx`, and it shows as `≈` on screen.
-- If several fractions fit, say so. 17.5% can be 7/40 or 10/57. Write the chosen value and the other solutions in the measurement conditions, and compute whether the conclusion holds with the other solutions.
+- If several fractions fit, say so. 17.5% can be 7/40 or 10/57. Write the chosen value and the other solutions in the metric definitions, and compute whether the conclusion holds with the other solutions.
 - Write premises separately in the data table (several rates share the same denominator, a value in an earlier column belongs to a certain period).
 
 Do not use a back-calculated number as if it were received. Not "the earlier cohort is only 40 users" but "the earlier cohort is about 40 users by back-calculation".
@@ -56,7 +63,7 @@ python3 -I scripts/stats.py ratio 0 141
 - The format is "13.6% (210/1,546)". Do not write a rate without n (X16). `scripts/check` fails it.
 - Use the Wilson interval. The Wald interval (X15) does not fit when n is small or the rate is near 0% or 100%.
 - For zero events, do not write only 0%. When something never happened in n trials, the 95% upper bound is about 3/n (the rule of three). Write it like "0 of 141 users, 95% upper bound 2.1%".
-- The rule of three is a one-sided 95% upper bound, while the upper end of the Wilson interval is the end of a two-sided 95% confidence interval, so the values differ (2.1% and 2.7% for 141 users). In the text, state the upper bound for zero events only one way, with the rule of three. If an interval chart also shows the Wilson interval, explain in one line in the measurement conditions why the two values differ.
+- The rule of three is a one-sided 95% upper bound, while the upper end of the Wilson interval is the end of a two-sided 95% confidence interval, so the values differ (2.1% and 2.7% for 141 users). In the text, state the upper bound for zero events only one way, with the rule of three. If an interval chart also shows the Wilson interval, explain in one line in the metric definitions why the two values differ.
 - When n is small, talk in counts rather than rates (U35). "1 in 5 people" is more honest than "20%".
 
 If the interval is wide, do not write "it narrows with more data". Write how much more is needed. Halving the error takes 4 times the sample (X12).
@@ -85,7 +92,7 @@ When a rate moved, look at numerator and denominator separately (X33). A rate th
 
 Get values that are not rates (revenue per visitor, average time) with `mean`. A CSV with per-user values and `--csv --col --by` gives per-group means, intervals, and the interval of the difference (Welch approximation).
 With only a total and a count it is `--sum --n`, and the output is "no interval". Write "no interval" in the report too, and do not judge the difference. Ask for per-user values in the next actions.
-Comparing many metrics mixes in some that are significant by chance (X25). Write the number of metrics compared in the measurement conditions.
+Comparing many metrics mixes in some that are significant by chance (X25). Write the number of metrics compared in the metric definitions.
 If more than five were compared, widen the interval with `diff ... --comparisons <count>` and look again. If the conclusion changes, write both intervals and judge by the wider one. When writing a p-value, use the adjusted p that comes out with it. Writing only the unadjusted p makes a chance difference read as significant.
 
 ## 4. Compare with a baseline
@@ -104,7 +111,7 @@ The second line is for when the baseline is another group, not a number. If the 
 | Straddles the baseline | No call yet | `hold` |
 | Entirely below the baseline | It fell short | `bad` |
 
-The source is X50. Use these counts as is in "What would change the decision" in the decision box.
+The source is X50. Use these counts as is in "Decision threshold" in the decision box.
 
 ## 5. Suspect surprising numbers first
 
@@ -131,8 +138,8 @@ python3 -I scripts/stats.py fpr
 
 - If the goal metric's difference is significant in the shipping direction, run `fpr` and write the false positive risk next to the p-value.
 - Use the team's own success rate: the share of past experiments on this product that were real wins. It comes from the user or from `ledger.py rate`, which needs 10 or more A/B decisions with a recorded outcome in the same project. Rates differ by product, so never borrow another project's. Do not guess it.
-- Without it, run `fpr` with no rate. Write the 10% row (22.0%) as `{{ref param 22.0%}}`, mark it "assumed", and add "the team's past success rate" under "Missing".
-- If the test had less power than planned (a smaller sample, a larger MDE), pass the real power with `--power`. Low power raises the risk.
+- Without it, run `fpr --success-rate 0.10`, write the result as `{{ref param ...}}`, mark the 10% "assumed", and add "the team's past success rate" under "Missing data".
+- Pass `--test <base rate> <relative lift worth finding> <n per arm>` so the risk uses the power this test had. The default is 80%, which many tests do not reach, and low power raises the risk. State the power beside the number.
 - A false positive risk of 20% or more makes the verdict `warn` at most.
 - A lift that the checks above call surprising also makes it `warn` at most, unless its p-value is below 0.001 and the risk is under 20%. Kohavi, Deng and Vermeer accept a surprising result only when its p-value is very low.
 - When the verdict drops to `warn` for either reason, the next action is a rerun or a holdout before the wide rollout. The threshold line says what result of that rerun would make it `good`.
@@ -148,24 +155,38 @@ Splits the change in the overall rate into the part from the mix changing and th
 The "mix effect share" line in the output is the mix effect's portion of the sum of the two effects' sizes. Above half, call it a mix shift; below 20%, a change within groups. In between, write both parts separately.
 
 - Cut by channel, campaign, device, new and existing.
+- A 95% interval of a rate treats every week as alike. With six or more past periods, run `stats.py xmr` as well: when normal weeks spread wider than the interval, say so, lower the confidence, and set a threshold outside that spread. A line just under the lowest normal week is crossed by chance.
+- When one group's denominator moved and its numerator did not, the way it is counted changed (the script says so). The split is then not valid: leave that group out, compare the rest, and recount the old period under the new rule.
 - If the mix effect is large, write the verdict as a "change in traffic mix", not a "change in performance".
 - If the combined value and the per-group values move in different directions, judge per group (Simpson's paradox, X44). The script tells you. Get the interval of each per-group difference with `diff` too, and if it contains 0, do not state a direction.
 - Do not keep cutting until a significant difference appears (X29, X25). Decide the cuts before seeing results.
 - If per-group numbers are missing, write "we could not separate them" and put the needed data in the next actions.
+- When the base period is abnormal, or two bases are in play, split against each with labelled bases and cite the normal one (section 15):
+
+```
+python3 -I scripts/stats.py mix --base "wk1=ads:231/2178,other:17/184" --base "wk2=ads:120/1400,other:9/150" --abnormal wk2 "ads:300/1386,other:18/160"
+```
+
+The last table prints one row per base with the overall change, the mix effect, the rate effect, and each segment's rate effect with the interval of its own difference. Copy the row of the normal base into the report.
 
 ## 7. Before naming a cause
 
 A before/after comparison is not an experiment (X53). Do not link two values that changed together as cause and effect (D32).
 
-- Write other things that changed in the same period in the measurement conditions: ad launch, deploys, prices, season, day of week (D33, D35).
+- Write other things that changed in the same period in the metric definitions: ad launch, deploys, prices, season, day of week (D33, D35).
 - The effect of ads is the difference from having no ads (D28, M30). Each ad claims the same conversion as its own, so do not add up attributed conversions (M34).
 - Direct traffic can be visits whose source was not recorded. Check whether links are missing UTM tags (M18).
 - Do not recommend raising or cutting spend based on numbers from the learning period of auto-optimized ads (M22).
 - Without a control group, compare with the pre-intervention trend and lower the certainty (X52, X54).
 
+Split the people who left by what happened to them first. Group the cohort by its day-0 state (did not use, used a little, used a lot, ran out of points or credits, hit an error) and compare the return rate of each group with `diff` against the rest. A state whose group returns clearly less is a cause candidate; if every group returns about equally little, the cause is upstream of that state (the product's value, the audience the ads bring). Count only cohorts whose observation window has closed, and drop groups under 20 people.
+
+A claim that one segment is the "main driver" of a change, or that a change is "mostly because of" something, needs two numbers next to it: the decomposition part it rests on (`stats.py mix`) and the base it was measured against. Without them it is a guess. It can be "confirmed" only when the split against the normal base (section 15) points the same way. When the splits against a normal and an abnormal base disagree, the normal base wins and the claim names it.
+A check of one cohort uses that cohort's own numbers. Write the cohort label next to every number in such a check ("D1 of the week 2 cohort, 12/180"), and never cite another cohort's value as proof. A number showing people came back (D1 return) does not prove that a different event (reuse) is recorded; check the event itself.
+
 Do not write causes that need data you did not receive as more than "suspected".
 To say ad volume is the cause you need ad spend or impressions; to say campaign mix is the cause you need per-campaign numbers.
-Without them, write only that the timing overlaps, as in "ads started in the same period", and put the data to get in "How to check".
+Without them, write only that the timing overlaps, as in "ads started in the same period", and put the data to get in "Verification step".
 
 ## 8. When recommending an experiment
 
@@ -175,6 +196,9 @@ python3 -I scripts/stats.py mde 0.136 1546
 ```
 
 - `size` gives the sample per variant, the total sample, and the number of weeks. The default is a two-sided significance level of 0.05 and power of 0.8. For weekly traffic, give whichever of the two you know. `--weekly-total` is the sum of all arms, and `--weekly-per-arm` is one arm. The "given as" part of the duration line shows which one it read.
+- The weekly traffic is the eligible population only: the people who can see the change. A change on one product's result screen is sized on the people who reach that screen each week, not on all sign-ups. `--observe-days 7` adds the observation window and prints the weeks until the result.
+- The target effect is one the change can plausibly reach. Doubling a rate the product never reached is not a plan; size a smaller effect, or say the test only catches a large one. Check it with `mde` on the eligible sample.
+- The goal metric of the sizing is the goal metric of the next action that runs the test. Sizing on 7-day reuse and running the action on D1 measures something else (section 16).
 - `mde` gives the MDE (the smallest change it can detect) for the sample you have (X23). If you expect a smaller effect than that, do not recommend the experiment.
 - Set the duration to at least one week, in whole weeks (X45). Set the end date and the success criterion before starting (P23, X30, P22).
 - If the sample is too small, aim for a larger change or judge by a metric with lower variance (X20).
@@ -196,7 +220,7 @@ Write the confidence of a key-number card as one of the three grades and add a o
 | 3 | The numerator or denominator was back-calculated. Or the definition or tracking was not checked | Medium | `mid` |
 | 4 | Numerator and denominator were received, the definition was checked, and the interval does not change the verdict | High | `high` |
 
-Assign the certainty of interpretation trap cards the same way.
+Assign the certainty of caveat cards the same way.
 
 | Order | Condition | Certainty |
 |---|---|---|
@@ -205,7 +229,7 @@ Assign the certainty of interpretation trap cards the same way.
 | 3 | Stands on the received counts and their calculation alone. Also includes checking against definitions or terms written in the data | Confirmed |
 
 If one card mixes confirmed and possible, split the card or use the lower one.
-`scripts/check` warns on four things: a card graded high whose big number is back-calculated, a confirmed card that contains "Guess:", a confirmed card whose calculations all rest on back-calculated numbers, and a report that used back-calculation or the rule of three without stating it in the measurement conditions.
+`scripts/check` warns on four things: a card graded high whose big number is back-calculated, a confirmed card that contains "Hypothesis:", a confirmed card whose calculations all rest on back-calculated numbers, and a report that used back-calculation or the rule of three without stating it in the metric definitions.
 
 ## 10. State what kind of number it is
 
@@ -215,9 +239,9 @@ If one card mixes confirmed and possible, split the card or use the lower one.
 | Derived | Computed from received values | Interval, difference, rate of change |
 | Back-calculated | A denominator or numerator obtained backward from a rate | A leading `≈` and "back-calculated" |
 | Assumed | A value put into the experiment design or explanation | "assumed" |
-| Guess | Only a possibility, with no evidence | Starts with "Guess:" |
+| Possible | Only a possibility, with no evidence | Starts with "Hypothesis:" |
 
-Do not mix things that are not in the data into the conclusion. Write missing data under "Missing" in the measurement conditions.
+Do not mix things that are not in the data into the conclusion. Write missing data under "Missing data" in the metric definitions.
 Observations you did not receive are none of these five, so they do not go in the report.
 
 ## 11. Formulas and sources
@@ -235,7 +259,25 @@ The original papers for the methods below are the T entries in `references/knowl
 
 Entries that hold textbook statistics are the Wald interval (X15), rates from small samples (X16), sample size rules of thumb (X19, X20), power calculation (X21), and SRM (X04).
 
-## 12. Compare time grains
+## 12. Watch a weekly metric
+
+A metric reviewed every week moves every week. Before writing that it rose or fell, check whether the move is beyond its own routine variation (X65, X66):
+
+```
+python3 -I scripts/stats.py xmr 395 402 388 410 399 415 405 410 430 520
+python3 -I scripts/stats.py xmr --rates 240/3100,251/3180,236/3050,249/3120,244/3010,255/3150,408/2400
+```
+
+- Limits come from the periods before the latest one. Six are the minimum; under 17 they are provisional.
+- With daily data, or after a known change, name the two windows: `--baseline 14 --judge 7` builds the limits from the first 14 points and judges the last 7. Use the same two windows for a metric everywhere in the report; `scorecard` and `signals` take them as `baseline` and `judge`, and the checker fails a report where one metric reads two ways.
+- A signal is a judged value outside the limits, or 8 periods in a row on one side of the center. Nothing else: not "two weeks down", not a fixed percent.
+- Name it in two words (NHS Making Data Count): common cause variation, or special cause, of improvement or of concern. For a count that spend buys (visits, sign-ups, messages) pass `--neutral`: it is a special cause (increase) or (decrease), and it is never counted as an improvement.
+- With `--target`, a stable process also gets an assurance: the limits sit entirely past the target (assured), entirely short of it (out of reach without changing the process), or across it (hit and miss). While a special cause is in the judged window there is no assurance: the old limits no longer describe the process.
+- A rate on fewer than 30 is left out of the limits and is not judged.
+- Rates use Laney p' limits, which widen plain binomial limits by the real week-to-week variation. A confidence interval is not a test of weekly movement.
+- With no signal, do not explain the move. With a signal, explain it or write "cause unknown, investigating".
+
+## 13. Compare time grains
 
 ```bash
 python3 -I scripts/stats.py period --csv daily.csv --date date --value revenue --unit USD
@@ -256,4 +298,59 @@ Find the smallest grain in the data, and regroup into every larger grain. Weeks 
 - Do not compare a period in progress with completed periods. Compare the same number of days, against the previous period and the same dates a year earlier.
 - Judge periods with peak seasons and holidays year over year rather than against the period just before. Without data from a year earlier, write "we cannot filter out seasonality" (X58).
 - A larger grain makes n larger and the interval narrower; a smaller grain makes noise larger (X12). Judge at the same grain as the decision cycle, not by ups and downs at a shorter grain.
-- If an outlier is a tracking failure, do not use that day's rate, and write it in the measurement conditions. For rates, attach the interval of the difference to every comparison.
+- If an outlier is a tracking failure, do not use that day's rate, and write it in the metric definitions. For rates, attach the interval of the difference to every comparison.
+
+## 14. Calls that wait for data
+
+Some conclusions need a minimum of data. Below it the answer is "no call yet", said in those words, with what is missing. The charts apply these by themselves and `scripts/check` fails a report whose text says more.
+
+| Conclusion | Needs | Below that | Command |
+|---|---|---|---|
+| A state for a rate (above or below a floor) | 30 or more in the denominator | Counts and the interval only; hold | `stats.py ratio` |
+| A signal | 6 points in the baseline, so 7 in all | "Too little history" | `stats.py xmr` |
+| A trend, or reaching a dated target | 8 points | The pace needed per period, and the range of moves seen | `stats.py pace 153 46 369 --target 700 --left 4` |
+| The effect of a change, without a control group | No other change within 7 days | "Rose after" or "fell after" with the before and after counts, and how many changes overlap; the result is recorded as unknown | `stats.py diff`, `ledger.py check --result unknown` |
+| Scaling ad spend up or down | Spend per campaign, and reuse of each campaign's own sign-up cohort | Hold per campaign, with the missing piece named | `charts.py campaigns` |
+| A step that converts better or worse than the previous period | 30 or more on both sides, the same unit of count on both steps, and an interval of the difference that excludes 0 | "Difference unclear" or no call; a step that changes its unit is left out | `charts.py step_change` |
+| A segment above or below the average at a step | 30 or more in the cell and an interval entirely on one side of the average, widened for the cells of the column | The rate without a mark; under 30 the counts only | `charts.py step_table` |
+| The size of an opportunity | A best segment with 100 or more at the step, 25 events and an interval entirely above the average | "No segment clearly above the average"; the number is always labelled simple arithmetic | `charts.py opportunity` |
+| Shares of the people who left, by last state | 30 or more who left | Counts only | `charts.py leavers` |
+
+- Two or three points are not a trend, whatever their direction: 153, 46, 369 "reaches" any target on a straight line (X65).
+- From 8 points, `stats.py pace` fits a straight line and gives the forecast at the target date with an interval of about 95%. The call is "on course" only when the whole interval is past the target, "short" when all of it is short, and "cannot tell" otherwise. With few points the true interval is wider than the one printed, so treat "on course" as suspected, not confirmed.
+- The campaign decision: without spend, hold. One exception needs no spend: a campaign with real exposure whose sign-up rate interval (or the zero-event upper bound) sits entirely below the floor is stopped, because no budget makes it convert (`references/frameworks.md` section 11).
+- Without a cohort of the campaign's own sign-ups, or with fewer than 30 in it, hold. Otherwise compare the whole interval of reuse with the floor: entirely below is cut back; entirely above is scale up only when the cost per retained user is within the allowed cost the team set, and keep otherwise; across the floor is keep (M11, D16).
+- A funnel step counted in another unit than the step before it (devices, then users) gives an approximate ratio. Say so in the metric definitions and do not rank it against clean steps without that caveat.
+- The last state of the people who left is a description, not a cause. If most of them had used the product normally, the next look is at each group's return rate (an `interval` by usage band), not at a fix for the smallest group.
+- An opportunity from the best segment is an upper bound: the segment was picked after seeing the data, its people differ from the rest, and later steps rarely hold when an earlier step widens. Use it to rank steps, not to promise a number.
+
+## 15. One normal baseline
+
+A change is only as good as its base. A week with paused ads, an outage, a tracking change or a holiday makes any later week look like a jump, and the split of that jump into mix and rate parts shifts with it.
+
+1. In step 2, mark every period of the data table as normal or abnormal, with the reason from the event log (`ledger.py events`): paused or relaunched campaigns, outages, tracking or definition changes, holidays, price changes.
+2. Declare one base for the report in the metric definitions: the last normal period, or the control group. In the report it is the `dd` of the base row with `data-baseline="<label>"` and `data-abnormal="<labels>"`. The checker fails a base that is listed as abnormal.
+3. Every change, mix split and attribution claim against an abnormal period is also computed against the last normal period (`stats.py mix --base ... --abnormal ...`). The headline, the cards and the caveats use the normal one. The abnormal one may appear as a sensitivity check, marked `data-alt-baseline` and named in words.
+4. The checker warns when the same value is compared with two different bases in `d` or `dci` macros outside `data-alt-baseline`, and when a report compares periods without declaring the base.
+5. A step conversion chart (`step_change`) against the previous period uses the declared base too. If the previous period is abnormal, compare with the last normal one.
+
+| Situation | Base |
+|---|---|
+| Previous period normal | Previous period |
+| Previous period abnormal | Last normal period; the abnormal one only as a labelled sensitivity check |
+| Peak season or holiday | The same period a year earlier (section 13) |
+| A/B test | The control variant |
+| No normal period in the data | No change call. State the level only and ask for a normal period |
+
+## 16. Thresholds and tests that can decide
+
+A threshold or a re-judgment that its sample can never pass or fail is a date without a decision.
+
+```
+python3 -I scripts/stats.py threshold 40 0.10 --expected 0.05
+python3 -I scripts/stats.py size 0.05 0.08 --weekly-total 300 --observe-days 7
+```
+
+- Run `threshold` with the n each segment will have on the decision date. The `decidable` line says whether the result can land on either side. With `--expected` (the rate you expect), it prints how likely a pass, a fall short and a still-spanning result are. If "still spanning" is the likely outcome, pool periods or segments, move the date, or judge a larger group. Do not schedule a per-segment re-judgment that cannot decide.
+- A cohort that mixes a policy change (a free trial, a new price) with the change being judged is two cohorts. Split it, or name the mix in the threshold and lower the certainty.
+- A planned test states its eligible weekly population, the weeks to enrol and to observe, and an MDE the change can reach (section 8). In the report the sizing table carries `data-sizes="<goal metric>"`, `data-eligible="<weekly eligible>"` and `data-next="<action>"`, and that action's `span.what` carries `data-metric` with the same metric. The checker warns when they differ or when the eligible population is missing.

@@ -9,7 +9,6 @@
       <div><dt>Données</dt><dd>daily, cohort, holdout, voc (synthétiques)</dd></div>
       <div><dt>Rédigé le</dt><dd>2026-12-05</dd></div>
     </dl>
-    <button class="theme" id="theme" type="button">Affichage : auto</button>
   </div>
 </header>
 
@@ -17,8 +16,8 @@
 
 <section id="verdict" class="verdict" data-status="warn" aria-label="Verdict">
   <p class="badge" data-status="warn">Go sous conditions</p>
-  <p class="verdict-line">La hausse de novembre vient de la saison et du poids du PC. Gelez le social payant, corrigez d’abord le paiement mobile.</p>
-  <p class="verdict-why">En glissement annuel, le chiffre d’affaires (CA) fait {{d 629530000>665186400 %}}, et le taux de conversion mobile a baissé.</p>
+  <p class="verdict-line">Novembre ne dépasse novembre 2025 que grâce aux visites PC. Réduire le social payant, corriger le paiement mobile.</p>
+  <p class="verdict-why">Par rapport à novembre 2025, la base de comparaison, le chiffre d’affaires (CA) évolue de {{d 629530000>665186400 %}} et les visites de {{d 223800>250431 %}}. Le taux de conversion mobile évolue de {{d 5979/156657>5030/156002 %p 2}}.</p>
   <p class="verdict-guard"><b>Garde-fou dégradé</b> taux de finalisation du paiement mobile {{d 5130/9089>4543/9248 %p}}, intervalle de l’écart {{dci 5130/9089>4543/9248}}</p>
 </section>
 
@@ -26,12 +25,12 @@
   <article class="kpi">
     <div class="kpi-head">
       <h2 class="kpi-label">CA de novembre</h2>
-      <p class="badge" data-status="hold">Effet saison</p>
+      <p class="badge" data-status="warn">Croissance par les visites</p>
     </div>
     <div class="kpi-main">
       <p class="kpi-value"><span data-ref="calc">665 M KRW</span></p>
     </div>
-    <p class="kpi-delta">vs octobre {{d 544259600>665186400 %}}, vs novembre 2025 {{d 629530000>665186400 %}}</p>
+    <p class="kpi-delta">vs novembre 2025 {{d 629530000>665186400 %}}</p>
     <p class="kpi-n">11 072 commandes, montant avant remboursements</p>
     <p class="kpi-conf" data-level="high"><span class="conf-bars" aria-hidden="true"><i></i><i></i><i></i></span><span><b>Fiabilité élevée</b> Somme des transactions de paiement.</span></p>
   </article>
@@ -43,14 +42,14 @@
     <div class="kpi-main">
       <p class="kpi-value">{{r 5030/156002 2}}</p>
     </div>
-    <p class="kpi-delta">vs octobre {{d 5406/157784>5030/156002 %p 2}}</p>
-    <p class="kpi-n">5 030/156 002 visiteurs, intervalle de l’écart {{dci 5406/157784>5030/156002 2}}</p>
-    <p class="kpi-conf" data-level="high"><span class="conf-bars" aria-hidden="true"><i></i><i></i><i></i></span><span><b>Fiabilité élevée</b> Effectifs reçus tels quels.</span></p>
+    <p class="kpi-delta">vs novembre 2025 {{d 5979/156657>5030/156002 %p 2}}</p>
+    <p class="kpi-n">5 030/156 002 visiteurs, intervalle de l’écart {{dci 5979/156657>5030/156002 2}}</p>
+    <p class="kpi-conf" data-level="high"><span class="conf-bars" aria-hidden="true"><i></i><i></i><i></i></span><span><b>Fiabilité élevée</b> Effectifs fournis, non vérifiés.</span></p>
   </article>
   <article class="kpi">
     <div class="kpi-head">
       <h2 class="kpi-label">ROAS incrémental social payant</h2>
-      <p class="badge" data-status="bad">Sous 1</p>
+      <p class="badge" data-status="bad">ROAS incrémental sous 1</p>
     </div>
     <div class="kpi-main">
       <p class="kpi-value"><span data-ref="calc">0,46</span></p>
@@ -61,64 +60,73 @@
   </article>
 </section>
 
-<section id="decision" aria-label="Décision et prochaines actions">
+<section id="decision" aria-label="Décision et plan d’action">
   <div class="panel reco">
     <h2>Décision</h2>
-    <p class="reco-line">Ramener le budget social payant au niveau d’août et tester l’écran de paiement mobile contre la version du 14 octobre.</p>
+    <p class="reco-line">Baisser le social payant de {{ref calc 1,30 M KRW}} à {{ref calc 0,47 M KRW}} par jour et comparer à 50/50 les deux écrans de paiement mobile.</p>
     <ul class="reco-why">
       <li>Mesuré par holdout, le ROAS incrémental du social payant est sous 1. {{src M30}}</li>
-      <li>Après la hausse de septembre, le coût d’acquisition client (CAC) du social payant a pris {{d 11004>16712 %}}. {{src M39}}</li>
+      <li>Après la hausse de septembre, le coût d’acquisition client (CAC) du social payant a augmenté de {{d 11004>16712 %}}. {{src M39}}</li>
       <li>Le taux de finalisation du paiement mobile a baissé après le changement d’écran, et les contacts pour erreur de paiement ont augmenté. {{src U45}}</li>
     </ul>
-    <p class="threshold"><b>Ce qui changerait la décision</b>Si la borne basse de l’intervalle du ROAS incrémental dépasse 1 au prochain holdout, on réexamine la hausse. Si le taux de finalisation du paiement mobile ne repasse pas au-dessus du plancher de {{ref floor 55 %}} sous 4 semaines, on revient à l’ancien écran. {{src D16}}</p>
+    <p class="threshold" data-owner="Responsable marketing pour le budget publicitaire, responsable produit pour l’écran de paiement"><b>Seuil de décision</b>Si la borne basse de l’intervalle du ROAS incrémental dépasse 1 au prochain holdout, le 2 févr., on réexamine la hausse. Si le nouvel écran mobile ne repasse pas au-dessus de {{ref floor 55 %}} de finalisation d’ici le 7 janv., on revient à l’ancien. Sur environ 4 624 paiements par version, 2 610 ou plus le franchissent et 2 476 ou moins restent en dessous. {{src D16}}</p>
   </div>
   <div class="panel next">
     <h2>Prochaines actions</h2>
     <ol>
-      <li><span class="what">Baisser le budget quotidien du social payant à la moyenne d’août</span><span class="meta"><span>Responsable <b>Marketing (à désigner)</b></span><span>Échéance <b>8 déc.</b></span><span>Terminé quand <b>Dépense quotidienne autour de 500 000 KRW</b></span></span></li>
-      <li><span class="what">Tester les deux versions de l’écran de paiement mobile à 50/50 pendant 4 semaines</span><span class="meta"><span>Responsable <b>Produit (à désigner)</b></span><span>Échéance <b>Lancement le 10 déc.</b></span><span>Terminé quand <b>Intervalle de l’écart de taux de finalisation</b></span></span></li>
-      <li><span class="what">Regrouper les 60 contacts pour erreur de paiement par code d’erreur</span><span class="meta"><span>Responsable <b>Support client (à désigner)</b></span><span>Échéance <b>9 déc.</b></span><span>Terminé quand <b>Les 3 codes d’erreur les plus fréquents</b></span></span></li>
-      <li><span class="what">Porter le holdout social payant à {{ref param 20 %}} des utilisateurs et remesurer</span><span class="meta"><span>Responsable <b>Marketing (à désigner)</b></span><span>Échéance <b>Lancement le 5 janv.</b></span><span>Terminé quand <b>Intervalle du ROAS incrémental</b></span></span></li>
-      <li><span class="what">Obtenir le taux de coût d’achat et les frais de livraison réels, puis recalculer la marge sur coûts variables</span><span class="meta"><span>Responsable <b>Finance (à désigner)</b></span><span>Échéance <b>12 déc.</b></span><span>Terminé quand <b>Marge sur coûts variables par commande</b></span></span></li>
+      <li><span class="what">Baisser le budget quotidien du social payant à la moyenne d’août</span><span class="meta"><span>Responsable <b>Responsable marketing</b></span><span>Échéance <b>8 déc.</b></span><span>Critère d’achèvement <b>Dépense quotidienne autour de {{ref calc 0,47 M KRW}}</b></span></span></li>
+      <li><span class="what">Tester les deux versions de l’écran de paiement mobile à 50/50 pendant 4 semaines</span><span class="meta"><span>Responsable <b>Responsable produit</b></span><span>Échéance <b>Lancement le 10 déc.</b></span><span>Critère d’achèvement <b>Intervalle de l’écart de taux de finalisation</b></span></span></li>
+      <li><span class="what">Regrouper les 60 contacts pour erreur de paiement par code d’erreur</span><span class="meta"><span>Responsable <b>Responsable support client</b></span><span>Échéance <b>9 déc.</b></span><span>Critère d’achèvement <b>Les 3 codes d’erreur les plus fréquents</b></span></span></li>
+      <li><span class="what" data-metric="taux d’achat">Porter le holdout social payant à {{ref param 20 %}} des utilisateurs et remesurer</span><span class="meta"><span>Responsable <b>Responsable marketing</b></span><span>Échéance <b>Lancement le 5 janv.</b></span><span>Critère d’achèvement <b>Intervalle du ROAS incrémental</b></span></span></li>
+      <li><span class="what">Obtenir le taux de coût d’achat et les frais de livraison réels, puis recalculer la marge sur coûts variables</span><span class="meta"><span>Responsable <b>Responsable finance</b></span><span>Échéance <b>12 déc.</b></span><span>Critère d’achèvement <b>Marge sur coûts variables par commande</b></span></span></li>
     </ol>
   </div>
 </section>
 
 <nav class="jump" aria-label="Aller à une section">
-  <a href="#conditions">Conditions de mesure</a>
-  <a href="#periods">Par période</a>
-  <a href="#funnel">Entonnoir</a>
+  <a href="#context">Contexte</a>
+  <a href="#periods">Analyse par période</a>
   <a href="#metrics">Indicateurs</a>
-  <a href="#traps">Pièges d’interprétation</a>
-  <a href="#gaps">Lacunes et prochains tests</a>
-  <a href="#sources">Sources</a>
+  <a href="#funnel">Entonnoir</a>
+  <a href="#conditions">Définitions des indicateurs</a>
+  <a href="#traps">Points de vigilance</a>
+  <a href="#gaps">Données manquantes et tests à venir</a>
+  <a href="#sources">Références</a>
   <a href="#glossary">Glossaire</a>
 </nav>
 
-<section id="conditions" class="block">
-  <h2>Conditions de mesure</h2>
-  <p class="takeaway">Les données quotidiennes sont regroupées par semaine, mois, trimestre et année. Seules des périodes complètes sont comparées.</p>
-  <dl class="facts">
-    <dt>Décision visée</dt><dd>Garder ou non le budget social payant à son niveau de septembre, et revenir ou non à l’ancien écran de paiement mobile (hypothèse).</dd>
-    <dt>Périmètre</dt><dd>Visiteurs, commandes et dépenses publicitaires d’une boutique en ligne, en données synthétiques.</dd>
-    <dt>Période</dt><dd>Du 2025-11-01 au 2026-12-04. Décembre s’arrête au 4 et reste en cours.</dd>
-    <dt>Granularité temporelle</dt><dd>Les données sont au jour. Elles sont regroupées par semaine (début le lundi), mois, trimestre et année.</dd>
-    <dt>Unité de comptage</dt><dd>Visiteurs uniques par jour pour les visites. Nombre et montant pour les commandes et les remboursements.</dd>
-    <dt>Données</dt><dd>7 980 lignes quotidiennes (canal, nouveaux et existants, appareil), cohortes, test holdout, contacts clients.</dd>
-    <dt>Manquant</dt><dd>Taux de coût d’achat, frais de livraison, logs d’usage des fonctionnalités, tests utilisateurs, région et chiffres des concurrents.</dd>
-  </dl>
-  <details><summary>Conditions en détail</summary>
-    <p class="note">Granularité : les semaines, mois, trimestres et années en cours sont exclus des barres, et les comparaisons portent sur le même nombre de jours. Aucune année n’est complète, donc pas de glissement annuel en granularité année.</p>
-    <p class="note">Unité de comptage : chaque commande d’un nouveau client compte comme un premier achat. Si une personne a acheté deux fois le premier jour, les nouveaux acheteurs sont surestimés.</p>
-    <p class="note">Données : les taux, écarts et intervalles sont calculés avec scripts/stats.py. Chaque intervalle est un intervalle de confiance à 95 % (IC). La marge sur coûts variables suppose un taux de coût d’achat de {{ref param 55 %}}, des frais de paiement de {{ref param 3 %}} et 3 000 KRW de livraison par commande.</p>
-    <p class="note">Le 14 juillet, une panne du suivi des visites n’a enregistré qu’un tiers environ des visiteurs habituels. Les commandes viennent des transactions de paiement et restent justes. Le taux de conversion de ce jour n’est pas utilisé.</p>
-    <p class="note">On suppose une entreprise en phase de croissance, qui vérifie que les clients restent avant d’accélérer. {{src S20}}</p>
-  </details>
+<section id="context" class="block" data-roles="all">
+  <h2>Contexte</h2>
+  <p class="takeaway">Avant la haute saison, la boutique a changé son budget publicitaire et son écran de paiement mobile. Les critères de jugement sont la marge incrémentale de la publicité et le taux de finalisation du paiement mobile, pas le chiffre d’affaires.</p>
+  <div class="two">
+    <div class="card">
+      <h3>Service</h3>
+      <dl class="facts ctx">
+        <dt>Cible</dt><dd>Les clients qui commandent sur une boutique en ligne (données synthétiques).</dd>
+        <dt>Moment clé de valeur</dt><dd>La réception de la commande.</dd>
+        <dt>Modèle de revenus</dt><dd>La marge sur coûts variables par commande, après coût, publicité et frais de paiement.</dd>
+        <dt>Initiatives en cours</dt><dd>Plus de budget social payant depuis septembre (pour gagner des clients) et un nouvel écran de paiement mobile (pour finaliser plus de paiements). Les deux objectifs sont supposés.</dd>
+      </dl>
+    </div>
+    <div class="card">
+      <h3>Indicateurs prioritaires</h3>
+      <ol class="ctx-focus">
+        <li><a href="#m-iroas">ROAS incrémental du social payant</a> : la marge de la publicité n’apparaît qu’après retrait des commandes qui auraient eu lieu sans publicité.</li>
+        <li><a href="#m-pay">Taux de finalisation du paiement mobile</a> : en cas de baisse après la refonte, la correction passe avant l’objectif de chiffre d’affaires.</li>
+        <li><a href="#t-season">Haute saison</a> : novembre est toujours élevé par effet saisonnier, d’où la comparaison au même mois de l’an dernier.</li>
+      </ol>
+    </div>
+  </div>
 </section>
 
-<section id="periods" class="block">
+<section id="periods" class="block" data-q="now">
   <h2>Chiffre d’affaires et taux de conversion par période</h2>
-  <p class="takeaway">La hausse de novembre sur octobre est un pic saisonnier déjà vu l’an dernier. Le taux de conversion reste sous celui de novembre 2025.</p>
+  <p class="takeaway">Par rapport à novembre 2025, la base, le CA monte grâce aux visites et le taux de conversion baisse. La hausse sur octobre est un pic saisonnier déjà vu l’an dernier.</p>
+  <dl class="sowhat">
+    <div class="sw-see"><dt>Constat</dt><dd>Par rapport à novembre 2025, le CA évolue de {{d 629530000>665186400 %}} et le taux de conversion de {{d 10404/223800>11072/250431 %p 2}}. <span data-alt-baseline="2026-10">Octobre est une seconde base, montrée seulement pour isoler la saison : par rapport à lui, le CA progresse de {{d 544259600>665186400 %}}.</span></dd></div>
+    <div class="sw-judge"><dt>Analyse</dt><dd><p class="sw-call"><span class="badge" data-status="warn">Pic saisonnier</span><span class="certainty">confirmé</span></p><p>En glissement annuel, la croissance vient des visites ({{d 223800>250431 %}}), pas de la conversion. Juger le mois sur le taux de conversion, en baisse depuis la mi-octobre.</p></dd></div>
+    <div class="sw-act"><dt>Action</dt><dd data-next="2">Revue le 10 déc.</dd></div>
+  </dl>
   <div class="card">
     <h3>Le CA dépasse un peu novembre 2025 et largement octobre</h3>
     <script type="application/json" data-chart="periods">
@@ -131,7 +139,7 @@
     {"label":"Taux de conversion","unit":"%","grain":"day","default":"month","points":[{"d":"2025-11-01","k":336,"n":7618},{"d":"2025-11-02","k":358,"n":8100},{"d":"2025-11-03","k":325,"n":6706},{"d":"2025-11-04","k":338,"n":6969},{"d":"2025-11-05","k":310,"n":6504},{"d":"2025-11-06","k":309,"n":6602},{"d":"2025-11-07","k":321,"n":6857},{"d":"2025-11-08","k":358,"n":8012},{"d":"2025-11-09","k":354,"n":7976},{"d":"2025-11-10","k":329,"n":6777},{"d":"2025-11-11","k":326,"n":6599},{"d":"2025-11-12","k":312,"n":6455},{"d":"2025-11-13","k":311,"n":6615},{"d":"2025-11-14","k":329,"n":6927},{"d":"2025-11-15","k":349,"n":7761},{"d":"2025-11-16","k":354,"n":8140},{"d":"2025-11-17","k":314,"n":6667},{"d":"2025-11-18","k":311,"n":6558},{"d":"2025-11-19","k":317,"n":6564},{"d":"2025-11-20","k":321,"n":6579},{"d":"2025-11-21","k":324,"n":6918},{"d":"2025-11-22","k":346,"n":7797},{"d":"2025-11-23","k":351,"n":8012},{"d":"2025-11-24","k":324,"n":6738},{"d":"2025-11-25","k":314,"n":6480},{"d":"2025-11-26","k":324,"n":6695},{"d":"2025-11-27","k":317,"n":6613},{"d":"2025-11-28","k":592,"n":12450},{"d":"2025-11-29","k":444,"n":10148},{"d":"2025-11-30","k":486,"n":10963},{"d":"2025-12-01","k":468,"n":9658},{"d":"2025-12-02","k":363,"n":7442},{"d":"2025-12-03","k":349,"n":7422},{"d":"2025-12-04","k":339,"n":7265},{"d":"2025-12-05","k":364,"n":7705},{"d":"2025-12-06","k":384,"n":8439},{"d":"2025-12-07","k":392,"n":9082},{"d":"2025-12-08","k":353,"n":7360},{"d":"2025-12-09","k":361,"n":7424},{"d":"2025-12-10","k":365,"n":7561},{"d":"2025-12-11","k":351,"n":7296},{"d":"2025-12-12","k":357,"n":7715},{"d":"2025-12-13","k":379,"n":8556},{"d":"2025-12-14","k":399,"n":9043},{"d":"2025-12-15","k":361,"n":7466},{"d":"2025-12-16","k":355,"n":7275},{"d":"2025-12-17","k":346,"n":7215},{"d":"2025-12-18","k":345,"n":7425},{"d":"2025-12-19","k":358,"n":7592},{"d":"2025-12-20","k":394,"n":8546},{"d":"2025-12-21","k":388,"n":8883},{"d":"2025-12-22","k":359,"n":7537},{"d":"2025-12-23","k":369,"n":7420},{"d":"2025-12-24","k":329,"n":7014},{"d":"2025-12-25","k":342,"n":7381},{"d":"2025-12-26","k":363,"n":7721},{"d":"2025-12-27","k":370,"n":8611},{"d":"2025-12-28","k":389,"n":8959},{"d":"2025-12-29","k":372,"n":7609},{"d":"2025-12-30","k":346,"n":7107},{"d":"2025-12-31","k":340,"n":7227},{"d":"2026-01-01","k":272,"n":5788},{"d":"2026-01-02","k":278,"n":5799},{"d":"2026-01-03","k":297,"n":6653},{"d":"2026-01-04","k":320,"n":7300},{"d":"2026-01-05","k":275,"n":5839},{"d":"2026-01-06","k":285,"n":5846},{"d":"2026-01-07","k":263,"n":5590},{"d":"2026-01-08","k":269,"n":5695},{"d":"2026-01-09","k":282,"n":6083},{"d":"2026-01-10","k":287,"n":6570},{"d":"2026-01-11","k":303,"n":6918},{"d":"2026-01-12","k":279,"n":5675},{"d":"2026-01-13","k":281,"n":5787},{"d":"2026-01-14","k":286,"n":5776},{"d":"2026-01-15","k":277,"n":5721},{"d":"2026-01-16","k":283,"n":6026},{"d":"2026-01-17","k":306,"n":6722},{"d":"2026-01-18","k":295,"n":6903},{"d":"2026-01-19","k":276,"n":5818},{"d":"2026-01-20","k":280,"n":5770},{"d":"2026-01-21","k":277,"n":5645},{"d":"2026-01-22","k":276,"n":5799},{"d":"2026-01-23","k":286,"n":6011},{"d":"2026-01-24","k":293,"n":6486},{"d":"2026-01-25","k":298,"n":6898},{"d":"2026-01-26","k":288,"n":5896},{"d":"2026-01-27","k":274,"n":5752},{"d":"2026-01-28","k":270,"n":5594},{"d":"2026-01-29","k":282,"n":5935},{"d":"2026-01-30","k":276,"n":5977},{"d":"2026-01-31","k":295,"n":6796},{"d":"2026-02-01","k":272,"n":6358},{"d":"2026-02-02","k":264,"n":5368},{"d":"2026-02-03","k":264,"n":5428},{"d":"2026-02-04","k":240,"n":5043},{"d":"2026-02-05","k":266,"n":5445},{"d":"2026-02-06","k":260,"n":5484},{"d":"2026-02-07","k":264,"n":6074},{"d":"2026-02-08","k":280,"n":6343},{"d":"2026-02-09","k":240,"n":5233},{"d":"2026-02-10","k":254,"n":5289},{"d":"2026-02-11","k":254,"n":5305},{"d":"2026-02-12","k":250,"n":5257},{"d":"2026-02-13","k":266,"n":5585},{"d":"2026-02-14","k":269,"n":6108},{"d":"2026-02-15","k":278,"n":6450},{"d":"2026-02-16","k":257,"n":5375},{"d":"2026-02-17","k":248,"n":5189},{"d":"2026-02-18","k":250,"n":5282},{"d":"2026-02-19","k":248,"n":5106},{"d":"2026-02-20","k":265,"n":5628},{"d":"2026-02-21","k":269,"n":6117},{"d":"2026-02-22","k":282,"n":6220},{"d":"2026-02-23","k":246,"n":5203},{"d":"2026-02-24","k":258,"n":5274},{"d":"2026-02-25","k":248,"n":5280},{"d":"2026-02-26","k":248,"n":5191},{"d":"2026-02-27","k":267,"n":5432},{"d":"2026-02-28","k":258,"n":6109},{"d":"2026-03-01","k":327,"n":7526},{"d":"2026-03-02","k":391,"n":8145},{"d":"2026-03-03","k":388,"n":8021},{"d":"2026-03-04","k":386,"n":7803},{"d":"2026-03-05","k":390,"n":8181},{"d":"2026-03-06","k":387,"n":8202},{"d":"2026-03-07","k":426,"n":9651},{"d":"2026-03-08","k":424,"n":9693},{"d":"2026-03-09","k":302,"n":6171},{"d":"2026-03-10","k":299,"n":6236},{"d":"2026-03-11","k":285,"n":6055},{"d":"2026-03-12","k":302,"n":6194},{"d":"2026-03-13","k":304,"n":6539},{"d":"2026-03-14","k":327,"n":7412},{"d":"2026-03-15","k":319,"n":7377},{"d":"2026-03-16","k":295,"n":6138},{"d":"2026-03-17","k":292,"n":5979},{"d":"2026-03-18","k":280,"n":6008},{"d":"2026-03-19","k":280,"n":5883},{"d":"2026-03-20","k":301,"n":6380},{"d":"2026-03-21","k":314,"n":7116},{"d":"2026-03-22","k":332,"n":7400},{"d":"2026-03-23","k":307,"n":6438},{"d":"2026-03-24","k":300,"n":6231},{"d":"2026-03-25","k":283,"n":6012},{"d":"2026-03-26","k":287,"n":6186},{"d":"2026-03-27","k":325,"n":6661},{"d":"2026-03-28","k":321,"n":7321},{"d":"2026-03-29","k":335,"n":7609},{"d":"2026-03-30","k":315,"n":6441},{"d":"2026-03-31","k":294,"n":6120},{"d":"2026-04-01","k":285,"n":5853},{"d":"2026-04-02","k":276,"n":5965},{"d":"2026-04-03","k":290,"n":6029},{"d":"2026-04-04","k":319,"n":7117},{"d":"2026-04-05","k":319,"n":7218},{"d":"2026-04-06","k":298,"n":6249},{"d":"2026-04-07","k":286,"n":5895},{"d":"2026-04-08","k":275,"n":5761},{"d":"2026-04-09","k":282,"n":5983},{"d":"2026-04-10","k":297,"n":6240},{"d":"2026-04-11","k":306,"n":6906},{"d":"2026-04-12","k":327,"n":7365},{"d":"2026-04-13","k":283,"n":5919},{"d":"2026-04-14","k":283,"n":5783},{"d":"2026-04-15","k":291,"n":6101},{"d":"2026-04-16","k":289,"n":6040},{"d":"2026-04-17","k":312,"n":6540},{"d":"2026-04-18","k":310,"n":7001},{"d":"2026-04-19","k":322,"n":7371},{"d":"2026-04-20","k":288,"n":6072},{"d":"2026-04-21","k":286,"n":6105},{"d":"2026-04-22","k":291,"n":6001},{"d":"2026-04-23","k":282,"n":5951},{"d":"2026-04-24","k":309,"n":6502},{"d":"2026-04-25","k":314,"n":6955},{"d":"2026-04-26","k":334,"n":7496},{"d":"2026-04-27","k":292,"n":6214},{"d":"2026-04-28","k":292,"n":5898},{"d":"2026-04-29","k":275,"n":5876},{"d":"2026-04-30","k":296,"n":6116},{"d":"2026-05-01","k":326,"n":6729},{"d":"2026-05-02","k":330,"n":7346},{"d":"2026-05-03","k":328,"n":7649},{"d":"2026-05-04","k":311,"n":6392},{"d":"2026-05-05","k":297,"n":6117},{"d":"2026-05-06","k":293,"n":6123},{"d":"2026-05-07","k":296,"n":6305},{"d":"2026-05-08","k":311,"n":6677},{"d":"2026-05-09","k":307,"n":7121},{"d":"2026-05-10","k":343,"n":7806},{"d":"2026-05-11","k":302,"n":6411},{"d":"2026-05-12","k":295,"n":6284},{"d":"2026-05-13","k":299,"n":6119},{"d":"2026-05-14","k":296,"n":6124},{"d":"2026-05-15","k":300,"n":6427},{"d":"2026-05-16","k":322,"n":7115},{"d":"2026-05-17","k":334,"n":7743},{"d":"2026-05-18","k":311,"n":6404},{"d":"2026-05-19","k":306,"n":6210},{"d":"2026-05-20","k":294,"n":6299},{"d":"2026-05-21","k":297,"n":6232},{"d":"2026-05-22","k":306,"n":6395},{"d":"2026-05-23","k":328,"n":7320},{"d":"2026-05-24","k":332,"n":7764},{"d":"2026-05-25","k":303,"n":6311},{"d":"2026-05-26","k":304,"n":6197},{"d":"2026-05-27","k":309,"n":6304},{"d":"2026-05-28","k":295,"n":6330},{"d":"2026-05-29","k":334,"n":6973},{"d":"2026-05-30","k":322,"n":7268},{"d":"2026-05-31","k":344,"n":7630},{"d":"2026-06-01","k":297,"n":6198},{"d":"2026-06-02","k":296,"n":6204},{"d":"2026-06-03","k":286,"n":6031},{"d":"2026-06-04","k":292,"n":6026},{"d":"2026-06-05","k":293,"n":6233},{"d":"2026-06-06","k":298,"n":6838},{"d":"2026-06-07","k":324,"n":7377},{"d":"2026-06-08","k":285,"n":5979},{"d":"2026-06-09","k":299,"n":6088},{"d":"2026-06-10","k":287,"n":5930},{"d":"2026-06-11","k":293,"n":6001},{"d":"2026-06-12","k":300,"n":6322},{"d":"2026-06-13","k":301,"n":6953},{"d":"2026-06-14","k":307,"n":7135},{"d":"2026-06-15","k":300,"n":6083},{"d":"2026-06-16","k":285,"n":5907},{"d":"2026-06-17","k":279,"n":5952},{"d":"2026-06-18","k":297,"n":6035},{"d":"2026-06-19","k":308,"n":6518},{"d":"2026-06-20","k":307,"n":6824},{"d":"2026-06-21","k":334,"n":7441},{"d":"2026-06-22","k":291,"n":6123},{"d":"2026-06-23","k":307,"n":6083},{"d":"2026-06-24","k":298,"n":5995},{"d":"2026-06-25","k":286,"n":5918},{"d":"2026-06-26","k":298,"n":6282},{"d":"2026-06-27","k":301,"n":6859},{"d":"2026-06-28","k":321,"n":7369},{"d":"2026-06-29","k":302,"n":6355},{"d":"2026-06-30","k":289,"n":5908},{"d":"2026-07-01","k":268,"n":5629},{"d":"2026-07-02","k":286,"n":5869},{"d":"2026-07-03","k":286,"n":5976},{"d":"2026-07-04","k":287,"n":6746},{"d":"2026-07-05","k":313,"n":7103},{"d":"2026-07-06","k":280,"n":5751},{"d":"2026-07-07","k":277,"n":5718},{"d":"2026-07-08","k":266,"n":5351},{"d":"2026-07-09","k":265,"n":5677},{"d":"2026-07-10","k":277,"n":5825},{"d":"2026-07-11","k":297,"n":6620},{"d":"2026-07-12","k":318,"n":7346},{"d":"2026-07-13","k":286,"n":5855},{"d":"2026-07-14","k":275,"n":1940},{"d":"2026-07-15","k":276,"n":5621},{"d":"2026-07-16","k":280,"n":5890},{"d":"2026-07-17","k":296,"n":6187},{"d":"2026-07-18","k":294,"n":6754},{"d":"2026-07-19","k":315,"n":7109},{"d":"2026-07-20","k":271,"n":5722},{"d":"2026-07-21","k":282,"n":5792},{"d":"2026-07-22","k":281,"n":5767},{"d":"2026-07-23","k":289,"n":5924},{"d":"2026-07-24","k":279,"n":5939},{"d":"2026-07-25","k":297,"n":6795},{"d":"2026-07-26","k":300,"n":7028},{"d":"2026-07-27","k":278,"n":5893},{"d":"2026-07-28","k":289,"n":5821},{"d":"2026-07-29","k":273,"n":5693},{"d":"2026-07-30","k":283,"n":5920},{"d":"2026-07-31","k":279,"n":6004},{"d":"2026-08-01","k":302,"n":6904},{"d":"2026-08-02","k":312,"n":6948},{"d":"2026-08-03","k":292,"n":5933},{"d":"2026-08-04","k":268,"n":5636},{"d":"2026-08-05","k":281,"n":5695},{"d":"2026-08-06","k":268,"n":5729},{"d":"2026-08-07","k":292,"n":6313},{"d":"2026-08-08","k":303,"n":6726},{"d":"2026-08-09","k":315,"n":7124},{"d":"2026-08-10","k":280,"n":5791},{"d":"2026-08-11","k":278,"n":5727},{"d":"2026-08-12","k":286,"n":5783},{"d":"2026-08-13","k":274,"n":5748},{"d":"2026-08-14","k":283,"n":6056},{"d":"2026-08-15","k":306,"n":6835},{"d":"2026-08-16","k":316,"n":7186},{"d":"2026-08-17","k":284,"n":5859},{"d":"2026-08-18","k":275,"n":5554},{"d":"2026-08-19","k":291,"n":5836},{"d":"2026-08-20","k":290,"n":6002},{"d":"2026-08-21","k":280,"n":6077},{"d":"2026-08-22","k":284,"n":6638},{"d":"2026-08-23","k":315,"n":7051},{"d":"2026-08-24","k":273,"n":5786},{"d":"2026-08-25","k":283,"n":5764},{"d":"2026-08-26","k":278,"n":5791},{"d":"2026-08-27","k":274,"n":5847},{"d":"2026-08-28","k":289,"n":6079},{"d":"2026-08-29","k":288,"n":6558},{"d":"2026-08-30","k":313,"n":6951},{"d":"2026-08-31","k":277,"n":5873},{"d":"2026-09-01","k":308,"n":6649},{"d":"2026-09-02","k":290,"n":6280},{"d":"2026-09-03","k":305,"n":6495},{"d":"2026-09-04","k":318,"n":7056},{"d":"2026-09-05","k":333,"n":7677},{"d":"2026-09-06","k":332,"n":8012},{"d":"2026-09-07","k":295,"n":6455},{"d":"2026-09-08","k":313,"n":6571},{"d":"2026-09-09","k":305,"n":6262},{"d":"2026-09-10","k":302,"n":6616},{"d":"2026-09-11","k":306,"n":6754},{"d":"2026-09-12","k":310,"n":7389},{"d":"2026-09-13","k":342,"n":7927},{"d":"2026-09-14","k":316,"n":6662},{"d":"2026-09-15","k":303,"n":6369},{"d":"2026-09-16","k":292,"n":6351},{"d":"2026-09-17","k":304,"n":6442},{"d":"2026-09-18","k":311,"n":6823},{"d":"2026-09-19","k":341,"n":7842},{"d":"2026-09-20","k":322,"n":7667},{"d":"2026-09-21","k":306,"n":6553},{"d":"2026-09-22","k":315,"n":6541},{"d":"2026-09-23","k":294,"n":6361},{"d":"2026-09-24","k":311,"n":6674},{"d":"2026-09-25","k":298,"n":6715},{"d":"2026-09-26","k":321,"n":7753},{"d":"2026-09-27","k":328,"n":7780},{"d":"2026-09-28","k":315,"n":6704},{"d":"2026-09-29","k":301,"n":6303},{"d":"2026-09-30","k":307,"n":6491},{"d":"2026-10-01","k":306,"n":6671},{"d":"2026-10-02","k":326,"n":7092},{"d":"2026-10-03","k":349,"n":7927},{"d":"2026-10-04","k":348,"n":8288},{"d":"2026-10-05","k":322,"n":6907},{"d":"2026-10-06","k":332,"n":6880},{"d":"2026-10-07","k":305,"n":6643},{"d":"2026-10-08","k":331,"n":7006},{"d":"2026-10-09","k":329,"n":7246},{"d":"2026-10-10","k":346,"n":8051},{"d":"2026-10-11","k":352,"n":8391},{"d":"2026-10-12","k":303,"n":6754},{"d":"2026-10-13","k":309,"n":6639},{"d":"2026-10-14","k":315,"n":6770},{"d":"2026-10-15","k":293,"n":6874},{"d":"2026-10-16","k":292,"n":7068},{"d":"2026-10-17","k":312,"n":7918},{"d":"2026-10-18","k":345,"n":8640},{"d":"2026-10-19","k":309,"n":7012},{"d":"2026-10-20","k":294,"n":6805},{"d":"2026-10-21","k":285,"n":6597},{"d":"2026-10-22","k":299,"n":6948},{"d":"2026-10-23","k":303,"n":7282},{"d":"2026-10-24","k":307,"n":7758},{"d":"2026-10-25","k":335,"n":8243},{"d":"2026-10-26","k":297,"n":7025},{"d":"2026-10-27","k":297,"n":6787},{"d":"2026-10-28","k":283,"n":6666},{"d":"2026-10-29","k":303,"n":7067},{"d":"2026-10-30","k":308,"n":7101},{"d":"2026-10-31","k":326,"n":8354},{"d":"2026-11-01","k":356,"n":9186},{"d":"2026-11-02","k":339,"n":7334},{"d":"2026-11-03","k":353,"n":7595},{"d":"2026-11-04","k":337,"n":7246},{"d":"2026-11-05","k":330,"n":7367},{"d":"2026-11-06","k":340,"n":7494},{"d":"2026-11-07","k":362,"n":8547},{"d":"2026-11-08","k":394,"n":9266},{"d":"2026-11-09","k":342,"n":7517},{"d":"2026-11-10","k":345,"n":7429},{"d":"2026-11-11","k":328,"n":7290},{"d":"2026-11-12","k":344,"n":7614},{"d":"2026-11-13","k":348,"n":7784},{"d":"2026-11-14","k":369,"n":8740},{"d":"2026-11-15","k":381,"n":9365},{"d":"2026-11-16","k":335,"n":7337},{"d":"2026-11-17","k":336,"n":6995},{"d":"2026-11-18","k":338,"n":7086},{"d":"2026-11-19","k":330,"n":7330},{"d":"2026-11-20","k":353,"n":7803},{"d":"2026-11-21","k":366,"n":8653},{"d":"2026-11-22","k":378,"n":9079},{"d":"2026-11-23","k":353,"n":7589},{"d":"2026-11-24","k":326,"n":7297},{"d":"2026-11-25","k":340,"n":7407},{"d":"2026-11-26","k":342,"n":7633},{"d":"2026-11-27","k":636,"n":14117},{"d":"2026-11-28","k":450,"n":10915},{"d":"2026-11-29","k":485,"n":11751},{"d":"2026-11-30","k":436,"n":9665},{"d":"2026-12-01","k":370,"n":8005},{"d":"2026-12-02","k":368,"n":7967},{"d":"2026-12-03","k":359,"n":8196},{"d":"2026-12-04","k":375,"n":8570}],"id":"cvr","events":[{"d":"2025-11-28","label":"Black Friday"},{"d":"2026-07-14","label":"Panne du suivi des visites"},{"d":"2026-09-01","label":"Hausse du budget social payant"},{"d":"2026-10-15","label":"Nouvel écran de paiement mobile"},{"d":"2026-11-27","label":"Black Friday"}]}
     </script>
   </div>
-  <details><summary>Lire chaque granularité</summary>
+  <details><summary>Lecture par granularité</summary>
     <p class="note">Au jour, on regarde l’indice du jour de semaine et les valeurs aberrantes. On ne juge pas sur les hausses et baisses d’un jour, mais sur la tendance d’une moyenne mobile sur 7 jours. {{src X59}}</p>
     <p class="note">À la semaine, chaque période compte 7 jours avec la même répartition des jours. Au mois, cette répartition change d’un mois à l’autre, donc on la précise pour les indicateurs à fort indice du jour de semaine. {{src D35}} {{src X45}}</p>
     <p class="note">Novembre était déjà haut l’an dernier avec le Black Friday. On juge donc en glissement annuel plutôt que contre octobre. {{src X57}} {{src X58}}</p>
@@ -139,55 +147,27 @@
   </details>
 </section>
 
-<section id="funnel" class="block">
-  <h2>Entonnoir</h2>
-  <p class="takeaway">En novembre, l’étape qui perd le plus va de la fiche produit au panier. Sur mobile, l’étape du paiement perd bien plus que sur PC.</p>
-  <div class="card">
-    <h3>Sur mobile, il reste 5 030 commandes sur 156 002 visiteurs</h3>
-    <script type="application/json" data-chart="funnel">
-      {"label":"Mobile, novembre 2026","steps":[
-        {"name":"Visite","value":156002,"unit":"visiteurs","note":"acquisition"},
-        {"name":"Fiche produit","value":96788,"unit":"visiteurs"},
-        {"name":"Panier","value":21327,"unit":"visiteurs"},
-        {"name":"Début du paiement","value":10234,"unit":"paiements","note":"activation"},
-        {"name":"Achat","value":5030,"unit":"paiements","note":"revenue"}
-      ]}
-    </script>
-  </div>
-  <div class="card">
-    <h3>Sur PC, il reste 6 042 commandes sur 94 429 visiteurs</h3>
-    <script type="application/json" data-chart="funnel">
-      {"label":"PC, novembre 2026","steps":[
-        {"name":"Visite","value":94429,"unit":"visiteurs","note":"acquisition"},
-        {"name":"Fiche produit","value":58575,"unit":"visiteurs"},
-        {"name":"Panier","value":12895,"unit":"visiteurs"},
-        {"name":"Début du paiement","value":8409,"unit":"paiements","note":"activation"},
-        {"name":"Achat","value":6042,"unit":"paiements","note":"revenue"}
-      ]}
-    </script>
-  </div>
-  <p>Du début du paiement à l’achat, le mobile convertit {{rn 5030/10234 paiements}} et le PC {{rn 6042/8409 paiements}}. À cette étape, la même personne achète le même produit, donc l’écart entre appareils pèse lourd.</p>
-  <details><summary>Abandon par étape, où et pourquoi</summary>
-    <p class="note">Les chiffres montrent où les gens partent, pas pourquoi ils partent. La hausse des contacts pour erreur de paiement coïncide avec le jour du changement d’écran de paiement mobile. {{src U42}} {{src U45}}</p>
-  </details>
-</section>
-
 <section id="metrics" class="block">
   <h2>Indicateurs</h2>
-  <p class="takeaway">Les cinq angles sont couverts. L’effet incrémental de la publicité est plus faible que l’attribution, et la fuite se trouve au paiement mobile.</p>
+  <p class="takeaway">Les cinq axes d’analyse sont couverts. L’effet incrémental de la publicité est plus faible que l’attribution, et les abandons se concentrent au paiement mobile.</p>
+  <dl class="sowhat">
+    <div class="sw-see"><dt>Constat</dt><dd>Le ROAS incrémental du social payant est de 0,46, quand l’outil publicitaire attribue {{ref calc 2,13}}. Le taux de finalisation du paiement mobile baisse après le changement d’écran, écart {{d 5130/9089>4543/9248 %p 2}}.</dd></div>
+    <div class="sw-judge"><dt>Analyse</dt><dd><p class="sw-call"><span class="badge" data-status="bad">ROAS incrémental sous 1</span><span class="certainty">confirmé</span></p><p>En incrémental, la publicité rapporte moins de CA qu’elle ne coûte, et le paiement mobile perd des achats. Corriger les deux avant d’augmenter le budget.</p></dd></div>
+    <div class="sw-act"><dt>Action</dt><dd data-next="1">Revue le 8 déc.</dd></div>
+  </dl>
 
   <div class="group" data-view="acquisition" id="g-acq">
-    <h3>Acquisition et coûts<small>Les clients ont-ils augmenté à hauteur de la dépense</small></h3>
+    <h3>Acquisition et coûts<small>Nouveaux clients rapportés à la dépense publicitaire</small></h3>
     <div class="card">
-      <h3>Le CAC social payant a bondi d’un coup après la hausse de septembre</h3>
+      <h3>Le CAC social payant augmente d’un palier après la hausse de budget de septembre</h3>
       <script type="application/json" data-chart="line_ci">
       {"label":"Dépense social payant par nouvel acheteur","unit":"KRW","points":[
         {"x":"juin","value":10979},{"x":"juil.","value":10897},{"x":"août","value":11004},
         {"x":"sept.","value":16712},{"x":"oct.","value":17190},{"x":"nov.","value":17262}
       ]}
       </script>
-      <details><summary>Calcul et lecture</summary>
-        <p class="note">Chaque mois, la dépense social payant est divisée par le nombre de nouveaux acheteurs de ce canal. En septembre, la dépense a presque doublé et les nouveaux acheteurs ont progressé de {{d 1336>1934 %}}. Plus la dépense publicitaire monte, plus le rendement de chaque unité supplémentaire baisse. {{src M39}} {{src M11}}</p>
+      <details><summary>Calcul et interprétation</summary>
+        <p class="note">Chaque mois, la dépense social payant est divisée par le nombre de nouveaux acheteurs de ce canal. En septembre, la dépense a presque doublé et les nouveaux acheteurs ont progressé de {{d 1336>1934 %}}. Le rendement marginal de la dépense publicitaire est décroissant. {{src M39}} {{src M11}}</p>
       </details>
     </div>
     <div class="cards">
@@ -197,14 +177,44 @@
             <p class="metric-tag">indicateur levier, acquisition</p>
             <h4>CAC, novembre</h4>
           </div>
-          <p class="badge" data-status="warn">Social élevé</p>
+          <p class="badge" data-status="warn">Social payant plus élevé</p>
         </div>
         <p class="metric-value">17 262 KRW<span class="n">social payant 39,05 M KRW/2 262 acheteurs</span></p>
         <p class="metric-read">Il est de 13 811 KRW en search payant. Le CAC paid est de 15 626 KRW, le CAC blended de 10 463 KRW.</p>
+        <div class="diag">
+          <div class="dg-read" data-call="warn">
+            <p class="dg-norm">Quand la dépense monte, le CAC grimpe doucement le long d’une courbe de rendements décroissants : chaque won en plus achète un peu moins. Un saut d’un tiers ou plus en un mois signale une audience en plus moins bonne ou un trafic plus cher.</p>
+            <p class="dg-now">Le CAC du social payant se situait entre 10 897 et 11 004 KRW de juin à août, puis a sauté à 16 712 KRW en septembre. En novembre il atteint 17 262 KRW, {{d 11004>17262 %}} par rapport à août. Le search payant est resté entre 13 426 et 14 308 KRW. C’est un saut, pas une courbe.</p>
+          </div>
+          <div class="dg-hyp" id="h-cac-1" data-conf="low">
+            <p class="dg-claim">Depuis septembre, des nouveaux acheteurs sont imputés au mauvais canal, ce qui gonfle le CAC du social payant (une erreur d’attribution).</p>
+            <p class="dg-for">Le paramétrage d’attribution et l’historique de ses changements n’ont pas été reçus.</p>
+            <p class="dg-against">Les visiteurs du social payant ont augmenté de {{d 38687>75088 %}} d’août à novembre, au rythme de la dépense. Le saut se voit aussi dans le trafic, pas seulement dans les acheteurs attribués.</p>
+            <p class="dg-split">Les nouveaux acheteurs par canal avec une fenêtre d’attribution fixe, d’août à novembre.</p>
+          </div>
+          <div class="dg-hyp" id="h-cac-2" data-conf="mid">
+            <p class="dg-claim">L’essentiel de la hausse vient du prix du trafic : chaque nouveau visiteur coûte plus cher à mesure que l’audience sature.</p>
+            <p class="dg-for">La dépense par nouveau visiteur est passée de 487 KRW en août à 667 KRW en novembre, {{d 487>667 %}}. Le CAC a augmenté de {{d 11004>17262 %}}, donc le prix en explique l’essentiel.</p>
+            <p class="dg-against">Aucun élément trouvé.</p>
+            <p class="dg-split">Le CPM et la fréquence par semaine. La saturation se voit quand la fréquence monte avec la dépense.</p>
+          </div>
+          <div class="dg-hyp" id="h-cac-3" data-conf="mid">
+            <p class="dg-claim">L’essentiel de la hausse vient de la qualité du trafic : les nouveaux visiteurs convertissent moins.</p>
+            <p class="dg-for">La conversion des nouveaux visiteurs est passée de {{rn 1336/30176 acheteurs/visiteurs}} en août à {{rn 2262/58569 acheteurs/visiteurs}} en novembre.</p>
+            <p class="dg-against">Cette baisse est de {{d 1336/30176>2262/58569 %}}, moins que la hausse de {{d 487>667 %}} du prix par visiteur.</p>
+            <p class="dg-split">La conversion des nouveaux visiteurs du social payant par création et par audience, avant et après septembre.</p>
+          </div>
+          <div class="dg-test" data-hyp="h-cac-2" data-by="2026-12-22" data-next="1">
+            <p class="dg-do">Ramener le budget quotidien du social payant à la moyenne d’août et suivre les deux semaines après la baisse.</p>
+            <p class="dg-predict">Du 8 au 21 déc., la dépense par nouveau visiteur passe sous {{ref param 550 KRW}}, contre 667 KRW en novembre.</p>
+            <p class="dg-kill">Si la dépense par nouveau visiteur reste à {{ref param 550 KRW}} ou plus avec le budget d’août, H2 est rejetée.</p>
+            <p class="dg-learn">Si elle est rejetée, le prix n’est pas la cause. H3 vient ensuite : tester les créations et les audiences avant de remettre du budget.</p>
+          </div>
+        </div>
         <ul class="tags">
-          <li><a class="tag" href="#t-attrib">L’attribution n’est pas l’incrémentalité</a></li>
+          <li><a class="tag" href="#t-attrib">Attribution vs incrémentalité</a></li>
         </ul>
-        <details><summary>Calcul et définition</summary><p class="note">Le CAC divise la dépense publicitaire par les nouveaux acheteurs du canal. Le CAC blended met au dénominateur les clients venus sans publicité, donc il sort plus bas. Pour juger la publicité, on utilise le CAC paid. {{src M15}} {{src S35}}</p></details>
+        <details><summary>Calcul et définition</summary><p class="note">Le CAC divise la dépense publicitaire par les nouveaux acheteurs du canal. Le CAC blended met au dénominateur les clients venus sans publicité, donc il est plus bas. Pour juger la publicité, on utilise le CAC paid. {{src M15}} {{src S35}}</p></details>
       </article>
       <article class="metric" id="m-ltv">
         <div class="metric-head">
@@ -212,14 +222,44 @@
             <p class="metric-tag">indicateur cible, rétention</p>
             <h4>LTV à 6 mois (sur la marge)</h4>
           </div>
-          <p class="badge" data-status="warn">Social faible</p>
+          <p class="badge" data-status="warn">Social payant plus faible</p>
         </div>
         <p class="metric-value">28 499 KRW<span class="n">9 863 acheteurs social payant, 35 683 KRW pour les autres</span></p>
-        <p class="metric-read">Les acheteurs venus du social payant rachètent moins sur 6 mois. Le ratio entre valeur vie client (LTV) et CAC est de 1,65 en attribué et passe sous 1 en incrémental.</p>
+        <p class="metric-read">Les acheteurs venus du social payant ont un taux de réachat plus faible sur 6 mois. Le ratio entre valeur vie client (LTV) et CAC est de 1,65 en attribué et passe sous 1 en incrémental.</p>
+        <div class="diag">
+          <div class="dg-read" data-call="warn">
+            <p class="dg-norm">Les acheteurs de tous les canaux devraient suivre une courbe de réachat proche après leur premier mois. La LTV à 6 mois devrait rester bien au-dessus du CAC qui les a acquis.</p>
+            <p class="dg-now">La LTV du social payant est de 28 499 KRW contre 35 683 KRW pour les autres canaux. Elle vaut 1,65 fois son CAC de 17 262 KRW en attribué. L’écart tient chaque mois après le premier.</p>
+          </div>
+          <div class="dg-hyp" id="h-ltv-1" data-conf="mid">
+            <p class="dg-claim">Le niveau de LTV est faussé parce que le taux de coût d’achat supposé de {{ref param 55 %}} est faux (une erreur de définition).</p>
+            <p class="dg-for">Ce taux est supposé. À {{ref param 60 %}}, le LTV:CAC tombe à 1,42 et le délai de récupération glisse au deuxième mois.</p>
+            <p class="dg-against">Il déplace les deux canaux du même facteur, il ne peut donc pas expliquer l’écart entre eux.</p>
+            <p class="dg-split">Le taux de coût d’achat et les frais de livraison réels, auprès de la finance.</p>
+          </div>
+          <div class="dg-hyp" id="h-ltv-2" data-conf="high">
+            <p class="dg-claim">Les acheteurs du social payant reviennent moins souvent.</p>
+            <p class="dg-for">Au mois 1, {{rn 2703/17812 acheteurs}} sont revenus contre {{rn 10661/44711 acheteurs}} pour les autres. Au mois 6, c’est {{rn 605/9863 acheteurs}} contre {{rn 2821/26831 acheteurs}}.</p>
+            <p class="dg-against">Aucun élément trouvé.</p>
+            <p class="dg-split">Le taux de réachat par mois depuis le premier achat, par canal (tableau de cohortes).</p>
+          </div>
+          <div class="dg-hyp" id="h-ltv-3" data-conf="low">
+            <p class="dg-claim">Les acheteurs du social payant dépensent moins par commande.</p>
+            <p class="dg-for">Rien dans les données.</p>
+            <p class="dg-against">Au mois 1, le chiffre d’affaires par acheteur revenu est de 60 983 KRW pour le social payant et de 59 228 KRW pour les autres.</p>
+            <p class="dg-split">La valeur de commande par canal et par mois depuis le premier achat.</p>
+          </div>
+          <div class="dg-test" data-hyp="h-ltv-1" data-by="2026-12-12" data-next="5">
+            <p class="dg-do">Obtenir de la finance le taux de coût d’achat et les frais de livraison réels, puis recalculer la LTV.</p>
+            <p class="dg-predict">Le taux réel sort de la plage {{ref param 52 %}} à {{ref param 58 %}}, ce qui sort le LTV:CAC social de la plage 1,55 à 1,75. Vérifié d’ici le 12 déc.</p>
+            <p class="dg-kill">Un taux réel entre {{ref param 52 %}} et {{ref param 58 %}} rejette H1 : le niveau de LTV tient.</p>
+            <p class="dg-learn">Si elle est rejetée, le niveau est fiable et l’écart entre canaux vient du réachat (H2). La décision de budget repose alors sur le ROAS incrémental, pas sur la LTV.</p>
+          </div>
+        </div>
         <ul class="tags">
           <li><a class="tag" href="#t-ltv">Taux de coût d’achat supposé</a></li>
         </ul>
-        <details><summary>Calcul et définition</summary><p class="note">On multiplie le CA cumulé par acheteur des 7 cohortes à 6 mois de recul (social 83 843 KRW, autres 104 977 KRW) par le taux de marge sur coûts variables de {{ref calc 34,0 %}}. Le CAC social de 17 262 KRW est proche de la marge du mois du premier achat, donc le délai de récupération est d’un mois. Une LTV calculée sur le CA sort bien plus haute, on ne l’utilise pas. {{src V48}} {{src M14}} {{src M16}}</p></details>
+        <details><summary>Calcul et définition</summary><p class="note">On multiplie le CA cumulé par acheteur des 7 cohortes à 6 mois de recul (social 83 843 KRW, autres 104 977 KRW) par le taux de marge sur coûts variables de {{ref calc 34,0 %}}. Le CAC social de 17 262 KRW est proche de la marge du mois du premier achat, donc le délai de récupération est d’un mois. Une LTV calculée sur le CA est surestimée, elle n’est pas utilisée. {{src V48}} {{src M14}} {{src M16}}</p></details>
       </article>
       <article class="metric" id="m-iroas">
         <div class="metric-head">
@@ -227,20 +267,51 @@
             <p class="metric-tag">indicateur cible, revenu</p>
             <h4>ROAS social payant, attribué et incrémental</h4>
           </div>
-          <p class="badge" data-status="bad">Incrémental sous 1</p>
+          <p class="badge" data-status="bad">ROAS incrémental sous 1</p>
         </div>
         <p class="metric-value">0,46<span class="n">CA incrémental 45,38 M KRW/dépense 98,40 M KRW</span></p>
         <p class="metric-read">Sur les 3 950 achats attribués par l’outil publicitaire, il en reste environ 696 une fois retirés ceux qui auraient eu lieu sans publicité.</p>
+        <div class="diag">
+          <div class="dg-read" data-call="bad">
+            <p class="dg-norm">Un canal qui mérite du budget rapporte plus d’un won de chiffre d’affaires incrémental par won dépensé. Son ROAS incrémental reste donc au-dessus de 1. Le ROAS attribué et le ROAS incrémental ne devraient pas être loin l’un de l’autre.</p>
+            <p class="dg-now">Le ROAS incrémental est de 0,46 alors que l’outil publicitaire attribue {{ref calc 2,13}}. Sur 3 950 achats attribués, environ 696 sont incrémentaux.</p>
+          </div>
+          <div class="dg-hyp" id="h-iroas-1" data-conf="low">
+            <p class="dg-claim">Le holdout a fui : des utilisateurs du holdout ont quand même vu les publicités, ce qui réduit l’effet mesuré (une erreur de mesure).</p>
+            <p class="dg-for">La façon dont les utilisateurs du holdout ont été exclus sur tous les appareils n’a pas été reçue.</p>
+            <p class="dg-against">La répartition correspond au plan 90:10 (khi-deux 1,12, valeur p 0,29).</p>
+            <p class="dg-split">Les impressions publicitaires servies aux utilisateurs du holdout.</p>
+          </div>
+          <div class="dg-hyp" id="h-iroas-2" data-conf="high">
+            <p class="dg-claim">La plupart des achats attribués auraient eu lieu sans les publicités.</p>
+            <p class="dg-for">Le holdout achète à {{rn 945/200500 utilisateurs 2}} sans publicité, proche des {{rn 9180/1800000 utilisateurs 2}} du groupe exposé.</p>
+            <p class="dg-against">L’intervalle des achats incrémentaux est large, de 109 à 1 252.</p>
+            <p class="dg-split">Un holdout plus grand qui resserre l’intervalle du ROAS incrémental.</p>
+          </div>
+          <div class="dg-hyp" id="h-iroas-3" data-conf="mid">
+            <p class="dg-claim">L’effet réel est plus grand, mais le test est trop petit pour le voir.</p>
+            <p class="dg-for">Le MDE relatif est de {{ref calc 13,3 %}}, au-dessus de l’écart relatif observé.</p>
+            <p class="dg-against">L’intervalle de l’écart {{dci 945/200500>9180/1800000 2}} exclut déjà 0, et sa borne haute est petite.</p>
+            <p class="dg-split">Le même test avec un holdout de {{ref param 20 %}}, qui ramène le MDE à environ {{ref calc 9,3 %}}.</p>
+          </div>
+          <div class="dg-test" data-hyp="h-iroas-2" data-by="2027-02-02" data-next="4">
+            <p class="dg-do">Porter le holdout du social payant à {{ref param 20 %}} des utilisateurs pendant 4 semaines à partir du 5 janv., puis mesurer à nouveau.</p>
+            <p class="dg-predict">Le ROAS incrémental reste sous 1, avec la borne haute de son intervalle sous 1. Vérifié le 2 févr.</p>
+            <p class="dg-kill">Si la borne basse de l’intervalle dépasse 1, H2 est rejetée.</p>
+            <p class="dg-unclear">Si l’intervalle chevauche 1, le budget reste au niveau d’août et le holdout tourne 4 semaines de plus.</p>
+            <p class="dg-learn">Si elle est rejetée, les publicités sont rentables en incrémental. La baisse de budget (Prochaine action 1) est annulée par paliers, plafonnée par le CAC incrémental.</p>
+          </div>
+        </div>
         <ul class="tags">
-          <li><a class="tag" href="#t-attrib">L’attribution n’est pas l’incrémentalité</a></li>
+          <li><a class="tag" href="#t-attrib">Attribution vs incrémentalité</a></li>
         </ul>
-        <details><summary>Calcul et définition</summary><p class="note">Le taux d’achat du holdout, {{rn 945/200500 utilisateurs}}, est extrapolé à la taille du groupe exposé pour obtenir les achats sans publicité. L’IC à 95 % des achats incrémentaux va de 109 à 1 252, donc le ROAS incrémental varie lui aussi beaucoup. Le ROAS attribué de {{ref calc 2,13}} (CA attribué 209 M KRW/dépense 98 M KRW) inclut des gens qui auraient acheté sans voir la publicité. {{src M30}} {{src M32}} {{src M34}} {{src M20}}</p></details>
+        <details><summary>Calcul et définition</summary><p class="note">Le taux d’achat du holdout, {{rn 945/200500 utilisateurs}}, est extrapolé à la taille du groupe exposé pour obtenir les achats sans publicité. L’IC à 95 % des achats incrémentaux va de 109 à 1 252, d’où un intervalle large pour le ROAS incrémental. Le ROAS attribué de {{ref calc 2,13}} (CA attribué 209 M KRW/dépense 98 M KRW) inclut des achats qui auraient eu lieu sans exposition à la publicité. {{src M30}} {{src M32}} {{src M34}} {{src M20}}</p></details>
       </article>
     </div>
   </div>
 
   <div class="group" data-view="experience" id="g-exp">
-    <h3>Expérience et comportement<small>Où les utilisateurs bloquent-ils</small></h3>
+    <h3>Expérience et comportement<small>Points de blocage dans le parcours d’achat</small></h3>
     <div class="card">
       <h3>Seul le mobile, dont l’écran a changé, voit son taux de finalisation du paiement baisser après le 15 octobre</h3>
       <script type="application/json" data-chart="dumbbell">
@@ -249,7 +320,7 @@
         {"name":"PC","a":[3817,5287],"b":[4471,6202],"note":"Écran inchangé"}
       ],"decimals":2}
       </script>
-      <details><summary>Calcul et lecture</summary>
+      <details><summary>Calcul et interprétation</summary>
         <p class="note">On compare deux périodes de 4 semaines, du 17/09 au 14/10 et du 15/10 au 11/11. La répartition des jours est la même. Sur la même période, l’intervalle de l’écart du PC contient 0, ce qui rend une cause saisonnière peu probable. {{src X52}} {{src X45}}</p>
       </details>
     </div>
@@ -262,10 +333,41 @@
           </div>
           <p class="badge" data-status="bad">En baisse</p>
         </div>
-        <p class="metric-value">{{r 4543/9248 2}}<span class="n">4 543/9 248 paiements, avant {{rn 5130/9089 paiements}}</span></p>
+        <p class="metric-value">{{r 4543/9248 2}}<span class="n">4 543 sur 9 248 paiements, avant {{rn 5130/9089 paiements}}</span></p>
         <p class="metric-read">Après le changement d’écran, ceux qui commencent le paiement le terminent moins souvent. Les contacts pour erreur de paiement passent aussi d’environ 20 à environ 60 par semaine.</p>
+        <div class="diag">
+          <div class="dg-read" data-call="bad">
+            <p class="dg-norm">Le taux de finalisation d’un écran de paiement reste stable d’une semaine à l’autre. Un déploiement qui change l’écran devrait le garder dans sa plage habituelle ou l’augmenter. Le PC, qui n’a pas changé, sert de référence.</p>
+            <p class="dg-now">Le mobile est passé de {{rn 5130/9089 paiements 2}} à {{rn 4543/9248 paiements 2}} après le déploiement du 15 octobre, alors que l’intervalle du PC contient 0.</p>
+          </div>
+          <div class="dg-hyp" id="h-pay-1" data-conf="low">
+            <p class="dg-claim">Depuis le déploiement, l’outil d’analyse n’enregistre pas une partie des commandes mobiles (une erreur de mesure).</p>
+            <p class="dg-for">Aucun élément trouvé.</p>
+            <p class="dg-against">Les commandes non enregistrées par rapport aux autorisations du prestataire de paiement sont de {{rn 52/5182 commandes 2}} avant et {{rn 52/4595 commandes 2}} après.</p>
+            <p class="dg-split">Les autorisations du prestataire de paiement face aux commandes de l’outil d’analyse, par jour.</p>
+          </div>
+          <div class="dg-hyp" id="h-pay-2" data-conf="high">
+            <p class="dg-claim">Le découpage automatique du numéro de carte fait échouer la saisie de carte.</p>
+            <p class="dg-for">Les erreurs mobiles sont passées de {{rn 394/9089 tentatives}} à {{rn 1062/9248 tentatives}}. Sur les 668 erreurs en plus, 579 viennent de la validation de la saisie de carte.</p>
+            <p class="dg-against">Aucun élément trouvé. La latence médiane de l’API de paiement est restée entre 797 et 813 ms.</p>
+            <p class="dg-split">Le taux de finalisation de l’ancien et du nouvel écran, côte à côte.</p>
+          </div>
+          <div class="dg-hyp" id="h-pay-3" data-conf="low">
+            <p class="dg-claim">Les paiements mobiles se sont déplacés vers les visiteurs du social payant, qui finalisent moins.</p>
+            <p class="dg-for">La dépense du social payant a augmenté les mêmes mois.</p>
+            <p class="dg-against">La part du social payant dans les paiements mobiles est restée stable, {{rn 2767/9089 paiements}} puis {{rn 2718/9248 paiements}}. La finalisation du trafic direct a aussi baissé, de {{rn 832/1366 paiements}} à {{rn 737/1402 paiements}}.</p>
+            <p class="dg-split">Le taux de finalisation par canal avant et après le déploiement.</p>
+          </div>
+          <div class="dg-test" data-hyp="h-pay-2" data-by="2027-01-07" data-next="2">
+            <p class="dg-do">Répartir le trafic mobile à 50/50 entre l’ancien et le nouvel écran de paiement pendant 4 semaines à partir du 10 déc.</p>
+            <p class="dg-predict">L’ancien écran finalise au moins {{ref param 5 pt}} plus haut. Les erreurs de validation de carte du nouvel écran sont au moins cinq fois celles de l’ancien. Vérifié le 7 janv.</p>
+            <p class="dg-kill">Si l’intervalle de l’écart contient 0, ou si le nouvel écran est plus haut, H2 est rejetée.</p>
+            <p class="dg-unclear">Si l’ancien écran est devant avec un intervalle au-dessus de 0 mais de moins de {{ref param 5 pt}}, le champ n’explique qu’une partie de la baisse. Le nouvel écran reste, le champ du numéro de carte redevient un seul champ, et la comparaison dure 2 semaines de plus.</p>
+            <p class="dg-learn">Si elle est rejetée, l’écran n’est pas la cause. La baisse est rattachée à la saison et au prestataire de paiement, et le retour arrière est écarté.</p>
+          </div>
+        </div>
         <ul class="tags">
-          <li><a class="tag" href="#t-why">Cause encore supposée</a></li>
+          <li><a class="tag" href="#t-why">Cause non confirmée</a></li>
         </ul>
         <details><summary>Calcul et définition</summary><p class="note">Part des paiements commencés qui se terminent par un achat. Écart {{d 5130/9089>4543/9248 %p 2}}, intervalle de l’écart {{dci 5130/9089>4543/9248 2}}. Depuis la semaine du 12/10, les contacts pour erreur de paiement vont de 51 à 75 par semaine.</p></details>
       </article>
@@ -275,10 +377,40 @@
             <p class="metric-tag">indicateur cible, rétention</p>
             <h4>Taux de réachat le mois suivant (activation)</h4>
           </div>
-          <p class="badge" data-status="warn">Social faible</p>
+          <p class="badge" data-status="warn">Social payant plus faible</p>
         </div>
-        <p class="metric-value">{{r 2703/17812 1}}<span class="n">social payant 2 703/17 812 acheteurs, autres {{rn 10661/44711 acheteurs}}</span></p>
+        <p class="metric-value">{{r 2703/17812 1}}<span class="n">social payant 2 703 sur 17 812 acheteurs, autres {{rn 10661/44711 acheteurs}}</span></p>
         <p class="metric-read">Ce rapport définit l’activation comme un nouvel achat le mois qui suit le premier. Les clients venus du social payant reviennent moins.</p>
+        <div class="diag">
+          <div class="dg-read" data-call="warn">
+            <p class="dg-norm">Le taux de réachat du mois suivant chez les premiers acheteurs de chaque canal reste stable d’une cohorte mensuelle à l’autre. Les canaux restent à quelques points les uns des autres.</p>
+            <p class="dg-now">Le social payant est à {{rn 2703/17812 acheteurs}} contre {{rn 10661/44711 acheteurs}} pour les autres. L’écart est stable d’une cohorte à l’autre et ne s’est pas ouvert avec la hausse de septembre.</p>
+          </div>
+          <div class="dg-hyp" id="h-act-1" data-conf="low">
+            <p class="dg-claim">L’écart vient de la définition supposée de l’activation (une erreur de définition).</p>
+            <p class="dg-for">La définition, un réachat le mois suivant, est une hypothèse.</p>
+            <p class="dg-against">L’écart se voit chaque mois jusqu’au mois 6 : {{rn 605/9863 acheteurs}} contre {{rn 2821/26831 acheteurs}}.</p>
+            <p class="dg-split">La définition d’activation propre à l’équipe, recomptée sur les mêmes cohortes.</p>
+          </div>
+          <div class="dg-hyp" id="h-act-2" data-conf="mid">
+            <p class="dg-claim">Le social payant amène des acheteurs à intention ponctuelle, comme les chasseurs de bonnes affaires.</p>
+            <p class="dg-for">Le réachat venu des publicités sociales était de {{rn 195/1336 acheteurs}} en août, avant la hausse, et de {{rn 292/1934 acheteurs}} en septembre. Cela correspond au public que touche le canal plutôt qu’à un changement récent.</p>
+            <p class="dg-against">Rien dans les données. L’usage de remises sur la première commande n’a pas été reçu.</p>
+            <p class="dg-split">L’usage de coupons sur la première commande, par canal.</p>
+          </div>
+          <div class="dg-hyp" id="h-act-3" data-conf="low">
+            <p class="dg-claim">La hausse de septembre a amené des acheteurs moins bons.</p>
+            <p class="dg-for">La dépense a plus que doublé d’août à septembre.</p>
+            <p class="dg-against">La cohorte de septembre rachète à {{rn 292/1934 acheteurs}}, comme août à {{rn 195/1336 acheteurs}} et octobre à {{rn 312/2024 acheteurs}}.</p>
+            <p class="dg-split">Le taux de réachat des cohortes avant et après septembre.</p>
+          </div>
+          <div class="dg-test" data-hyp="h-act-2" data-by="2026-12-15">
+            <p class="dg-do">Extraire l’usage de coupons sur la première commande des premiers acheteurs de septembre et octobre, social payant et autres canaux.</p>
+            <p class="dg-predict">Les premières commandes du social payant utilisent un coupon au moins 1,5 fois plus souvent que les autres, et les utilisateurs de coupons rachètent moins. Vérifié d’ici le 15 déc.</p>
+            <p class="dg-kill">Si les premières commandes du social payant utilisent un coupon moins de 1,5 fois plus souvent que les autres, H2 est rejetée.</p>
+            <p class="dg-learn">Si elle est rejetée, l’écart ne tient pas aux bonnes affaires. La piste suivante est le premier produit acheté, et l’accueil des acheteurs du social est revu avant le ciblage.</p>
+          </div>
+        </div>
         <ul class="tags">
           <li><a class="tag" href="#t-ltv">Taux de coût d’achat supposé</a></li>
         </ul>
@@ -307,18 +439,18 @@
       <p class="note">Sur les 668 erreurs supplémentaires, 579 viennent de la validation de la saisie de carte ({{r 579/668 0}}). C’est l’endroit où le déploiement du 15 octobre a ajouté le découpage automatique du numéro de carte. Pour choisir la correction, un test utilisateurs sur 5 personnes qui mesure le temps de tâche et les erreurs suffit. {{src U38}} {{src X40}}</p>
     </div>
     <div class="card" id="c-deploy">
-      <h3>Après le déploiement du 15 octobre, la latence de l’API de paiement est stable et le suivi ne perd pas plus de commandes</h3>
+      <h3>Après le déploiement du 15 octobre, la latence de l’API de paiement est stable et la part de commandes non enregistrées ne change pas</h3>
       <div class="table-wrap">
         <table>
           <thead><tr><th scope="col">Paiement mobile</th><th scope="col" class="num">4 semaines avant</th><th scope="col" class="num">4 semaines après</th></tr></thead>
           <tbody>
             <tr><th scope="row">Latence médiane de l’API de paiement</th><td class="num">797 ms</td><td class="num">813 ms</td></tr>
             <tr><th scope="row">Latence de l’API de paiement au 90e centile</th><td class="num">2 090 ms</td><td class="num">2 089 ms</td></tr>
-            <tr><th scope="row">Commandes manquées par l’outil d’analyse (vs autorisations du prestataire)</th><td class="num">{{r 52/5182 2}} (52/5 182 commandes)</td><td class="num">{{r 52/4595 2}} (52/4 595 commandes)</td></tr>
+            <tr><th scope="row">Commandes non enregistrées par l’outil d’analyse (vs autorisations du prestataire)</th><td class="num">{{r 52/5182 2}} (52 sur 5 182 commandes)</td><td class="num">{{r 52/4595 2}} (52 sur 4 595 commandes)</td></tr>
           </tbody>
         </table>
       </div>
-      <p class="note">La latence est la médiane des valeurs mesurées chaque jour. La queue de latence ne bouge pas, donc une cause liée à la performance est peu probable. La part de commandes manquées est aussi stable, donc la baisse du taux de finalisation ne vient pas du suivi. Aucun autre déploiement ce jour-là (4 déploiements au journal). Pour revenir en arrière, on élargit par étapes à partir d’une partie des utilisateurs. {{src X06}} {{src V37}} {{src P36}}</p>
+      <p class="note">La latence est la médiane des valeurs mesurées chaque jour. Le 90e centile de latence est stable, donc une cause liée à la performance est peu probable. La part de commandes non enregistrées est aussi stable, donc la baisse du taux de finalisation ne vient pas du suivi. Aucun autre déploiement ce jour-là (4 déploiements au journal). Un retour arrière se déploie progressivement, d’abord sur une partie des utilisateurs. {{src X06}} {{src V37}} {{src P36}}</p>
     </div>
     <div class="card" id="c-cs">
       <h3>Les contacts pour erreur de paiement passent de 8,1 à 28,8 pour 1 000 commandes et leur délai de traitement fait plus que doubler</h3>
@@ -338,7 +470,7 @@
   </div>
 
   <div class="group" data-view="business" id="g-biz">
-    <h3>Activité et stratégie<small>Vendre plus rapporte-t-il plus, et contre quoi l’échange-t-on</small></h3>
+    <h3>Activité et stratégie<small>Marge par vente et arbitrages</small></h3>
     <div class="cards">
       <article class="metric" id="m-cm">
         <div class="metric-head">
@@ -346,10 +478,34 @@
             <p class="metric-tag">indicateur cible, revenu</p>
             <h4>Marge sur coûts variables par commande</h4>
           </div>
-          <p class="badge" data-status="hold">Avec hypothèses</p>
+          <p class="badge" data-status="hold">Sous hypothèses</p>
         </div>
         <p class="metric-value">20 421 KRW<span class="n">226 M KRW/11 072 commandes, 14 352 KRW après publicité</span></p>
-        <p class="metric-read">Chaque commande laisse environ 20 000 KRW après coût d’achat, frais, livraison et remboursements. Le taux de coût d’achat est supposé, il faut recompter avec les chiffres de la finance.</p>
+        <p class="metric-read">La marge sur coûts variables est de 20 421 KRW par commande après coût d’achat, frais, livraison et remboursements. Le taux de coût d’achat est supposé, à recalculer avec les chiffres de la finance.</p>
+        <div class="diag">
+          <div class="dg-read" data-call="hold">
+            <p class="dg-norm">La marge sur coûts variables par commande devrait couvrir le CAC d’un nouvel acheteur dès la première ou la deuxième commande, et rester stable hors haute saison.</p>
+            <p class="dg-now">20 421 KRW par commande avec un taux de coût d’achat supposé, 14 352 KRW après dépense publicitaire. La dépense publicitaire par commande est passée de 4 046 KRW en août à 6 069 KRW en novembre.</p>
+          </div>
+          <div class="dg-hyp" id="h-cm-1" data-conf="mid">
+            <p class="dg-claim">Le taux réel de coût d’achat dépasse {{ref calc 55,8 %}}, donc la marge est plus basse et le délai de récupération du social glisse au deuxième mois.</p>
+            <p class="dg-for">Le taux de {{ref param 55 %}} est supposé, sans chiffre de la finance derrière.</p>
+            <p class="dg-against">Aucun élément trouvé.</p>
+            <p class="dg-split">Le taux de coût d’achat réel, auprès de la finance.</p>
+          </div>
+          <div class="dg-hyp" id="h-cm-2" data-conf="mid">
+            <p class="dg-claim">C’est la dépense publicitaire par commande, pas le coût d’achat, qui a réduit la marge après publicité.</p>
+            <p class="dg-for">La dépense publicitaire par commande a augmenté de {{d 4046>6069 %}} d’août à novembre.</p>
+            <p class="dg-against">La marge avant publicité ne dépend pas de la dépense publicitaire.</p>
+            <p class="dg-split">La marge après publicité, mois par mois, à coût d’achat constant.</p>
+          </div>
+          <div class="dg-test" data-hyp="h-cm-1" data-by="2026-12-12" data-next="5">
+            <p class="dg-do">Obtenir de la finance le taux de coût d’achat et les frais de livraison réels.</p>
+            <p class="dg-predict">Le taux réel dépasse {{ref calc 55,8 %}} et la marge par commande passe sous 19 973 KRW. Vérifié d’ici le 12 déc.</p>
+            <p class="dg-kill">Un taux réel de {{ref calc 55,8 %}} ou moins rejette H1, et le délai de récupération reste au premier mois.</p>
+            <p class="dg-learn">Si elle est rejetée, le levier de marge est la dépense publicitaire par commande (H2). La baisse de budget (Prochaine action 1) est l’action qui le fait bouger.</p>
+          </div>
+        </div>
         <ul class="tags">
           <li><a class="tag" href="#t-ltv">Taux de coût d’achat supposé</a></li>
         </ul>
@@ -358,30 +514,85 @@
       <article class="metric" id="m-tree">
         <div class="metric-head">
           <div>
-            <p class="metric-tag">North Star, arbre des indicateurs</p>
-            <h4>La place du taux de conversion</h4>
+            <p class="metric-tag">North Star Metric, arbre des indicateurs</p>
+            <h4>Taux de conversion dans l’arbre des indicateurs</h4>
           </div>
-          <p class="badge" data-status="hold">Une branche</p>
+          <p class="badge" data-status="hold">Un levier parmi trois</p>
         </div>
-        <p class="metric-value">{{r 11072/250431 2}}<span class="n">11 072/250 431 visiteurs</span></p>
-        <p class="metric-read">Le CA mensuel est le produit des visites, du taux de conversion et du panier moyen. La hausse de novembre vient surtout des visites et du panier moyen, peu du taux de conversion.</p>
+        <p class="metric-value">{{r 11072/250431 2}}<span class="n">11 072 sur 250 431 visiteurs</span></p>
+        <p class="metric-read">Le CA mensuel est le produit des visites, du taux de conversion et du panier moyen. Par rapport à novembre 2025, les visites évoluent de {{d 223800>250431 %}} et le panier moyen de {{d 60508>60078 %}}. La hausse vient des visites, la conversion a baissé.</p>
+        <div class="diag">
+          <div class="dg-read" data-call="hold">
+            <p class="dg-norm">Dans un arbre sain, une hausse du chiffre d’affaires se répartit sur ses branches, et la conversion monte dans chaque appareil, pas seulement dans le total.</p>
+            <p class="dg-now">Par rapport à novembre 2025, le total a baissé de {{rn 10404/223800 visiteurs 2}} à {{rn 11072/250431 visiteurs 2}}. Le mobile est passé de {{rn 5979/156657 visiteurs 2}} à {{rn 5030/156002 visiteurs 2}}. Décomposé sur cette base, l’effet de mix est de {{ref calc +0,23 pt}} et l’effet taux de {{ref calc −0,46 pt}}, dont {{ref calc −0,39 pt}} pour le mobile.</p>
+          </div>
+          <div class="dg-hyp" id="h-tree-1" data-conf="low">
+            <p class="dg-claim">Le trafic de la campagne PC est compté autrement, ce qui change le dénominateur (une erreur de mesure).</p>
+            <p class="dg-for">La bannière est en ligne depuis le 2 novembre, le mois où les visites PC ont bondi.</p>
+            <p class="dg-against">Les commandes non enregistrées par l’outil d’analyse n’ont pas augmenté.</p>
+            <p class="dg-split">Les visiteurs PC par source, avec et sans le paramètre de campagne.</p>
+          </div>
+          <div class="dg-hyp" id="h-tree-2" data-conf="high">
+            <p class="dg-claim">La campagne PC a déplacé le mix vers le PC, qui convertit mieux, si bien que le total a moins baissé que le mobile.</p>
+            <p class="dg-for">Les visites PC sont passées de 67 143 en novembre 2025 à 94 429 alors que la conversion PC est restée à {{rn 6042/94429 visiteurs 2}}. L’effet de mix par rapport à novembre 2025 est de {{ref calc +0,23 pt}}.</p>
+            <p class="dg-against">Aucun élément trouvé.</p>
+            <p class="dg-split">La conversion totale avec le mix d’appareils d’octobre.</p>
+          </div>
+          <div class="dg-hyp" id="h-tree-3" data-conf="low">
+            <p class="dg-claim">Le Black Friday a fait monter la conversion dans chaque branche.</p>
+            <p class="dg-for">Novembre est le mois de pointe.</p>
+            <p class="dg-against">La conversion mobile a baissé en novembre.</p>
+            <p class="dg-split">La conversion par appareil en novembre de l’an dernier.</p>
+          </div>
+          <div class="dg-test" data-hyp="h-tree-2" data-by="2026-12-18">
+            <p class="dg-do">Suivre du 1er au 14 déc. par appareil, pendant que la campagne s’arrête.</p>
+            <p class="dg-predict">Si la part PC des visites revient aux {{rn 67626/225410 visiteurs 1}} d’octobre, la conversion totale retombe à {{rn 9761/225410 visiteurs 2}} ou moins. Vérifié d’ici le 18 déc.</p>
+            <p class="dg-kill">Si la conversion totale reste au-dessus de {{rn 9761/225410 visiteurs 2}} avec une part PC revenue au niveau d’octobre, H2 est rejetée.</p>
+            <p class="dg-learn">Si elle est rejetée, la conversion a monté dans les appareils. H3 vient ensuite, et la correction mobile devient moins urgente que ne le suggère l’arbre.</p>
+          </div>
+        </div>
         <ul class="tags">
-          <li><a class="tag" href="#t-season">L’illusion de la haute saison</a></li>
+          <li><a class="tag" href="#t-season">Effet de haute saison</a></li>
         </ul>
-        <details><summary>Calcul et définition</summary><p class="note">Par rapport à octobre, les visites font {{d 225410>250431 %}}, le panier moyen {{d 55759>60078 %}} et le taux de conversion {{d 9761/225410>11072/250431 %p 2}}. Si la North Star est le « nombre de clients ayant acheté au moins deux fois dans le mois », le réachat est la branche la plus grosse (hypothèse). {{src T06}} {{src T08}}</p></details>
+        <details><summary>Calcul et définition</summary><p class="note">Par rapport à novembre 2025, le taux de conversion évolue de {{d 10404/223800>11072/250431 %p 2}} (stats.py mix, base 2025-11). <span data-alt-baseline="2026-10">Octobre est une seconde base, utilisée seulement pour montrer la saison. Les visites évoluent de {{d 225410>250431 %}}, le panier moyen de {{d 55759>60078 %}} et le taux de conversion de {{d 9761/225410>11072/250431 %p 2}}. L’effet de mix est de {{ref calc +0,24 pt}} et l’effet taux de {{ref calc −0,15 pt}}.</span> Si la North Star Metric est le « nombre de clients ayant acheté au moins deux fois dans le mois », le réachat est la branche principale (hypothèse). {{src T06}} {{src T08}}</p></details>
       </article>
       <article class="metric" id="m-trade">
         <div class="metric-head">
           <div>
             <p class="metric-tag">coût d’opportunité, référence concurrentielle</p>
-            <h4>Ce que rapporte la hausse du social payant</h4>
+            <h4>Rendement de la hausse du social payant</h4>
           </div>
-          <p class="badge" data-status="warn">Peu de gain</p>
+          <p class="badge" data-status="warn">Rendement marginal faible</p>
         </div>
         <p class="metric-value">+926<span class="n">nouveaux acheteurs, novembre vs août</span></p>
-        <p class="metric-read">24 M KRW de dépense en plus ont apporté 926 nouveaux acheteurs attribués. En incrémental, c’est moins. Le même argent peut servir à corriger le paiement mobile.</p>
+        <p class="metric-read">24 M KRW de dépense en plus ont apporté 926 nouveaux acheteurs attribués. En incrémental, c’est moins. Le même budget pourrait financer la correction du paiement mobile.</p>
+        <div class="diag">
+          <div class="dg-read" data-call="warn">
+            <p class="dg-norm">Chaque won en plus achète moins de clients, mais le coût du dernier client acquis devrait rester sous ce qu’il rapporte, ici une LTV à 6 mois de 28 499 KRW.</p>
+            <p class="dg-now">Les 24,34 M KRW en plus d’août à novembre ont apporté 926 nouveaux acheteurs attribués de plus, à 26 289 KRW chacun. C’est proche de cette LTV et bien au-dessus du CAC moyen.</p>
+          </div>
+          <div class="dg-hyp" id="h-trade-1" data-conf="high">
+            <p class="dg-claim">La plupart des 926 auraient acheté de toute façon, donc le rendement marginal réel est plus bas (une erreur d’attribution).</p>
+            <p class="dg-for">Le holdout montre environ 696 achats incrémentaux sur 3 950 attribués.</p>
+            <p class="dg-against">Le holdout a couru du 5 octobre au 1er novembre, pas sur toute la hausse.</p>
+            <p class="dg-split">Les nouveaux acheteurs de tous les canaux quand la dépense du social change.</p>
+          </div>
+          <div class="dg-hyp" id="h-trade-2" data-conf="mid">
+            <p class="dg-claim">Les 926 sont réels, mais chacun coûte plus cher parce que l’audience sature.</p>
+            <p class="dg-for">La dépense par nouveau visiteur a augmenté de {{d 487>667 %}} d’août à novembre.</p>
+            <p class="dg-against">Le ROAS incrémental est de 0,46 sur le holdout.</p>
+            <p class="dg-split">Le même contrôle : le total des nouveaux acheteurs baisse-t-il quand le budget baisse.</p>
+          </div>
+          <div class="dg-test" data-hyp="h-trade-1" data-by="2026-12-22" data-next="1">
+            <p class="dg-do">Après la baisse au budget d’août, comparer les nouveaux acheteurs de tous les canaux du 8 au 21 déc. avec les deux semaines d’avant.</p>
+            <p class="dg-predict">Le total des nouveaux acheteurs baisse de moins de 216, la moitié des 432 qu’implique l’écart attribué sur deux semaines. Vérifié le 22 déc.</p>
+            <p class="dg-kill">Si le total des nouveaux acheteurs baisse de 432 ou plus, H1 est rejetée.</p>
+            <p class="dg-unclear">Une baisse de plus de 216 mais de moins de 432 signifie qu’une partie des acheteurs marginaux était réelle. Le budget reste au niveau d’août jusqu’à ce que le holdout à {{ref param 20 %}} (action 4) les mesure.</p>
+            <p class="dg-learn">Si elle est rejetée, les acheteurs marginaux étaient réels. Le budget revient par paliers pendant que le holdout de {{ref param 20 %}} le mesure (Prochaine action 4).</p>
+          </div>
+        </div>
         <ul class="tags">
-          <li><a class="tag" href="#t-attrib">L’attribution n’est pas l’incrémentalité</a></li>
+          <li><a class="tag" href="#t-attrib">Attribution vs incrémentalité</a></li>
         </ul>
         <details><summary>Calcul et définition</summary><p class="note">La dépense social payant passe de 14,7 M KRW en août à 39,05 M KRW en novembre. Le taux de conversion est dans la fourchette sectorielle de {{ref benchmark 3–5 %}}, mais les chiffres des concurrents n’ont pas été fournis. {{src S01}} {{src V25}} {{src D26}}</p></details>
       </article>
@@ -398,7 +609,7 @@
           </tbody>
         </table>
       </div>
-      <p class="note">Le budget est le plan fixé lors de la hausse de septembre. La dépense est la somme des dépenses publicitaires des données quotidiennes. Le ROAS incrémental du social payant est sous 1, donc le dépassement ne revient pas en marge. {{src M20}} {{src D28}}</p>
+      <p class="note">Le budget est le plan fixé lors de la hausse de septembre. La dépense est la somme des dépenses publicitaires des données quotidiennes. Le ROAS incrémental du social payant est sous 1, donc le dépassement ne génère pas de marge. {{src M20}} {{src D28}}</p>
     </div>
     <div class="card" id="c-sens">
       <h3>Au-delà d’un taux de coût d’achat supposé de {{ref calc 55,8 %}}, le CAC social n’est récupéré qu’au deuxième mois</h3>
@@ -417,7 +628,7 @@
   </div>
 
   <div class="group" data-view="trust" id="g-trust">
-    <h3>Tests et fiabilité<small>Peut-on se fier à ces chiffres</small></h3>
+    <h3>Expérimentation et fiabilité<small>Fiabilité des données et validité des tests</small></h3>
     <div class="cards">
       <article class="metric" id="m-srm">
         <div class="metric-head">
@@ -427,10 +638,10 @@
           </div>
           <p class="badge" data-status="good">Conforme au plan</p>
         </div>
-        <p class="metric-value">{{r 200500/2000500 2}}<span class="n">200 500/2 000 500 utilisateurs, prévu {{ref param 10 %}}</span></p>
+        <p class="metric-value">{{r 200500/2000500 2}}<span class="n">200 500 sur 2 000 500 utilisateurs, prévu {{ref param 10 %}}</span></p>
         <p class="metric-read">Pas de sample ratio mismatch (SRM). Le khi-deux vaut 1,12, avec une valeur p de 0,29.</p>
         <ul class="tags">
-          <li><a class="tag" href="#t-attrib">L’attribution n’est pas l’incrémentalité</a></li>
+          <li><a class="tag" href="#t-attrib">Attribution vs incrémentalité</a></li>
         </ul>
         <details><summary>Calcul et définition</summary><p class="note">Test de SRM contre le plan 90:10 (stats.py srm). {{src X04}}</p></details>
       </article>
@@ -440,12 +651,36 @@
             <p class="metric-tag">indicateur cible, holdout</p>
             <h4>Écart de taux d’achat lié à l’exposition</h4>
           </div>
-          <p class="badge" data-status="hold">Faible et incertain</p>
+          <p class="badge" data-status="hold">Intervalle large</p>
         </div>
         <p class="metric-value">{{d 945/200500>9180/1800000 %p 2}}<span class="n">exposés {{rn 9180/1800000 utilisateurs 2}}, holdout {{rn 945/200500 utilisateurs 2}}</span></p>
         <p class="metric-read">L’intervalle de l’écart {{dci 945/200500>9180/1800000 2}} exclut 0 de justesse. L’effet minimal détectable (MDE) de ce test est de {{ref calc 13,3 %}} en relatif, plus grand que l’écart observé.</p>
+        <div class="diag">
+          <div class="dg-read" data-call="hold">
+            <p class="dg-norm">Un holdout dimensionné pour l’effet qu’il cherche donne un intervalle de l’écart bien éloigné de 0, avec un MDE plus petit que cet effet.</p>
+            <p class="dg-now">L’écart relatif est de {{d 945/200500>9180/1800000 %}} et son intervalle exclut 0 de peu, alors que le MDE relatif est de {{ref calc 13,3 %}}.</p>
+          </div>
+          <div class="dg-hyp" id="h-lift-1" data-conf="low">
+            <p class="dg-claim">Des utilisateurs du holdout ont vu les publicités ailleurs, ce qui réduit l’écart (une erreur de mesure).</p>
+            <p class="dg-for">L’exclusion entre appareils n’a pas été reçue.</p>
+            <p class="dg-against">La taille des groupes correspond au plan, khi-deux 1,12, valeur p 0,29.</p>
+            <p class="dg-split">Les impressions servies au holdout.</p>
+          </div>
+          <div class="dg-hyp" id="h-lift-2" data-conf="mid">
+            <p class="dg-claim">L’effet réel est petit, et ce test est trop petit pour le cerner.</p>
+            <p class="dg-for">L’écart relatif observé, {{d 945/200500>9180/1800000 %}}, est sous le MDE de {{ref calc 13,3 %}}.</p>
+            <p class="dg-against">Aucun élément trouvé.</p>
+            <p class="dg-split">Un holdout de {{ref param 20 %}}, avec un MDE d’environ {{ref calc 9,3 %}}.</p>
+          </div>
+          <div class="dg-test" data-hyp="h-lift-2" data-by="2027-02-02" data-next="4">
+            <p class="dg-do">Relancer avec un holdout de {{ref param 20 %}} pendant 4 semaines à partir du 5 janv.</p>
+            <p class="dg-predict">L’effet relatif reste sous {{ref calc 13,3 %}}, et son intervalle exclut 0. Vérifié le 2 févr.</p>
+            <p class="dg-kill">Un effet relatif de {{ref calc 13,3 %}} ou plus rejette H2 : le premier test a manqué un effet plus grand.</p>
+            <p class="dg-learn">Si elle est rejetée, les publicités apportent plus que mesuré. Le ROAS incrémental est recalculé avant que la décision de budget soit définitive.</p>
+          </div>
+        </div>
         <ul class="tags">
-          <li><a class="tag" href="#t-attrib">L’attribution n’est pas l’incrémentalité</a></li>
+          <li><a class="tag" href="#t-attrib">Attribution vs incrémentalité</a></li>
         </ul>
         <details><summary>Calcul et définition</summary><p class="note">Un holdout au niveau utilisateur a plus de puissance statistique qu’un test géographique. Le MDE porte sur un holdout de 200 500 utilisateurs (stats.py mde). {{src X10}} {{src X23}} {{src M41}}</p></details>
       </article>
@@ -455,12 +690,42 @@
             <p class="metric-tag">indicateur garde-fou, revenu</p>
             <h4>Remboursements rapportés au CA</h4>
           </div>
-          <p class="badge" data-status="hold">Niveau de haute saison</p>
+          <p class="badge" data-status="hold">Niveau saisonnier habituel</p>
         </div>
         <p class="metric-value"><span data-ref="calc">6,70 %</span><span class="n">44,58 M KRW/665 M KRW</span></p>
         <p class="metric-read">Plus haut qu’en octobre ({{ref calc 6,09 %}}), mais proche de novembre 2025 ({{ref calc 6,58 %}}). Les commandes du Black Friday sont souvent remboursées.</p>
+        <div class="diag">
+          <div class="dg-read" data-call="hold">
+            <p class="dg-norm">Hors pointe, les remboursements restent autour de {{ref calc 6,0 %}} à {{ref calc 6,1 %}} du chiffre d’affaires. Ils montent en novembre et décembre avec le Black Friday ({{ref calc 6,58 %}} et {{ref calc 6,24 %}} l’an dernier).</p>
+            <p class="dg-now">Novembre est à {{ref calc 6,70 %}}, un peu au-dessus de novembre dernier.</p>
+          </div>
+          <div class="dg-hyp" id="h-refund-1" data-conf="low">
+            <p class="dg-claim">Les remboursements sont comptés à la date de remboursement, donc des commandes de fin octobre tombent en novembre (une erreur de définition).</p>
+            <p class="dg-for">La règle de comptabilisation n’a pas été reçue.</p>
+            <p class="dg-against">Aucun élément trouvé.</p>
+            <p class="dg-split">Les remboursements par date de commande.</p>
+          </div>
+          <div class="dg-hyp" id="h-refund-2" data-conf="high">
+            <p class="dg-claim">Les commandes du Black Friday sont plus remboursées, comme chaque année.</p>
+            <p class="dg-for">Novembre dernier était à {{ref calc 6,58 %}}, contre {{ref calc 6,0 %}} à {{ref calc 6,1 %}} les autres mois.</p>
+            <p class="dg-against">Aucun élément trouvé.</p>
+            <p class="dg-split">Décembre, qui devrait revenir vers décembre dernier.</p>
+          </div>
+          <div class="dg-hyp" id="h-refund-3" data-conf="low">
+            <p class="dg-claim">Les paiements mobiles échoués créent des commandes en double qui sont remboursées.</p>
+            <p class="dg-for">Les erreurs de paiement mobile ont augmenté les mêmes semaines.</p>
+            <p class="dg-against">Le mobile et le PC sont tous deux à {{ref calc 6,70 %}} en novembre.</p>
+            <p class="dg-split">Les remboursements par appareil.</p>
+          </div>
+          <div class="dg-test" data-hyp="h-refund-2" data-by="2027-01-10">
+            <p class="dg-do">Clôturer décembre et comparer sa part de remboursements avec décembre dernier.</p>
+            <p class="dg-predict">Les remboursements de décembre retombent à {{ref calc 6,3 %}} du chiffre d’affaires ou moins. Vérifié le 10 janv.</p>
+            <p class="dg-kill">Si décembre reste au-dessus de {{ref calc 6,3 %}}, H2 est rejetée.</p>
+            <p class="dg-learn">Si elle est rejetée, les remboursements ont monté au-delà de la saison. H1 est vérifiée ensuite, et la finance recalcule la marge avec la part de remboursements plus élevée.</p>
+          </div>
+        </div>
         <ul class="tags">
-          <li><a class="tag" href="#t-season">L’illusion de la haute saison</a></li>
+          <li><a class="tag" href="#t-season">Effet de haute saison</a></li>
         </ul>
         <details><summary>Calcul et définition</summary><p class="note">C’est un ratio de montants, donc il n’y a pas d’intervalle sur des effectifs. Avec le nombre de remboursements, on pourra ajouter l’intervalle. {{src X02}} {{src S40}}</p></details>
       </article>
@@ -468,26 +733,26 @@
   </div>
 
   <div class="group" data-view="segment" id="g-seg">
-    <h3>Segmentation<small>Que cache le total</small></h3>
+    <h3>Segmentation<small>Écarts masqués par le total</small></h3>
     <div class="card">
-      <h3>Le taux de conversion global monte, mais il baisse sur chaque appareil</h3>
+      <h3>Par rapport à novembre 2025, la conversion mobile baisse et la part PC plus forte atténue la baisse du total</h3>
       <script type="application/json" data-chart="dumbbell">
-      {"label":"Taux de conversion en octobre et en novembre","a_label":"Octobre","b_label":"Novembre","rows":[
-        {"name":"Total","a":[9761,225410],"b":[11072,250431],"note":"Tous appareils"},
-        {"name":"Mobile","a":[5406,157784],"b":[5030,156002]},
-        {"name":"PC","a":[4355,67626],"b":[6042,94429]}
+      {"label":"Taux de conversion en novembre 2025 et en novembre 2026","a_label":"Nov. 2025","b_label":"Nov. 2026","rows":[
+        {"name":"Total","a":[10404,223800],"b":[11072,250431],"note":"Tous appareils"},
+        {"name":"Mobile","a":[5979,156657],"b":[5030,156002]},
+        {"name":"PC","a":[4425,67143],"b":[6042,94429]}
       ],"decimals":2}
       </script>
-      <details><summary>Calcul et lecture</summary>
-        <p class="note">La part du mobile passe de {{rn 157784/225410 visiteurs 1}} à {{rn 156002/250431 visiteurs 1}}. L’effet de mix est de {{ref calc +0,24 pt}} et l’effet taux de {{ref calc −0,15 pt}} (stats.py mix). La campagne PC de novembre a augmenté le poids du PC, qui convertit mieux, et seul le total a monté. Par appareil, le mobile baisse avec un intervalle qui exclut 0, et l’intervalle du PC contient 0. {{src X44}} {{src X43}}</p>
+      <details><summary>Calcul et interprétation</summary>
+        <p class="note">La part du mobile dans les visites passe de {{rn 156657/223800 visiteurs 1}} à {{rn 156002/250431 visiteurs 1}}. Par rapport à novembre 2025, la base, l’effet de mix est de {{ref calc +0,23 pt}} et l’effet taux de {{ref calc −0,46 pt}}, dont {{ref calc −0,39 pt}} pour le mobile (stats.py mix --base). La campagne PC de novembre a augmenté le poids du PC, au taux de conversion plus élevé, d’où un total qui baisse moins que le mobile. Par appareil, le mobile baisse avec un intervalle qui exclut 0, et l’intervalle du PC contient 0. Octobre, seconde base, donne le même sens : mix {{ref calc +0,24 pt}}, taux {{ref calc −0,15 pt}}. {{src X44}} {{src X43}}</p>
       </details>
     </div>
     <div class="card">
-      <h3>La campagne PC a augmenté la part des visites PC en novembre</h3>
+      <h3>La campagne PC a augmenté la part des visites PC par rapport à novembre 2025</h3>
       <script type="application/json" data-chart="slope">
-      {"label":"Part des visites par appareil","unit":"visiteurs","a_label":"Octobre","b_label":"Novembre","parts":[
-        {"name":"Mobile","a":157784,"b":156002},
-        {"name":"PC","a":67626,"b":94429}
+      {"label":"Part des visites par appareil","unit":"visiteurs","a_label":"Nov. 2025","b_label":"Nov. 2026","parts":[
+        {"name":"Mobile","a":156657,"b":156002},
+        {"name":"PC","a":67143,"b":94429}
       ]}
       </script>
     </div>
@@ -495,7 +760,7 @@
       <table>
         <thead><tr><th scope="col">Critère</th><th scope="col">Écart observé en novembre</th><th scope="col">Utilisé pour le verdict</th></tr></thead>
         <tbody>
-          <tr><th scope="row">Appareil</th><td>mobile {{rn 5030/156002 visiteurs}}, PC {{rn 6042/94429 visiteurs}}</td><td>Oui. Écart important et réactions différentes</td></tr>
+          <tr><th scope="row">Appareil</th><td>mobile {{rn 5030/156002 visiteurs}}, PC {{rn 6042/94429 visiteurs}}</td><td>Oui. Segment important, effet différent</td></tr>
           <tr><th scope="row">Canal</th><td>La répartition par canal bouge peu, ce sont les taux à l’intérieur des canaux qui bougent</td><td>Seulement pour le CAC</td></tr>
           <tr><th scope="row">Nouveaux et existants</th><td>nouveaux {{rn 6422/153698 visiteurs}}, existants {{rn 4650/96733 visiteurs}}</td><td>Oui. Pour le réachat</td></tr>
           <tr><th scope="row">Cohorte</th><td>Les cohortes de premier achat venues du social payant reviennent moins</td><td>Oui. Pour la LTV</td></tr>
@@ -506,19 +771,80 @@
   </div>
 </section>
 
+<section id="funnel" class="block">
+  <h2>Entonnoir</h2>
+  <p class="takeaway">En novembre, le plus fort abandon se situe entre fiche produit et panier. Sur mobile, l’abandon au paiement est bien plus élevé que sur PC.</p>
+  <dl class="sowhat">
+    <div class="sw-see"><dt>Constat</dt><dd>Du début du paiement à l’achat, le mobile convertit {{rn 5030/10234 paiements}} et le PC {{rn 6042/8409 paiements}}. Le plus fort abandon se situe entre fiche produit et panier.</dd></div>
+    <div class="sw-judge"><dt>Analyse</dt><dd><p class="sw-call"><span class="badge" data-status="warn">Cause inconnue</span><span class="certainty">suspecté</span></p><p>L’écart se situe au paiement mobile, et la hausse des contacts pour erreur de paiement coïncide avec le jour du changement d’écran. Les chiffres ne disent pas pourquoi, donc l’écran n’est pas encore désigné comme la cause.</p></dd></div>
+    <div class="sw-act"><dt>Action</dt><dd data-next="3">Revue le 9 déc.</dd></div>
+  </dl>
+  <div class="card">
+    <h3>Sur mobile, 156 002 visiteurs aboutissent à 5 030 commandes</h3>
+    <script type="application/json" data-chart="funnel">
+      {"label":"Mobile, novembre 2026","steps":[
+        {"name":"Visite","value":156002,"unit":"visiteurs","note":"acquisition"},
+        {"name":"Fiche produit","value":96788,"unit":"visiteurs"},
+        {"name":"Panier","value":21327,"unit":"visiteurs"},
+        {"name":"Début du paiement","value":10234,"unit":"paiements","note":"activation"},
+        {"name":"Achat","value":5030,"unit":"paiements","note":"revenu"}
+      ]}
+    </script>
+  </div>
+  <div class="card">
+    <h3>Sur PC, 94 429 visiteurs aboutissent à 6 042 commandes</h3>
+    <script type="application/json" data-chart="funnel">
+      {"label":"PC, novembre 2026","steps":[
+        {"name":"Visite","value":94429,"unit":"visiteurs","note":"acquisition"},
+        {"name":"Fiche produit","value":58575,"unit":"visiteurs"},
+        {"name":"Panier","value":12895,"unit":"visiteurs"},
+        {"name":"Début du paiement","value":8409,"unit":"paiements","note":"activation"},
+        {"name":"Achat","value":6042,"unit":"paiements","note":"revenu"}
+      ]}
+    </script>
+  </div>
+  <p>Du début du paiement à l’achat, le mobile convertit {{rn 5030/10234 paiements}} et le PC {{rn 6042/8409 paiements}}. À cette étape, la même personne achète le même produit, donc l’écart entre appareils est un signal fort.</p>
+  <details><summary>Analyse des abandons par étape</summary>
+    <p class="note">Les chiffres montrent où les utilisateurs abandonnent, pas pourquoi. La hausse des contacts pour erreur de paiement coïncide avec le jour du changement d’écran de paiement mobile. {{src U42}} {{src U45}}</p>
+  </details>
+</section>
+
+<section id="conditions" class="block">
+  <h2>Définitions des indicateurs</h2>
+  <p class="takeaway">Les données quotidiennes sont regroupées par semaine, mois, trimestre et année. Seules des périodes complètes sont comparées.</p>
+  <dl class="facts">
+    <dt>Décision visée</dt><dd>Garder ou non le budget social payant à son niveau de septembre, et revenir ou non à l’ancien écran de paiement mobile (hypothèse).</dd>
+    <dt>Objectif</dt><dd data-basis="assumed">Faire croître le chiffre d’affaires en ne dépensant en publicité que tant que cela reste rentable. Les indicateurs qui en jugent sont le ROAS incrémental et la marge sur coûts variables.</dd>
+    <dt>Périmètre</dt><dd>Visiteurs, commandes et dépenses publicitaires d’une boutique en ligne, en données synthétiques.</dd>
+    <dt>Période</dt><dd>Du 2025-11-01 au 2026-12-04. Décembre s’arrête au 4 et reste en cours.</dd>
+    <dt>Base de comparaison</dt><dd data-baseline="2025-11" data-abnormal="2026-07-14">Les chiffres mensuels sont comparés au même mois de l’an dernier (2025-11). Les deux mois de novembre contiennent le Black Friday, donc novembre 2025 est la base normale d’un mois de pic. Octobre est hors saison et n’apparaît que comme seconde base signalée. La mise en production du paiement est comparée à ses 4 semaines précédentes (17 sept. au 14 oct.). La panne du suivi des visites du 14 juil. est une période anormale, et le taux de conversion de ce jour est exclu.</dd>
+    <dt>Granularité temporelle</dt><dd>Les données sont au jour. Elles sont regroupées par semaine (début le lundi), mois, trimestre et année.</dd>
+    <dt>Unité de comptage</dt><dd>Visiteurs uniques par jour pour les visites. Nombre et montant pour les commandes et les remboursements.</dd>
+    <dt>Données</dt><dd>7 980 lignes quotidiennes (canal, nouveaux et existants, appareil), cohortes, test holdout, contacts clients.</dd>
+    <dt>Données manquantes</dt><dd>Taux de coût d’achat, frais de livraison, logs d’usage des fonctionnalités, tests utilisateurs, région et chiffres des concurrents.</dd>
+  </dl>
+  <details><summary>Conditions de mesure détaillées</summary>
+    <p class="note">Granularité : les semaines, mois, trimestres et années en cours sont exclus des barres, et les comparaisons portent sur le même nombre de jours. Aucune année n’est complète, donc pas de glissement annuel en granularité année. Les mois sont comparés au même mois de l’an dernier.</p>
+    <p class="note">Unité de comptage : chaque commande d’un nouveau client compte comme un premier achat. Si une personne a acheté deux fois le premier jour, les nouveaux acheteurs sont surestimés.</p>
+    <p class="note">Données : les taux, écarts et intervalles sont calculés avec scripts/stats.py. Chaque intervalle est un intervalle de confiance à 95 % (IC). La marge sur coûts variables suppose un taux de coût d’achat de {{ref param 55 %}}, des frais de paiement de {{ref param 3 %}} et 3 000 KRW de livraison par commande.</p>
+    <p class="note">Le 14 juillet, une panne du suivi des visites n’a enregistré qu’un tiers environ des visiteurs habituels. Les commandes viennent des transactions de paiement et restent complètes. Le taux de conversion de ce jour n’est pas utilisé.</p>
+    <p class="note">On suppose une entreprise en phase de croissance, qui vérifie que les clients restent avant d’accélérer. {{src S20}}</p>
+  </details>
+</section>
+
 <section id="traps" class="block">
-  <h2>Pièges d’interprétation</h2>
-  <p class="takeaway">La saison, l’attribution et le mix d’appareils embellissent les chiffres. Ils sont revus à période égale, en incrémental et par appareil.</p>
+  <h2>Points de vigilance</h2>
+  <p class="takeaway">La saison, l’attribution et le mix d’appareils surévaluent la performance. Ils sont revus à période égale, en incrémental et par appareil.</p>
   <div class="traps">
     <article class="trap" id="t-season">
       <div class="trap-head">
-        <h3>Novembre est la haute saison, donc il paraît toujours meilleur qu’octobre</h3>
+        <h3>En haute saison, novembre dépasse toujours octobre</h3>
         <span class="certainty">confirmé</span>
       </div>
       <dl>
-        <div><dt>Ce qu’on voit</dt><dd>Le CA progresse de {{d 544259600>665186400 %}} par rapport à octobre.</dd></div>
-        <div><dt>Ce qu’on peut dire</dt><dd>En glissement annuel, il fait {{d 629530000>665186400 %}}. Les deux mois n’ont pas non plus la même répartition des jours.</dd></div>
-        <div><dt>Comment vérifier</dt><dd>Pour un mois de haute saison, comparer au même mois de l’an dernier, à nombre de jours égal.</dd></div>
+        <div><dt>Constat</dt><dd><span data-alt-baseline="2026-10">Par rapport à octobre, seconde base, le CA progresse de {{d 544259600>665186400 %}}.</span></dd></div>
+        <div><dt>Conclusion étayée</dt><dd>Par rapport à la base, novembre 2025, il évolue de {{d 629530000>665186400 %}}. Octobre et novembre n’ont pas non plus la même répartition des jours.</dd></div>
+        <div><dt>Méthode de vérification</dt><dd>Pour un mois de haute saison, comparer au même mois de l’an dernier, à nombre de jours égal.</dd></div>
       </dl>
       <p class="src">Source {{src X58}} {{src D35}}</p>
     </article>
@@ -528,9 +854,9 @@
         <span class="certainty">confirmé</span>
       </div>
       <dl>
-        <div><dt>Ce qu’on voit</dt><dd>Le ROAS du social payant est de {{ref calc 2,13}}.</dd></div>
-        <div><dt>Ce qu’on peut dire</dt><dd>Mesuré par holdout, le ROAS incrémental est de 0,46. Seul un cinquième environ des achats attribués est dû à la publicité.</dd></div>
-        <div><dt>Comment vérifier</dt><dd>Agrandir le holdout et remesurer. Si un modèle de mix marketing (MMM) est utilisé, le calibrer avec ce test.</dd></div>
+        <div><dt>Constat</dt><dd>Le ROAS du social payant est de {{ref calc 2,13}}.</dd></div>
+        <div><dt>Conclusion étayée</dt><dd>Mesuré par holdout, le ROAS incrémental est de 0,46. Seul un cinquième environ des achats attribués est dû à la publicité.</dd></div>
+        <div><dt>Méthode de vérification</dt><dd>Agrandir le holdout et remesurer. Si un modèle de mix marketing (MMM) est utilisé, le calibrer avec ce test.</dd></div>
       </dl>
       <p class="src">Source {{src M30}} {{src M34}} {{src M38}} {{src M40}}</p>
     </article>
@@ -540,9 +866,9 @@
         <span class="certainty">confirmé</span>
       </div>
       <dl>
-        <div><dt>Ce qu’on voit</dt><dd>Ce jour-là, le taux de conversion est de {{r 275/1940 1}} (275/1 940 visiteurs), près de trois fois celui du même jour les semaines voisines, {{r 559/11510 2}} (559/11 510 visiteurs).</dd></div>
-        <div><dt>Ce qu’on peut dire</dt><dd>Les commandes sont normales, 275, donc ce sont les visites qui manquent. Reconstituées avec le taux des semaines voisines, les visites sont d’environ 5 662, et les 1 940 enregistrées en représentent {{ref calc 34 %}}.</dd></div>
-        <div><dt>Comment vérifier</dt><dd>Vérifier le journal des pannes de collecte de ce jour. Dans le graphique quotidien et le total mensuel, mettre la valeur reconstituée ou laisser vide.</dd></div>
+        <div><dt>Constat</dt><dd>Ce jour-là, le taux de conversion est de {{r 275/1940 1}} (275 sur 1 940 visiteurs), près de trois fois celui du même jour les semaines voisines, {{r 559/11510 2}} (559 sur 11 510 visiteurs).</dd></div>
+        <div><dt>Conclusion étayée</dt><dd>Les commandes sont normales, 275, donc ce sont les visites qui manquent. Reconstituées avec le taux des semaines voisines, les visites sont d’environ 5 662, et les 1 940 enregistrées en représentent {{ref calc 34 %}}.</dd></div>
+        <div><dt>Méthode de vérification</dt><dd>Vérifier le journal des pannes de collecte de ce jour. Dans le graphique quotidien et le total mensuel, mettre la valeur reconstituée ou laisser vide.</dd></div>
       </dl>
       <p class="src">Source {{src X03}} {{src X06}}</p>
     </article>
@@ -552,21 +878,21 @@
         <span class="certainty">confirmé</span>
       </div>
       <dl>
-        <div><dt>Ce qu’on voit</dt><dd>Le taux de conversion progresse de {{d 9761/225410>11072/250431 %p 2}} par rapport à octobre.</dd></div>
-        <div><dt>Ce qu’on peut dire</dt><dd>Le mobile baisse et le PC est stable. La hausse vient d’un effet de mix.</dd></div>
-        <div><dt>Comment vérifier</dt><dd>Indiquer à part le taux et le poids de chaque appareil, et juger appareil par appareil.</dd></div>
+        <div><dt>Constat</dt><dd><span data-alt-baseline="2026-10">Par rapport à octobre, seconde base, le taux de conversion progresse de {{d 9761/225410>11072/250431 %p 2}}.</span></dd></div>
+        <div><dt>Conclusion étayée</dt><dd>Le mobile baisse et le PC est stable, donc cette hausse vient d’un effet de mix. Par rapport à la base, novembre 2025, le taux baisse de {{d 10404/223800>11072/250431 %p 2}} : mix {{ref calc +0,23 pt}}, taux {{ref calc −0,46 pt}}.</dd></div>
+        <div><dt>Méthode de vérification</dt><dd>Indiquer à part le taux et le poids de chaque appareil, et juger appareil par appareil.</dd></div>
       </dl>
       <p class="src">Source {{src X44}} {{src X43}} {{src M08}}</p>
     </article>
     <article class="trap" id="t-why">
       <div class="trap-head">
-        <h3>La cause de la baisse du paiement mobile reste une supposition</h3>
+        <h3>La cause de la baisse du paiement mobile reste une hypothèse</h3>
         <span class="certainty">suspecté</span>
       </div>
       <dl>
-        <div><dt>Ce qu’on voit</dt><dd>Après le changement d’écran, le taux de finalisation du paiement mobile baisse et les contacts pour erreur de paiement augmentent.</dd></div>
-        <div><dt>Ce qu’on peut dire</dt><dd>Les dates coïncident et le PC est stable. Sans groupe de contrôle, on ne peut pas affirmer que l’écran est en cause.</dd></div>
-        <div><dt>Comment vérifier</dt><dd>Faire tourner les deux écrans à 50/50 et regrouper les contacts par code d’erreur.</dd></div>
+        <div><dt>Constat</dt><dd>Après le changement d’écran, le taux de finalisation du paiement mobile baisse et les contacts pour erreur de paiement augmentent.</dd></div>
+        <div><dt>Conclusion étayée</dt><dd>Les dates coïncident et le PC est stable. Sans groupe de contrôle, on ne peut pas affirmer que l’écran est en cause.</dd></div>
+        <div><dt>Méthode de vérification</dt><dd>Tester les deux écrans en 50/50 et regrouper les contacts par code d’erreur.</dd></div>
       </dl>
       <p class="src">Source {{src X52}} {{src P15}} {{src U45}}</p>
     </article>
@@ -576,9 +902,9 @@
         <span class="certainty">suspecté</span>
       </div>
       <dl>
-        <div><dt>Ce qu’on voit</dt><dd>La marge sur coûts variables par commande est de 20 421 KRW.</dd></div>
-        <div><dt>Ce qu’on peut dire</dt><dd>Le taux de coût d’achat et la livraison sont des hypothèses. Avec un taux de coût d’achat plus haut de {{ref param 5 pt}}, la marge baisse d’environ 3 000 KRW.</dd></div>
-        <div><dt>Comment vérifier</dt><dd>Demander à la finance le taux de coût d’achat par famille de produits et les frais de livraison réels.</dd></div>
+        <div><dt>Constat</dt><dd>La marge sur coûts variables par commande est de 20 421 KRW.</dd></div>
+        <div><dt>Conclusion étayée</dt><dd>Le taux de coût d’achat et la livraison sont des hypothèses. Avec un taux de coût d’achat plus haut de {{ref param 5 pt}}, la marge baisse d’environ 3 000 KRW.</dd></div>
+        <div><dt>Méthode de vérification</dt><dd>Demander à la finance le taux de coût d’achat par famille de produits et les frais de livraison réels.</dd></div>
       </dl>
       <p class="src">Source {{src V48}} {{src S34}}</p>
     </article>
@@ -586,18 +912,18 @@
 </section>
 
 <section id="gaps" class="block">
-  <h2>Lacunes et prochains tests</h2>
-  <p class="takeaway">Les cinq angles sont couverts, mais il manque le coût d’achat, l’usage des fonctionnalités, la région et les concurrents.</p>
+  <h2>Données manquantes et tests à venir</h2>
+  <p class="takeaway">Les cinq axes d’analyse sont couverts, mais il manque le coût d’achat, l’usage des fonctionnalités, la région et les concurrents.</p>
   <div class="card">
-    <h3>Cinq angles</h3>
+    <h3>Cinq axes d’analyse</h3>
     <div class="table-wrap">
       <table class="views">
-        <thead><tr><th scope="col">Angle</th><th scope="col">Vu dans ce rapport</th><th scope="col">Nécessaire pour le voir</th></tr></thead>
+        <thead><tr><th scope="col">Axe d’analyse</th><th scope="col">Couverture dans ce rapport</th><th scope="col">Données nécessaires</th></tr></thead>
         <tbody>
           <tr data-view="acquisition"><th scope="row">Acquisition et coûts</th><td><a href="#g-acq">CAC, LTV, ROAS incrémental</a></td><td>Cohortes par canal (aujourd’hui seulement social et autres), holdout sur le search payant</td></tr>
           <tr data-view="experience"><th scope="row">Expérience et comportement</th><td><a href="#g-exp">Taux de finalisation du paiement, réachat</a>, <a href="#c-payerr">erreurs de paiement</a>, <a href="#c-cs">contacts clients et délai de traitement</a></td><td>Logs d’usage des fonctionnalités, test utilisateurs du paiement mobile sur 5 personnes</td></tr>
           <tr data-view="business"><th scope="row">Activité et stratégie</th><td><a href="#g-biz">Marge sur coûts variables, arbre des indicateurs, coût d’opportunité</a>, <a href="#c-budget">écart au budget</a>, <a href="#c-sens">sensibilité au taux de coût d’achat</a></td><td>Taux de coût d’achat par famille de produits, frais de livraison réels, taux de conversion des concurrents</td></tr>
-          <tr data-view="trust"><th scope="row">Tests et fiabilité</th><td><a href="#g-trust">SRM, intervalle de l’écart, MDE, remboursements</a></td><td>Nombre de remboursements, test de l’écran de paiement</td></tr>
+          <tr data-view="trust"><th scope="row">Expérimentation et fiabilité</th><td><a href="#g-trust">SRM, intervalle de l’écart, MDE, remboursements</a></td><td>Nombre de remboursements, test de l’écran de paiement</td></tr>
           <tr data-view="segment"><th scope="row">Segmentation</th><td><a href="#g-seg">Appareil, canal, nouveaux et existants, cohorte</a></td><td>Région, formule ou niveau de fidélité</td></tr>
         </tbody>
       </table>
@@ -607,7 +933,7 @@
     <h3>Données à obtenir par métier</h3>
     <div class="table-wrap">
       <table class="roles-need">
-        <thead><tr><th scope="col">Métier</th><th scope="col">Analyse visée</th><th scope="col">Données nécessaires</th><th scope="col">Décision qui changerait</th></tr></thead>
+        <thead><tr><th scope="col">Métier</th><th scope="col">Analyse visée</th><th scope="col">Données nécessaires</th><th scope="col">Décision concernée</th></tr></thead>
         <tbody>
           <tr data-roles="strategy"><th scope="row">Stratégie</th><td>Marché et référence concurrentielle</td><td>Croissance du secteur en novembre, prix des concurrents</td><td>Si la croissance de novembre dépasse celle du marché</td></tr>
           <tr data-roles="pm"><th scope="row">Produit (PM)</th><td>Taux d’usage des fonctionnalités</td><td>Logs d’usage par fonctionnalité (favoris, panier, coupons)</td><td>La fonctionnalité à corriger après le paiement</td></tr>
@@ -620,7 +946,7 @@
       <h3>Granularité temporelle</h3>
       <div class="table-wrap">
         <table>
-          <thead><tr><th scope="col">Granularité</th><th scope="col">Vu</th><th scope="col">Manquant</th></tr></thead>
+          <thead><tr><th scope="col">Granularité</th><th scope="col">Analysé</th><th scope="col">Données manquantes</th></tr></thead>
           <tbody>
             <tr><th scope="row">Jour</th><td>Indice du jour de semaine, valeurs aberrantes, moyenne mobile sur 7 jours</td><td>Calendrier complet des campagnes</td></tr>
             <tr><th scope="row">Semaine</th><td>WoW, comparaison à nombre de jours égal</td><td>Aucun</td></tr>
@@ -633,20 +959,21 @@
     <div class="card">
       <h3>Taille d’échantillon du prochain holdout</h3>
       <div class="table-wrap">
-        <table>
-          <thead><tr><th scope="col">Échantillon holdout par groupe</th><th scope="col" class="num">Écart détectable</th><th scope="col" class="num">Durée</th></tr></thead>
+        <table data-sizes="taux d’achat" data-eligible="500 125 utilisateurs par semaine" data-next="4">
+          <thead><tr><th scope="col">Échantillon holdout par groupe</th><th scope="col" class="num">Effet minimal détectable (MDE)</th><th scope="col" class="num">Durée</th></tr></thead>
           <tbody>
             <tr><th scope="row">{{ref param 10 %}} des utilisateurs, 200 500</th><td class="num">{{ref calc 13,3 %}} en relatif</td><td class="num">4 semaines</td></tr>
-            <tr><th scope="row">{{ref param 20 %}} des utilisateurs, environ 400 000</th><td class="num">{{ref calc 9,3 %}} en relatif</td><td class="num">4 semaines</td></tr>
+            <tr><th scope="row">{{ref param 20 %}} des utilisateurs, environ 400 100</th><td class="num">{{ref calc 9,3 %}} en relatif</td><td class="num">4 semaines</td></tr>
+            <tr><th scope="row">Répartition égale, 511 742 par groupe</th><td class="num">{{ref calc 8,2 %}} en relatif</td><td class="num">3 semaines</td></tr>
           </tbody>
         </table>
       </div>
-      <details><summary>Hypothèses</summary><p class="note">On suppose que le taux d’achat du holdout reste à {{ref param 0,47 %}} (stats.py mde). L’écart observé cette fois est de {{ref calc 8,2 %}} en relatif, donc même à {{ref param 20 %}} on reste à la limite.</p></details>
+      <details><summary>Hypothèses</summary><p class="note">On suppose que le taux d’achat du holdout reste à {{ref param 0,47 %}} (stats.py mde). La population éligible est celle des 2 000 500 utilisateurs du dernier test sur 4 semaines, soit 500 125 par semaine. Avec une répartition égale, il faut 511 742 utilisateurs par groupe et 3 semaines (stats.py size 0.004713 0.0051 --weekly-total 500125) pour détecter l’écart relatif observé de {{ref calc 8,2 %}}. Un holdout à {{ref param 20 %}} sur 4 semaines reste en dessous, son résultat est donc à la limite. Couper la publicité pour la moitié des utilisateurs coûte plus que le gain de précision.</p></details>
     </div>
 </section>
 
 <section id="sources" class="block">
-  <h2>Sources</h2>
+  <h2>Références</h2>
   <p class="takeaway">D’où viennent les principes utilisés pour juger. Les chiffres sont recalculés à partir des données synthétiques reçues.</p>
   <div class="table-wrap">
     <table>

@@ -11,7 +11,7 @@ Read this when you interpret or benchmark activity, retention, churn, conversion
 | 1. Activity and stickiness | V02–V08 |
 | 2. Retention and cohorts | V09–V15, V54 |
 | 3. Churn definition and prediction | V16–V22 |
-| 4. Conversion and signup funnel | V24–V29 |
+| 4. Conversion and signup funnel | V24–V29, V55 |
 | 5. Habits, notifications, speed | V30–V37 |
 | 6. Satisfaction and service quality | V38–V45 |
 | 7. LTV and baselines by business model | V46–V53 |
@@ -30,7 +30,7 @@ Read this when you interpret or benchmark activity, retention, churn, conversion
 
 ### V04. Usage frequency: look at whether users came back and how often
 - Principle: The active user count alone hides depth of engagement, so also look at the distribution of users by the number of days they were active in a month (the Power User Curve, L30). For products used weekly, such as work tools, the curve is plotted on a 7-day window (L7).
-- In the report: Split active users by visit count in the period and compute the share of occasional and frequent users separately. If the active count is flat but the frequent group shrank, list it as an interpretation trap.
+- In the report: Split active users by visit count in the period and compute the share of occasional and frequent users separately. If the active count is flat but the frequent group shrank, list it as a caveat.
 - Source: Li Jin, Andrew Chen (a16z), "The Power User Curve: The best way to understand your most engaged users" (2018), https://a16z.com/the-power-user-curve-the-best-way-to-understand-your-most-engaged-users/ (accessed 2026-12-05) <!-- check: total number of days they were active in a month | Some products should be analyzed in a 7-day timeframe -->
 
 ### V06. Engagement baseline: if the service is not used daily, set the bar on weekly or monthly use
@@ -123,7 +123,7 @@ Read this when you interpret or benchmark activity, retention, churn, conversion
 
 ### V21. Evaluating churn models: churn is often rare, so use AUC and lift
 - Principle: In service industries churn is often a rare event. Churn prediction models are better evaluated with AUC (a measure of classification performance that does not depend on a threshold) and lift (how much better the model picks churners than random selection).
-- In the report: When given a churn model's results, do not judge on accuracy alone; write the overall churn rate and the lift beside it. If a model shows high accuracy on data with low churn, list it as an interpretation trap.
+- In the report: When given a churn model's results, do not judge on accuracy alone; write the overall churn rate and the lift beside it. If a model shows high accuracy on data with low churn, list it as a caveat.
 - Source: Jonathan Burez, Dirk Van den Poel, "Handling class imbalance in customer churn prediction" (2008), DOI 10.1016/j.eswa.2008.05.027, Ghent University working paper 08/517, https://wps-feb.ugent.be/Papers/wp_08_517.pdf (accessed 2026-12-05) <!-- check: rare event in service industries | AUC and lift prove to be good evaluation metrics -->
 
 ### V22. Uplift modeling: target only customers who respond because you contacted them
@@ -137,7 +137,7 @@ Read this when you interpret or benchmark activity, retention, churn, conversion
 
 ### V24. New and returning conversion rates: watch each one and the blended rate
 - Principle: New customers and returning customers convert at different rates, with returning customers much higher, so watch each one and also the blended rate. Seasonality also moves conversion, and conversion bought with price cuts builds only a temporary relationship.
-- In the report: When conversion moves, split it into new and returning and show each group's rate and share. If only the shares changed, list it as a mix shift in the interpretation traps, and also check the same period last year and whether discounts ran.
+- In the report: When conversion moves, split it into new and returning and show each group's rate and share. If only the shares changed, list it as a mix shift in the caveats, and also check the same period last year and whether discounts ran.
 - Source: Bill Gurley, "The Most Powerful Internet Metric of All" (2000), https://abovethecrowd.com/2000/03/06/the-most-powerful-internet-metric-of-all/ (accessed 2026-12-05) <!-- check: returning customers | blended rate | seasonality affects conversion -->
 - Quote: "Watch them both, as well as the blended rate."
 
@@ -166,17 +166,22 @@ Read this when you interpret or benchmark activity, retention, churn, conversion
 - Source: Ron Kohavi, Alex Deng, Roger Longbotham et al., "Seven rules of thumb for web site experimenters" (2014), DOI 10.1145/2623330.2623341, p.4, https://exp-platform.com/Documents/2014%20experimentersRulesOfThumb.pdf (accessed 2026-12-05) <!-- check: cannibalizing other areas of the page | diluted by their segment size -->
 - Quote: "Rule #5: Reducing Abandonment is Hard, Shifting Clicks is Easy"
 
+### V55. Biggest drop-off by absolute loss, not by percentage
+- Principle: To find the funnel step to fix first, compare how many people each step loses, not the percentage it keeps. A step with a low conversion rate but few people in it can matter less than a step that loses many.
+- In the report: The funnel names the step with the largest absolute loss as the biggest drop-off and prints how many it lost. Steps whose conversion window is still open are marked.
+- Source: Amplitude, "Interpret your funnel analysis" (n.d.), https://amplitude.com/docs/analytics/charts/funnel-analysis/funnel-analysis-interpret (accessed 2026-12-08) <!-- check: The relevant comparison here is the absolute decrease, and not the percentage decrease | The dotted tail marks the days whose conversion windows haven't closed yet -->
+
 ## 5. Habits, notifications, speed
 
 ### V30. Streaks: consecutive days of use move with next-day return
 - Principle: At Duolingo, users who reached a 7-day streak (consecutive days of use) were 2.4 times more likely to use the app the next day than users with no streak. An experiment that lowered the streak condition to one lesson a day raised Day 14 retention by 3.3% and the share of daily users on a streak by 10.5% (relative changes), but fewer users reached their daily goal.
-- In the report: If the product has a streak feature, show next-day return rate by streak length in a table. For an experiment that lifted a habit metric, check whether depth metrics such as usage volume fell, and list it as an interpretation trap if so.
+- In the report: If the product has a streak feature, show next-day return rate by streak length in a table. For an experiment that lifted a habit metric, check whether depth metrics such as usage volume fell, and list it as a caveat if so.
 - Source: Duolingo: Anton Yu, "Improving the streak: Forming habits one lesson at a time" (2020), https://blog.duolingo.com/improving-the-streak/ (accessed 2026-12-05) <!-- check: streak of 7 | 2.4 times more likely -->
 - Source: Duolingo: Anton Yu, "Improving the streak: Forming habits one lesson at a time" (2020), https://blog.duolingo.com/improving-the-streak/ (accessed 2026-12-05) <!-- check: 3.3% increase in Day 14 retention | 10.5% increase | fewer learners were actually reaching their daily goals -->
 
 ### V31. Goal-gradient effect: behavior speeds up as the reward gets closer
 - Principle: Purchases speed up as the reward gets closer, and even an illusion of progress causes acceleration: customers given a 12-stamp card with 2 stamps already filled finished 10 purchases faster than customers given a plain 10-stamp card. After the first reward, the pace resets to a lower level and then speeds up again toward the next reward.
-- In the report: Split usage of reward features such as points or streaks by distance to the reward. Do not read the surge right before a reward and the dip right after as a trend change; list it as a cycle effect in the interpretation traps.
+- In the report: Split usage of reward features such as points or streaks by distance to the reward. Do not read the surge right before a reward and the dip right after as a trend change; list it as a cycle effect in the caveats.
 - Source: Ran Kivetz, Oleg Urminsky, Yuhuang Zheng, "The Goal-Gradient Hypothesis Resurrected: Purchase Acceleration, Illusionary Goal Progress, and Customer Retention" (2006), https://business.columbia.edu/sites/default/files-efs/pubfiles/1200/goalgradient.pdf (accessed 2026-12-05) <!-- check: illusion of progress toward the goal | 12-stamp coffee card -->
 - Source: Ran Kivetz, Oleg Urminsky, Yuhuang Zheng, "The Goal-Gradient Hypothesis Resurrected: Purchase Acceleration, Illusionary Goal Progress, and Customer Retention" (2006), https://business.columbia.edu/sites/default/files-efs/pubfiles/1200/goalgradient.pdf (accessed 2026-12-05) <!-- check: reset (to a lower level) | reaccelerate toward the second reward goal -->
 - Quote: "the illusion of progress toward the goal induces purchase acceleration"
@@ -210,7 +215,7 @@ Read this when you interpret or benchmark activity, retention, churn, conversion
 
 ### V37. Tail latency: look at the 99th percentile, not the mean
 - Principle: If one server usually answers in 10 ms but its 99th percentile is 1 second, and a request must gather responses from 100 such servers, 63% of user requests take over 1 second. Latency variability in single components is magnified at the service level.
-- In the report: Do not judge response time on the mean alone; show the median and the 99th percentile together. If the mean looks good but users complain, compute the share of requests that hit the slow tail and list it as an interpretation trap.
+- In the report: Do not judge response time on the mean alone; show the median and the 99th percentile together. If the mean looks good but users complain, compute the share of requests that hit the slow tail and list it as a caveat.
 - Source: Jeffrey Dean, Luiz André Barroso, "The tail at scale" (2013), Communications of the ACM, https://cacm.acm.org/research/the-tail-at-scale/ (accessed 2026-12-05) <!-- check: 63% of user requests | 140ms -->
 - Source: Jeffrey Dean, Luiz André Barroso, "The tail at scale" (2013), Communications of the ACM, https://cacm.acm.org/research/the-tail-at-scale/ (accessed 2026-12-05) <!-- check: 99th-percentile latency of one second | magnified at the service level -->
 
@@ -237,7 +242,7 @@ Read this when you interpret or benchmark activity, retention, churn, conversion
 
 ### V45. Dark patterns: they raise signups, but strong ones bring backlash
 - Principle: In an experiment that varied the opt-out flow, users shown mild dark patterns (screen designs that trick or push users) were more than twice as likely as the control group to stay signed up, and users shown aggressive dark patterns were almost four times as likely. Aggressive dark patterns drew a powerful backlash from consumers; mild ones did not.
-- In the report: If a rise in signup rate or cancellation save rate comes from a screen that makes declining harder, do not call it an improvement; list it as an interpretation trap. Show complaints, refunds and cancellation inquiries for the same period.
+- In the report: If a rise in signup rate or cancellation save rate comes from a screen that makes declining harder, do not call it an improvement; list it as a caveat. Show complaints, refunds and cancellation inquiries for the same period.
 - Source: Jamie B. Luguri, Lior Strahilevitz, "Shining a Light on Dark Patterns" (2019 working paper, published in Journal of Legal Analysis 2021), https://oag.ca.gov/sites/all/files/agweb/pdfs/privacy/shining-a-light-on-dark-patterns.pdf (accessed 2026-12-05) <!-- check: more than twice as likely | almost four times as likely | powerful backlash -->
 - Source: Jamie B. Luguri, Lior Strahilevitz, "Shining a Light on Dark Patterns" (2019 working paper, published in Journal of Legal Analysis 2021), https://oag.ca.gov/sites/all/files/agweb/pdfs/privacy/shining-a-light-on-dark-patterns.pdf (accessed 2026-12-05) <!-- check: dosage matters | nearly quadrupled -->
 
@@ -259,7 +264,7 @@ Read this when you interpret or benchmark activity, retention, churn, conversion
 
 ### V48. LTV basis: compute on contribution, not revenue, and expose the assumptions
 - Principle: Bill Gurley argues that LTV should be computed on marginal cash contribution (the extra cash one customer leaves behind), not revenue, and that all future variable costs of serving the customer must be included for a fair estimate of future contribution. LTV is a prediction built on many assumptions. Airbnb, which counts listing LTV in bookings over the next 365 days, also treats LTV as not static: it changes as estimates get more accurate and the marketplace shifts.
-- In the report: When given an LTV number, write next to it whether it is revenue-based or contribution-based and its horizon. If revenue-based, list possible overestimation as an interpretation trap, and lay out the assumptions used (churn rate, average order value, variable costs) in the evidence column.
+- In the report: When given an LTV number, write next to it whether it is revenue-based or contribution-based and its horizon. If revenue-based, list possible overestimation as a caveat, and lay out the assumptions used (churn rate, average order value, variable costs) in the evidence column.
 - Source: Bill Gurley, "The Dangerous Seduction of the Lifetime Value (LTV) Formula" (2012), https://abovethecrowd.com/2012/09/04/the-dangerous-seduction-of-the-lifetime-value-ltv-formula/ (accessed 2026-12-05) <!-- check: marginal cash contribution | future variable costs | predictions based on many assumptions -->
 - Source: Airbnb, "How Airbnb Measures Listing Lifetime Value", https://airbnb.tech/ai-ml/how-airbnb-measures-listing-lifetime-value/ (accessed 2026-12-05) <!-- check: LTV is not static | over the next 365 days -->
 
@@ -286,7 +291,7 @@ Read this when you interpret or benchmark activity, retention, churn, conversion
 
 ### V53. Interference in two-sided experiments: a treatment on one side spills over to other participants
 - Principle: In two-sided marketplace experiments, treating one participant changes other participants' behavior (interference), which biases treatment effect estimates. Earlier studies reported that this bias can be as large as the treatment effect itself.
-- In the report: Do not state an effect size firmly for A/B tests in marketplaces or booking services. Check whether treatment and control competed for the same inventory or the same counterparts; if they did, list possible interference as an interpretation trap.
+- In the report: Do not state an effect size firmly for A/B tests in marketplaces or booking services. Check whether treatment and control competed for the same inventory or the same counterparts; if they did, list possible interference as a caveat.
 - Source: Ramesh Johari, Hannah Li, Inessa Liskovich et al., "Experimental Design in Two-Sided Platforms: An Analysis of Bias" (2020), arXiv 2002.05670, https://arxiv.org/pdf/2002.05670 (accessed 2026-12-05) <!-- check: interference | biased estimates of the treatment effect -->
 - Source: Ramesh Johari, Hannah Li, Inessa Liskovich et al., "Experimental Design in Two-Sided Platforms: An Analysis of Bias" (2020), arXiv 2002.05670, https://arxiv.org/pdf/2002.05670 (accessed 2026-12-05) <!-- check: as large as the treatment effect itself | Stable Unit Treatment Value Assumption -->
 

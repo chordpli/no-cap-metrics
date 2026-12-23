@@ -16,7 +16,7 @@ Part 1. Metric design and interpretation
 | 4. Segmenting and comparing | D20–D25 |
 | 5. Setting a baseline and stating a conclusion | D26–D30 |
 | 6. Interpretation pitfalls | D32–D36 |
-| 7. Organizations that turn numbers into decisions | D39–D46 |
+| 7. Organizations that turn numbers into decisions | D39–D48 |
 
 Part 2. Experiments and statistics
 
@@ -27,9 +27,9 @@ Part 2. Experiments and statistics
 | 10. Power and sample size | X17–X24 |
 | 11. False positives from looking many times | X25–X32, X61 |
 | 12. Metric computation: ratios, variance, outliers | X33–X40 |
-| 13. Segmentation and time pitfalls | X41–X48, X63 |
-| 14. From results to decisions, and when there is no experiment | X49–X56, X62 |
-| 15. Period units and time comparisons | X57–X60 |
+| 13. Segmentation and time pitfalls | X41–X48, X63, X68 |
+| 14. From results to decisions, and when there is no experiment | X49–X56, X62, X67 |
+| 15. Period units and time comparisons | X57–X60, X65–X66 |
 
 ## 1. What makes a good metric
 
@@ -283,6 +283,16 @@ Part 2. Experiments and statistics
 - In the report: Each report ends with the decision, the hypothesis and the key numbers in a form that can be filed. When a new result is reported, check the archive for earlier experiments on the same screen or metric and cite them; if the result contradicts an earlier one, say so.
 - Source: Raphael Lopez Kaufman, Jegar Pitchforth, Lukas Vermeer (Booking.com), "Democratizing online controlled experiments at Booking.com" (2017), https://arxiv.org/pdf/1710.08217 (accessed 2026-12-07) <!-- check: searchable repository of all the previous successes | dating back to the very first experiment -->
 - Source: Microsoft Experimentation Platform: Widad Machmouchi et al., "Patterns of Trustworthy Experimentation: Post-Experiment Stage" (2021), https://www.microsoft.com/en-us/research/articles/patterns-of-trustworthy-experimentation-post-experiment-stage/ (accessed 2026-12-07) <!-- check: vicious cycle of shipping and unshipping | where shipped changes are recorded along with their impact on key metrics -->
+
+### D47. Grade key results by their type: committed ones need 1.0, aspirational ones sit near 0.7
+- Principle: OKRs are graded from 0.0 to 1.0. For aspirational key results the healthy range is around 0.6 to 0.7; reaching 1.0 every time means the goal was too easy. Committed key results are expected to reach 1.0.
+- In the report: Scorecard rows can say okr: committed or aspirational. The progress then reads as a 0 to 1 score with its type, so an aspirational key result at 0.6 is not shown as failing.
+- Source: Google re:Work, "Set goals with OKRs" (n.d.), https://rework.withgoogle.com/en/guides/set-goals-with-okrs (accessed 2026-12-08) <!-- check: The sweet spot for OKRs is somewhere in the 60-70% range | OKRs are usually graded on a scale of 0.0 to 1.0 -->
+
+### D48. Explain the exceptions only: routine variation needs no story
+- Principle: In a weekly business review every metric is shown in the same fixed form, and its owner says nothing when the movement is normal. Only exceptions get an explanation, and an owner who does not know the cause says so instead of inventing one.
+- In the report: Scorecard rows with a signal or below the floor are marked as needing an explanation; the explanation goes in why, and "cause unknown, investigating" is a valid one. Rows inside their limits get no comment.
+- Source: Cedric Chin, Commoncog, "The Amazon Weekly Business Review" (n.d.), https://commoncog.com/the-amazon-weekly-business-review/ (accessed 2026-12-08) <!-- check: nothing to see here | fingertip-feel -->
 
 ## 8. Metric roles and trust in the numbers
 
@@ -599,6 +609,11 @@ Part 2. Experiments and statistics
 - In the report: When one segment's result is significant and another's is not, do not write that the effect is "only in" the first segment. Report the interval for the difference between the segments, and call the segment gap unconfirmed if that interval contains 0.
 - Source: Andrew Gelman, Hal Stern, "The Difference Between 'Significant' and 'Not Significant' is not Itself Statistically Significant" (2006), DOI 10.1198/000313006X152649, http://www.stat.columbia.edu/~gelman/research/published/signif4.pdf (accessed 2026-12-07) <!-- check: small, nonsignificant | is not itself statistically significant -->
 
+### X68. Segments found after the fact are hypotheses: re-test them on their own
+- Principle: Slicing results into many segments will produce some significant differences by chance. A segment that stands out after the data was seen is a hypothesis for a new experiment on that population, not a conclusion to act on.
+- In the report: Segment comparisons say which correction family they use (the rows of the chart, Bonferroni or Benjamini-Hochberg) and, when the segments were chosen after seeing the data, carry a note that a difference is a hypothesis and the next action is a re-test on that segment.
+- Source: Spotify Confidence, "Exploratory analysis" (n.d.), https://confidence.spotify.com/bootcamp/interpreting-experiment-results/exploratory-analysis (accessed 2026-12-08) <!-- check: should be treated as a hypothesis, not a conclusion | not a reason to ship selectively -->
+
 ## 14. From results to decisions, and when there is no experiment
 
 ### X49. Ship decision rule: with several metrics, ship only when every condition for each metric type is met
@@ -647,6 +662,11 @@ Part 2. Experiments and statistics
 - Source: Lukas Goetz-Weiss, Eddie Cai, Datadog, "Two ways to measure the cumulative impact of experiments" (2026), https://www.datadoghq.com/blog/two-ways-to-measure-cumulative-impact/ (accessed 2026-12-07) <!-- check: That naive sum almost always overstates the truth | Significance testing is a filter -->
 - Source: Sven Schmit, Eppo, "The Whole Is Less Than the Sum of Its Parts: Rethinking How We Measure Experimental Impact" (2025), https://www.geteppo.com/blog/rethinking-measuring-experimental-impact (accessed 2026-12-07) <!-- check: simply summing up experiment wins often paints an overly optimistic picture | A holdout is a subset of users who are excluded -->
 
+### X67. Decision rule first: the recommendation follows from conditions set before the data
+- Principle: Ship only when a success metric is significantly better, every guardrail is non-inferior, no metric shows deterioration, and the quality checks (such as sample ratio mismatch) pass. Writing these conditions down before the test and deriving the recommendation from them keeps the decision from being fitted to the results.
+- In the report: An A/B report carries a decision_rule chart: primary metric, direction, practical boundary, alpha, planned sample, the date and person who set it, and each condition with pass or fail. The checker fails a verdict that differs from what the rule gives; a rule without a date can give at most a conditional go.
+- Source: Spotify Engineering, "Risk-aware product decisions in A/B tests with multiple metrics" (2024), https://engineering.atspotify.com/2024/03/risk-aware-product-decisions-in-a-b-tests-with-multiple-metrics (accessed 2026-12-08) <!-- check: provides each treatment with a shipping recommendation that summarizes the state of the experiment | by more than a certain margin -->
+
 ## 15. Period units and time comparisons
 
 ### X57. Time series decomposition: split movement into trend, seasonality and irregular variation
@@ -669,6 +689,16 @@ Part 2. Experiments and statistics
 - Principle: Break the change in monthly recurring revenue (MRR) into what was gained from new, expansion and resurrected (reactivated) customers and what was lost to contraction and churn. Net new MRR = new + expansion + resurrected − contraction − churn. Strong expansion can still be eaten up by contraction, so net growth needs both sides.
 - In the report: Before a verdict that revenue or subscription revenue grew, list new, expansion (upgrades), reactivation, contraction and churn separately. If new revenue rose but churn rose with it, the quality of growth is getting worse; list it under interpretation pitfalls. Growth accounting for active users is T13.
 - Source: Jonathan Hsu, "Diligence at Social Capital Part 2: Accounting for Revenue Growth" (2015), https://medium.com/swlh/diligence-at-social-capital-part-2-accounting-for-revenue-growth-551fa07dd972 (accessed 2026-12-06) <!-- check: we separate out expansion and contraction into the growth accounting | generate expansion MRR just to outrun contraction MRR -->
+
+### X65. Natural process limits: judge a weekly metric against its own routine variation
+- Principle: A recurring metric moves every week for reasons nobody needs to explain. Compute its natural process limits from its own past values (mean plus or minus 2.66 times the average moving range, the XmR chart) and call a signal only when the latest value falls outside them or when 8 values in a row sit on one side of the center. Fewer points give provisional limits; they begin to solidify after 17.
+- In the report: The scorecard's signal column uses these limits, computed from the periods before the latest one (`stats.py xmr`). Under 6 earlier periods it says too little history instead of guessing; under 17 it marks the limits provisional. Fixed rules such as "20% worse than last week" or "down two periods in a row" are not used.
+- Source: Deming Alliance, "Process Behaviour Charts: An Introduction" (n.d.), https://demingalliance.org/resources/articles/process-behaviour-charts-an-introduction (accessed 2026-12-08) <!-- check: Ideally 24 points or more, but the limits begin to solidify after 17 points | the dynamic of the process itself, not just on hopes and aspirations -->
+
+### X66. Overdispersed rates: plain binomial limits raise false alarms on large samples
+- Principle: With large denominators, limits that use only binomial sampling error become very narrow, and normal week-to-week variation looks out of control. Laney's p' chart widens them by the observed variation of the standardized rates. The same structure makes a 95% interval a poor test of whether a weekly rate changed.
+- In the report: Rates in the scorecard get Laney p' limits (`stats.py xmr --rates`). Confidence intervals stay for one-off comparisons (A/B tests, before and after) and for showing the uncertainty of a single value, not for flagging weekly movement.
+- Source: Minitab Blog Editor, "Ready for Prime Time: Use P and U Charts to Avoid False Alarms" (2015), https://blog.minitab.com/en/understanding-statistics/ready-for-prime-time-use-p-and-u-charts-to-avoid-false-alarms (accessed 2026-12-08) <!-- check: The larger your subgroups, the narrower your control limits will be on a traditional P or U chart | a good solution didn’t exist until quality engineer David Laney devised P' and U' charts -->
 
 ## No original source
 

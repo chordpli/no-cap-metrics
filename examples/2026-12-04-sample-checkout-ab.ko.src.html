@@ -6,26 +6,25 @@
   <div class="top-side">
     <dl class="top-meta">
       <div><dt>기간</dt><dd>2주(날짜는 자료에 없음)</dd></div>
-      <div><dt>자료</dt><dd>checkout-ab.csv(합성), 12-04 받음</dd></div>
+      <div><dt>자료</dt><dd>checkout-ab.csv(합성), 2026-12-04 수령</dd></div>
       <div><dt>작성</dt><dd>2026-12-04</dd></div>
     </dl>
-    <button class="theme" id="theme" type="button">화면: 자동</button>
   </div>
 </header>
 
 <main>
 
-<section id="verdict" class="verdict" data-status="hold" aria-label="판정">
+<section id="verdict" class="verdict" data-status="hold" data-srm="fail" aria-label="판정">
   <p class="badge" data-status="hold">판단 보류</p>
-  <p class="verdict-line">B로 바꾸지 말고, 방문자가 반반으로 나뉘지 않은 원인부터 찾아요.</p>
+  <p class="verdict-line">A 문구를 그대로 두고 B로 바꾸지 않아요. 50:50 배정이 깨진 원인부터 찾아요.</p>
   <p class="verdict-why">표본 비율 불일치(SRM)예요. 그래서 구매 전환율 차이를 문구의 효과로 읽지 않아요.</p>
-  <p class="verdict-guard"><b>나빠진 가드레일 지표</b> 환불률 {{d 20/484>41/551 %p 2}}, 차이 구간 {{dci 20/484>41/551 2}}</p>
+  <p class="verdict-guard"><b>악화된 가드레일 지표</b> 환불률 {{d 20/484>41/551 %p 2}}, 차이 구간 {{dci 20/484>41/551 2}}</p>
 </section>
 
 <section id="kpis" aria-label="핵심 숫자">
   <article class="kpi">
     <div class="kpi-head">
-      <h2 class="kpi-label">방문자 중 B의 몫</h2>
+      <h2 class="kpi-label">방문자 중 B 배정 비율</h2>
       <p class="badge" data-status="bad">SRM</p>
     </div>
     <div class="kpi-main">
@@ -33,169 +32,151 @@
     </div>
     <p class="kpi-delta">설계 {{ref param 50%}} 대비 {{d 10475/20950>10850/20950 %p 2}}</p>
     <p class="kpi-n">10,850/20,950명, 95% 신뢰구간 {{ci 10850/20950 2}}</p>
-    <p class="kpi-conf" data-level="high"><span class="conf-bars" aria-hidden="true"><i></i><i></i><i></i></span><span><b>신뢰도 높음</b> 받은 건수 그대로예요.</span></p>
+    <p class="kpi-conf" data-level="high"><span class="conf-bars" aria-hidden="true"><i></i><i></i><i></i></span><span><b>신뢰도 높음</b> 제공받은 원 건수예요.</span></p>
   </article>
   <article class="kpi">
     <div class="kpi-head">
       <h2 class="kpi-label">구매 전환율 B</h2>
-      <p class="badge" data-status="hold">효과로 읽지 않음</p>
+      <p class="badge" data-status="hold">효과 해석 불가</p>
     </div>
     <div class="kpi-main">
       <p class="kpi-value">{{r 551/10850 2}}</p>
     </div>
     <p class="kpi-delta">A 대비 {{d 484/10100>551/10850 %p 2}}</p>
     <p class="kpi-n">551/10,850명, 차이 구간 {{dci 484/10100>551/10850 2}}</p>
-    <p class="kpi-conf" data-level="low"><span class="conf-bars" aria-hidden="true"><i></i><i></i><i></i></span><span><b>신뢰도 낮음</b> SRM이라 원인 단서로만 봐요.</span></p>
+    <p class="kpi-conf" data-level="low"><span class="conf-bars" aria-hidden="true"><i></i><i></i><i></i></span><span><b>신뢰도 낮음</b> SRM이라 원인 분석 단서로만 써요.</span></p>
   </article>
   <article class="kpi">
     <div class="kpi-head">
       <h2 class="kpi-label">환불률 B</h2>
-      <p class="badge" data-status="warn">나쁜 쪽</p>
+      <p class="badge" data-status="warn">악화</p>
     </div>
     <div class="kpi-main">
       <p class="kpi-value">{{r 41/551 2}}</p>
     </div>
     <p class="kpi-delta">A 대비 {{d 20/484>41/551 %p 2}}</p>
     <p class="kpi-n">41/551건, 차이 구간 {{dci 20/484>41/551 2}}</p>
-    <p class="kpi-conf" data-level="low"><span class="conf-bars" aria-hidden="true"><i></i><i></i><i></i></span><span><b>신뢰도 낮음</b> 건수가 적고 집계일을 몰라요.</span></p>
+    <p class="kpi-conf" data-level="low"><span class="conf-bars" aria-hidden="true"><i></i><i></i><i></i></span><span><b>신뢰도 낮음</b> 건수가 적고 집계일이 미상이에요.</span></p>
   </article>
 </section>
 
-<section id="decision" aria-label="결정과 다음 행동">
+<section id="decision" aria-label="의사결정과 실행 항목">
   <div class="panel reco">
     <h2>결정</h2>
-    <p class="reco-line">A 문구를 그대로 두고, 배정을 고친 뒤 다시 실험해요.</p>
+    <p class="reco-line">A 문구를 유지하고, 배정 오류를 수정한 뒤 재실험해요.</p>
     <ul class="reco-why">
-      <li>B로 간 몫이 {{rn 10850/20950 명}}이고 두 주 모두 같은 쪽이에요. {{src X04}}</li>
+      <li>B 배정 비율이 {{rn 10850/20950 명}}이고 2주 모두 같은 방향으로 치우쳤어요. {{src X04}}</li>
       <li>구매 전환율 차이 구간이 0을 포함해요. {{src T03}}</li>
-      <li>환불률은 B가 나쁜 쪽이에요. {{src S40}}</li>
+      <li>환불률은 B에서 악화됐어요. {{src S40}}</li>
     </ul>
-    <p class="threshold"><b>결정을 바꾸는 기준선</b>재실험 첫 주에 한 집단이 5,070~5,405명 안이면 계속하고, 벗어나면 멈춰요. 7주 뒤 구매 전환율 차이 구간 전체가 0 위이고 환불률 차이 구간이 0을 포함하면 B를 적용해요. {{src X49}}</p>
+    <p class="threshold" data-owner="담당 PM"><b>결정을 바꾸는 기준선</b>재실험 첫 주에 한 집단이 5,070~5,405명 범위 안이면 계속하고, 벗어나면 중단해요. 7주 뒤 구매 전환율 차이 구간 전체가 0보다 크고 환불률 차이 구간이 0을 포함하면 B를 적용해요. {{src X49}}</p>
   </div>
   <div class="panel next">
-    <h2>다음 행동</h2>
+    <h2>실행 항목</h2>
     <ol>
-      <li><span class="what">배정, 노출, 집계 수를 변형별로 맞춰 750명이 갈린 곳을 찾아요</span><span class="meta"><span>담당 <b>실험 도구 담당(지정 필요)</b></span><span>기한 <b>12/9</b></span><span>완료 기준 <b>단계별 수 표와 원인 한 줄</b></span></span></li>
-      <li><span class="what">B의 구매를 주문 번호로 중복 제거하고 결제 기록과 맞춰요</span><span class="meta"><span>담당 <b>데이터 담당(지정 필요)</b></span><span>기한 <b>12/9</b></span><span>완료 기준 <b>변형별 구매 수와 매출 표</b></span></span></li>
-      <li><span class="what">환불을 구매한 주별로 다시 세고 사유를 변형별로 뽑아요</span><span class="meta"><span>담당 <b>운영 담당(지정 필요)</b></span><span>기한 <b>12/11</b></span><span>완료 기준 <b>환불률과 사유 상위 3개</b></span></span></li>
-      <li><span class="what">재실험의 주 지표, 실질적 유의성 기준, 종료일을 시작 전에 정해요</span><span class="meta"><span>담당 <b>기획 담당(지정 필요)</b></span><span>기한 <b>12/11</b></span><span>완료 기준 <b>계획 한 장</b></span></span></li>
-      <li><span class="what">같은 문구끼리 1주 돌려(A/A 실험) 배정을 확인해요</span><span class="meta"><span>담당 <b>실험 도구 담당(지정 필요)</b></span><span>기한 <b>12/18</b></span><span>완료 기준 <b>한 집단 5,070~5,405명</b></span></span></li>
+      <li><span class="what">배정, 노출, 집계 수를 변형별로 대조해 750명 차이가 생긴 단계를 찾아요</span><span class="meta"><span>담당 <b>실험 플랫폼 엔지니어</b></span><span>기한 <b>12/9</b></span><span>완료 기준 <b>단계별 건수 표와 원인 요약 한 줄</b></span></span></li>
+      <li><span class="what">B의 구매를 주문 번호로 중복 제거하고 결제 기록과 대조해요</span><span class="meta"><span>담당 <b>데이터 분석가</b></span><span>기한 <b>12/9</b></span><span>완료 기준 <b>변형별 구매 수와 매출 표</b></span></span></li>
+      <li><span class="what">환불을 구매 주 기준으로 재집계하고 변형별 환불 사유를 추출해요</span><span class="meta"><span>담당 <b>CS 운영 리드</b></span><span>기한 <b>12/11</b></span><span>완료 기준 <b>환불률과 사유 상위 3개</b></span></span></li>
+      <li><span class="what" data-metric="구매 전환율">구매 전환율이 목표 지표인 7주 재실험 계획서를 써요</span><span class="meta"><span>담당 <b>담당 PM</b></span><span>기한 <b>12/11</b></span><span>완료 기준 <b>군당 32,607명과 종료일을 담은 계획서</b></span></span></li>
+      <li><span class="what">동일 문구로 1주간 A/A 실험을 진행해 배정을 검증해요</span><span class="meta"><span>담당 <b>실험 플랫폼 엔지니어</b></span><span>기한 <b>12/18</b></span><span>완료 기준 <b>집단별 5,070~5,405명</b></span></span></li>
     </ol>
   </div>
 </section>
 
 <nav class="jump" aria-label="아래 절로 가기">
-  <a href="#conditions">측정 조건</a>
-  <a href="#funnel">퍼널</a>
+  <a href="#context">분석 배경</a>
   <a href="#metrics">지표</a>
-  <a href="#traps">해석 함정</a>
-  <a href="#gaps">빈 곳과 다음 실험</a>
+  <a href="#funnel">퍼널</a>
+  <a href="#conditions">측정 정의</a>
+  <a href="#traps">해석 시 유의점</a>
+  <a href="#gaps">데이터 공백과 후속 실험</a>
   <a href="#appendix">부록</a>
-  <a href="#sources">근거</a>
-  <a href="#glossary">용어</a>
+  <a href="#sources">참고 문헌</a>
+  <a href="#glossary">용어 정의</a>
 </nav>
 
-<section id="conditions" class="block">
-  <h2>측정 조건</h2>
-  <p class="takeaway">건수는 받은 그대로이고, 비율과 구간은 모두 다시 계산했어요.</p>
-  <dl class="facts">
-    <dt>도울 결정</dt><dd>버튼 문구를 B로 바꿀지예요.</dd>
-    <dt>대상</dt><dd>합성 데이터로 만든 쇼핑몰의 체크아웃 실험 방문자 20,950명이에요. A가 지금 문구예요.</dd>
-    <dt>기간</dt><dd>2주예요. 자료에 날짜가 없어요.</dd>
-    <dt>기간 단위</dt><dd>자료는 주 단위 두 칸이에요. 일 단위가 없어 요일 효과와 이상치는 보지 못했어요.</dd>
-    <dt>집계 단위</dt><dd>방문자는 사람(가정), 체크아웃 시작과 구매와 환불은 건수예요.</dd>
-    <dt>자료</dt><dd>변형 둘과 두 주를 곱한 4행이에요. 매출은 합계만 있어 방문자당 매출은 구간 없음이에요.</dd>
-    <dt>빠진 것</dt><dd>배정 단위, 시작 전에 정한 주 지표와 실질적 유의성 기준, 환불 집계일, 주문별 금액이 없어요.</dd>
-  </dl>
-  <details><summary>조건 자세히</summary>
-    <p class="note">대상: 서비스 이름과 두 문구의 원문은 받지 못했어요. B가 새 문구예요.</p>
-    <p class="note">기간: 자료에는 1주와 2주라는 구분만 있어요. 같은 기간의 배포, 광고, 가격 변경은 전해 듣지 못했어요.</p>
-    <p class="note">집계 단위: 방문자가 사용자인지 세션인지 자료에 없어요. 한 방문자가 두 번 샀다면 구매 전환율이 실제보다 높게 나와요.</p>
-    <p class="note">자료: 받은 값은 건수와 매출뿐이고 비율은 없었어요. 비율, 차이, 구간은 scripts/stats.py로 계산했고 모두 95% 구간이에요. 사업 단계는 결제 전환을 다듬는 매출 단계로 가정했어요.</p>
-    <p class="note">빠진 것: 기기나 신규 여부로 나눈 수치도 없어요. 그래서 배정이 어긋난 원인과 매출 차이의 구간은 판단하지 못했어요.</p>
-    <p class="note">신뢰도 높음은 받은 건수와 정의를 확인한 값이에요. 중간은 정의나 계측을 확인하지 못했거나 분모를 역산한 값이에요. 낮음은 구간이 기준선에 걸치거나 원인을 모르는 값이에요.</p>
-  </details>
-</section>
-
-<section id="funnel" class="block">
-  <h2>퍼널</h2>
-  <p class="takeaway">B는 체크아웃을 더 시작했지만, 환불 뺀 구매에서는 차이를 확인하지 못했어요.</p>
-  <div class="card">
-    <h3>A 지금 문구는 방문 10,100명에서 환불 뺀 구매 464건이 남았어요</h3>
-    <script type="application/json" data-chart="funnel">
-    {"label":"A 지금 문구, 2주 합계","steps":[
-      {"name":"방문","value":10100,"unit":"명","note":"획득"},
-      {"name":"체크아웃 시작","value":1202,"unit":"건","note":"활성화"},
-      {"name":"구매","value":484,"unit":"건","note":"매출"},
-      {"name":"환불 뺀 구매","value":464,"unit":"건","note":"매출"}
-    ]}
-    </script>
+<section id="context" class="block" data-roles="all">
+  <h2>분석 배경</h2>
+  <p class="takeaway">결제 버튼 문구 A/B 테스트예요. 목적이 결제 완료 증가라 구매 전환율을 보지만, 먼저 방문자가 설계 비율대로 배정됐는지 확인해요.</p>
+  <div class="two">
+    <div class="card">
+      <h3>서비스</h3>
+      <dl class="facts ctx">
+        <dt>대상 고객</dt><dd>온라인 쇼핑몰에서 결제 단계에 도달한 방문자예요(합성 데이터).</dd>
+        <dt>핵심 가치 경험 시점</dt><dd>결제를 마치고 주문 확인을 받을 때예요.</dd>
+        <dt>수익 모델</dt><dd>주문 금액에서 원가와 환불을 뺀 금액이에요.</dd>
+        <dt>진행 중인 과제</dt><dd>결제 버튼 문구를 B로 바꾸는 A/B 실험이에요. 목적은 결제 완료를 늘리는 쪽으로 봤어요(가정).</dd>
+      </dl>
+    </div>
+    <div class="card">
+      <h3>우선 확인할 지표</h3>
+      <ol class="ctx-focus">
+        <li><a href="#t-srm">방문자 배정</a>: 설계 비율대로 배정되지 않았으면 나머지 지표는 신뢰할 수 없어요.</li>
+        <li><a href="#m-purchase">구매 전환율</a>: 실험의 목표 지표예요.</li>
+        <li><a href="#m-refund">환불률</a>: 문구가 충동 구매를 늘렸다면 여기서 드러나요.</li>
+      </ol>
+    </div>
   </div>
-  <div class="card">
-    <h3>B 새 문구는 방문 10,850명에서 환불 뺀 구매 510건이 남았어요</h3>
-    <script type="application/json" data-chart="funnel">
-    {"label":"B 새 문구, 2주 합계","steps":[
-      {"name":"방문","value":10850,"unit":"명","note":"획득"},
-      {"name":"체크아웃 시작","value":1391,"unit":"건","note":"활성화"},
-      {"name":"구매","value":551,"unit":"건","note":"매출"},
-      {"name":"환불 뺀 구매","value":510,"unit":"건","note":"매출"}
-    ]}
-    </script>
-  </div>
-  <p>두 변형 모두 가장 많이 잃는 단계는 방문에서 체크아웃 시작이에요.</p>
-  <details><summary>단계별 비율과 읽는 법</summary>
-    <p class="note">시작한 뒤 구매까지 가는 비율은 A {{rn 484/1202 건}}, B {{rn 551/1391 건}}으로 B가 높지 않아요. 환불을 빼면 방문자 대비 구매는 A {{rn 464/10100 명}}, B {{rn 510/10850 명}}이에요.</p>
-    <p class="note">SRM이라 이 차이는 문구의 효과가 아니라 원인을 찾는 단서로만 읽어요. AARRR 다섯 단계 가운데 유지와 추천은 자료가 없어요. {{src X04}} {{src D11}}</p>
-  </details>
 </section>
 
 <section id="metrics" class="block">
   <h2>지표</h2>
-  <p class="takeaway">SRM이라 어느 차이도 효과로 읽지 않아요. 아래는 원인을 찾는 단서예요.</p>
+  <p class="takeaway">SRM이라 어떤 차이도 처리 효과로 해석하지 않아요. 아래 수치는 원인 분석용 단서예요.</p>
+  <dl class="sowhat">
+    <div class="sw-see"><dt>관측 결과</dt><dd>방문자 중 B 배정 비율은 {{rn 10850/20950 명}}이고 설계는 {{ref param 50%}}예요. 구매 전환율 차이는 {{d 484/10100>551/10850 %p 2}}이고 차이 구간이 0을 포함해요.</dd></div>
+    <div class="sw-judge"><dt>판단</dt><dd><p class="sw-call"><span class="badge" data-status="hold">효과 해석 불가</span><span class="certainty">확인</span></p><p>방문자 배정이 SRM 검정에서 유의해서, 배정을 수정하기 전에는 변형 간 어떤 차이도 처리 효과로 해석할 수 없어요. 그 전까지 차이는 원인 분석용 단서예요.</p></dd></div>
+    <div class="sw-act"><dt>조치</dt><dd data-next="1">재검토일 12/9</dd></div>
+  </dl>
   <div class="card" data-roles="all">
-    <h3>두 주 모두 방문자가 B 쪽으로 기울었어요</h3>
+    <h3>결정 규칙상 품질 점검에서 실패해 판정하지 않아요</h3>
+    <script type="application/json" data-chart="decision_rule">
+    {"sub": "버튼 문구 A/B, 2주, 방문자 20,950명(합성 데이터)", "metric": "구매 전환율", "direction": "B가 높음", "boundary": "0.5%p(가정)", "alpha": 0.05, "planned_n": "미정", "checks": [{"kind": "quality", "name": "방문자 50:50 배정(SRM 없음)", "pass": false, "detail": "10,100명 대 10,850명, 카이제곱 p = 2.2e-07"}, {"kind": "success", "name": "구매 전환율이 A보다 높음", "pass": false, "detail": "484/10,100 대 551/10,850, 차이 구간이 0을 포함"}, {"kind": "guardrail", "name": "환불률 악화 없음", "pass": false, "detail": "20/484 대 41/551"}, {"kind": "deterioration", "name": "유의한 지표 악화 없음", "pass": false, "detail": "환불률이 악화됐어요"}]}
+    </script>
+  </div>
+  <div class="card" data-roles="all">
+    <h3>두 주 모두 방문자 배정이 B 쪽으로 치우쳤어요</h3>
     <script type="application/json" data-chart="interval">
-    {"label":"방문자 중 B의 몫과 95% 신뢰구간","rows":[
-      {"name":"1주","k":5490,"n":10610,"unit":"명"},
-      {"name":"2주","k":5360,"n":10340,"unit":"명"},
-      {"name":"두 주 합계","k":10850,"n":20950,"unit":"명"}
+    {"label":"방문자 중 B 배정 비율과 95% 신뢰구간","rows":[
+      {"name":"1주차","k":5490,"n":10610,"unit":"명"},
+      {"name":"2주차","k":5360,"n":10340,"unit":"명"},
+      {"name":"2주 합계","k":10850,"n":20950,"unit":"명"}
     ],"lines":[{"label":"설계","value":50,"kind":"target"}],"min":45,"max":55,"decimals":2}
     </script>
-    <details><summary>계산과 읽는 법</summary>
-      <p class="note">SRM 검정은 카이제곱 26.85, p 값 0.0000002 예요(stats.py srm). 1주와 2주도 각각 p 값이 0.001 아래예요.</p>
-      <p class="note">1주, 2주, 합계 모두 구간이 통째로 설계 {{ref param 50%}} 위예요. 한 주만의 사고가 아니에요.</p>
-      <p class="note">실험 결과는 목표 지표보다 집단 크기를 먼저 봐요. 집단 크기의 비율은 결과를 믿어도 되는지 알려 주는 가드레일 지표예요. {{src X02}} {{src X04}} {{src D07}}</p>
+    <details><summary>계산과 해석 방법</summary>
+      <p class="note">SRM 검정은 카이제곱 26.85, p 값 0.0000002 예요(stats.py srm). 1주차와 2주차도 각각 p 값이 0.001 미만이에요.</p>
+      <p class="note">1주차, 2주차, 합계 모두 신뢰구간 전체가 설계 {{ref param 50%}}보다 커요. 특정 주의 일시적 이상이 아니에요.</p>
+      <p class="note">실험 결과는 목표 지표보다 집단 크기를 먼저 확인해요. 집단 크기 비율은 결과의 신뢰성을 판단하는 가드레일 지표예요. {{src X02}} {{src X04}} {{src D07}}</p>
     </details>
   </div>
   <div class="card">
-    <h3>B가 확실히 다른 것은 체크아웃 시작과 환불, 둘 다 효과로는 읽지 않아요</h3>
+    <h3>유의한 차이는 체크아웃 시작률과 환불률이고, 둘 다 처리 효과로 해석하지 않아요</h3>
     <script type="application/json" data-chart="delta">
     {"label":"B와 A의 차이(B − A)와 95% 신뢰구간","rows":[
       {"name":"체크아웃 시작률","a":[1202,10100],"b":[1391,10850],"note":"드라이버 지표"},
-      {"name":"구매 전환율","a":[484,10100],"b":[551,10850],"note":"주 지표"},
-      {"name":"환불 뺀 구매율","a":[464,10100],"b":[510,10850],"note":"주 지표"}
+      {"name":"구매 전환율","a":[484,10100],"b":[551,10850],"note":"목표 지표"},
+      {"name":"환불 제외 구매율","a":[464,10100],"b":[510,10850],"note":"목표 지표"}
     ],"lines":[{"label":"실질적 유의성 기준","value":0.5,"assumed":true}],"decimals":2}
     </script>
-    <details><summary>실질적 유의성 기준을 가정한 까닭</summary><p class="note">팀이 정한 실질적 유의성 기준이 없어 구매 전환율의 상대 {{ref param 10%}} 쯤인 {{ref param 0.5%p}}로 가정했어요.</p></details>
-    <details><summary>다섯 지표를 차이 구간으로 견준 표</summary>
+    <details><summary>실질적 유의성 기준의 가정 근거</summary><p class="note">팀이 정한 실질적 유의성 기준이 없어 구매 전환율의 상대 {{ref param 10%}} 수준인 {{ref param 0.5%p}}로 가정했어요.</p></details>
+    <details><summary>5개 지표의 차이 구간 비교표</summary>
       <div class="table-wrap">
         <table>
-          <thead><tr><th scope="col">지표</th><th scope="col">A 지금 문구</th><th scope="col">B 새 문구</th><th scope="col" class="num">차이</th><th scope="col" class="num">차이 구간</th><th scope="col">0을</th></tr></thead>
+          <thead><tr><th scope="col">지표</th><th scope="col">A 기존 문구</th><th scope="col">B 신규 문구</th><th scope="col" class="num">차이</th><th scope="col" class="num">차이 구간</th><th scope="col">0 포함 여부</th></tr></thead>
           <tbody>
-            <tr><th scope="row">체크아웃 시작률</th><td>{{rn 1202/10100 명}}</td><td>{{rn 1391/10850 명}}</td><td class="num">{{d 1202/10100>1391/10850 %p 2}}</td><td class="num">{{dci 1202/10100>1391/10850 2}}</td><td>벗어남, 경계선</td></tr>
+            <tr><th scope="row">체크아웃 시작률</th><td>{{rn 1202/10100 명}}</td><td>{{rn 1391/10850 명}}</td><td class="num">{{d 1202/10100>1391/10850 %p 2}}</td><td class="num">{{dci 1202/10100>1391/10850 2}}</td><td>미포함, 경계선</td></tr>
             <tr><th scope="row">구매 전환율</th><td>{{rn 484/10100 명}}</td><td>{{rn 551/10850 명}}</td><td class="num">{{d 484/10100>551/10850 %p 2}}</td><td class="num">{{dci 484/10100>551/10850 2}}</td><td>포함</td></tr>
-            <tr><th scope="row">환불 뺀 구매율</th><td>{{rn 464/10100 명}}</td><td>{{rn 510/10850 명}}</td><td class="num">{{d 464/10100>510/10850 %p 2}}</td><td class="num">{{dci 464/10100>510/10850 2}}</td><td>포함</td></tr>
-            <tr><th scope="row">시작 대비 구매율</th><td>{{rn 484/1202 건}}</td><td>{{rn 551/1391 건}}</td><td class="num">{{d 484/1202>551/1391 %p 2}}</td><td class="num">{{dci 484/1202>551/1391 2}}</td><td>포함</td></tr>
-            <tr><th scope="row">환불률</th><td>{{rn 20/484 건}}</td><td>{{rn 41/551 건}}</td><td class="num">{{d 20/484>41/551 %p 2}}</td><td class="num">{{dci 20/484>41/551 2}}</td><td>벗어남, 나쁜 쪽</td></tr>
+            <tr><th scope="row">환불 제외 구매율</th><td>{{rn 464/10100 명}}</td><td>{{rn 510/10850 명}}</td><td class="num">{{d 464/10100>510/10850 %p 2}}</td><td class="num">{{dci 464/10100>510/10850 2}}</td><td>포함</td></tr>
+            <tr><th scope="row">체크아웃 시작 대비 구매율</th><td>{{rn 484/1202 건}}</td><td>{{rn 551/1391 건}}</td><td class="num">{{d 484/1202>551/1391 %p 2}}</td><td class="num">{{dci 484/1202>551/1391 2}}</td><td>포함</td></tr>
+            <tr><th scope="row">환불률</th><td>{{rn 20/484 건}}</td><td>{{rn 41/551 건}}</td><td class="num">{{d 20/484>41/551 %p 2}}</td><td class="num">{{dci 20/484>41/551 2}}</td><td>미포함, 악화</td></tr>
           </tbody>
         </table>
       </div>
-      <p class="note">두 비율을 따로 보지 않고 차이 구간이 0을 포함하는지로 읽어요. 0을 벗어난 것은 체크아웃 시작률과 환불률 둘이고, 하나는 B에 좋은 쪽, 하나는 나쁜 쪽이에요.</p>
+      <p class="note">두 비율을 각각 보지 않고 차이 구간의 0 포함 여부로 판단해요. 0을 포함하지 않는 지표는 체크아웃 시작률과 환불률 2개이고, 하나는 B의 개선, 하나는 악화예요.</p>
       <p class="note">두 비율의 구간이 서로 겹쳐도 차이 구간은 0을 벗어날 수 있어서 차이로 판정해요. {{src X50}} {{src X04}}</p>
     </details>
   </div>
   <div class="group">
-    <h3>문구가 닿는 단계<small>B가 구매를 늘렸는가</small></h3>
+    <h3>문구 변경의 영향 단계<small>B의 구매 증가 여부</small></h3>
     <div class="cards">
       <article class="metric" id="m-start">
         <div class="metric-head">
@@ -203,12 +184,36 @@
             <p class="metric-tag">드라이버 지표, 활성화</p>
             <h4>체크아웃 시작률</h4>
           </div>
-          <p class="badge" data-status="hold">경계선, 재확인</p>
+          <p class="badge" data-status="hold">경계선 결과, 재검증 필요</p>
         </div>
         <p class="metric-value">{{r 1391/10850 2}}<span class="n">B 1,391/10,850명, A {{rn 1202/10100 명}}</span></p>
-        <p class="metric-read">B가 높고 차이 구간이 0을 겨우 벗어나요. 다시 돌려 확인할 경계선이에요.</p>
+        <p class="metric-read">B가 높고 차이 구간 하한이 0을 근소하게 넘어요. 재실험으로 확인할 경계선 결과예요.</p>
+        <div class="diag">
+          <div class="dg-read" data-call="hold">
+            <p class="dg-norm">버튼 문구를 바꾸면 시작 단계가 먼저 움직여요. 주마다 비슷한 폭으로 오르고 구매까지 이어져야 해요. 두 변형이 설계한 {{ref param 50%}} 배정을 지켜야 차이를 읽을 수 있어요.</p>
+            <p class="dg-now">B는 {{rn 1391/10850 명}}, A는 {{rn 1202/10100 명}}이고 차이 구간은 0을 겨우 벗어나요. 시작당 구매는 {{rn 484/1202 건}}에서 {{rn 551/1391 건}}로 내려갔고, 배정은 SRM 검정에서 실패했어요.</p>
+          </div>
+          <div class="dg-hyp" id="h-start-1" data-conf="mid">
+            <p class="dg-claim">B에 더 들어온 750명이 중복이나 봇이고 이들도 시작을 남겼어요(계측 오류).</p>
+            <p class="dg-for">두 주 모두 SRM 검정에서 실패했고(p = 2.2e-07), 언제나 B 쪽으로 기울었어요.</p>
+            <p class="dg-against">시작하지 않는 중복이면 B의 비율이 내려가야 해요. 이들도 시작했다는 근거는 데이터에 없어요.</p>
+            <p class="dg-split">중복 제거 뒤 변형별 배정, 노출, 시작 사용자 수예요.</p>
+          </div>
+          <div class="dg-hyp" id="h-start-2" data-conf="low">
+            <p class="dg-claim">문구가 클릭을 늘렸지만 더 누른 사람은 살 준비가 덜 됐어요.</p>
+            <p class="dg-for">시작은 늘고 시작당 구매는 줄었어요.</p>
+            <p class="dg-against">시작당 구매의 차이 구간이 0을 포함해요.</p>
+            <p class="dg-split">배정이 맞는 재실험의 시작당 구매예요.</p>
+          </div>
+          <div class="dg-test" data-hyp="h-start-1" data-by="2026-12-09" data-next="1">
+            <p class="dg-do">배정, 노출, 집계 수를 변형별로 대조하고 두 번 센 사용자를 빼요.</p>
+            <p class="dg-predict">중복을 빼면 B는 10,573명 이하가 되고, A 10,100명과의 배정 비율이 SRM 검정을 통과해요(p 0.001 이상). 12/9에 확인해요.</p>
+            <p class="dg-kill">중복을 빼도 B가 10,573명을 넘으면 H1을 기각해요.</p>
+            <p class="dg-learn">기각되면 SRM은 이중 집계가 아니라 배정에서 생겨요. 다음 확인은 A/A 실험(실행 항목 5)이고, 시작률 상승은 재실험 전까지 읽지 않아요.</p>
+          </div>
+        </div>
         <ul class="tags">
-          <li><a class="tag" href="#t-clicks">시작만 늘었을 수 있음</a></li>
+          <li><a class="tag" href="#t-clicks">체크아웃 시작만 증가 가능성</a></li>
           <li><a class="tag" href="#t-srm">SRM</a></li>
         </ul>
         <details><summary>계산과 정의</summary><p class="note">체크아웃 시작 건수를 방문자로 나눈 2주 합계예요. 차이 {{d 1202/10100>1391/10850 %p 2}}, 차이 구간 {{dci 1202/10100>1391/10850 2}}, p 값 0.0435예요. 한 방문자가 여러 번 시작했는지는 자료에 없어요.</p></details>
@@ -219,12 +224,36 @@
             <p class="metric-tag">목표 지표, 매출</p>
             <h4>구매 전환율</h4>
           </div>
-          <p class="badge" data-status="hold">차이 미확인</p>
+          <p class="badge" data-status="hold">유의차 없음</p>
         </div>
         <p class="metric-value">{{r 551/10850 2}}<span class="n">B 551/10,850명, A {{rn 484/10100 명}}</span></p>
         <p class="metric-read">차이 구간이 0을 포함해요. 이 표본의 최소 검출 효과(MDE)보다 작은 차이예요.</p>
+        <div class="diag">
+          <div class="dg-read" data-call="hold">
+            <p class="dg-norm">문구 변경은 구매 전환율을 {{ref param 1%p}} 미만으로 움직여요. 이를 읽으려면 MDE가 실질적 유의성 기준보다 작아야 해요. 이번 기준은 가정한 {{ref param 0.5%p}}예요.</p>
+            <p class="dg-now">차이는 {{d 484/10100>551/10850 %p 2}}, 구간은 {{dci 484/10100>551/10850 2}}이에요. MDE {{ref calc +0.88%p}}가 기준보다 커서 찾는 크기의 효과를 읽을 수 없어요.</p>
+          </div>
+          <div class="dg-hyp" id="h-purchase-1" data-conf="mid">
+            <p class="dg-claim">B의 구매에 중복이 섞여 B가 부풀었어요(계측 오류).</p>
+            <p class="dg-for">B의 매출은 30,000원 기준 519건 몫이라 기록된 551건보다 32건 적어요.</p>
+            <p class="dg-against">찾지 못했어요.</p>
+            <p class="dg-split">주문 번호로 중복을 빼고 결제와 대조한 B의 구매 수예요.</p>
+          </div>
+          <div class="dg-hyp" id="h-purchase-2" data-conf="mid">
+            <p class="dg-claim">문구는 기준보다 큰 효과가 없고, 이번 표본으로는 그것을 보일 수 없어요.</p>
+            <p class="dg-for">두 주의 차이가 비슷하고 두 구간 모두 0을 포함해요.</p>
+            <p class="dg-against">찾지 못했어요.</p>
+            <p class="dg-split">군당 표본 32,607명, 약 7주의 재실험이에요.</p>
+          </div>
+          <div class="dg-test" data-hyp="h-purchase-1" data-by="2026-12-09" data-next="2">
+            <p class="dg-do">B의 구매를 주문 번호로 중복 제거하고 결제 기록과 대조해요.</p>
+            <p class="dg-predict">B의 고유 주문은 535건 미만이에요. 매출 기준 519건까지 줄면 차이는 {{d 484/10100>519/10850 %p 2}}예요. 12/9에 확인해요.</p>
+            <p class="dg-kill">중복을 빼도 B의 고유 주문이 535건 이상이면 H1을 기각해요. 535건은 모자란 32건의 절반을 중복이 설명하는 선이에요.</p>
+            <p class="dg-learn">기각되면 매출 차이는 집계가 아니라 가격에서 와요(구매당 매출 카드). 전환율은 7주 재실험으로만 읽을 수 있어요.</p>
+          </div>
+        </div>
         <ul class="tags">
-          <li><a class="tag" href="#t-totals">합계의 착시</a></li>
+          <li><a class="tag" href="#t-totals">합계 기준 착시</a></li>
           <li><a class="tag" href="#t-srm">SRM</a></li>
         </ul>
         <details><summary>계산과 정의</summary><p class="note">구매 건수를 방문자로 나눈 2주 합계예요. 차이 {{d 484/10100>551/10850 %p 2}}, 차이 구간 {{dci 484/10100>551/10850 2}}이에요. 군당 10,100명일 때 MDE는 {{ref calc +0.88%p}} 예요(stats.py mde). 주별 차이는 1주 {{d 248/5120>281/5490 %p 2}}, 2주 {{d 236/4980>270/5360 %p 2}}로 비슷하고 두 주 모두 구간이 0을 포함해요.</p></details>
@@ -233,21 +262,45 @@
         <div class="metric-head">
           <div>
             <p class="metric-tag">목표 지표, 매출</p>
-            <h4>환불 뺀 구매율</h4>
+            <h4>환불 제외 구매율</h4>
           </div>
-          <p class="badge" data-status="hold">차이 미확인</p>
+          <p class="badge" data-status="hold">유의차 없음</p>
         </div>
         <p class="metric-value">{{r 510/10850 2}}<span class="n">B 510/10,850명, A {{rn 464/10100 명}}</span></p>
         <p class="metric-read">환불을 빼면 차이가 더 줄고 구간이 0을 포함해요.</p>
+        <div class="diag">
+          <div class="dg-read" data-call="hold">
+            <p class="dg-norm">두 변형의 환불률이 같고 환불이 실험 기간 구매에서 나왔다면, 환불을 뺀 차이는 구매 차이를 따라가야 해요.</p>
+            <p class="dg-now">환불 제외 구매율은 B {{rn 510/10850 명}}, A {{rn 464/10100 명}}이에요. 차이는 더 줄었고 구간은 0을 포함해요.</p>
+          </div>
+          <div class="dg-hyp" id="h-net-1" data-conf="low">
+            <p class="dg-claim">환불을 환불일 기준으로 세서 실험 전 구매의 환불이 섞였어요(정의 오류).</p>
+            <p class="dg-for">데이터에 환불 집계일과 환불 기간이 없어요.</p>
+            <p class="dg-against">찾지 못했어요.</p>
+            <p class="dg-split">구매 주 기준으로 다시 센 환불이에요.</p>
+          </div>
+          <div class="dg-hyp" id="h-net-2" data-conf="low">
+            <p class="dg-claim">B의 문구가 구매를 후회하는 고객을 데려와 환불이 늘었어요.</p>
+            <p class="dg-for">환불률이 B {{rn 41/551 건}}, A {{rn 20/484 건}}이에요.</p>
+            <p class="dg-against">주별로 나누면 두 차이 구간 모두 0을 포함하고, 환불은 A 20건, B 41건뿐이에요.</p>
+            <p class="dg-split">변형별 환불 사유예요.</p>
+          </div>
+          <div class="dg-test" data-hyp="h-net-1" data-by="2026-12-11" data-next="3">
+            <p class="dg-do">환불을 구매 주 기준으로 재집계해요.</p>
+            <p class="dg-predict">구매 주 기준으로 다시 세면 실험 기간 B 구매 551건에서 나온 환불은 39건 미만이에요. 그러면 A {{rn 20/484 건}}보다 높다고 말할 수 없어요. 12/11까지 확인해요.</p>
+            <p class="dg-kill">다시 세어도 B 구매 551건의 환불이 39건 이상이면 H1을 기각해요.</p>
+            <p class="dg-learn">기각되면 환불은 실제예요. H2가 다음 가설이고, 환불 사유를 보고 재실험 전에 B 문구를 고칠지 정해요.</p>
+          </div>
+        </div>
         <ul class="tags">
-          <li><a class="tag" href="#t-refund">환불 확인 전</a></li>
+          <li><a class="tag" href="#t-refund">환불 미검증</a></li>
         </ul>
         <details><summary>계산과 정의</summary><p class="note">구매에서 환불을 뺀 수를 방문자로 나눴어요. 차이 {{d 464/10100>510/10850 %p 2}}, 차이 구간 {{dci 464/10100>510/10850 2}}이에요. 환불이 같은 기간의 구매에서 나온 것인지는 자료에 없어요.</p></details>
       </article>
     </div>
   </div>
   <div class="group">
-    <h3>잃으면 안 되는 것<small>B가 무엇을 해쳤는가</small></h3>
+    <h3>가드레일 지표<small>B의 부작용 여부</small></h3>
     <div class="cards">
       <article class="metric" id="m-refund">
         <div class="metric-head">
@@ -255,12 +308,36 @@
             <p class="metric-tag">가드레일 지표, 매출</p>
             <h4>환불률</h4>
           </div>
-          <p class="badge" data-status="warn">나쁜 쪽</p>
+          <p class="badge" data-status="warn">악화</p>
         </div>
         <p class="metric-value">{{r 41/551 2}}<span class="n">B 41/551건, A {{rn 20/484 건}}</span></p>
-        <p class="metric-read">합계로는 B가 나빠요. 주별로 나누면 두 주 모두 차이 구간이 0을 포함해요.</p>
+        <p class="metric-read">합계 기준으로는 B가 악화예요. 주별로 나누면 두 주 모두 차이 구간이 0을 포함해요.</p>
+        <div class="diag">
+          <div class="dg-read" data-call="warn">
+            <p class="dg-norm">버튼 문구는 구매 뒤 일을 바꾸지 않아요. 두 변형의 환불률은 차이의 잡음 안에 머물러야 해요.</p>
+            <p class="dg-now">B는 {{rn 41/551 건}}, A는 {{rn 20/484 건}}이에요. 합계 구간은 0을 벗어나지만 주별 구간은 0을 포함하고, 환불은 A 20건, B 41건이에요.</p>
+          </div>
+          <div class="dg-hyp" id="h-refund-1" data-conf="mid">
+            <p class="dg-claim">B의 중복 주문이 취소되면서 환불로 잡혔어요(계측 오류).</p>
+            <p class="dg-for">B에는 매출이 없는 구매 기록이 32건 있어요. 늘어난 환불 21건과 비슷한 규모예요.</p>
+            <p class="dg-against">찾지 못했어요.</p>
+            <p class="dg-split">결제 기록과 대조해 취소된 중복과 실제 반품을 나눈 B의 환불이에요.</p>
+          </div>
+          <div class="dg-hyp" id="h-refund-2" data-conf="low">
+            <p class="dg-claim">B의 문구가 기대를 과하게 높여 맞지 않는 상품이 반품됐어요.</p>
+            <p class="dg-for">합계 환불률이 두 배 가까이 올랐어요.</p>
+            <p class="dg-against">주별 구간은 0을 포함해요.</p>
+            <p class="dg-split">변형별 환불 사유예요(실행 항목 3).</p>
+          </div>
+          <div class="dg-test" data-hyp="h-refund-1" data-by="2026-12-09" data-next="2">
+            <p class="dg-do">B의 구매 중복을 빼면서 환불도 결제 기록과 대조해요.</p>
+            <p class="dg-predict">취소된 중복을 빼면 B의 실제 반품은 37건 미만이에요. 중복을 뺀 B 구매 519건 기준으로 A {{rn 20/484 건}}보다 높다고 말할 수 없는 수준이에요. 12/9에 확인해요.</p>
+            <p class="dg-kill">취소된 중복을 빼도 B 구매 519건의 반품이 37건 이상이면 H1을 기각해요.</p>
+            <p class="dg-learn">기각되면 환불은 실제 반품이에요. H2가 다음 가설이고, 환불 사유를 읽기 전까지 가드레일은 악화로 둬요.</p>
+          </div>
+        </div>
         <ul class="tags">
-          <li><a class="tag" href="#t-refund">환불 확인 전</a></li>
+          <li><a class="tag" href="#t-refund">환불 미검증</a></li>
         </ul>
         <details><summary>계산과 정의</summary><p class="note">환불 건수를 구매 건수로 나눈 2주 합계예요. 차이 {{d 20/484>41/551 %p 2}}, 차이 구간 {{dci 20/484>41/551 2}}이에요. 환불이 20건과 41건뿐이에요. 환불을 집계한 날짜와 환불할 수 있는 기간은 자료에 없어요.</p></details>
       </article>
@@ -270,14 +347,38 @@
             <p class="metric-tag">목표 지표, 매출</p>
             <h4>방문자당 매출</h4>
           </div>
-          <p class="badge" data-status="hold">구간 없음</p>
+          <p class="badge" data-status="hold">신뢰구간 산출 불가</p>
         </div>
         <p class="metric-value">1,435원<span class="n">B 1,557만 원/10,850명, A 1,438원</span></p>
-        <p class="metric-read">두 변형이 3원 차이예요. 주문별 금액이 없어 구간 없음이에요.</p>
+        <p class="metric-read">두 변형의 차이는 3원이에요. 주문별 금액이 없어 신뢰구간을 산출하지 못해요.</p>
+        <div class="diag">
+          <div class="dg-read" data-call="hold">
+            <p class="dg-norm">방문자당 매출은 전환율과 구매당 매출의 곱이에요. 문구가 전환율을 올리고 가격이 같으면 방문자당 매출도 같은 비율로 올라요.</p>
+            <p class="dg-now">B 1,435원, A 1,438원으로 같아요. B의 전환율이 {{d 484/10100>551/10850 %p 2}} 높은데도 그래요. 구매당 매출이 그 차이를 지워요.</p>
+          </div>
+          <div class="dg-hyp" id="h-rpv-1" data-conf="mid">
+            <p class="dg-claim">B의 구매는 두 번 세고 매출은 한 번만 세서, 늘어난 전환은 실제가 아니에요(계측 오류).</p>
+            <p class="dg-for">B의 매출은 30,000원 기준 519건 몫이라 기록보다 32건 적어요.</p>
+            <p class="dg-against">찾지 못했어요.</p>
+            <p class="dg-split">결제 기록의 변형별 결제 주문 수와 매출이에요.</p>
+          </div>
+          <div class="dg-hyp" id="h-rpv-2" data-conf="low">
+            <p class="dg-claim">문구가 고객을 더 싼 상품으로 옮겼어요.</p>
+            <p class="dg-for">B의 구매당 매출은 주별 28,505원과 28,000원이에요.</p>
+            <p class="dg-against">A는 두 주 모두 정확히 30,000원이라 단일 가격 상품으로 보여요. 옮겨 갈 더 싼 상품이 없어요.</p>
+            <p class="dg-split">변형별 주문 금액이에요.</p>
+          </div>
+          <div class="dg-test" data-hyp="h-rpv-1" data-by="2026-12-09" data-next="2">
+            <p class="dg-do">B의 구매를 결제 기록과 대조해요.</p>
+            <p class="dg-predict">B의 결제 주문은 535건 미만이에요. 매출 기준 519건이면 전환율은 {{rn 519/10850 명 2}}로 A와 같은 수준이에요. 12/9에 확인해요.</p>
+            <p class="dg-kill">B의 결제 주문이 535건 이상이면 H1을 기각해요.</p>
+            <p class="dg-learn">기각되면 B는 더 낮은 금액에 팔렸어요. 출시 전에 주문별 금액으로 방문자당 매출의 구간을 구해야 해요.</p>
+          </div>
+        </div>
         <ul class="tags">
-          <li><a class="tag" href="#t-totals">합계의 착시</a></li>
+          <li><a class="tag" href="#t-totals">합계 기준 착시</a></li>
         </ul>
-        <details><summary>계산과 정의</summary><p class="note">매출 합계를 방문자 수로 나눴어요(stats.py mean --sum). A는 1,452만 원을 10,100명으로, B는 1,557만 원을 10,850명으로 나눴어요. B의 매출 합계가 큰 폭은 방문자가 많은 폭과 같아요. 매출에서 환불을 뺐는지는 자료에 없어요.</p></details>
+        <details><summary>계산과 정의</summary><p class="note">매출 합계를 방문자 수로 나눴어요(stats.py mean --sum). A는 1,452만 원을 10,100명으로, B는 1,557만 원을 10,850명으로 나눴어요. B의 매출 합계 증가 폭은 방문자 증가 폭과 같아요. 매출에서 환불을 뺐는지는 자료에 없어요.</p></details>
       </article>
       <article class="metric" id="m-aov">
         <div class="metric-head">
@@ -285,167 +386,253 @@
             <p class="metric-tag">가드레일 지표, 매출</p>
             <h4>구매당 매출</h4>
           </div>
-          <p class="badge" data-status="hold">건수와 안 맞음</p>
+          <p class="badge" data-status="hold">건수와 불일치</p>
         </div>
         <p class="metric-value">28,258원<span class="n">B 1,557만 원/551건, A 30,000원</span></p>
         <p class="metric-read">A는 두 주 모두 한 건에 정확히 30,000원이에요. B는 매출이 건수보다 적어요.</p>
+        <div class="diag">
+          <div class="dg-read" data-call="hold">
+            <p class="dg-norm">문구 실험은 가격을 건드리지 않아요. 구매당 매출은 두 변형이 같고, 가격이 하나면 그 가격과 정확히 같아요.</p>
+            <p class="dg-now">A는 두 주 모두 정확히 30,000원이에요. B는 28,505원과 28,000원이고, 매출은 551건 중 519건 몫이에요.</p>
+          </div>
+          <div class="dg-hyp" id="h-aov-1" data-conf="high">
+            <p class="dg-claim">B의 구매 이벤트 32건은 두 번 누르기처럼 결제가 없는 기록이에요(계측 오류).</p>
+            <p class="dg-for">모자란 몫이 30,000원짜리 정확히 32건이고, A는 원 단위까지 맞아요.</p>
+            <p class="dg-against">찾지 못했어요.</p>
+            <p class="dg-split">주문 번호로 중복을 뺀 B의 구매예요.</p>
+          </div>
+          <div class="dg-hyp" id="h-aov-2" data-conf="low">
+            <p class="dg-claim">B 화면이 할인을 띄워 실험이 문구와 가격을 함께 비교해요.</p>
+            <p class="dg-for">데이터에는 없어요.</p>
+            <p class="dg-against">설계상 바꾼 것은 문구뿐이에요.</p>
+            <p class="dg-split">B 주문의 결제 금액이에요.</p>
+          </div>
+          <div class="dg-test" data-hyp="h-aov-1" data-by="2026-12-09" data-next="2">
+            <p class="dg-do">B의 구매를 주문 번호로 중복 제거하고 결제 기록과 대조해요.</p>
+            <p class="dg-predict">B의 고유 결제 주문은 535건 미만이고 건당 30,000원이에요. 12/9에 확인해요.</p>
+            <p class="dg-kill">중복을 빼도 고유 주문이 535건 이상이면 H1을 기각해요.</p>
+            <p class="dg-learn">기각되면 B 주문 일부가 30,000원보다 낮은 금액에 결제됐어요. H2(할인)가 다음 가설이고, 맞으면 실험은 문구가 아니라 가격을 비교한 것이라 같은 가격으로 다시 해요.</p>
+          </div>
+        </div>
         <ul class="tags">
           <li><a class="tag" href="#t-revenue">매출과 건수 불일치</a></li>
         </ul>
-        <details><summary>계산과 정의</summary><p class="note">매출 합계를 구매 건수로 나눴어요(stats.py per). B는 1주 28,505원, 2주 28,000원이에요. 한 건이 30,000원이라면 B의 매출은 519건어치이고 적힌 551건보다 32건 적어요.</p></details>
+        <details><summary>계산과 정의</summary><p class="note">매출 합계를 구매 건수로 나눴어요(stats.py per). B는 1주차 28,505원, 2주차 28,000원이에요. 건당 30,000원이면 B의 매출은 519건 분량이고 기록된 551건보다 32건 적어요.</p></details>
       </article>
     </div>
   </div>
 </section>
 
+<section id="funnel" class="block">
+  <h2>퍼널</h2>
+  <p class="takeaway">B는 체크아웃 시작률이 높지만, 환불 제외 구매에서는 유의한 차이가 없어요.</p>
+  <dl class="sowhat">
+    <div class="sw-see"><dt>관측 결과</dt><dd>체크아웃 시작률은 A {{rn 1202/10100 명}}, B {{rn 1391/10850 명}}이에요. 환불을 제외하면 방문자 대비 구매는 A {{rn 464/10100 명}}, B {{rn 510/10850 명}}이에요.</dd></div>
+    <div class="sw-judge"><dt>판단</dt><dd><p class="sw-call"><span class="badge" data-status="hold">원인 분석 단서</span><span class="certainty">의심</span></p><p>차이는 체크아웃 시작 단계에만 있고 구매 단계에는 없어요. SRM이라 이 차이는 문구 효과가 아니라 원인 분석 단서예요. 재실험은 구매 전환율로 판정하고 환불률을 가드레일 지표로 모니터링해요.</p></dd></div>
+    <div class="sw-act"><dt>조치</dt><dd data-next="4">재검토일 12/11</dd></div>
+  </dl>
+  <div class="card">
+    <h3>A 기존 문구는 방문 10,100명 중 환불 제외 구매 464건으로 전환됐어요</h3>
+    <script type="application/json" data-chart="funnel">
+    {"label":"A 기존 문구, 2주 합계","steps":[
+      {"name":"방문","value":10100,"unit":"명","note":"획득"},
+      {"name":"체크아웃 시작","value":1202,"unit":"건","note":"활성화"},
+      {"name":"구매","value":484,"unit":"건","note":"매출"},
+      {"name":"환불 제외 구매","value":464,"unit":"건","note":"매출"}
+    ]}
+    </script>
+  </div>
+  <div class="card">
+    <h3>B 신규 문구는 방문 10,850명 중 환불 제외 구매 510건으로 전환됐어요</h3>
+    <script type="application/json" data-chart="funnel">
+    {"label":"B 신규 문구, 2주 합계","steps":[
+      {"name":"방문","value":10850,"unit":"명","note":"획득"},
+      {"name":"체크아웃 시작","value":1391,"unit":"건","note":"활성화"},
+      {"name":"구매","value":551,"unit":"건","note":"매출"},
+      {"name":"환불 제외 구매","value":510,"unit":"건","note":"매출"}
+    ]}
+    </script>
+  </div>
+  <p>두 변형 모두 이탈이 가장 큰 단계는 방문에서 체크아웃 시작이에요.</p>
+  <details><summary>단계별 전환율과 해석 방법</summary>
+    <p class="note">체크아웃 시작 대비 구매율은 A {{rn 484/1202 건}}, B {{rn 551/1391 건}}으로 B가 높지 않아요. 환불을 제외하면 방문자 대비 구매는 A {{rn 464/10100 명}}, B {{rn 510/10850 명}}이에요.</p>
+    <p class="note">SRM이라 이 차이는 문구 효과가 아니라 원인 분석 단서로만 써요. AARRR 5단계 중 유지와 추천은 자료가 없어요. {{src X04}} {{src D11}}</p>
+  </details>
+</section>
+
+<section id="conditions" class="block">
+  <h2>측정 정의</h2>
+  <p class="takeaway">건수는 제공 데이터 그대로이고, 비율과 신뢰구간은 모두 재계산했어요.</p>
+  <dl class="facts">
+    <dt>지원할 의사결정</dt><dd>버튼 문구의 B안 적용 여부예요.</dd>
+    <dt>목표</dt><dd data-basis="assumed">버튼 문구 변경으로 결제 완료 방문자를 늘려요. 목표 지표는 구매 전환율이에요.</dd>
+    <dt>대상</dt><dd>합성 데이터로 만든 쇼핑몰의 체크아웃 실험 방문자 20,950명이에요. A가 기존 문구예요.</dd>
+    <dt>기간</dt><dd>2주예요. 자료에 날짜가 없어요.</dd>
+    <dt>비교 기준</dt><dd data-baseline="A">모든 차이는 같은 2주 동안 같은 화면에 배정된 대조군 A(기존 문구)와 견줘요. 같은 기간을 나눠 쓰니 계절과 광고의 영향이 두 집단에 같이 들어가 공정한 기준이에요. 다만 이번에는 SRM이라 A와 B가 같은 조건이라는 전제가 깨졌어요. B 배정 비율만은 설계 비율 {{ref param 50%}}와 견줘요. 날짜가 없어 비정상 기간은 확인하지 못했어요.</dd>
+    <dt>기간 단위</dt><dd>데이터는 주 단위 2개 기간이에요. 일 단위 데이터가 없어 요일 효과와 이상치는 분석하지 못했어요.</dd>
+    <dt>집계 단위</dt><dd>방문자는 사람(가정), 체크아웃 시작과 구매와 환불은 건수예요.</dd>
+    <dt>자료</dt><dd>변형 2개와 2주를 곱한 4행이에요. 매출은 합계만 있어 방문자당 매출의 신뢰구간은 산출하지 못했어요.</dd>
+    <dt>누락 데이터</dt><dd>배정 단위, 시작 전에 정한 목표 지표와 실질적 유의성 기준, 환불 집계일, 주문별 금액이 없어요.</dd>
+  </dl>
+  <details><summary>측정 조건 상세</summary>
+    <p class="note">대상: 서비스 이름과 두 문구의 원문은 제공받지 못했어요. B가 신규 문구예요.</p>
+    <p class="note">기간: 데이터에는 1주차와 2주차 구분만 있어요. 같은 기간의 배포, 광고, 가격 변경 정보는 받지 못했어요.</p>
+    <p class="note">집계 단위: 방문자가 사용자인지 세션인지 자료에 없어요. 한 방문자가 2회 구매했다면 구매 전환율이 과대 추정돼요.</p>
+    <p class="note">자료: 제공 데이터는 건수와 매출뿐이고 비율은 없었어요. 비율, 차이, 구간은 scripts/stats.py로 계산했고 모두 95% 구간이에요. 사업 단계는 결제 전환을 최적화하는 매출 단계로 가정했어요.</p>
+    <p class="note">빠진 것: 기기나 신규 여부로 나눈 수치도 없어요. 그래서 배정 불균형의 원인과 매출 차이의 구간은 판단하지 못했어요.</p>
+    <p class="note">신뢰도 높음은 받은 건수와 정의를 확인한 값이에요. 중간은 정의나 계측을 확인하지 못했거나 분모를 역산한 값이에요. 낮음은 구간이 기준선에 걸치거나 원인을 모르는 값이에요.</p>
+  </details>
+</section>
+
 <section id="traps" class="block">
-  <h2>해석 함정</h2>
-  <p class="takeaway">B가 이긴 것처럼 보이는 합계는 방문자 수의 차이예요. 배정과 구매 집계부터 확인해요.</p>
+  <h2>해석 시 유의점</h2>
+  <p class="takeaway">방문자당 매출이 A 1,438원, B 1,435원으로 같아서, 합계 기준 B의 우세는 방문자 수 차이에서 비롯돼요. 배정과 구매 집계부터 검증해요.</p>
   <div class="traps">
     <article class="trap" id="t-srm">
       <div class="trap-head">
-        <h3>SRM: 다른 차이를 효과로 읽지 않아요</h3>
+        <h3>SRM: 변형 간 차이의 효과 해석 불가</h3>
         <span class="certainty">확인</span>
       </div>
       <dl>
-        <div><dt>보이는 것</dt><dd>50:50 실험인데 방문자가 A 10,100명, B 10,850명이에요.</dd></div>
-        <div><dt>말할 수 있는 것</dt><dd>B의 몫은 {{rci 10850/20950 명 2}}이에요. 두 주가 같은 쪽으로 기울었어요.</dd></div>
-        <div><dt>확인하는 법</dt><dd>배정, 노출, 집계 수를 나란히 놓고 갈리는 단계를 찾아요.</dd></div>
+        <div><dt>관측 결과</dt><dd>50:50 실험인데 방문자가 A 10,100명, B 10,850명이에요.</dd></div>
+        <div><dt>해석 범위</dt><dd>B 배정 비율은 {{rci 10850/20950 명 2}}이에요. 2주 모두 같은 방향으로 치우쳤어요.</dd></div>
+        <div><dt>검증 방법</dt><dd>배정, 노출, 집계 수를 대조해 불일치가 생기는 단계를 찾아요.</dd></div>
       </dl>
-      <details><summary>자세히</summary>
-        <p class="note">750명 차이는 작아 보이지만 SRM 검정의 p 값이 0.0000002 라서 우연으로 보기 어려워요. 1주 {{rn 5490/10610 명}}, 2주 {{rn 5360/10340 명}}으로 두 주가 같은 크기로 기울었어요. 원인은 이 자료로 알 수 없어요. 먼저 볼 후보는 B 화면의 중복 집계와 A 화면의 기록 누락이에요.</p>
-        <p class="note">봇 걸러 내기, 화면 이동, 캐시가 변형마다 다르게 걸리는지 봐요. 고친 뒤에는 같은 문구를 두 집단에 보여 주는 A/A 실험으로 배정을 확인해요.</p>
+      <details><summary>상세</summary>
+        <p class="note">750명 차이는 작아 보이지만 SRM 검정의 p 값이 0.0000002 라서 우연으로 보기 어려워요. 1주차 {{rn 5490/10610 명}}, 2주차 {{rn 5360/10340 명}}으로 2주 모두 비슷한 폭으로 치우쳤어요. 원인은 이 데이터로 알 수 없어요. 우선 점검 대상은 B 화면의 중복 집계와 A 화면의 기록 누락이에요.</p>
+        <p class="note">봇 필터링, 리다이렉트, 캐시가 변형별로 다르게 적용되는지 확인해요. 수정 후에는 두 집단에 같은 문구를 노출하는 A/A 실험으로 배정을 검증해요.</p>
       </details>
       <p class="src">근거 {{src X04}} {{src X02}} {{src X05}}</p>
     </article>
     <article class="trap" id="t-totals">
       <div class="trap-head">
-        <h3>합계로 보면 B가 이긴 것처럼 보여요</h3>
+        <h3>합계 기준 B 우세 착시</h3>
         <span class="certainty">확인</span>
       </div>
       <dl>
-        <div><dt>보이는 것</dt><dd>구매가 {{d 484>551 %}}, 매출이 {{d 14520000>15570000 %}} 많아요.</dd></div>
-        <div><dt>말할 수 있는 것</dt><dd>방문자도 {{d 10100>10850 %}} 많아요. 방문자당 매출은 같아요.</dd></div>
-        <div><dt>확인하는 법</dt><dd>변형은 합계가 아니라 방문자당 값으로 견줘요.</dd></div>
+        <div><dt>관측 결과</dt><dd>구매가 {{d 484>551 %}}, 매출이 {{d 14520000>15570000 %}} 많아요.</dd></div>
+        <div><dt>해석 범위</dt><dd>방문자도 {{d 10100>10850 %}} 많아요. 방문자당 매출은 같아요.</dd></div>
+        <div><dt>검증 방법</dt><dd>변형은 합계가 아니라 방문자당 지표로 비교해요.</dd></div>
       </dl>
-      <details><summary>자세히</summary>
+      <details><summary>상세</summary>
         <p class="note">구매는 484건에서 551건, 매출은 1,452만 원에서 1,557만 원, 방문자는 10,100명에서 10,850명이에요. 방문자당 매출은 A 1,438원, B 1,435원이에요.</p>
-        <p class="note">구매 전환율 차이 {{d 484/10100>551/10850 %p 2}}는 구간 {{dci 484/10100>551/10850 2}}이 0을 포함해요. 주문별 금액을 받으면 방문자당 매출의 구간도 계산할 수 있어요.</p>
+        <p class="note">구매 전환율 차이 {{d 484/10100>551/10850 %p 2}}는 구간 {{dci 484/10100>551/10850 2}}이 0을 포함해요. 주문별 금액을 확보하면 방문자당 매출의 구간도 계산할 수 있어요.</p>
       </details>
       <p class="src">근거 {{src X33}} {{src X17}}</p>
     </article>
     <article class="trap" id="t-clicks">
       <div class="trap-head">
-        <h3>체크아웃 시작만 늘고 구매는 그대로일 수 있어요</h3>
+        <h3>체크아웃 시작만 증가했을 가능성</h3>
         <span class="certainty">의심</span>
       </div>
       <dl>
-        <div><dt>보이는 것</dt><dd>체크아웃 시작률이 A {{rn 1202/10100 명}}, B {{rn 1391/10850 명}}이에요.</dd></div>
-        <div><dt>말할 수 있는 것</dt><dd>차이 구간이 0을 겨우 벗어나요. 시작 뒤 구매로 가는 비율은 오르지 않았어요.</dd></div>
-        <div><dt>확인하는 법</dt><dd>재실험의 주 지표를 구매 전환율 하나로 정하고 환불률을 가드레일 지표로 봐요.</dd></div>
+        <div><dt>관측 결과</dt><dd>체크아웃 시작률이 A {{rn 1202/10100 명}}, B {{rn 1391/10850 명}}이에요.</dd></div>
+        <div><dt>해석 범위</dt><dd>차이 구간 하한이 0을 근소하게 넘어요. 체크아웃 시작 대비 구매율은 오르지 않았어요.</dd></div>
+        <div><dt>검증 방법</dt><dd>재실험의 목표 지표를 구매 전환율 하나로 정하고 환불률을 가드레일 지표로 둬요.</dd></div>
       </dl>
-      <details><summary>자세히</summary>
-        <p class="note">차이 {{d 1202/10100>1391/10850 %p 2}}의 구간은 {{dci 1202/10100>1391/10850 2}}예요. 2주 합계로 견준 비율 지표가 다섯이라, 효과가 없어도 하나 이상이 이렇게 나올 확률이 {{ref calc 22.6%}}예요.</p>
+      <details><summary>상세</summary>
+        <p class="note">차이 {{d 1202/10100>1391/10850 %p 2}}의 구간은 {{dci 1202/10100>1391/10850 2}}예요. 2주 합계로 비교한 비율 지표가 5개라, 효과가 없어도 1개 이상이 유의하게 나올 확률(다중 비교)이 {{ref calc 22.6%}}예요.</p>
         <p class="note">시작한 뒤 구매로 가는 비율은 A {{rn 484/1202 건}}, B {{rn 551/1391 건}}이에요.</p>
       </details>
       <p class="src">근거 {{src X31}} {{src X25}} {{src X40}}</p>
     </article>
     <article class="trap" id="t-refund">
       <div class="trap-head">
-        <h3>환불률: 나쁜 쪽이지만 아직 단정하지 않아요</h3>
+        <h3>환불률: 악화 방향, 판단 유보</h3>
         <span class="certainty">의심</span>
       </div>
       <dl>
-        <div><dt>보이는 것</dt><dd>환불이 A 20건, B 41건이에요.</dd></div>
-        <div><dt>말할 수 있는 것</dt><dd>2주 차 구매는 환불이 아직 다 안 들어왔을 수 있어요.</dd></div>
-        <div><dt>확인하는 법</dt><dd>환불 창이 닫힌 주문만으로 다시 세요.</dd></div>
+        <div><dt>관측 결과</dt><dd>환불이 A 20건, B 41건이에요.</dd></div>
+        <div><dt>해석 범위</dt><dd>2주차 구매는 환불이 아직 모두 집계되지 않았을 수 있어요.</dd></div>
+        <div><dt>검증 방법</dt><dd>환불 가능 기간이 끝난 주문만으로 재집계해요.</dd></div>
       </dl>
-      <details><summary>자세히</summary>
-        <p class="note">합계 차이 {{d 20/484>41/551 %p 2}}의 구간은 {{dci 20/484>41/551 2}}로 0을 벗어나요. 주별로 보면 1주 {{dci 9/248>19/281 2}}, 2주 {{dci 11/236>22/270 2}}로 두 주 모두 0을 포함해요.</p>
-        <p class="note">적은 건수에서 나온 큰 차이는 실제보다 부풀려져 있기 쉬워요. 환불을 집계한 날짜와 구매부터 환불까지 걸린 날 수를 받고, 환불 사유를 변형별로 견줘요.</p>
+      <details><summary>상세</summary>
+        <p class="note">합계 차이 {{d 20/484>41/551 %p 2}}의 구간은 {{dci 20/484>41/551 2}}로 0을 포함하지 않아요. 주별로는 1주차 {{dci 9/248>19/281 2}}, 2주차 {{dci 11/236>22/270 2}}로 2주 모두 0을 포함해요.</p>
+        <p class="note">적은 건수에서 나온 큰 차이는 과대 추정되기 쉬워요. 환불 집계일과 구매에서 환불까지의 소요 일수를 확보하고, 환불 사유를 변형별로 비교해요.</p>
       </details>
       <p class="src">근거 {{src S40}} {{src M24}} {{src X18}}</p>
     </article>
     <article class="trap" id="t-revenue">
       <div class="trap-head">
-        <h3>B의 매출이 구매 건수와 맞물리지 않아요</h3>
+        <h3>B의 매출과 구매 건수 불일치</h3>
         <span class="certainty">의심</span>
       </div>
       <dl>
-        <div><dt>보이는 것</dt><dd>구매당 매출이 A 30,000원, B 28,258원이에요.</dd></div>
-        <div><dt>말할 수 있는 것</dt><dd>B의 매출은 30,000원짜리 519건어치예요. 적힌 551건과 32건 어긋나요.</dd></div>
-        <div><dt>확인하는 법</dt><dd>주문 번호로 중복을 지운 구매 수를 결제 기록과 맞춰요.</dd></div>
+        <div><dt>관측 결과</dt><dd>구매당 매출이 A 30,000원, B 28,258원이에요.</dd></div>
+        <div><dt>해석 범위</dt><dd>B의 매출은 건당 30,000원 기준 519건 분량이에요. 기록된 551건과 32건 차이가 나요.</dd></div>
+        <div><dt>검증 방법</dt><dd>주문 번호로 중복 제거한 구매 수를 결제 기록과 대조해요.</dd></div>
       </dl>
-      <details><summary>자세히</summary>
-        <p class="note">A는 1주와 2주 모두 매출이 구매 건수의 정확히 30,000배예요. B의 매출을 30,000원으로 나누면 1주 267건, 2주 252건이고, 적힌 281건, 270건보다 14건, 18건 적어요.</p>
+      <details><summary>상세</summary>
+        <p class="note">A는 1주차와 2주차 모두 매출이 구매 건수의 정확히 30,000배예요. B의 매출을 30,000원으로 나누면 1주차 267건, 2주차 252건이고, 기록된 281건, 270건보다 14건, 18건 적어요.</p>
         <p class="note">추측: B에서 구매 기록이 두 번 남았거나 매출이 0원인 구매가 섞였을 수 있어요. 가격이 30,000원 하나라고 가정하면 B의 구매 전환율은 {{rn 519/10850 명}}로 A와 같아요.</p>
-        <p class="note">상품 가격이 하나인지, 할인이 변형마다 달랐는지도 확인해요.</p>
+        <p class="note">단일 가격 상품인지, 변형별 할인 차이가 있었는지도 확인해요.</p>
       </details>
       <p class="src">근거 {{src X03}} {{src D43}} {{src X06}}</p>
     </article>
   </div>
-  <p class="note">꼬리표는 확신도예요. 확인은 숫자로 다시 계산했고, 의심은 정황만 있고, 추측은 가능성만 있어요.</p>
+  <p class="note">꼬리표는 확신도예요. 확인은 재계산으로 검증했고, 의심은 정황 근거만 있고, 추측은 가능성만 있어요.</p>
 </section>
 
 <section id="gaps" class="block">
-  <h2>빈 곳과 다음 실험</h2>
-  <p class="takeaway">유지 쪽 자료와 실험 계획이 비어 있어요. 실질적 유의성 기준을 가리려면 7주가 걸려요.</p>
+  <h2>데이터 공백과 후속 실험</h2>
+  <p class="takeaway">유지 단계 데이터와 실험 계획이 없어요. 실질적 유의성 기준 수준의 차이를 검출하려면 7주가 필요해요.</p>
   <div class="card">
-    <h3>관점 다섯</h3>
+    <h3>분석 관점 5개</h3>
     <div class="table-wrap">
       <table class="views">
-        <thead><tr><th scope="col">관점</th><th scope="col">이 보고서에서 본 곳</th><th scope="col">보려면 필요한 것</th></tr></thead>
+        <thead><tr><th scope="col">관점</th><th scope="col">본 보고서의 분석 항목</th><th scope="col">필요 데이터</th></tr></thead>
         <tbody>
-          <tr data-view="acquisition"><th scope="row">획득과 비용</th><td>없음</td><td>유입 채널과 광고비(문구 변경이 획득 비용에 닿는지)</td></tr>
-          <tr data-view="experience"><th scope="row">경험과 행동</th><td><a href="#m-start">체크아웃 시작률</a>, <a href="#m-purchase">구매 전환율</a></td><td>결제 단계별 이탈 로그, 새 문구 사용성 테스트</td></tr>
-          <tr data-view="business"><th scope="row">사업과 전략</th><td><a href="#m-rpv">방문자당 매출</a>, <a href="#t-revenue">매출과 건수의 어긋남</a></td><td>주문별 금액과 원가(공헌이익), 이 문구가 지표 트리의 어느 가지인지</td></tr>
-          <tr data-view="trust"><th scope="row">실험과 신뢰</th><td><a href="#t-srm">SRM</a>, <a href="#m-refund">환불률 가드레일</a></td><td>시작 전에 정한 주 지표와 실질적 유의성 기준</td></tr>
-          <tr data-view="segment"><th scope="row">나누는 기준</th><td><a href="#t-totals">주별로 나눈 합계</a></td><td>기기, 신규와 기존, 유입 채널별 결과</td></tr>
+          <tr data-view="acquisition"><th scope="row">획득과 비용</th><td>없음</td><td>유입 채널과 광고비(문구 변경의 획득 비용 영향)</td></tr>
+          <tr data-view="experience"><th scope="row">경험과 행동</th><td><a href="#m-start">체크아웃 시작률</a>, <a href="#m-purchase">구매 전환율</a></td><td>결제 단계별 이탈 로그, 신규 문구 사용성 테스트</td></tr>
+          <tr data-view="business"><th scope="row">사업과 전략</th><td><a href="#m-rpv">방문자당 매출</a>, <a href="#t-revenue">매출과 건수 불일치</a></td><td>주문별 금액과 원가(공헌이익), 이 문구의 지표 트리상 위치</td></tr>
+          <tr data-view="trust"><th scope="row">실험과 신뢰</th><td><a href="#t-srm">SRM</a>, <a href="#m-refund">환불률 가드레일</a></td><td>시작 전에 정한 목표 지표와 실질적 유의성 기준</td></tr>
+          <tr data-view="segment"><th scope="row">세그먼트 기준</th><td><a href="#t-totals">주별 분해</a></td><td>기기, 신규와 기존, 유입 채널별 결과</td></tr>
         </tbody>
       </table>
     </div>
   </div>
   <div class="card">
-    <h3>직무별로 더 볼 자료</h3>
+    <h3>직무별 추가 분석 자료</h3>
     <div class="table-wrap">
       <table class="roles-need">
-        <thead><tr><th scope="col">직무</th><th scope="col">보려는 분석</th><th scope="col">필요한 자료</th><th scope="col">있으면 바뀔 판단</th></tr></thead>
+        <thead><tr><th scope="col">직무</th><th scope="col">분석 목적</th><th scope="col">필요 데이터</th><th scope="col">데이터 확보 시 달라질 판단</th></tr></thead>
         <tbody>
-          <tr data-roles="marketing"><th scope="row">마케팅</th><td>문구 변경이 획득 비용에 닿는지</td><td>유입 채널별 방문과 광고비</td><td>B 문구를 광고 소재에도 쓸지</td></tr>
-          <tr data-roles="strategy"><th scope="row">전략기획</th><td>주문 한 건의 공헌이익</td><td>객단가, 원가, 결제 수수료</td><td>전환율 차이가 이익 차이로 이어지는지</td></tr>
-          <tr data-roles="dev"><th scope="row">개발</th><td>배정과 계측 점검</td><td>배정 로그(사용자 ID, 군, 시각), 이벤트 누락 수, 배포 기록</td><td>방문자가 B 쪽으로 기운 원인이 배정 코드인지</td></tr>
+          <tr data-roles="marketing"><th scope="row">마케팅</th><td>문구 변경의 획득 비용 영향</td><td>유입 채널별 방문과 광고비</td><td>B 문구의 광고 소재 적용 여부</td></tr>
+          <tr data-roles="strategy"><th scope="row">전략기획</th><td>주문당 공헌이익</td><td>객단가, 원가, 결제 수수료</td><td>전환율 차이의 이익 영향</td></tr>
+          <tr data-roles="dev"><th scope="row">개발</th><td>배정과 계측 점검</td><td>배정 로그(사용자 ID, 군, 시각), 이벤트 누락 수, 배포 기록</td><td>B 배정 편중의 원인이 배정 코드인지 여부</td></tr>
         </tbody>
       </table>
     </div>
   </div>
   <div class="two">
     <div class="card">
-      <h3>비어 있는 관점</h3>
+      <h3>누락된 분석 관점</h3>
       <div class="table-wrap">
         <table>
-          <thead><tr><th scope="col">틀</th><th scope="col">채워진 것</th><th scope="col">빈 것</th></tr></thead>
+          <thead><tr><th scope="col">프레임워크</th><th scope="col">확보 항목</th><th scope="col">누락 항목</th></tr></thead>
           <tbody>
             <tr><th scope="row">AARRR</th><td>획득, 활성화, 매출</td><td>유지(재구매)와 추천 자료가 없어요</td></tr>
-            <tr><th scope="row">실험 계획</th><td>배정 비율, 기간</td><td>주 지표, 실질적 유의성 기준, 결정 규칙을 미리 정했는지 몰라요</td></tr>
+            <tr><th scope="row">실험 계획</th><td>배정 비율, 기간</td><td>목표 지표, 실질적 유의성 기준, 결정 규칙의 사전 정의 여부 미확인</td></tr>
           </tbody>
         </table>
       </div>
-      <details><summary>왜 비면 안 되는지</summary><p class="note">결과를 본 뒤에 고른 지표로 판정하면 우연을 효과로 읽기 쉬워요. 재실험은 지표와 결정 규칙을 먼저 적고 시작해요. {{src D11}} {{src X30}}</p></details>
+      <details><summary>사전 정의가 필요한 이유</summary><p class="note">결과를 본 뒤 고른 지표로 판정하면 우연을 효과로 오판하기 쉬워요. 재실험은 지표와 결정 규칙을 사전에 문서화하고 시작해요. {{src D11}} {{src X30}}</p></details>
     </div>
     <div class="card">
       <h3>재실험 표본 크기</h3>
       <div class="table-wrap">
-        <table>
-          <thead><tr><th scope="col">잡으려는 변화</th><th scope="col" class="num">군당 표본</th><th scope="col" class="num">기간</th></tr></thead>
+        <table data-sizes="구매 전환율" data-eligible="10,475" data-next="4">
+          <thead><tr><th scope="col">검출 목표 차이</th><th scope="col" class="num">군당 표본</th><th scope="col" class="num">기간</th></tr></thead>
           <tbody>
             <tr><th scope="row">{{ref param 4.8%}}에서 {{ref param 5.28%}}, 상대 {{ref param 10%}}</th><td class="num">32,607명</td><td class="num">7주</td></tr>
-            <tr><th scope="row">{{ref param 4.8%}}에서 {{ref param 5.08%}}, 이번에 본 차이</th><td class="num">94,025명</td><td class="num">18주</td></tr>
+            <tr><th scope="row">{{ref param 4.8%}}에서 {{ref param 5.08%}}, 이번 관측 차이</th><td class="num">94,025명</td><td class="num">18주</td></tr>
           </tbody>
         </table>
       </div>
       <details><summary>가정</summary>
-        <p class="note">한 주 유입 10,475명(두 군 합계), 유의수준 5%, 검정력 80% 예요(stats.py size). 2주만 돌리면 MDE는 {{ref calc +0.86%p}}예요.</p>
-        <p class="note">팀이 정한 실질적 유의성 기준이 없어 상대 {{ref param 10%}}를 임시로 뒀어요. 작은 회사는 {{ref benchmark 10%}} 넘는 개선을 찾는다는 기준을 따랐어요. 문구 하나로 그만큼을 기대하지 않으면 재실험 없이 A를 유지하는 쪽이 싸요.</p>
+        <p class="note">주간 유입은 결제 단계에 도달해 문구를 보는 방문자 10,475명(두 군 합계, 이번 2주 평균)이에요. 유의수준 5%, 검정력 80% 예요(stats.py size). 2주만 진행하면 MDE는 {{ref calc +0.86%p}}예요.</p>
+        <p class="note">7주 뒤 기준선은 판정이 날 수 있어요. B의 실제 전환율을 {{ref param 5.28%}}로 두고 stats.py threshold --expected로 계산했어요. B 군 32,607명의 구간 전체가 A {{rn 484/10100 명}}보다 위에 놓일 확률이 {{ref calc 98%}}예요.</p>
+        <p class="note">팀이 정한 실질적 유의성 기준이 없어 상대 {{ref param 10%}}를 임시 기준으로 뒀어요. 소규모 회사는 {{ref benchmark 10%}} 이상의 개선을 찾는다는 기준을 따랐어요. 문구 변경 하나로 그만큼의 효과를 기대하지 않으면 재실험 없이 A를 유지하는 편이 비용이 적어요.</p>
         <p class="note">12/18에 시작하면 7주 뒤는 2027-02-05이고, 연말과 새해 첫 주가 기간에 들어가요. {{src X23}} {{src X50}} {{src X45}} {{src D35}}</p>
       </details>
     </div>
@@ -453,21 +640,21 @@
 </section>
 
 <section id="appendix" class="block">
-  <h2>부록: 첫 화면 자세히</h2>
-  <p class="takeaway">첫 화면의 판정, 숫자, 결정을 줄이며 옮긴 설명이에요.</p>
+  <h2>부록: 첫 화면 상세 설명</h2>
+  <p class="takeaway">첫 화면에서 축약한 판정, 핵심 지표, 결정의 상세 설명이에요.</p>
   <dl class="facts">
-    <dt>판정</dt><dd>50:50으로 나눴는데 방문자가 A 10,100명, B 10,850명으로 갈렸어요. 우연이라면 천만 번에 두 번꼴인 차이라서, 두 집단이 같은 조건이 아니에요.</dd>
-    <dt>B의 몫</dt><dd>설계보다 B가 750명 많아요. 방문자를 세는 기준(사람인지 세션인지)은 확인 전이에요.</dd>
-    <dt>근거 1</dt><dd>B로 간 몫이 두 주 모두 같은 쪽이에요. SRM이면 다른 지표의 차이를 효과로 읽지 않아요. {{src X04}}</dd>
+    <dt>판정</dt><dd>50:50으로 설계했지만 방문자가 A 10,100명, B 10,850명으로 배정됐어요. SRM 검정의 p 값이 2.2e-07이라 우연으로 보기 어렵고, 두 집단이 같은 조건이 아니에요.</dd>
+    <dt>B 배정 비율</dt><dd>설계보다 B가 750명 많아요. 방문자 집계 기준(사용자 또는 세션)은 확인 전이에요.</dd>
+    <dt>근거 1</dt><dd>B 배정 비율이 2주 모두 같은 방향으로 치우쳤어요. SRM이면 다른 지표의 차이를 효과로 읽지 않아요. {{src X04}}</dd>
     <dt>근거 2</dt><dd>구매 전환율 차이는 {{d 484/10100>551/10850 %p 2}}이고 구간 {{dci 484/10100>551/10850 2}}이 0을 포함해요. B가 낫다는 근거가 없어요. {{src T03}}</dd>
-    <dt>근거 3</dt><dd>환불률은 A {{rn 20/484 건}}에서 B {{rn 41/551 건}}으로 높아요. 되돌리기 쉬운 문구여도 먼저 바꿔 볼 이득이 확인되지 않았어요. {{src S40}}</dd>
-    <dt>기준선</dt><dd>한 집단 5,070~5,405명은 같은 총수 10,475명(주 유입)에서 SRM으로 잡히지 않는 범위예요(stats.py srm --tolerance). 그 밖의 결과면 A를 유지해요. {{src X50}}</dd>
-    <dt>다음 행동의 완료 기준</dt><dd>1은 배정, 노출, 집계 수를 변형별로 적은 표와 원인 한 줄이에요. 2는 결제 기록과 맞춘 변형별 구매 수와 매출 표예요. 3은 환불 창이 닫힌 주문만의 환불률이에요. 4는 지표, 폭, 종료일, 결정 규칙이 적힌 계획 한 장이에요.</dd>
+    <dt>근거 3</dt><dd>환불률은 A {{rn 20/484 건}}에서 B {{rn 41/551 건}}으로 높아요. 롤백이 쉬운 문구여도 먼저 적용할 이점이 확인되지 않았어요. {{src S40}}</dd>
+    <dt>기준선</dt><dd>집단별 5,070~5,405명은 총 10,475명(주간 유입)에서 SRM이 검출되지 않는 범위예요(stats.py srm --tolerance). 그 외 결과면 A를 유지해요. {{src X50}}</dd>
+    <dt>실행 항목의 완료 기준</dt><dd>1은 배정, 노출, 집계 수를 변형별로 정리한 표와 원인 요약 한 줄이에요. 2는 결제 기록과 대조한 변형별 구매 수와 매출 표예요. 3은 환불 가능 기간이 끝난 주문의 환불률이에요. 4는 지표, 실질적 유의성 기준, 종료일, 결정 규칙을 담은 실험 계획서 1부예요.</dd>
   </dl>
 </section>
 
 <section id="sources" class="block">
-  <h2>근거</h2>
+  <h2>참고 문헌</h2>
   <p class="takeaway">판단에 쓴 원칙은 논문, 공식 문서, 공개 글에서 왔어요.</p>
   <div class="table-wrap">
     <table>
@@ -481,7 +668,7 @@
 </section>
 
 <section id="glossary" class="block">
-  <h2>용어</h2>
+  <h2>용어 정의</h2>
   <dl class="glossary">
     {{glossary}}
   </dl>
@@ -489,4 +676,4 @@
 
 </main>
 
-<footer>합성 데이터로 만든 예시예요. 실험 날짜와 방문자를 세는 기준이 없어 배정이 어긋난 원인은 다루지 못했어요. 한 파일로 된 보고서라 열어도 밖으로 아무것도 보내지 않아요.</footer>
+<footer>합성 데이터로 만든 예시예요. 실험 날짜와 방문자 집계 기준이 없어 배정 불균형의 원인은 다루지 못했어요. 한 파일로 된 보고서라 열어도 밖으로 아무것도 보내지 않아요.</footer>

@@ -9,17 +9,16 @@
       <div><dt>Data</dt><dd>checkout-ab.csv (synthetic), received Dec 4</dd></div>
       <div><dt>Written</dt><dd>2026-12-04</dd></div>
     </dl>
-    <button class="theme" id="theme" type="button">Display: auto</button>
   </div>
 </header>
 
 <main>
 
-<section id="verdict" class="verdict" data-status="hold" aria-label="Verdict">
-  <p class="badge" data-status="hold">No call yet</p>
-  <p class="verdict-line">Do not switch to B. First find out why visitors did not split half and half.</p>
+<section id="verdict" class="verdict" data-status="hold" data-srm="fail" aria-label="Verdict">
+  <p class="badge" data-status="hold">Verdict withheld</p>
+  <p class="verdict-line">Keep copy A as it is and do not switch to B. First find why the 50:50 split broke.</p>
   <p class="verdict-why">This is a sample ratio mismatch (SRM). So we do not read the purchase conversion rate gap as an effect of the copy.</p>
-  <p class="verdict-guard"><b>Guardrail that got worse</b> Refund rate {{d 20/484>41/551 %p 2}}, difference interval {{dci 20/484>41/551 2}}</p>
+  <p class="verdict-guard"><b>Degraded guardrail metric</b> Refund rate {{d 20/484>41/551 %p 2}}, difference interval {{dci 20/484>41/551 2}}</p>
 </section>
 
 <section id="kpis" aria-label="Key numbers">
@@ -38,7 +37,7 @@
   <article class="kpi">
     <div class="kpi-head">
       <h2 class="kpi-label">Purchase conversion rate B</h2>
-      <p class="badge" data-status="hold">Not read as effect</p>
+      <p class="badge" data-status="hold">Invalid (SRM)</p>
     </div>
     <div class="kpi-main">
       <p class="kpi-value">{{r 551/10850 2}}</p>
@@ -50,7 +49,7 @@
   <article class="kpi">
     <div class="kpi-head">
       <h2 class="kpi-label">Refund rate B</h2>
-      <p class="badge" data-status="warn">Worse side</p>
+      <p class="badge" data-status="warn">Degraded</p>
     </div>
     <div class="kpi-main">
       <p class="kpi-value">{{r 41/551 2}}</p>
@@ -61,99 +60,81 @@
   </article>
 </section>
 
-<section id="decision" aria-label="Decision and next actions">
+<section id="decision" aria-label="Decision and action items">
   <div class="panel reco">
     <h2>Decision</h2>
     <p class="reco-line">Keep copy A. Fix the assignment, then run the test again.</p>
     <ul class="reco-why">
-      <li>B's share is {{rn 10850/20950 users}}, and both weeks lean the same way. {{src X04}}</li>
+      <li>B's share is {{rn 10850/20950 users}}, and both weeks skew the same way. {{src X04}}</li>
       <li>The difference interval of the purchase conversion rate contains 0. {{src T03}}</li>
       <li>The refund rate is on the worse side for B. {{src S40}}</li>
     </ul>
-    <p class="threshold"><b>What would change the decision</b>In the first week of the rerun, continue if each variant has 5,070 to 5,405 users, and stop if not. After 7 weeks, apply B if the purchase conversion rate difference interval sits fully above 0. The refund rate difference interval must also contain 0. {{src X49}}</p>
+    <p class="threshold" data-owner="Product manager"><b>Decision threshold</b>In the first week of the rerun, continue if each variant has 5,070 to 5,405 users, and stop if not. After 7 weeks, apply B if the purchase conversion rate difference interval lies entirely above 0. The refund rate difference interval must also contain 0. {{src X49}}</p>
   </div>
   <div class="panel next">
     <h2>Next actions</h2>
     <ol>
-      <li><span class="what">Compare assignment, exposure and counts by variant to find where 750 users split off</span><span class="meta"><span>Owner <b>Experiment tool owner (to be assigned)</b></span><span>Due <b>Dec 9</b></span><span>Done when <b>Counts by step and one line on the cause</b></span></span></li>
-      <li><span class="what">Deduplicate B's purchases by order ID and match them to payment records</span><span class="meta"><span>Owner <b>Data owner (to be assigned)</b></span><span>Due <b>Dec 9</b></span><span>Done when <b>A table of purchases and revenue by variant</b></span></span></li>
-      <li><span class="what">Recount refunds by purchase week and pull refund reasons by variant</span><span class="meta"><span>Owner <b>Operations owner (to be assigned)</b></span><span>Due <b>Dec 11</b></span><span>Done when <b>Refund rate and top 3 reasons</b></span></span></li>
-      <li><span class="what">Set the goal metric, practical significance boundary and end date of the rerun before it starts</span><span class="meta"><span>Owner <b>Product owner (to be assigned)</b></span><span>Due <b>Dec 11</b></span><span>Done when <b>A one-page plan</b></span></span></li>
-      <li><span class="what">Run the same copy in both variants for 1 week (an A/A test) to check the assignment</span><span class="meta"><span>Owner <b>Experiment tool owner (to be assigned)</b></span><span>Due <b>Dec 18</b></span><span>Done when <b>Each variant has 5,070 to 5,405 users</b></span></span></li>
+      <li><span class="what">Compare assignment, exposure and counts by variant to find where the 750 extra users come from</span><span class="meta"><span>Owner <b>Experimentation platform engineer</b></span><span>Due <b>Dec 9</b></span><span>Done when <b>Counts by step and one line on the cause</b></span></span></li>
+      <li><span class="what">Deduplicate B's purchases by order ID and match them to payment records</span><span class="meta"><span>Owner <b>Data analyst</b></span><span>Due <b>Dec 9</b></span><span>Done when <b>A table of purchases and revenue by variant</b></span></span></li>
+      <li><span class="what">Recount refunds by purchase week and pull refund reasons by variant</span><span class="meta"><span>Owner <b>Customer operations lead</b></span><span>Due <b>2026-12-11</b></span><span>Done when <b>Refund rate and top 3 reasons</b></span></span></li>
+      <li><span class="what" data-metric="Purchase conversion rate">Write the plan of a 7-week rerun with purchase conversion as its goal metric</span><span class="meta"><span>Owner <b>Product manager</b></span><span>Due <b>2026-12-11</b></span><span>Done when <b>A plan with 32,607 users per variant and an end date</b></span></span></li>
+      <li><span class="what">Run the same copy in both variants for 1 week (an A/A test) to check the assignment</span><span class="meta"><span>Owner <b>Experimentation platform engineer</b></span><span>Due <b>2026-12-18</b></span><span>Done when <b>Each variant has 5,070 to 5,405 users</b></span></span></li>
     </ol>
   </div>
 </section>
 
 <nav class="jump" aria-label="Jump to a section">
-  <a href="#conditions">Measurement conditions</a>
-  <a href="#funnel">Funnel</a>
+  <a href="#context">Background</a>
   <a href="#metrics">Metrics</a>
-  <a href="#traps">Interpretation traps</a>
-  <a href="#gaps">Gaps and next experiments</a>
+  <a href="#funnel">Funnel</a>
+  <a href="#conditions">Metric definitions</a>
+  <a href="#traps">Caveats</a>
+  <a href="#gaps">Data gaps and follow-up tests</a>
   <a href="#appendix">Appendix</a>
-  <a href="#sources">Sources</a>
+  <a href="#sources">References</a>
   <a href="#glossary">Glossary</a>
 </nav>
 
-<section id="conditions" class="block">
-  <h2>Measurement conditions</h2>
-  <p class="takeaway">The counts are as received. All rates and intervals were recalculated.</p>
-  <dl class="facts">
-    <dt>Decision served</dt><dd>Whether to switch the button copy to B.</dd>
-    <dt>Scope</dt><dd>20,950 visitors in the checkout test of a shop built on synthetic data. A is the current copy.</dd>
-    <dt>Period</dt><dd>2 weeks. The data has no dates.</dd>
-    <dt>Time grain</dt><dd>The data has two weekly cells. There is no daily data, so we could not check day-of-week effects or outliers.</dd>
-    <dt>Unit of count</dt><dd>Visitors are people (assumed). Checkout starts, purchases and refunds are counts of events.</dd>
-    <dt>Data</dt><dd>4 rows: two variants by two weeks. Revenue is a total only, so revenue per visitor has no interval.</dd>
-    <dt>Missing</dt><dd>No assignment unit, no goal metric or practical significance boundary set before the start, no refund count date, no amount per order.</dd>
-  </dl>
-  <details><summary>Conditions in detail</summary>
-    <p class="note">Scope: we did not receive the service name or the text of the two copies. B is the new copy.</p>
-    <p class="note">Period: the data only labels week 1 and week 2. We were not told of any deploy, ad or price change in the same period.</p>
-    <p class="note">Unit of count: the data does not say whether a visitor is a user or a session. If one visitor bought twice, the purchase conversion rate reads higher than it is.</p>
-    <p class="note">Data: we received only counts and revenue, no rates. Rates, differences and intervals were computed with scripts/stats.py, and all are 95% intervals. We assumed the business is at the revenue stage, tuning payment conversion.</p>
-    <p class="note">Missing: there are no numbers split by device or by new vs returning. So we could not judge why the assignment drifted, or the interval of the revenue gap.</p>
-    <p class="note">High confidence means the received counts and definitions were checked. Medium means a definition or tracking was not checked, or the denominator was back-calculated. Low means the interval straddles the baseline or the cause is unknown.</p>
-  </details>
-</section>
-
-<section id="funnel" class="block">
-  <h2>Funnel</h2>
-  <p class="takeaway">B started more checkouts, but we found no gap in purchases net of refunds.</p>
-  <div class="card">
-    <h3>Current copy A kept 464 purchases net of refunds from 10,100 visits.</h3>
-    <script type="application/json" data-chart="funnel">
-    {"label":"A current copy, 2-week total","steps":[
-      {"name":"Visit","value":10100,"unit":"users","note":"acquisition"},
-      {"name":"Checkout start","value":1202,"unit":"events","note":"activation"},
-      {"name":"Purchase","value":484,"unit":"orders","note":"revenue"},
-      {"name":"Purchase net of refunds","value":464,"unit":"orders","note":"revenue"}
-    ]}
-    </script>
+<section id="context" class="block" data-roles="all">
+  <h2>Background</h2>
+  <p class="takeaway">A test of the checkout button copy, aimed at a higher checkout completion rate. The purchase conversion rate is the goal metric, once the traffic split passes the SRM test.</p>
+  <div class="two">
+    <div class="card">
+      <h3>The service</h3>
+      <dl class="facts ctx">
+        <dt>Target customers</dt><dd>Visitors who reached checkout in an online shop (synthetic data).</dd>
+        <dt>Core value moment</dt><dd>Finishing the payment and getting the order confirmation.</dd>
+        <dt>Revenue model</dt><dd>Order value minus cost and refunds.</dd>
+        <dt>Current initiative</dt><dd>An A/B test of button copy B, assumed to aim at a higher checkout completion rate.</dd>
+      </dl>
+    </div>
+    <div class="card">
+      <h3>Priority metrics</h3>
+      <ol class="ctx-focus">
+        <li><a href="#t-srm">Traffic split</a>: if the split is off, no other number can be trusted.</li>
+        <li><a href="#m-purchase">Purchase conversion rate</a>: the goal metric of the test.</li>
+        <li><a href="#m-refund">Refund rate</a>: if the copy drove impulse purchases, it shows up here.</li>
+      </ol>
+    </div>
   </div>
-  <div class="card">
-    <h3>New copy B kept 510 purchases net of refunds from 10,850 visits.</h3>
-    <script type="application/json" data-chart="funnel">
-    {"label":"B new copy, 2-week total","steps":[
-      {"name":"Visit","value":10850,"unit":"users","note":"acquisition"},
-      {"name":"Checkout start","value":1391,"unit":"events","note":"activation"},
-      {"name":"Purchase","value":551,"unit":"orders","note":"revenue"},
-      {"name":"Purchase net of refunds","value":510,"unit":"orders","note":"revenue"}
-    ]}
-    </script>
-  </div>
-  <p>In both variants, the step that loses the most is visit to checkout start.</p>
-  <details><summary>Step rates and how to read them</summary>
-    <p class="note">The share that goes from start to purchase is A {{rn 484/1202 events}} and B {{rn 551/1391 events}}, so B is not higher. Net of refunds, purchases per visitor are A {{rn 464/10100 users}} and B {{rn 510/10850 users}}.</p>
-    <p class="note">With an SRM, we read this gap only as a clue to the cause, not as an effect of the copy. Of the five AARRR stages, there is no data for retention or referral. {{src X04}} {{src D11}}</p>
-  </details>
 </section>
 
 <section id="metrics" class="block">
   <h2>Metrics</h2>
   <p class="takeaway">With an SRM, we read no gap as an effect. What follows are clues to the cause.</p>
+  <dl class="sowhat">
+    <div class="sw-see"><dt>Observation</dt><dd>B got {{rn 10850/20950 users}} of visitors, against a design of {{ref param 50%}}. The purchase conversion rate differs by {{d 484/10100>551/10850 %p 2}}, and its difference interval contains 0.</dd></div>
+    <div class="sw-judge"><dt>Implication</dt><dd><p class="sw-call"><span class="badge" data-status="hold">Invalid (SRM)</span><span class="certainty">confirmed</span></p><p>The split failed the SRM test, so no gap between the variants can be read as an effect until the split is fixed. Until then, the gaps are clues to the cause.</p></dd></div>
+    <div class="sw-act"><dt>Action</dt><dd data-next="1">Review on Dec 9</dd></div>
+  </dl>
   <div class="card" data-roles="all">
-    <h3>In both weeks, visitors leaned toward B.</h3>
+    <h3>By the decision rule, the quality check blocks a verdict before any metric is read.</h3>
+    <script type="application/json" data-chart="decision_rule">
+    {"sub": "Button copy A/B, 2 weeks, 20,950 visitors (synthetic data)", "metric": "Purchase conversion rate", "direction": "B higher", "boundary": "0.5 pp (assumed)", "alpha": 0.05, "planned_n": "not set", "checks": [{"kind": "quality", "name": "Sample ratio as designed (no SRM)", "pass": false, "detail": "10,100 vs 10,850, chi-square p = 2.2e-07"}, {"kind": "success", "name": "Purchase conversion above A", "pass": false, "detail": "484/10,100 vs 551/10,850; the interval contains 0"}, {"kind": "guardrail", "name": "Refund rate not worse", "pass": false, "detail": "20/484 vs 41/551"}, {"kind": "deterioration", "name": "No statistically significant deterioration", "pass": false, "detail": "The refund rate got worse"}]}
+    </script>
+  </div>
+  <div class="card" data-roles="all">
+    <h3>In both weeks, the traffic split skewed toward B.</h3>
     <script type="application/json" data-chart="interval">
     {"label":"B's share of visitors with 95% CI","rows":[
       {"name":"Week 1","k":5490,"n":10610,"unit":"users"},
@@ -161,14 +142,14 @@
       {"name":"Both weeks","k":10850,"n":20950,"unit":"users"}
     ],"lines":[{"label":"Design","value":50,"kind":"target"}],"min":45,"max":55,"decimals":2}
     </script>
-    <details><summary>Calculation and how to read it</summary>
+    <details><summary>Calculation and interpretation</summary>
       <p class="note">The SRM test gives chi-square 26.85 and p-value 0.0000002 (stats.py srm). Week 1 and week 2 each also have a p-value below 0.001.</p>
       <p class="note">In week 1, week 2 and the total, the whole interval sits above the design {{ref param 50%}}. This is not a one-week accident.</p>
-      <p class="note">Look at group sizes before the goal metric in an experiment result. The ratio of group sizes is a guardrail metric that tells you whether the result can be trusted. {{src X02}} {{src X04}} {{src D07}}</p>
+      <p class="note">Check variant sizes before the goal metric in an experiment result. The ratio of variant sizes is a guardrail metric that tells you whether the result can be trusted. {{src X02}} {{src X04}} {{src D07}}</p>
     </details>
   </div>
   <div class="card">
-    <h3>B clearly differs only in checkout starts and refunds, and we read neither as an effect.</h3>
+    <h3>B differs beyond chance only in checkout starts and refunds, and we read neither as an effect.</h3>
     <script type="application/json" data-chart="delta">
     {"label":"Difference between B and A (B − A) with 95% CI","rows":[
       {"name":"Checkout start rate","a":[1202,10100],"b":[1391,10850],"note":"driver metric"},
@@ -186,16 +167,16 @@
             <tr><th scope="row">Purchase conversion rate</th><td>{{rn 484/10100 users}}</td><td>{{rn 551/10850 users}}</td><td class="num">{{d 484/10100>551/10850 %p 2}}</td><td class="num">{{dci 484/10100>551/10850 2}}</td><td>Contains</td></tr>
             <tr><th scope="row">Purchase rate net of refunds</th><td>{{rn 464/10100 users}}</td><td>{{rn 510/10850 users}}</td><td class="num">{{d 464/10100>510/10850 %p 2}}</td><td class="num">{{dci 464/10100>510/10850 2}}</td><td>Contains</td></tr>
             <tr><th scope="row">Purchases per checkout start</th><td>{{rn 484/1202 events}}</td><td>{{rn 551/1391 events}}</td><td class="num">{{d 484/1202>551/1391 %p 2}}</td><td class="num">{{dci 484/1202>551/1391 2}}</td><td>Contains</td></tr>
-            <tr><th scope="row">Refund rate</th><td>{{rn 20/484 orders}}</td><td>{{rn 41/551 orders}}</td><td class="num">{{d 20/484>41/551 %p 2}}</td><td class="num">{{dci 20/484>41/551 2}}</td><td>Excludes, worse side</td></tr>
+            <tr><th scope="row">Refund rate</th><td>{{rn 20/484 orders}}</td><td>{{rn 41/551 orders}}</td><td class="num">{{d 20/484>41/551 %p 2}}</td><td class="num">{{dci 20/484>41/551 2}}</td><td>Excludes, unfavorable</td></tr>
           </tbody>
         </table>
       </div>
-      <p class="note">We do not look at the two rates separately. We read whether the difference interval contains 0. Two metrics exclude 0, checkout start rate and refund rate. One is on the good side for B and one on the bad side.</p>
+      <p class="note">We do not look at the two rates separately. We read whether the difference interval contains 0. Two metrics exclude 0, checkout start rate and refund rate. One favors B and one is unfavorable.</p>
       <p class="note">Even when the two rates' intervals overlap, the difference interval can exclude 0, so we judge by the difference. {{src X50}} {{src X04}}</p>
     </details>
   </div>
   <div class="group">
-    <h3>Steps the copy touches<small>Did B raise purchases?</small></h3>
+    <h3>Funnel steps affected by the copy<small>Effect of B on purchases</small></h3>
     <div class="cards">
       <article class="metric" id="m-start">
         <div class="metric-head">
@@ -203,12 +184,36 @@
             <p class="metric-tag">driver metric, activation</p>
             <h4>Checkout start rate</h4>
           </div>
-          <p class="badge" data-status="hold">Borderline, recheck</p>
+          <p class="badge" data-status="hold">Borderline, re-test needed</p>
         </div>
         <p class="metric-value">{{r 1391/10850 2}}<span class="n">B 1,391/10,850 users, A {{rn 1202/10100 users}}</span></p>
         <p class="metric-read">B is higher and the difference interval barely excludes 0. It is a borderline result to check with another run.</p>
+        <div class="diag">
+          <div class="dg-read" data-call="hold">
+            <p class="dg-norm">A button copy change moves the start step first, by a similar amount each week, and the gain carries through to purchases. Both arms must hold the designed {{ref param 50%}} split for the gap to mean anything.</p>
+            <p class="dg-now">B starts at {{rn 1391/10850 users}} against {{rn 1202/10100 users}}, an interval that barely excludes 0. Purchases per start fell from {{rn 484/1202 events}} to {{rn 551/1391 events}}, and the split failed the SRM test.</p>
+          </div>
+          <div class="dg-hyp" id="h-start-1" data-conf="mid">
+            <p class="dg-claim">B's 750 extra users are duplicates or bots that also log a start (a measurement error).</p>
+            <p class="dg-for">The split fails the SRM test (p = 2.2e-07) in both weeks, always toward B.</p>
+            <p class="dg-against">Extra users who never start would lower B's rate, so they would have to start too. Nothing in the data shows that.</p>
+            <p class="dg-split">Users by assignment, exposure and start, per variant, after deduplication.</p>
+          </div>
+          <div class="dg-hyp" id="h-start-2" data-conf="low">
+            <p class="dg-claim">The copy draws more clicks, but the extra clickers are less ready to buy.</p>
+            <p class="dg-for">Starts rose while purchases per start fell.</p>
+            <p class="dg-against">The interval of the difference in purchases per start contains 0.</p>
+            <p class="dg-split">Purchases per start in a rerun with a sound split.</p>
+          </div>
+          <div class="dg-test" data-hyp="h-start-1" data-by="2026-12-09" data-next="1">
+            <p class="dg-do">Compare assignment, exposure and counts by variant and remove users counted twice.</p>
+            <p class="dg-predict">After deduplication B has 10,573 users or fewer, so its split against A's 10,100 passes the SRM test (p of 0.001 or more). Checked on Dec 9.</p>
+            <p class="dg-kill">If B keeps more than 10,573 users after deduplication, H1 is rejected.</p>
+            <p class="dg-learn">If rejected, the SRM comes from assignment, not double counting. The A/A test (next action 5) is the next check, and the start gain stays unread until a rerun.</p>
+          </div>
+        </div>
         <ul class="tags">
-          <li><a class="tag" href="#t-clicks">Maybe only starts rose</a></li>
+          <li><a class="tag" href="#t-clicks">Possible lift in checkout starts only</a></li>
           <li><a class="tag" href="#t-srm">SRM</a></li>
         </ul>
         <details><summary>Calculation and definition</summary><p class="note">Checkout starts divided by visitors, 2-week total. Difference {{d 1202/10100>1391/10850 %p 2}}, difference interval {{dci 1202/10100>1391/10850 2}}, p-value 0.0435. The data does not say whether one visitor started more than once.</p></details>
@@ -219,12 +224,36 @@
             <p class="metric-tag">goal metric, revenue</p>
             <h4>Purchase conversion rate</h4>
           </div>
-          <p class="badge" data-status="hold">No gap found</p>
+          <p class="badge" data-status="hold">No significant difference</p>
         </div>
         <p class="metric-value">{{r 551/10850 2}}<span class="n">B 551/10,850 users, A {{rn 484/10100 users}}</span></p>
         <p class="metric-read">The difference interval contains 0. The gap is smaller than the minimum detectable effect (MDE) of this sample.</p>
+        <div class="diag">
+          <div class="dg-read" data-call="hold">
+            <p class="dg-norm">A copy change moves purchase conversion by a fraction of a point. A test that can read it has an MDE below the practical significance boundary, here an assumed {{ref param 0.5%p}}.</p>
+            <p class="dg-now">The difference is {{d 484/10100>551/10850 %p 2}} with interval {{dci 484/10100>551/10850 2}}, and the MDE of {{ref calc +0.88%p}} is above the boundary. The test cannot read the effect it is looking for.</p>
+          </div>
+          <div class="dg-hyp" id="h-purchase-1" data-conf="mid">
+            <p class="dg-claim">B's purchases include duplicates, which inflates B (a measurement error).</p>
+            <p class="dg-for">B's revenue covers 519 orders at ₩30,000, 32 fewer than the 551 recorded.</p>
+            <p class="dg-against">None found.</p>
+            <p class="dg-split">B's purchases deduplicated by order ID and matched to payments.</p>
+          </div>
+          <div class="dg-hyp" id="h-purchase-2" data-conf="mid">
+            <p class="dg-claim">The copy has no effect larger than the boundary, and this sample is too small to show it.</p>
+            <p class="dg-for">Both weekly gaps are similar and both intervals contain 0.</p>
+            <p class="dg-against">None found.</p>
+            <p class="dg-split">A rerun with a sample size of 32,607 users per variant, about 7 weeks.</p>
+          </div>
+          <div class="dg-test" data-hyp="h-purchase-1" data-by="2026-12-09" data-next="2">
+            <p class="dg-do">Deduplicate B's purchases by order ID and match them to payment records.</p>
+            <p class="dg-predict">B has fewer than 535 unique orders. At the 519 its revenue implies, the difference is {{d 484/10100>519/10850 %p 2}}. Checked on Dec 9.</p>
+            <p class="dg-kill">If B keeps 535 or more unique orders after deduplication, H1 is rejected. At 535, duplicates explain half of the 32 missing orders.</p>
+            <p class="dg-learn">If rejected, the revenue gap comes from price, not counting (see revenue per purchase), and only the 7-week rerun can read conversion.</p>
+          </div>
+        </div>
         <ul class="tags">
-          <li><a class="tag" href="#t-totals">Illusion of totals</a></li>
+          <li><a class="tag" href="#t-totals">Totals not normalized</a></li>
           <li><a class="tag" href="#t-srm">SRM</a></li>
         </ul>
         <details><summary>Calculation and definition</summary><p class="note">Purchases divided by visitors, 2-week total. Difference {{d 484/10100>551/10850 %p 2}}, difference interval {{dci 484/10100>551/10850 2}}. With 10,100 users per variant, the MDE is {{ref calc +0.88%p}} (stats.py mde). Weekly gaps are similar, week 1 {{d 248/5120>281/5490 %p 2}} and week 2 {{d 236/4980>270/5360 %p 2}}, and both intervals contain 0.</p></details>
@@ -235,19 +264,43 @@
             <p class="metric-tag">goal metric, revenue</p>
             <h4>Purchase rate net of refunds</h4>
           </div>
-          <p class="badge" data-status="hold">No gap found</p>
+          <p class="badge" data-status="hold">No significant difference</p>
         </div>
         <p class="metric-value">{{r 510/10850 2}}<span class="n">B 510/10,850 users, A {{rn 464/10100 users}}</span></p>
         <p class="metric-read">Net of refunds, the gap shrinks further and the interval contains 0.</p>
+        <div class="diag">
+          <div class="dg-read" data-call="hold">
+            <p class="dg-norm">Net of refunds the gap should track the purchase gap, as long as both arms refund at the same rate and refunds belong to purchases in the test.</p>
+            <p class="dg-now">Net purchase rate is {{rn 510/10850 users}} against {{rn 464/10100 users}}. The gap shrinks and its interval contains 0.</p>
+          </div>
+          <div class="dg-hyp" id="h-net-1" data-conf="low">
+            <p class="dg-claim">Refunds are counted by refund date, so some belong to purchases before the test (a definition error).</p>
+            <p class="dg-for">The data has no refund count date and no refund window.</p>
+            <p class="dg-against">None found.</p>
+            <p class="dg-split">Refunds recounted by purchase week.</p>
+          </div>
+          <div class="dg-hyp" id="h-net-2" data-conf="low">
+            <p class="dg-claim">B's copy brings buyers who regret the purchase and refund more.</p>
+            <p class="dg-for">The refund rate is {{rn 41/551 orders}} in B against {{rn 20/484 orders}} in A.</p>
+            <p class="dg-against">Split by week, both difference intervals contain 0, on only 20 refunds in A and 41 in B.</p>
+            <p class="dg-split">Refund reasons by variant.</p>
+          </div>
+          <div class="dg-test" data-hyp="h-net-1" data-by="2026-12-11" data-next="3">
+            <p class="dg-do">Recount refunds by purchase week.</p>
+            <p class="dg-predict">Counted by purchase week, B's 551 test purchases have fewer than 39 refunds. Then B cannot be called higher than A's {{rn 20/484 orders}}. Checked by 2026-12-11.</p>
+            <p class="dg-kill">If B's 551 test purchases still have 39 or more refunds after the recount, H1 is rejected.</p>
+            <p class="dg-learn">If rejected, the refunds are real. H2 is next, and the refund reasons decide whether B's copy is rewritten before the rerun.</p>
+          </div>
+        </div>
         <ul class="tags">
-          <li><a class="tag" href="#t-refund">Refunds unchecked</a></li>
+          <li><a class="tag" href="#t-refund">Refunds not yet final</a></li>
         </ul>
         <details><summary>Calculation and definition</summary><p class="note">Purchases minus refunds, divided by visitors. Difference {{d 464/10100>510/10850 %p 2}}, difference interval {{dci 464/10100>510/10850 2}}. The data does not say whether the refunds came from purchases in the same period.</p></details>
       </article>
     </div>
   </div>
   <div class="group">
-    <h3>What we must not lose<small>What did B harm?</small></h3>
+    <h3>Guardrail metrics<small>Metrics B must not degrade</small></h3>
     <div class="cards">
       <article class="metric" id="m-refund">
         <div class="metric-head">
@@ -255,12 +308,36 @@
             <p class="metric-tag">guardrail metric, revenue</p>
             <h4>Refund rate</h4>
           </div>
-          <p class="badge" data-status="warn">Worse side</p>
+          <p class="badge" data-status="warn">Degraded</p>
         </div>
         <p class="metric-value">{{r 41/551 2}}<span class="n">B 41/551 orders, A {{rn 20/484 orders}}</span></p>
         <p class="metric-read">In the total, B is worse. Split by week, both difference intervals contain 0.</p>
+        <div class="diag">
+          <div class="dg-read" data-call="warn">
+            <p class="dg-norm">A button copy should not change what happens after purchase, so the refund rate of both arms stays within the noise of the difference.</p>
+            <p class="dg-now">B is at {{rn 41/551 orders}} against {{rn 20/484 orders}}. The total interval excludes 0, but each week's contains it, on 20 refunds in A and 41 in B.</p>
+          </div>
+          <div class="dg-hyp" id="h-refund-1" data-conf="mid">
+            <p class="dg-claim">Duplicate orders in B are voided and show up as refunds (a measurement error).</p>
+            <p class="dg-for">B has 32 recorded purchases without revenue behind them, about as many as its 21 extra refunds.</p>
+            <p class="dg-against">None found.</p>
+            <p class="dg-split">B's refunds matched to payment records: voided duplicates against real returns.</p>
+          </div>
+          <div class="dg-hyp" id="h-refund-2" data-conf="low">
+            <p class="dg-claim">B's copy overpromises, and buyers return what does not match.</p>
+            <p class="dg-for">The total refund rate roughly doubled.</p>
+            <p class="dg-against">Weekly intervals contain 0.</p>
+            <p class="dg-split">Refund reasons by variant (next action 3).</p>
+          </div>
+          <div class="dg-test" data-hyp="h-refund-1" data-by="2026-12-09" data-next="2">
+            <p class="dg-do">Match B's refunds to payment records while deduplicating its purchases.</p>
+            <p class="dg-predict">Without voided duplicates, B has fewer than 37 real returns. On B's 519 deduplicated purchases, that cannot be called higher than A's {{rn 20/484 orders}}. Checked on Dec 9.</p>
+            <p class="dg-kill">If B's 519 deduplicated purchases still have 37 or more returns, H1 is rejected.</p>
+            <p class="dg-learn">If rejected, the refunds are real returns. H2 is next, and the guardrail stays degraded until the refund reasons are read.</p>
+          </div>
+        </div>
         <ul class="tags">
-          <li><a class="tag" href="#t-refund">Refunds unchecked</a></li>
+          <li><a class="tag" href="#t-refund">Refunds not yet final</a></li>
         </ul>
         <details><summary>Calculation and definition</summary><p class="note">Refunds divided by purchases, 2-week total. Difference {{d 20/484>41/551 %p 2}}, difference interval {{dci 20/484>41/551 2}}. There are only 20 and 41 refunds. The data has no refund count date and no refund window.</p></details>
       </article>
@@ -274,8 +351,32 @@
         </div>
         <p class="metric-value">KRW 1,435<span class="n">B KRW 15.57M/10,850 users, A KRW 1,438</span></p>
         <p class="metric-read">The two variants differ by KRW 3. There is no amount per order, so there is no interval.</p>
+        <div class="diag">
+          <div class="dg-read" data-call="hold">
+            <p class="dg-norm">Revenue per visitor is conversion times revenue per purchase. If the copy lifts conversion and the price holds, revenue per visitor rises by the same share.</p>
+            <p class="dg-now">B is at KRW 1,435 and A at KRW 1,438, flat, although B's conversion is {{d 484/10100>551/10850 %p 2}} higher. Revenue per purchase is what cancels it.</p>
+          </div>
+          <div class="dg-hyp" id="h-rpv-1" data-conf="mid">
+            <p class="dg-claim">B's purchases are counted twice while its revenue is not, so the extra conversion is not real (a measurement error).</p>
+            <p class="dg-for">B's revenue covers 519 orders at KRW 30,000, 32 fewer than recorded.</p>
+            <p class="dg-against">None found.</p>
+            <p class="dg-split">Paid orders and revenue per variant from payment records.</p>
+          </div>
+          <div class="dg-hyp" id="h-rpv-2" data-conf="low">
+            <p class="dg-claim">The copy shifts buyers to a cheaper mix.</p>
+            <p class="dg-for">B's revenue per purchase is KRW 28,505 and KRW 28,000 by week.</p>
+            <p class="dg-against">A is exactly KRW 30,000 in both weeks, which fits a single-price product with no cheaper item to shift to.</p>
+            <p class="dg-split">Order amounts by variant.</p>
+          </div>
+          <div class="dg-test" data-hyp="h-rpv-1" data-by="2026-12-09" data-next="2">
+            <p class="dg-do">Match B's purchases to payment records.</p>
+            <p class="dg-predict">B has fewer than 535 paid orders. At the 519 its revenue implies, its conversion is {{rn 519/10850 users 2}}, level with A. Checked on Dec 9.</p>
+            <p class="dg-kill">If B keeps 535 or more paid orders, H1 is rejected.</p>
+            <p class="dg-learn">If rejected, B sells at a lower amount. Revenue per visitor needs per-order amounts and an interval before any rollout.</p>
+          </div>
+        </div>
         <ul class="tags">
-          <li><a class="tag" href="#t-totals">Illusion of totals</a></li>
+          <li><a class="tag" href="#t-totals">Totals not normalized</a></li>
         </ul>
         <details><summary>Calculation and definition</summary><p class="note">Total revenue divided by visitors (stats.py mean --sum). A is KRW 14.52M over 10,100 users, B is KRW 15.57M over 10,850 users. B's revenue total is larger by the same share as its visitor count. The data does not say whether refunds were taken out of revenue.</p></details>
       </article>
@@ -285,12 +386,36 @@
             <p class="metric-tag">guardrail metric, revenue</p>
             <h4>Revenue per purchase</h4>
           </div>
-          <p class="badge" data-status="hold">Off from counts</p>
+          <p class="badge" data-status="hold">Inconsistent with counts</p>
         </div>
         <p class="metric-value">KRW 28,258<span class="n">B KRW 15.57M/551 orders, A KRW 30,000</span></p>
         <p class="metric-read">A is exactly KRW 30,000 per order in both weeks. B has less revenue than its order count implies.</p>
+        <div class="diag">
+          <div class="dg-read" data-call="hold">
+            <p class="dg-norm">A copy test does not touch price, so revenue per purchase is the same in both arms. With one price it equals that price exactly.</p>
+            <p class="dg-now">A is exactly KRW 30,000 in both weeks. B is KRW 28,505 and KRW 28,000, and its revenue covers 519 of 551 orders.</p>
+          </div>
+          <div class="dg-hyp" id="h-aov-1" data-conf="high">
+            <p class="dg-claim">32 of B's purchase events have no payment behind them, such as double submits (a measurement error).</p>
+            <p class="dg-for">The shortfall is exactly 32 orders at KRW 30,000, while A matches to the won.</p>
+            <p class="dg-against">None found.</p>
+            <p class="dg-split">B's purchases deduplicated by order ID.</p>
+          </div>
+          <div class="dg-hyp" id="h-aov-2" data-conf="low">
+            <p class="dg-claim">B's page triggers a discount, so the test compares price as well as copy.</p>
+            <p class="dg-for">None in the data.</p>
+            <p class="dg-against">The design changes the copy only.</p>
+            <p class="dg-split">Payment amounts of B's orders.</p>
+          </div>
+          <div class="dg-test" data-hyp="h-aov-1" data-by="2026-12-09" data-next="2">
+            <p class="dg-do">Deduplicate B's purchases by order ID and match them to payment records.</p>
+            <p class="dg-predict">B has fewer than 535 unique paid orders, at KRW 30,000 each. Checked on Dec 9.</p>
+            <p class="dg-kill">If B still has 535 or more unique orders after deduplication, H1 is rejected.</p>
+            <p class="dg-learn">If rejected, some B orders were paid below KRW 30,000. H2 (a discount) is next; if it holds, the test compared price, not copy, and is rerun at one price.</p>
+          </div>
+        </div>
         <ul class="tags">
-          <li><a class="tag" href="#t-revenue">Revenue and counts disagree</a></li>
+          <li><a class="tag" href="#t-revenue">Revenue-count mismatch</a></li>
         </ul>
         <details><summary>Calculation and definition</summary><p class="note">Total revenue divided by purchases (stats.py per). B is KRW 28,505 in week 1 and KRW 28,000 in week 2. At KRW 30,000 per order, B's revenue covers 519 orders, 32 fewer than the 551 recorded.</p></details>
       </article>
@@ -298,35 +423,96 @@
   </div>
 </section>
 
+<section id="funnel" class="block">
+  <h2>Funnel</h2>
+  <p class="takeaway">B started more checkouts, but we found no significant difference in purchases net of refunds.</p>
+  <dl class="sowhat">
+    <div class="sw-see"><dt>Observation</dt><dd>The checkout start rate is A {{rn 1202/10100 users}} and B {{rn 1391/10850 users}}. Net of refunds, purchases per visitor are A {{rn 464/10100 users}} and B {{rn 510/10850 users}}.</dd></div>
+    <div class="sw-judge"><dt>Implication</dt><dd><p class="sw-call"><span class="badge" data-status="hold">Diagnostic signal</span><span class="certainty">suspected</span></p><p>The gap shows at checkout start and not in purchases. With an SRM, it is a clue to the cause, not an effect of the copy. The rerun is judged by the purchase conversion rate, with the refund rate as a guardrail.</p></dd></div>
+    <div class="sw-act"><dt>Action</dt><dd data-next="4">Review on 2026-12-11</dd></div>
+  </dl>
+  <div class="card">
+    <h3>Current copy A ended with 464 purchases net of refunds from 10,100 visits.</h3>
+    <script type="application/json" data-chart="funnel">
+    {"label":"A current copy, 2-week total","steps":[
+      {"name":"Visit","value":10100,"unit":"users","note":"acquisition"},
+      {"name":"Checkout start","value":1202,"unit":"events","note":"activation"},
+      {"name":"Purchase","value":484,"unit":"orders","note":"revenue"},
+      {"name":"Purchase net of refunds","value":464,"unit":"orders","note":"revenue"}
+    ]}
+    </script>
+  </div>
+  <div class="card">
+    <h3>New copy B ended with 510 purchases net of refunds from 10,850 visits.</h3>
+    <script type="application/json" data-chart="funnel">
+    {"label":"B new copy, 2-week total","steps":[
+      {"name":"Visit","value":10850,"unit":"users","note":"acquisition"},
+      {"name":"Checkout start","value":1391,"unit":"events","note":"activation"},
+      {"name":"Purchase","value":551,"unit":"orders","note":"revenue"},
+      {"name":"Purchase net of refunds","value":510,"unit":"orders","note":"revenue"}
+    ]}
+    </script>
+  </div>
+  <p>In both variants, the largest drop-off is from visit to checkout start.</p>
+  <details><summary>Step conversion rates and interpretation</summary>
+    <p class="note">The share that goes from start to purchase is A {{rn 484/1202 events}} and B {{rn 551/1391 events}}, so B is not higher. Net of refunds, purchases per visitor are A {{rn 464/10100 users}} and B {{rn 510/10850 users}}.</p>
+    <p class="note">With an SRM, we read this gap only as a clue to the cause, not as an effect of the copy. Of the five AARRR stages, there is no data for retention or referral. {{src X04}} {{src D11}}</p>
+  </details>
+</section>
+
+<section id="conditions" class="block">
+  <h2>Metric definitions</h2>
+  <p class="takeaway">The counts are as received. All rates and intervals were recalculated.</p>
+  <dl class="facts">
+    <dt>Decision supported</dt><dd>Whether to switch the button copy to B.</dd>
+    <dt>Goal</dt><dd data-basis="assumed">Get more visitors to finish checkout with the button copy. The metric that judges it is the purchase conversion rate.</dd>
+    <dt>Scope</dt><dd>20,950 visitors in the checkout test of a shop built on synthetic data. A is the current copy.</dd>
+    <dt>Period</dt><dd>2 weeks. The data has no dates.</dd>
+    <dt>Baseline</dt><dd data-baseline="A">Every difference is measured against control A (current copy), assigned on the same screen over the same two weeks. Sharing the period puts season and ads into both groups alike, which makes it a fair base. This time the SRM breaks the premise that A and B ran under the same conditions. Only B's share of visitors is compared with the design split of {{ref param 50%}}. With no dates, no abnormal period could be checked.</dd>
+    <dt>Time grain</dt><dd>The data has two weekly cells. There is no daily data, so we could not check day-of-week effects or outliers.</dd>
+    <dt>Unit of count</dt><dd>Visitors are people (assumed). Checkout starts, purchases and refunds are counts of events.</dd>
+    <dt>Data</dt><dd>4 rows: two variants by two weeks. Revenue is a total only, so revenue per visitor has no interval.</dd>
+    <dt>Missing data</dt><dd>No assignment unit, no goal metric or practical significance boundary set before the start, no refund count date, no amount per order.</dd>
+  </dl>
+  <details><summary>Definitions in detail</summary>
+    <p class="note">Scope: we did not receive the service name or the text of the two copies. B is the new copy.</p>
+    <p class="note">Period: the data only labels week 1 and week 2. We were not told of any deploy, ad or price change in the same period.</p>
+    <p class="note">Unit of count: the data does not say whether a visitor is a user or a session. If one visitor bought twice, the purchase conversion rate reads higher than it is.</p>
+    <p class="note">Data: we received only counts and revenue, no rates. Rates, differences and intervals were computed with scripts/stats.py, and all are 95% intervals. We assumed the business is at the revenue stage, optimizing checkout conversion.</p>
+    <p class="note">Missing: there are no numbers split by device or by new vs returning. So we could not judge why the assignment was skewed, or the interval of the revenue gap.</p>
+    <p class="note">High confidence means the received counts and definitions were checked. Medium means a definition or tracking was not checked, or the denominator was back-calculated. Low means the interval straddles the threshold or the cause is unknown.</p>
+  </details>
+</section>
+
 <section id="traps" class="block">
-  <h2>Interpretation traps</h2>
-  <p class="takeaway">The totals that make B look like the winner come from the gap in visitors. Check assignment and purchase counting first.</p>
+  <h2>Caveats</h2>
+  <p class="takeaway">Revenue per visitor is level (A KRW 1,438, B KRW 1,435), so B's lead in totals comes from the gap in visitors. Check assignment and purchase counting first.</p>
   <div class="traps">
     <article class="trap" id="t-srm">
       <div class="trap-head">
-        <h3>SRM: do not read other gaps as effects</h3>
+        <h3>SRM: other differences not interpretable as effects</h3>
         <span class="certainty">confirmed</span>
       </div>
       <dl>
-        <div><dt>What it shows</dt><dd>A 50:50 test, but visitors are A 10,100 and B 10,850.</dd></div>
-        <div><dt>What we can say</dt><dd>B's share is {{rci 10850/20950 users 2}}. Both weeks lean the same way.</dd></div>
-        <div><dt>How to check</dt><dd>Put assignment, exposure and counted totals side by side and find the step where they split.</dd></div>
+        <div><dt>Observation</dt><dd>A 50:50 test, but visitors are A 10,100 and B 10,850.</dd></div>
+        <div><dt>Supported conclusion</dt><dd>B's share is {{rci 10850/20950 users 2}}. Both weeks skew the same way.</dd></div>
+        <div><dt>Verification step</dt><dd>Put assignment, exposure and counted totals side by side and find the step where they split.</dd></div>
       </dl>
       <details><summary>Details</summary>
-        <p class="note">A gap of 750 users looks small, but the SRM test p-value is 0.0000002, so chance is unlikely. Week 1 is {{rn 5490/10610 users}} and week 2 is {{rn 5360/10340 users}}, so both weeks lean by the same size. This data cannot tell the cause. The first candidates are double counting on B's screen and missed logging on A's screen.</p>
+        <p class="note">A gap of 750 users looks small, but the SRM test p-value is 0.0000002, so chance is unlikely. Week 1 is {{rn 5490/10610 users}} and week 2 is {{rn 5360/10340 users}}, so both weeks skew by the same amount. This data cannot tell the cause. The first candidates are double counting on B's screen and missing event logging on A's screen.</p>
         <p class="note">Check whether bot filtering, redirects or caching apply differently by variant. After the fix, confirm the assignment with an A/A test that shows the same copy to both variants.</p>
       </details>
       <p class="src">Source {{src X04}} {{src X02}} {{src X05}}</p>
     </article>
     <article class="trap" id="t-totals">
       <div class="trap-head">
-        <h3>In totals, B looks like the winner</h3>
+        <h3>Raw totals favor B because of its larger sample</h3>
         <span class="certainty">confirmed</span>
       </div>
       <dl>
-        <div><dt>What it shows</dt><dd>Purchases are {{d 484>551 %}} higher and revenue {{d 14520000>15570000 %}} higher.</dd></div>
-        <div><dt>What we can say</dt><dd>Visitors are also {{d 10100>10850 %}} higher. Revenue per visitor is the same.</dd></div>
-        <div><dt>How to check</dt><dd>Compare variants by per-visitor values, not by totals.</dd></div>
+        <div><dt>Observation</dt><dd>Purchases are {{d 484>551 %}} higher and revenue {{d 14520000>15570000 %}} higher.</dd></div>
+        <div><dt>Supported conclusion</dt><dd>Visitors are also {{d 10100>10850 %}} higher. Revenue per visitor is the same.</dd></div>
+        <div><dt>Verification step</dt><dd>Compare variants by per-visitor values, not by totals.</dd></div>
       </dl>
       <details><summary>Details</summary>
         <p class="note">Purchases went from 484 to 551, revenue from KRW 14.52M to KRW 15.57M, and visitors from 10,100 to 10,850. Revenue per visitor is KRW 1,438 for A and KRW 1,435 for B.</p>
@@ -336,13 +522,13 @@
     </article>
     <article class="trap" id="t-clicks">
       <div class="trap-head">
-        <h3>Only checkout starts may have risen, with purchases unchanged</h3>
+        <h3>Possible lift in checkout starts without a lift in purchases</h3>
         <span class="certainty">suspected</span>
       </div>
       <dl>
-        <div><dt>What it shows</dt><dd>Checkout start rate is A {{rn 1202/10100 users}} and B {{rn 1391/10850 users}}.</dd></div>
-        <div><dt>What we can say</dt><dd>The difference interval barely excludes 0. The share going from start to purchase did not rise.</dd></div>
-        <div><dt>How to check</dt><dd>Make purchase conversion rate the one goal metric of the rerun, and watch refund rate as a guardrail.</dd></div>
+        <div><dt>Observation</dt><dd>Checkout start rate is A {{rn 1202/10100 users}} and B {{rn 1391/10850 users}}.</dd></div>
+        <div><dt>Supported conclusion</dt><dd>The difference interval barely excludes 0. The share going from start to purchase did not rise.</dd></div>
+        <div><dt>Verification step</dt><dd>Make purchase conversion rate the one goal metric of the rerun, and watch refund rate as a guardrail.</dd></div>
       </dl>
       <details><summary>Details</summary>
         <p class="note">The interval of the difference {{d 1202/10100>1391/10850 %p 2}} is {{dci 1202/10100>1391/10850 2}}. Five rate metrics were compared on 2-week totals, so even with no effect, the chance that at least one comes out like this is {{ref calc 22.6%}}.</p>
@@ -352,33 +538,33 @@
     </article>
     <article class="trap" id="t-refund">
       <div class="trap-head">
-        <h3>Refund rate: on the worse side, but not settled yet</h3>
+        <h3>Refund rate: unfavorable, refund window not yet closed</h3>
         <span class="certainty">suspected</span>
       </div>
       <dl>
-        <div><dt>What it shows</dt><dd>Refunds are 20 for A and 41 for B.</dd></div>
-        <div><dt>What we can say</dt><dd>Refunds for week 2 purchases may not all be in yet.</dd></div>
-        <div><dt>How to check</dt><dd>Recount using only orders whose refund window has closed.</dd></div>
+        <div><dt>Observation</dt><dd>Refunds are 20 for A and 41 for B.</dd></div>
+        <div><dt>Supported conclusion</dt><dd>Refunds for week 2 purchases may not all be recorded yet.</dd></div>
+        <div><dt>Verification step</dt><dd>Recount using only orders whose refund window has closed.</dd></div>
       </dl>
       <details><summary>Details</summary>
         <p class="note">For the total difference {{d 20/484>41/551 %p 2}}, the interval {{dci 20/484>41/551 2}} excludes 0. By week, week 1 is {{dci 9/248>19/281 2}} and week 2 is {{dci 11/236>22/270 2}}, and both contain 0.</p>
-        <p class="note">A large gap from small counts tends to be inflated. Get the refund count date and the days from purchase to refund, and compare refund reasons by variant.</p>
+        <p class="note">A large gap from small counts tends to be overestimated. Get the refund count date and the days from purchase to refund, and compare refund reasons by variant.</p>
       </details>
       <p class="src">Source {{src S40}} {{src M24}} {{src X18}}</p>
     </article>
     <article class="trap" id="t-revenue">
       <div class="trap-head">
-        <h3>B's revenue does not match its purchase count</h3>
+        <h3>Revenue-count mismatch in B</h3>
         <span class="certainty">suspected</span>
       </div>
       <dl>
-        <div><dt>What it shows</dt><dd>Revenue per purchase is KRW 30,000 for A and KRW 28,258 for B.</dd></div>
-        <div><dt>What we can say</dt><dd>B's revenue equals 519 orders at KRW 30,000. That is 32 off from the 551 recorded.</dd></div>
-        <div><dt>How to check</dt><dd>Match purchases deduplicated by order ID to the payment records.</dd></div>
+        <div><dt>Observation</dt><dd>Revenue per purchase is KRW 30,000 for A and KRW 28,258 for B.</dd></div>
+        <div><dt>Supported conclusion</dt><dd>B's revenue equals 519 orders at KRW 30,000. That is 32 off from the 551 recorded.</dd></div>
+        <div><dt>Verification step</dt><dd>Match purchases deduplicated by order ID to the payment records.</dd></div>
       </dl>
       <details><summary>Details</summary>
         <p class="note">For A, revenue is exactly 30,000 times the purchase count in both week 1 and week 2. B's revenue divided by KRW 30,000 is 267 orders in week 1 and 252 in week 2. That is 14 and 18 fewer than the 281 and 270 recorded.</p>
-        <p class="note">Guess: on B, purchases may have been logged twice, or purchases with KRW 0 revenue may be mixed in. If there is a single price of KRW 30,000, B's purchase conversion rate is {{rn 519/10850 users}}, the same as A.</p>
+        <p class="note">Hypothesis: on B, purchases may have been logged twice, or purchases with KRW 0 revenue may be mixed in. If there is a single price of KRW 30,000, B's purchase conversion rate is {{rn 519/10850 users}}, the same as A.</p>
         <p class="note">Also check whether there is one product price and whether discounts differed by variant.</p>
       </details>
       <p class="src">Source {{src X03}} {{src D43}} {{src X06}}</p>
@@ -388,28 +574,28 @@
 </section>
 
 <section id="gaps" class="block">
-  <h2>Gaps and next experiments</h2>
-  <p class="takeaway">Retention data and the test plan are missing. Settling the practical significance boundary takes 7 weeks.</p>
+  <h2>Data gaps and follow-up tests</h2>
+  <p class="takeaway">Retention data and the test plan are missing. Detecting a difference the size of the practical significance boundary takes 7 weeks.</p>
   <div class="card">
-    <h3>Five views</h3>
+    <h3>Five analysis perspectives</h3>
     <div class="table-wrap">
       <table class="views">
-        <thead><tr><th scope="col">View</th><th scope="col">Seen in this report</th><th scope="col">Needed to see it</th></tr></thead>
+        <thead><tr><th scope="col">Perspective</th><th scope="col">Covered in this report</th><th scope="col">Data required</th></tr></thead>
         <tbody>
           <tr data-view="acquisition"><th scope="row">Acquisition and cost</th><td>none</td><td>Acquisition channel and ad spend (whether the copy change reaches acquisition cost)</td></tr>
           <tr data-view="experience"><th scope="row">Experience and behavior</th><td><a href="#m-start">Checkout start rate</a>, <a href="#m-purchase">Purchase conversion rate</a></td><td>Drop-off logs by payment step, usability test of the new copy</td></tr>
           <tr data-view="business"><th scope="row">Business and strategy</th><td><a href="#m-rpv">Revenue per visitor</a>, <a href="#t-revenue">Revenue and count mismatch</a></td><td>Amount and cost per order (contribution margin), and which branch of the metric tree this copy sits on</td></tr>
           <tr data-view="trust"><th scope="row">Experiments and trust</th><td><a href="#t-srm">SRM</a>, <a href="#m-refund">Refund rate guardrail</a></td><td>A goal metric and practical significance boundary set before the start</td></tr>
-          <tr data-view="segment"><th scope="row">Segments</th><td><a href="#t-totals">Totals split by week</a></td><td>Results by device, new vs returning, and acquisition channel</td></tr>
+          <tr data-view="segment"><th scope="row">Segmentation</th><td><a href="#t-totals">Totals split by week</a></td><td>Results by device, new vs returning, and acquisition channel</td></tr>
         </tbody>
       </table>
     </div>
   </div>
   <div class="card">
-    <h3>More data by role</h3>
+    <h3>Additional data needs by role</h3>
     <div class="table-wrap">
       <table class="roles-need">
-        <thead><tr><th scope="col">Role</th><th scope="col">Analysis wanted</th><th scope="col">Data needed</th><th scope="col">Decision it would change</th></tr></thead>
+        <thead><tr><th scope="col">Role</th><th scope="col">Analysis needed</th><th scope="col">Data needed</th><th scope="col">Decision affected</th></tr></thead>
         <tbody>
           <tr data-roles="marketing"><th scope="row">Marketing</th><td>Whether the copy change reaches acquisition cost</td><td>Visits and ad spend by acquisition channel</td><td>Whether to use copy B in ad creatives too</td></tr>
           <tr data-roles="strategy"><th scope="row">Strategy</th><td>Contribution margin per order</td><td>Average order value, cost of goods, payment fees</td><td>Whether a conversion gap turns into a profit gap</td></tr>
@@ -420,23 +606,23 @@
   </div>
   <div class="two">
     <div class="card">
-      <h3>Empty views</h3>
+      <h3>Framework coverage</h3>
       <div class="table-wrap">
         <table>
-          <thead><tr><th scope="col">Frame</th><th scope="col">Filled</th><th scope="col">Empty</th></tr></thead>
+          <thead><tr><th scope="col">Framework</th><th scope="col">Covered</th><th scope="col">Not covered</th></tr></thead>
           <tbody>
             <tr><th scope="row">AARRR</th><td>acquisition, activation, revenue</td><td>No data on retention (repeat purchase) or referral</td></tr>
             <tr><th scope="row">Test plan</th><td>Allocation ratio, duration</td><td>Unknown whether the goal metric, practical significance boundary and decision rule were set in advance</td></tr>
           </tbody>
         </table>
       </div>
-      <details><summary>Why these must not be empty</summary><p class="note">If you judge by a metric picked after seeing the result, chance is easy to read as an effect. Write down the metric and decision rule before the rerun starts. {{src D11}} {{src X30}}</p></details>
+      <details><summary>Why these must be set in advance</summary><p class="note">If you judge by a metric picked after seeing the result, chance is easy to read as an effect. Write down the metric and decision rule before the rerun starts. {{src D11}} {{src X30}}</p></details>
     </div>
     <div class="card">
       <h3>Rerun sample size</h3>
       <div class="table-wrap">
-        <table>
-          <thead><tr><th scope="col">Change to detect</th><th scope="col" class="num">Sample per variant</th><th scope="col" class="num">Duration</th></tr></thead>
+        <table data-sizes="Purchase conversion rate" data-eligible="10,475" data-next="4">
+          <thead><tr><th scope="col">Effect to detect</th><th scope="col" class="num">Sample per variant</th><th scope="col" class="num">Duration</th></tr></thead>
           <tbody>
             <tr><th scope="row">{{ref param 4.8%}} to {{ref param 5.28%}}, relative {{ref param 10%}}</th><td class="num">32,607 users</td><td class="num">7 weeks</td></tr>
             <tr><th scope="row">{{ref param 4.8%}} to {{ref param 5.08%}}, the gap seen this time</th><td class="num">94,025 users</td><td class="num">18 weeks</td></tr>
@@ -444,9 +630,10 @@
         </table>
       </div>
       <details><summary>Assumptions</summary>
-        <p class="note">10,475 weekly visitors (both variants), with a significance level of 5% and power of 80% (stats.py size). Running only 2 weeks gives an MDE of {{ref calc +0.86%p}}.</p>
+        <p class="note">The weekly inflow is the 10,475 visitors who reach checkout and see the button (both variants, the two-week average). Sized with a significance level of 5% and power of 80% (stats.py size). Running only 2 weeks gives an MDE of {{ref calc +0.86%p}}.</p>
+        <p class="note">The 7-week threshold can decide. We set B's true conversion at {{ref param 5.28%}} and ran stats.py threshold --expected. The whole interval of B's 32,607 users lands above A's {{rn 484/10100 users}} with probability {{ref calc 98%}}.</p>
         <p class="note">The team set no practical significance boundary, so we used a relative {{ref param 10%}} for now. We followed the rule that small companies look for gains above {{ref benchmark 10%}}. If you do not expect that much from one line of copy, keeping A without a rerun costs less.</p>
-        <p class="note">If it starts on Dec 18, 7 weeks later is 2027-02-05, and the period includes year end and the first week of the new year. {{src X23}} {{src X50}} {{src X45}} {{src D35}}</p>
+        <p class="note">If it starts on 2026-12-18, 7 weeks later is 2027-02-05, and the period includes year end and the first week of the new year. {{src X23}} {{src X50}} {{src X45}} {{src D35}}</p>
       </details>
     </div>
   </div>
@@ -456,19 +643,19 @@
   <h2>Appendix: the first screen in detail</h2>
   <p class="takeaway">The full explanation behind the shortened verdict, numbers and decision on the first screen.</p>
   <dl class="facts">
-    <dt>Verdict</dt><dd>The split was 50:50, but visitors came out A 10,100 and B 10,850. By chance, a gap like this happens about twice in ten million, so the two variants are not under the same conditions.</dd>
+    <dt>Verdict</dt><dd>The split was 50:50, but visitors came out A 10,100 and B 10,850. The SRM test gives p = 2.2e-07, so chance is an unlikely reading and the two variants are not under the same conditions.</dd>
     <dt>B's share</dt><dd>B has 750 more users than designed. How visitors are counted (people or sessions) is not checked yet.</dd>
     <dt>Reason 1</dt><dd>B's share leans the same way in both weeks. With an SRM, gaps in other metrics are not read as effects. {{src X04}}</dd>
     <dt>Reason 2</dt><dd>The purchase conversion rate difference is {{d 484/10100>551/10850 %p 2}}, and the interval {{dci 484/10100>551/10850 2}} contains 0. Nothing shows B is better. {{src T03}}</dd>
-    <dt>Reason 3</dt><dd>The refund rate is higher, from A {{rn 20/484 orders}} to B {{rn 41/551 orders}}. Even though copy is easy to roll back, no gain from switching first has been shown. {{src S40}}</dd>
+    <dt>Reason 3</dt><dd>The refund rate is higher, from A {{rn 20/484 orders}} to B {{rn 41/551 orders}}. Copy is easy to roll back, but no benefit from switching first has been shown. {{src S40}}</dd>
     <dt>Threshold</dt><dd>5,070 to 5,405 users per variant is the range an SRM test does not flag for the same total of 10,475 (weekly visitors) (stats.py srm --tolerance). Any other result means keeping A. {{src X50}}</dd>
-    <dt>Done when, for next actions</dt><dd>1 is a table of assignment, exposure and counted totals by variant, plus one line on the cause. 2 is a table of purchases and revenue by variant, matched to payment records. 3 is the refund rate for orders whose refund window has closed. 4 is a one-page plan with the metric, threshold, end date and decision rule.</dd>
+    <dt>Completion criteria for next actions</dt><dd>1 is a table of assignment, exposure and counted totals by variant, plus one line on the cause. 2 is a table of purchases and revenue by variant, matched to payment records. 3 is the refund rate for orders whose refund window has closed. 4 is a one-page plan with the metric, threshold, end date and decision rule.</dd>
   </dl>
 </section>
 
 <section id="sources" class="block">
-  <h2>Sources</h2>
-  <p class="takeaway">The principles used for the calls come from papers, official documents and public articles.</p>
+  <h2>References</h2>
+  <p class="takeaway">The principles used for the decisions come from papers, official documents and public articles.</p>
   <div class="table-wrap">
     <table>
       <thead><tr><th scope="col">ID</th><th scope="col">Principle</th><th scope="col">Source</th></tr></thead>
@@ -477,7 +664,7 @@
       </tbody>
     </table>
   </div>
-  <details><summary>Where the formulas come from</summary><p class="note">The Wilson interval, the interval for a difference of two rates, and the sample size formula for two rates follow the standard references. These are Wilson (1927, JASA) and Newcombe (1998, Statistics in Medicine), and the textbook formula for sample size. All calculations were done with scripts/stats.py.</p></details>
+  <details><summary>Formula sources</summary><p class="note">The Wilson interval, the interval for a difference of two rates, and the sample size formula for two rates follow the standard references. These are Wilson (1927, JASA) and Newcombe (1998, Statistics in Medicine), and the textbook formula for sample size. All calculations were done with scripts/stats.py.</p></details>
 </section>
 
 <section id="glossary" class="block">
@@ -489,4 +676,4 @@
 
 </main>
 
-<footer>An example built on synthetic data. There are no test dates and no rule for counting visitors, so it does not cover why the assignment drifted. This report is a single file. Opening it sends nothing anywhere.</footer>
+<footer>An example built on synthetic data. There are no test dates and no rule for counting visitors, so it does not cover why the assignment was skewed. This report is a single file. Opening it sends nothing anywhere.</footer>

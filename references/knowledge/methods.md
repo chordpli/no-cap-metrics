@@ -18,7 +18,7 @@ Sources are papers, official documents and standards, and free public articles; 
 
 ### T01. Rule of three: with zero events, the 95% upper bound is 3/n
 - Principle: The rule of three estimates the upper limit of the 95% confidence interval for a true rate as 3/n when none of n subjects had the event (for n above 30). Do not read zero events as "zero risk"; keep this upper bound in mind.
-- In the report: A metric with zero events does not stop at 0%; write the upper bound with `{{rule3 n}}`. State "rule of three, one-sided 95% upper bound" in the measurement conditions.
+- In the report: A metric with zero events does not stop at 0%; write the upper bound with `{{rule3 n}}`. State "rule of three, one-sided 95% upper bound" in the metric definitions.
 - Source: Eypasch, E., Lefering, R., Kum, C. K., Troidl, H., "Probability of adverse events that have not yet occurred: a statistical reminder" (1995), BMJ 311(7005), 619-620, DOI 10.1136/bmj.311.7005.619, https://pmc.ncbi.nlm.nih.gov/articles/PMC2550668/ (accessed 2026-12-05) <!-- check: maximum risk = 3/n | complication rates of zero | upper limit of the 95% confidence interval -->
 
 ### T02. Wilson interval: a rate interval found by inverting the test for a proportion
@@ -48,7 +48,7 @@ Sources are papers, official documents and standards, and free public articles; 
 
 ### T06. North Star Metric: pick one metric that captures the value customers get
 - Principle: A North Star Metric is the single metric that best captures the value customers get from the product. A good one aligns with customer value, represents the product strategy and is a leading indicator of success.
-- In the report: State in the measurement conditions whether the "one metric to watch first" used for the verdict is the North Star Metric or a stage-specific metric (OMTM). If the team has no North Star Metric, record it as a gap.
+- In the report: State in the metric definitions whether the "one metric to watch first" used for the verdict is the North Star Metric or a stage-specific metric (OMTM). If the team has no North Star Metric, record it as a gap.
 - Source: Amplitude, "Every Product Needs a North Star Metric: Here’s How to Find Yours" (2024), https://amplitude.com/blog/product-north-star-metric (accessed 2026-12-05) <!-- check: based on a single metric | best captures the value customers derive from your product | is a leading indicator of success -->
 
 ### T07. Input metrics: the metrics a team can directly influence drive the North Star
@@ -77,7 +77,7 @@ Sources are papers, official documents and standards, and free public articles; 
 
 ### T12. Retention definitions: tell apart N-day, on-or-after and bracket retention
 - Principle: N-day retention (Return On) is the share that came back on exactly that day after the starting event, and unbounded retention (Return On or After) is the share that came back on that day or any day after. Bracket retention (Return On (Custom)) is measured separately for each bracket you define.
-- In the report: For a value like D7 retention, state in the measurement conditions which definition it uses, the starting event (signup, first use) and the return event. Do not compare two retention figures with different definitions in one table.
+- In the report: For a value like D7 retention, state in the metric definitions which definition it uses, the starting event (signup, first use) and the return event. Do not compare two retention figures with different definitions in one table.
 - Source: Amplitude, "Interpret your retention analysis (documentation)", https://amplitude.com/docs/analytics/charts/retention-analysis/retention-analysis-interpret (accessed 2026-12-05) <!-- check: Return On or After | only on a specific day after they performed your starting event | create custom brackets -->
 
 ### T13. Growth accounting and quick ratio: split active users into new, retained, resurrected and churned
@@ -95,12 +95,12 @@ Sources are papers, official documents and standards, and free public articles; 
 
 ### T15. HEART: choose user experience metrics in the order goals, signals, metrics
 - Principle: HEART has five categories: Happiness, Engagement, Adoption, Retention and Task success. Set the goals of the product or feature first, find the signals that would show success, then turn them into metrics (Goals, Signals, Metrics).
-- In the report: When looking for empty categories in step 3, place the metrics in the five HEART slots. Happiness and Task success are often empty; record empty slots in the "Gaps and next experiments" section.
+- In the report: When looking for empty categories, place the metrics in the five HEART slots. Happiness and Task success are often empty; record empty slots in the "Data gaps and follow-up tests" section.
 - Source: Rodden, K., Hutchinson, H., Fu, X., "Measuring the user experience on a large scale: user-centered metrics for web applications" (2010), CHI 2010, DOI 10.1145/1753326.1753687, https://research.google.com/pubs/archive/36299.pdf (accessed 2026-12-05) <!-- check: Happiness, Engagement, Adoption, Retention, and Task success | GOALS – SIGNALS – METRICS | identifying signals that indicate success -->
 
 ### T17. Confidence words: state confidence from evidence and agreement, and likelihood as numbers, separately
 - Principle: The IPCC guidance rates confidence by the type, amount, quality and consistency of evidence and the degree of agreement, using five qualifiers: very low, low, medium, high and very high. When a probability can be given, likelihood terms carry numeric ranges (very likely 90-100%, likely 66-100%, about as likely as not 33-66%).
-- In the report: Rate the confidence of interpretation traps (confirmed, suspected, possible) by the type of evidence, and attach a numeric meaning to words like "likely". Do not put a confidence level and a probability in the same sentence.
+- In the report: Rate the confidence of caveats (confirmed, suspected, possible) by the type of evidence, and attach a numeric meaning to words like "likely". Do not put a confidence level and a probability in the same sentence.
 - Source: Mastrandrea, M. D. et al., "Guidance Note for Lead Authors of the IPCC Fifth Assessment Report on Consistent Treatment of Uncertainties" (2010), IPCC, https://www.ipcc.ch/site/assets/uploads/2018/05/uncertainty-guidance-note.pdf (accessed 2026-12-05) <!-- check: A level of confidence is expressed using five qualifiers | Very likely 90-100% probability | About as likely as not 33 to 66% probability -->
 
 ### T18. RICE: order the next experiments by reach, impact, confidence and effort
