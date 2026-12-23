@@ -129,7 +129,7 @@ review this A/B test
 ## 필요한 것
 
 - Claude Code
-- Python 3. 스크립트는 표준 라이브러리만 써요.
+- Python 3.9 이상. 스크립트는 표준 라이브러리만 써요.
 - 선택: 브라우저 도구(예: Playwright). 보고서를 열어 화면을 확인해요. 방법은 `references/visual.md` 9절이에요.
 
 ## 쓰는 법
@@ -164,7 +164,7 @@ python3 -I scripts/check report.ko.html --strict
 | `scripts/cite.py` | 지식 항목을 찾고 근거 표를 만들어요 |
 | `scripts/check` | 완성 보고서를 검사해요 |
 | `scripts/selftest.py` | 스크립트와 틀의 회귀 검사예요 |
-| `evals/` | 합성 자료로 만든 시험 문제 넷과 채점 기준이에요. 스킬 판본을 견줄 때 써요 |
+| `evals/` | 합성 자료로 만든 시험 문제 여섯과 채점 기준이에요. 스킬 판본을 견줄 때 써요 |
 | `scripts/verify_sources.py` | 지식 파일의 출처 형식을 검사해요 |
 
 인자 없이 돌리면 도움말이 나오고 종료 코드는 2예요.

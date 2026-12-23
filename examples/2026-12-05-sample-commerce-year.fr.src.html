@@ -251,7 +251,7 @@
           </div>
           <div class="dg-test" data-hyp="h-ltv-1" data-by="2026-12-12" data-next="5">
             <p class="dg-do">Obtenir de la finance le taux de coût d’achat et les frais de livraison réels, puis recalculer la LTV.</p>
-            <p class="dg-predict">Le taux réel sort de la plage {{ref param 52 %}} à {{ref param 58 %}}, ce qui sort le LTV:CAC social de la plage 1,55 à 1,75. Vérifié d’ici le 12 déc.</p>
+            <p class="dg-predict">Le taux réel sort de la plage {{ref param 52 %}} à {{ref param 58 %}}, ce qui sort le LTV:CAC social de la plage 1,52 à 1,79. Vérifié d’ici le 12 déc.</p>
             <p class="dg-kill">Un taux réel entre {{ref param 52 %}} et {{ref param 58 %}} rejette H1 : le niveau de LTV tient.</p>
             <p class="dg-learn">Si elle est rejetée, le niveau est fiable et l’écart entre canaux vient du réachat (H2). La décision de budget repose alors sur le ROAS incrémental, pas sur la LTV.</p>
           </div>
@@ -693,11 +693,11 @@
           <p class="badge" data-status="hold">Niveau saisonnier habituel</p>
         </div>
         <p class="metric-value"><span data-ref="calc">6,70 %</span><span class="n">44,58 M KRW/665 M KRW</span></p>
-        <p class="metric-read">Plus haut qu’en octobre ({{ref calc 6,09 %}}), mais proche de novembre 2025 ({{ref calc 6,58 %}}). Les commandes du Black Friday sont souvent remboursées.</p>
+        <p class="metric-read">Plus haut qu’en octobre ({{calc 33125200/544259600 % 2}}), mais proche de novembre 2025 ({{calc 41427800/629530000 % 2}}). Les commandes du Black Friday sont souvent remboursées.</p>
         <div class="diag">
           <div class="dg-read" data-call="hold">
-            <p class="dg-norm">Hors pointe, les remboursements restent autour de {{ref calc 6,0 %}} à {{ref calc 6,1 %}} du chiffre d’affaires. Ils montent en novembre et décembre avec le Black Friday ({{ref calc 6,58 %}} et {{ref calc 6,24 %}} l’an dernier).</p>
-            <p class="dg-now">Novembre est à {{ref calc 6,70 %}}, un peu au-dessus de novembre dernier.</p>
+            <p class="dg-norm">Hors pointe, les remboursements restent autour de {{ref calc 6,0 %}} à {{ref calc 6,1 %}} du chiffre d’affaires. Ils montent en novembre et décembre avec le Black Friday ({{calc 41427800/629530000 % 2}} et {{calc 42972300/688666200 % 2}} l’an dernier).</p>
+            <p class="dg-now">Novembre est à {{calc 44575100/665186400 % 2}}, un peu au-dessus de novembre dernier.</p>
           </div>
           <div class="dg-hyp" id="h-refund-1" data-conf="low">
             <p class="dg-claim">Les remboursements sont comptés à la date de remboursement, donc des commandes de fin octobre tombent en novembre (une erreur de définition).</p>
@@ -707,7 +707,7 @@
           </div>
           <div class="dg-hyp" id="h-refund-2" data-conf="high">
             <p class="dg-claim">Les commandes du Black Friday sont plus remboursées, comme chaque année.</p>
-            <p class="dg-for">Novembre dernier était à {{ref calc 6,58 %}}, contre {{ref calc 6,0 %}} à {{ref calc 6,1 %}} les autres mois.</p>
+            <p class="dg-for">Novembre dernier était à {{calc 41427800/629530000 % 2}}, contre {{ref calc 6,0 %}} à {{ref calc 6,1 %}} les autres mois.</p>
             <p class="dg-against">Aucun élément trouvé.</p>
             <p class="dg-split">Décembre, qui devrait revenir vers décembre dernier.</p>
           </div>
@@ -719,8 +719,8 @@
           </div>
           <div class="dg-test" data-hyp="h-refund-2" data-by="2027-01-10">
             <p class="dg-do">Clôturer décembre et comparer sa part de remboursements avec décembre dernier.</p>
-            <p class="dg-predict">Les remboursements de décembre retombent à {{ref calc 6,3 %}} du chiffre d’affaires ou moins. Vérifié le 10 janv.</p>
-            <p class="dg-kill">Si décembre reste au-dessus de {{ref calc 6,3 %}}, H2 est rejetée.</p>
+            <p class="dg-predict">Les remboursements de décembre retombent à {{ref param 6,3 %}} du chiffre d’affaires ou moins. Vérifié le 10 janv.</p>
+            <p class="dg-kill">Si décembre reste au-dessus de {{ref param 6,3 %}}, H2 est rejetée.</p>
             <p class="dg-learn">Si elle est rejetée, les remboursements ont monté au-delà de la saison. H1 est vérifiée ensuite, et la finance recalcule la marge avec la part de remboursements plus élevée.</p>
           </div>
         </div>
@@ -964,11 +964,11 @@
           <tbody>
             <tr><th scope="row">{{ref param 10 %}} des utilisateurs, 200 500</th><td class="num">{{ref calc 13,3 %}} en relatif</td><td class="num">4 semaines</td></tr>
             <tr><th scope="row">{{ref param 20 %}} des utilisateurs, environ 400 100</th><td class="num">{{ref calc 9,3 %}} en relatif</td><td class="num">4 semaines</td></tr>
-            <tr><th scope="row">Répartition égale, 511 742 par groupe</th><td class="num">{{ref calc 8,2 %}} en relatif</td><td class="num">3 semaines</td></tr>
+            <tr><th scope="row">Répartition égale, 511 742 par groupe</th><td class="num">{{calc 9180/1800000/(945/200500)-1 %}} en relatif</td><td class="num">3 semaines</td></tr>
           </tbody>
         </table>
       </div>
-      <details><summary>Hypothèses</summary><p class="note">On suppose que le taux d’achat du holdout reste à {{ref param 0,47 %}} (stats.py mde). La population éligible est celle des 2 000 500 utilisateurs du dernier test sur 4 semaines, soit 500 125 par semaine. Avec une répartition égale, il faut 511 742 utilisateurs par groupe et 3 semaines (stats.py size 0.004713 0.0051 --weekly-total 500125) pour détecter l’écart relatif observé de {{ref calc 8,2 %}}. Un holdout à {{ref param 20 %}} sur 4 semaines reste en dessous, son résultat est donc à la limite. Couper la publicité pour la moitié des utilisateurs coûte plus que le gain de précision.</p></details>
+      <details><summary>Hypothèses</summary><p class="note">On suppose que le taux d’achat du holdout reste à {{ref param 0,47 %}} (stats.py mde). La population éligible est celle des 2 000 500 utilisateurs du dernier test sur 4 semaines, soit 500 125 par semaine. Avec une répartition égale, il faut 511 742 utilisateurs par groupe et 3 semaines (stats.py size 0.004713 0.0051 --weekly-total 500125) pour détecter l’écart relatif observé de {{calc 9180/1800000/(945/200500)-1 %}}. Un holdout à {{ref param 20 %}} sur 4 semaines reste en dessous, son résultat est donc à la limite. Couper la publicité pour la moitié des utilisateurs coûte plus que le gain de précision.</p></details>
     </div>
 </section>
 

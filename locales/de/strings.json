@@ -18,9 +18,15 @@
      "fmt": "{n} Mrd. KRW"
     },
     {
-     "min": 1000000.0,
+     "min": 10000000.0,
      "div": 1000000.0,
      "d": 1,
+     "fmt": "{n} Mio. KRW"
+    },
+    {
+     "min": 1000000.0,
+     "div": 1000000.0,
+     "d": 2,
      "fmt": "{n} Mio. KRW"
     },
     {
@@ -483,7 +489,8 @@
   "weak_day": "Hohler Punkt: Nenner {a} bis {b}",
   "small_days": "{n} Tage mit einem Nenner unter {m} ({list}) fehlen in der Tageslinie und bleiben als graue Punkte auf der Achse; im 7-Tage-Wert zählen sie weiter.",
   "ev_log": "Änderungen und Effekte",
-  "ev_note": "Die Nummern entsprechen den gestrichelten Linien in den Diagrammen. Die Daten sind wie erfasst (ein Merge- oder Release-Datum kann vor dem liegen, was Nutzer sehen). Eine Nummer markiert, was danach kam, keine Ursache.",
+  "ev_note_chart": "Die Nummern entsprechen den gestrichelten Linien in den Diagrammen.",
+  "ev_note": "Die Daten sind wie erfasst (ein Merge- oder Release-Datum kann vor dem liegen, was Nutzer sehen). Eine Nummer markiert, was danach kam, keine Ursache.",
   "ev_overlap": "Änderungen im Abstand von weniger als 7 Tagen: {list}. Effekte in diesem Zeitraum werden keiner einzelnen Änderung zugeschrieben.",
   "ev_kinds": {
    "deploy": "Deployment",
@@ -515,7 +522,10 @@
   "sc_trend": "Verlauf",
   "sc_none": "keine Daten",
   "sc_counts": "Erklärungsbedarf {need}, unter der Untergrenze {bad}, ohne Urteil {hold}",
+  "sc_counts_short": ", Ziel nicht erreicht {n}",
   "sc_rule": "Signal: der letzte Wert liegt außerhalb der natürlichen Grenzen der Kennzahl (XmR aus den Perioden davor, Laney p' für Quoten) oder 8 Perioden in Folge liegen auf einer Seite der Mittellinie. Unter 6 früheren Perioden: zu kurze Historie; unter 17: vorläufige Grenzen. Gegen Ziel: der Balken ist der Wert, der lange Strich das Ziel, der kurze graue Strich die Vorperiode; die Bänder sind unter der Untergrenze, zwischen Untergrenze und Ziel und über dem Ziel. Unter {m} Beobachtungen: kein Urteil. Zeilen mit Signal oder unter der Untergrenze brauchen eine Erklärung. Rot markiert nur die schlechte Seite. Mit der Maus auf eine Zelle zeigen, um den Grund zu sehen.",
+  "sc_judged": "Beurteilt werden die letzten {judge} Perioden, nicht nur die jüngste.",
+  "sc_limits": "Die Grenzen stammen hier aus {base}.",
   "query": "Abfrage",
   "cmp": {
    "up": "Höher",
@@ -543,7 +553,8 @@
    "run_below": "▼ {n} Perioden unter der Mittellinie",
    "short": "Zu kurze Historie ({n} Punkte)",
    "prov": "Vorläufige Grenzen ({n} Punkte)",
-   "last": "Basis: letzter verfügbarer Wert (jüngste Periode ohne Daten)"
+   "last": "Basis: letzter verfügbarer Wert (jüngste Periode ohne Daten)",
+   "last_small": "Basis: letzter Wert mit mindestens {m} Beobachtungen"
   },
   "sc_tgt": {
    "none": "Kein Wert",
@@ -553,7 +564,9 @@
    "between": "Zwischen Untergrenze und Ziel",
    "above_floor": "Über der Untergrenze",
    "open": "Kein Ziel",
-   "at_floor": "An der Untergrenze (Intervall schließt sie ein)"
+   "at_floor": "An der Untergrenze (Intervall schließt sie ein)",
+   "short": "Ziel nicht erreicht",
+   "at_target": "Am Ziel (Intervall schließt es ein)"
   },
   "sc_role": {
    "north_star": "North Star Metric",
@@ -573,7 +586,8 @@
   "sc_signal": "Signal",
   "sc_vs_target": "Gegen Ziel",
   "sc_tip_sig": "Natürliche Grenzen ({kind}) {lo} bis {hi}, aus den {n} Perioden davor berechnet",
-  "sc_tip_short": "Nur {n} frühere Perioden für Grenzen. Ein Signal braucht mindestens 6",
+  "sc_tip_base": "Natürliche Grenzen ({kind}) {lo} bis {hi}, aus {n} Perioden des Basiszeitraums berechnet",
+  "sc_tip_short": "{n} nutzbare Perioden im Basiszeitraum. Ein Signal braucht mindestens 6",
   "sc_tip_target": "Grundlage des Ziels: {basis}",
   "step_open": "Messfenster noch offen, der Wert kann noch steigen",
   "attribution": "Attribution: {rule}. Ohne Kontrollgruppe sind diese Anteile attribuiert, nicht inkrementell.",
@@ -629,9 +643,11 @@
    "changed": "Definition geändert, nicht vergleichbar"
   },
   "weak_point": "unter {m}, nicht in Linie und Grenzen",
-  "sg_short": "{n} nutzbare Punkte; Grenzen brauchen 6 im Basiszeitraum.",
-  "sg_in": "Alle {m} beurteilten Punkte liegen innerhalb der Grenzen.",
+  "sg_short": "{n} nutzbare Punkte im Basiszeitraum; Grenzen brauchen 6.",
+  "sg_in": "Kein beurteilter Punkt liegt außerhalb der Grenzen (beurteilte Punkte: {m}).",
   "sg_out": "{n} von {m} beurteilten Punkten liegen außerhalb der Grenzen",
+  "sg_together": "Die {m} beurteilten Punkte ergeben zusammen {v}, außerhalb der Grenzen für diese Summe ({lo} bis {hi})",
+  "rare_note": "Werden weniger als 5 Ereignisse (oder Nichtereignisse) erwartet oder liegt eine Anzahl im Mittel unter 1 je Periode, sind die Grenzen nie enger als beim exakten Test nach Fisher, und die beurteilten Perioden werden auch als Summe geprüft.",
   "sg_run": "{n} Punkte in Folge auf einer Seite der Mittellinie",
   "sg_neutral": "Eine Mengenänderung, weder als besser noch als schlechter gezählt.",
   "sg_limits": "Grenzen {lo} bis {hi}, Mittellinie {c}.",

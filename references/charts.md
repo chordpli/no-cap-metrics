@@ -86,8 +86,8 @@ Every key result of a review at once. Two questions per row, never mixed: did it
   "history":[{"k":38,"n":250},{"k":44,"n":262},{"k":40,"n":248},{"k":36,"n":240},{"k":41,"n":256},{"k":29,"n":244}],"floor":10,"target":20,"target_basis":"Q4 plan","why":"cause unknown, investigating"}]}]}
 ```
 
-Per row: `role` (`north_star`, `input`, `guardrail`, `context`; context rows sit apart and are not judged), `okr` (`committed`, `aspirational`), `history` (earlier periods, ending with the latest value), `floor`, `target`, `target_basis`, `higher`, `neutral` (a count that spend buys), `unit`, `decimals`, `why`. For the chart: `min_n`, `base` (index of the declared base period when the previous one is abnormal; a row may set its own).
-By itself: sets the status (a hand-set `status` is refused), puts rows below the floor first, prints the rule under the table, and shows a percent change only on a base of 100 or more. Without `target_basis` the target reads "provisional target".
+Per row: `role` (`north_star`, `input`, `guardrail`, `context`; context rows sit apart and are not judged), `okr` (`committed`, `aspirational`), `history` (earlier periods, ending with the latest value), `floor`, `target`, `target_basis`, `higher`, `neutral` (a count that spend buys), `count` (false for whole numbers that are measured, not counted; days, hours and % are known by their unit), `unit`, `decimals`, `why`. For the chart: `baseline` and `judge` (as in `signals`; a row may set its own), `min_n`, `base` (index of the declared base period when the previous one is abnormal; a row may set its own).
+By itself: sets the status (a hand-set `status` is refused), puts rows below the floor first and rows with a signal or a missed target next, prints the rule under the table, and shows a percent change only on a base of 100 or more. Without `target_basis` the target reads "provisional target".
 
 ## signals
 
@@ -99,7 +99,7 @@ Which metrics left their own limits. Needs 7 periods or more per metric.
  {"name":"Visits","values":[3100,3180,3050,3120,3010,3150,2400],"unit":"devices","neutral":true}]}
 ```
 
-`pairs` are `[k, n]` for a rate, `values` are counts. A metric whose definition or tracking changed inside the window takes `"changed":"purchase event moved on May 3"`: the chart then calls it not comparable instead of an improvement. Use the same `baseline` and `judge` for a metric everywhere in the report.
+`pairs` are `[k, n]` for a rate, `values` are counts or measured values (`"count":false`, as in a scorecard). A metric whose definition or tracking changed inside the window takes `"changed":"purchase event moved on May 3"`: the chart then calls it not comparable instead of an improvement. Use the same `baseline` and `judge` for a metric everywhere in the report. With a `baseline` every row takes the same periods: `null` before the first value of a metric measured later. The two windows hold for the whole chart, so a metric with its own windows in the scorecard gets a `signals` chart of its own.
 By itself: a judged special cause gets a row of its own, the rest sit two to a row; a neutral count is an increase, never an improvement; no assurance against the target while a special cause is in the window.
 
 ## pace
@@ -195,7 +195,7 @@ The difference of two groups or two periods across several metrics, against 0. W
 
 `a` is the base. `assumed` marks a margin the team did not set. Comparing two periods of one group, add `"design":"periods"`: the checker and the ledger then do not treat the report as an A/B test.
 When the metrics have different lines, give each row its own instead of `lines`: `"goal":2` for the smallest difference worth it, `"limit":0.5` for a guardrail (negative when a fall is the harm). The line is drawn on that row only.
-By itself: a difference whose interval includes 0 stays grey. From six rows on (days, segments) a row says only where its interval lies.
+By itself: a difference whose interval includes 0 stays grey. From six rows on (days, segments) a row says only where its interval lies. The smallest difference the sample could detect is worked out for one comparison (5%, 80% power), so it is smaller than what `stats.py mde --comparisons` prints.
 
 ## decision_rule
 

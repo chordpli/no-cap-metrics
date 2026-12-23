@@ -251,7 +251,7 @@
           </div>
           <div class="dg-test" data-hyp="h-ltv-1" data-by="2026-12-12" data-next="5">
             <p class="dg-do">Get the real cost of goods ratio and shipping cost from finance, then recompute LTV.</p>
-            <p class="dg-predict">The real ratio is outside {{ref param 52%}} to {{ref param 58%}}, which moves social LTV:CAC outside 1.55 to 1.75. Checked by Dec 12.</p>
+            <p class="dg-predict">The real ratio is outside {{ref param 52%}} to {{ref param 58%}}, which moves social LTV:CAC outside 1.52 to 1.79. Checked by Dec 12.</p>
             <p class="dg-kill">A real ratio between {{ref param 52%}} and {{ref param 58%}} rejects H1: the LTV level stands.</p>
             <p class="dg-learn">If rejected, the level is sound and the channel gap is repeat purchase (H2). The budget call then rests on incremental ROAS, not on LTV.</p>
           </div>
@@ -360,9 +360,9 @@
           </div>
           <div class="dg-test" data-hyp="h-pay-2" data-by="2027-01-07" data-next="2">
             <p class="dg-do">Split mobile traffic 50/50 between the old and new checkout screens for 4 weeks from Dec 10.</p>
-            <p class="dg-predict">The old screen completes at least {{ref param 5%p}} higher, and card validation errors on the new screen are at least five times the old. Checked on Jan 7.</p>
+            <p class="dg-predict">The old screen completes at least {{ref param 5 pp}} higher, and card validation errors on the new screen are at least five times the old. Checked on Jan 7.</p>
             <p class="dg-kill">If the interval of the difference contains 0, or the new screen is higher, H2 is rejected.</p>
-            <p class="dg-unclear">If the old screen is ahead with the interval above 0 but by less than {{ref param 5%p}}, the field explains part of the drop. The new screen stays, the card number field goes back to one box, and the split runs 2 more weeks.</p>
+            <p class="dg-unclear">If the old screen is ahead with the interval above 0 but by less than {{ref param 5 pp}}, the field explains part of the drop. The new screen stays, the card number field goes back to one box, and the split runs 2 more weeks.</p>
             <p class="dg-learn">If rejected, the screen is not the cause. The drop goes back to the season and the payment provider, and the rollback is off the table.</p>
           </div>
         </div>
@@ -693,11 +693,11 @@
           <p class="badge" data-status="hold">Within seasonal range</p>
         </div>
         <p class="metric-value"><span data-ref="calc">6.70%</span><span class="n">₩44.58M/₩665M</span></p>
-        <p class="metric-read">Higher than October's {{ref calc 6.09%}}, but close to last November's {{ref calc 6.58%}}. Black Friday orders have more refunds.</p>
+        <p class="metric-read">Higher than October's {{calc 33125200/544259600 % 2}}, but close to last November's {{calc 41427800/629530000 % 2}}. Black Friday orders have more refunds.</p>
         <div class="diag">
           <div class="dg-read" data-call="hold">
-            <p class="dg-norm">Refunds stay near {{ref calc 6.0%}} to {{ref calc 6.1%}} of revenue outside the peak, and rise in November and December with Black Friday ({{ref calc 6.58%}} and {{ref calc 6.24%}} last year).</p>
-            <p class="dg-now">November is at {{ref calc 6.70%}}, a little above last November.</p>
+            <p class="dg-norm">Refunds stay near {{ref calc 6.0%}} to {{ref calc 6.1%}} of revenue outside the peak, and rise in November and December with Black Friday ({{calc 41427800/629530000 % 2}} and {{calc 42972300/688666200 % 2}} last year).</p>
+            <p class="dg-now">November is at {{calc 44575100/665186400 % 2}}, a little above last November.</p>
           </div>
           <div class="dg-hyp" id="h-refund-1" data-conf="low">
             <p class="dg-claim">Refunds are booked by refund date, so late October orders land in November (a definition error).</p>
@@ -707,7 +707,7 @@
           </div>
           <div class="dg-hyp" id="h-refund-2" data-conf="high">
             <p class="dg-claim">Black Friday orders are refunded more, as every year.</p>
-            <p class="dg-for">Last November was at {{ref calc 6.58%}}, against {{ref calc 6.0%}} to {{ref calc 6.1%}} in other months.</p>
+            <p class="dg-for">Last November was at {{calc 41427800/629530000 % 2}}, against {{ref calc 6.0%}} to {{ref calc 6.1%}} in other months.</p>
             <p class="dg-against">None found.</p>
             <p class="dg-split">December, which should fall back toward last December.</p>
           </div>
@@ -719,8 +719,8 @@
           </div>
           <div class="dg-test" data-hyp="h-refund-2" data-by="2027-01-10">
             <p class="dg-do">Close December and compare its refund share with last December.</p>
-            <p class="dg-predict">December refunds fall to {{ref calc 6.3%}} of revenue or less. Checked on Jan 10.</p>
-            <p class="dg-kill">If December stays above {{ref calc 6.3%}}, H2 is rejected.</p>
+            <p class="dg-predict">December refunds fall to {{ref param 6.3%}} of revenue or less. Checked on Jan 10.</p>
+            <p class="dg-kill">If December stays above {{ref param 6.3%}}, H2 is rejected.</p>
             <p class="dg-learn">If rejected, refunds rose beyond the season. H1 is checked next, and finance recomputes the margin with the higher refund share.</p>
           </div>
         </div>
@@ -964,11 +964,11 @@
           <tbody>
             <tr><th scope="row">{{ref param 10%}} of users, 200,500</th><td class="num">relative {{ref calc 13.3%}}</td><td class="num">4 weeks</td></tr>
             <tr><th scope="row">{{ref param 20%}} of users, about 400,100</th><td class="num">relative {{ref calc 9.3%}}</td><td class="num">4 weeks</td></tr>
-            <tr><th scope="row">Equal split, 511,742 per variant</th><td class="num">relative {{ref calc 8.2%}}</td><td class="num">3 weeks</td></tr>
+            <tr><th scope="row">Equal split, 511,742 per variant</th><td class="num">relative {{calc 9180/1800000/(945/200500)-1 %}}</td><td class="num">3 weeks</td></tr>
           </tbody>
         </table>
       </div>
-      <details><summary>Assumptions</summary><p class="note">Assumes the holdout purchase rate stays at {{ref param 0.47%}} (stats.py mde). The eligible population is the 2,000,500 users of the last test over 4 weeks, 500,125 a week. Sized on them, an equal split needs 511,742 per variant to detect the relative {{ref calc 8.2%}} seen (stats.py size 0.004713 0.0051 --weekly-total 500125), 3 weeks. A {{ref param 20%}} holdout over 4 weeks stays short of that, so its result is borderline; turning ads off for half of users costs more than the extra precision is worth.</p></details>
+      <details><summary>Assumptions</summary><p class="note">Assumes the holdout purchase rate stays at {{ref param 0.47%}} (stats.py mde). The eligible population is the 2,000,500 users of the last test over 4 weeks, 500,125 a week. Sized on them, an equal split needs 511,742 per variant to detect the relative {{calc 9180/1800000/(945/200500)-1 %}} seen (stats.py size 0.004713 0.0051 --weekly-total 500125), 3 weeks. A {{ref param 20%}} holdout over 4 weeks stays short of that, so its result is borderline; turning ads off for half of users costs more than the extra precision is worth.</p></details>
     </div>
 </section>
 

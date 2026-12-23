@@ -53,7 +53,7 @@ from html.parser import HTMLParser
 sys.dont_write_bytecode = True  # the skill folder may be shared or read-only
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script folder off the path
 from charts import PLOT_MIN, text_width  # noqa: E402
-from fill import wrap_terms  # noqa: E402
+from fill import Bad, calc, wrap_terms  # noqa: E402
 import l10n  # noqa: E402
 from stats import newcombe, wilson  # noqa: E402
 
@@ -882,9 +882,11 @@ def check_rules(root, ids, rep):
     for f in figs:
         try:
             obs = json.loads(f.attrs["data-obs"]) if f.attrs.get("data-obs") else []
-            sigs = json.loads(f.attrs["data-sigs"]) if f.attrs.get("data-sigs") else {}
+            sigs, windows = (json.loads(f.attrs[x]) if f.attrs.get(x) else {} for x in ("data-sigs", "data-windows"))
+            if any(not isinstance(w, list) or len(w) != 3 for w in windows.values()):
+                raise ValueError
         except ValueError:
-            rep.err("rules", f.line, "could not read data-obs or data-sigs. Do not edit chart markup by hand")
+            rep.err("rules", f.line, "could not read data-obs, data-sigs or data-windows. Do not edit chart markup by hand")
             continue
         for o in obs:
             mid, period, k, n = o["m"], o["p"], o["k"], o["n"]
@@ -893,12 +895,12 @@ def check_rules(root, ids, rep):
                 show = lambda a, b: f"{a:g}/{b:g}" if b is not None else f"{a:g}"
                 rep.err("rules", f.line, f'metric "{mid}" at "{period}" is {show(*seen[key][1:])} in the chart at line {seen[key][0]} and {show(k, n)} here. One metric shows one value per period')
             seen.setdefault(key, (f.line, k, n))
-        window = (f.attrs.get("data-base"), f.attrs.get("data-judge"))
         for mid, sig in sigs.items():
+            window = "baseline {}, judged {}, {} periods".format(*windows[mid]) if mid in windows else f'baseline {f.attrs.get("data-base")}, judged {f.attrs.get("data-judge")}'
             if mid in sig_seen and sig_seen[mid][1] != sig:
                 o = sig_seen[mid]
-                rep.err("rules", f.line, f'metric "{mid}" reads "{o[1]}" in the chart at line {o[0]} (baseline {o[2][0]}, judged {o[2][1]}) and "{sig}" here (baseline {window[0]}, judged {window[1]}). '
-                        "Use one baseline window and one judged window for the same metric in the whole report")
+                rep.err("rules", f.line, f'metric "{mid}" reads "{o[1]}" in the chart at line {o[0]} ({o[2]}) and "{sig}" here ({window}). '
+                        "Use one baseline window and one judged window for the same metric in the whole report, on the same periods")
             sig_seen.setdefault(mid, (f.line, sig, window))
     table = first(root, lambda n: n.tag == "table" and "metric-dict" in n.classes)
     if table is not None:
@@ -1376,13 +1378,6 @@ def check_style(root, raw, rep):
         rep.notes.append(f"main text: {long_n} long sentences, {gloss_n} lines with two or more glosses")
 
 
-def term_rx(w):
-    """A glossary word as a pattern. Latin words need word edges; Korean, Japanese and Chinese do not use spaces."""
-    if re.search(r"[A-Za-zÀ-ÿ0-9]$", w) and re.match(r"[A-Za-zÀ-ÿ0-9]", w):
-        return re.compile(rf"(?<![A-Za-zÀ-ÿ0-9]){re.escape(w)}(?![A-Za-zÀ-ÿ0-9])")
-    return re.compile(re.escape(w))
-
-
 KO_SPACED_PARTICLE = (r"[A-Za-z0-9%)\]]\s+(?:은|는|을|를|으로|로|와|과|예요|이에요|에서|에게|에는|의|이라|이고)(?=[\s.,!?)\]:;]|$)")
 
 
@@ -1390,8 +1385,8 @@ def check_mixed_terms(seen_text, rep):
     """One concept, one name: warn when a report uses the preferred term and one of its avoid words for the same concept."""
     for g in l10n.glossary_rows():
         good = [w for w in [g["term"]] + g["find"] if w]
-        used_good = next(((w, line) for w in good for text, line in seen_text if term_rx(w).search(text)), None)
-        used_bad = [(w, line) for w in g["avoid"] for text, line in seen_text if term_rx(w).search(text)]
+        used_good = next(((w, line) for w in good for text, line in seen_text if l10n.term_rx(w).search(text)), None)
+        used_bad = [(w, line) for w in g["avoid"] for text, line in seen_text if l10n.term_rx(w).search(text)]
         if used_good and used_bad:
             w, line = used_bad[0]
             rep.warn("words", line, f"two names for one concept: '{used_good[0]}' and '{w}'. Use '{g['term']}' throughout (glossary of the report language)")
@@ -1496,7 +1491,7 @@ def check_ratios(root, rep):
                     checked = True
                     continue
                 exp = (y - x) if is_pp else 100 * (y - x) / x
-                if not close(tok, exp) or (tonum(tok) < 0) != (round(exp, 6) < 0):
+                if not close(tok, exp):
                     rep.err("rates", n.line, hint(n) + f"the shown change {tok}{'%p' if is_pp else '%'} differs from {exp:+.2f} computed from {a['data-from']} to {a['data-to']}")
                 checked = True
             for m in TIMES.finditer(text):
@@ -1511,6 +1506,14 @@ def check_ratios(root, rep):
         if "data-ci" in a or "data-dci" in a:
             check_intervals(n, rep)
             counts["interval"] = counts.get("interval", 0) + 1
+        if "data-calc" in a:
+            try:
+                want = l10n.canon(html.unescape(re.sub(r"<[^>]+>", "", calc(a["data-calc"]))))
+            except Bad as e:
+                want = str(e)
+            if re.sub(r"[\s\u2060]", "", n.text()) != re.sub(r"[\s\u2060]", "", want):
+                rep.err("rates", n.line, hint(n) + f"the shown value {n.text()} differs from its formula: {a['data-calc']} is {want}")
+            counts["calc"] = counts.get("calc", 0) + 1
         if "data-ref" in a:
             if a["data-ref"] not in REFS:
                 rep.err("rates", n.line, f'data-ref="{a["data-ref"]}" is not a valid value ({", ".join(sorted(REFS))})')
@@ -1538,7 +1541,7 @@ def check_ratios(root, rep):
             else:
                 rep.err("rates", line, "a rate without n. In the body source, write it with a macro"
                         f" (measured values with rn numerator/denominator, changes with d before>after %, reference numbers such as targets or assumptions with ref kind value): {ctx}")
-    rep.notes.append(f"recomputed {counts['ratio']} rates, {counts['change']} changes and {counts.get('interval', 0)} intervals; {counts['ref']} reference numbers")
+    rep.notes.append(f"recomputed {counts['ratio']} rates, {counts['change']} changes, {counts.get('interval', 0)} intervals and {counts.get('calc', 0)} formulas; {counts['ref']} reference numbers")
 
 
 def _rate_key(text):

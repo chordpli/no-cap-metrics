@@ -251,7 +251,7 @@
           </div>
           <div class="dg-test" data-hyp="h-ltv-1" data-by="2026-12-12" data-next="5">
             <p class="dg-do">Die tatsächliche Wareneinsatzquote und Versandkosten von der Finanzabteilung holen und den LTV neu berechnen.</p>
-            <p class="dg-predict">Die tatsächliche Quote liegt außerhalb von {{ref param 52 %}} bis {{ref param 58 %}}, womit LTV:CAC für Social außerhalb von 1,55 bis 1,75 landet. Geprüft bis 12.12.</p>
+            <p class="dg-predict">Die tatsächliche Quote liegt außerhalb von {{ref param 52 %}} bis {{ref param 58 %}}, womit LTV:CAC für Social außerhalb von 1,52 bis 1,79 landet. Geprüft bis 12.12.</p>
             <p class="dg-kill">Eine tatsächliche Quote zwischen {{ref param 52 %}} und {{ref param 58 %}} widerlegt H1: Das Niveau des LTV steht.</p>
             <p class="dg-learn">Ist sie widerlegt, stimmt das Niveau, und die Lücke zwischen den Kanälen ist der Wiederkauf (H2). Die Budgetentscheidung stützt sich dann auf den inkrementellen ROAS, nicht auf den LTV.</p>
           </div>
@@ -693,11 +693,11 @@
           <p class="badge" data-status="hold">Saisonübliches Niveau</p>
         </div>
         <p class="metric-value"><span data-ref="calc">6,70 %</span><span class="n">44,6 Mio. KRW/665,2 Mio. KRW</span></p>
-        <p class="metric-read">Höher als im Oktober ({{ref calc 6,09 %}}), aber ähnlich wie im November 2025 ({{ref calc 6,58 %}}). Bestellungen vom Black Friday werden oft erstattet.</p>
+        <p class="metric-read">Höher als im Oktober ({{calc 33125200/544259600 % 2}}), aber ähnlich wie im November 2025 ({{calc 41427800/629530000 % 2}}). Bestellungen vom Black Friday werden oft erstattet.</p>
         <div class="diag">
           <div class="dg-read" data-call="hold">
-            <p class="dg-norm">Erstattungen bleiben außerhalb der Hochsaison bei etwa {{ref calc 6,0 %}} bis {{ref calc 6,1 %}} des Umsatzes und steigen im November und Dezember mit Black Friday ({{ref calc 6,58 %}} und {{ref calc 6,24 %}} im Vorjahr).</p>
-            <p class="dg-now">Der November liegt bei {{ref calc 6,70 %}}, etwas über dem Vorjahresnovember.</p>
+            <p class="dg-norm">Erstattungen bleiben außerhalb der Hochsaison bei etwa {{ref calc 6,0 %}} bis {{ref calc 6,1 %}} des Umsatzes und steigen im November und Dezember mit Black Friday ({{calc 41427800/629530000 % 2}} und {{calc 42972300/688666200 % 2}} im Vorjahr).</p>
+            <p class="dg-now">Der November liegt bei {{calc 44575100/665186400 % 2}}, etwas über dem Vorjahresnovember.</p>
           </div>
           <div class="dg-hyp" id="h-refund-1" data-conf="low">
             <p class="dg-claim">Erstattungen werden nach Erstattungsdatum gebucht, sodass Bestellungen von Ende Oktober im November landen (ein Definitionsfehler).</p>
@@ -707,7 +707,7 @@
           </div>
           <div class="dg-hyp" id="h-refund-2" data-conf="high">
             <p class="dg-claim">Bestellungen vom Black Friday werden häufiger erstattet, wie jedes Jahr.</p>
-            <p class="dg-for">Der Vorjahresnovember lag bei {{ref calc 6,58 %}}, gegenüber {{ref calc 6,0 %}} bis {{ref calc 6,1 %}} in anderen Monaten.</p>
+            <p class="dg-for">Der Vorjahresnovember lag bei {{calc 41427800/629530000 % 2}}, gegenüber {{ref calc 6,0 %}} bis {{ref calc 6,1 %}} in anderen Monaten.</p>
             <p class="dg-against">Keine gefunden.</p>
             <p class="dg-split">Der Dezember, der wieder in Richtung des Vorjahresdezembers fallen sollte.</p>
           </div>
@@ -719,8 +719,8 @@
           </div>
           <div class="dg-test" data-hyp="h-refund-2" data-by="2027-01-10">
             <p class="dg-do">Den Dezember abschließen und seinen Erstattungsanteil mit dem Vorjahresdezember vergleichen.</p>
-            <p class="dg-predict">Die Erstattungen im Dezember fallen auf {{ref calc 6,3 %}} des Umsatzes oder weniger. Geprüft am 10.1.</p>
-            <p class="dg-kill">Liegt der Dezember über {{ref calc 6,3 %}}, ist H2 widerlegt.</p>
+            <p class="dg-predict">Die Erstattungen im Dezember fallen auf {{ref param 6,3 %}} des Umsatzes oder weniger. Geprüft am 10.1.</p>
+            <p class="dg-kill">Liegt der Dezember über {{ref param 6,3 %}}, ist H2 widerlegt.</p>
             <p class="dg-learn">Ist sie widerlegt, stiegen die Erstattungen über die Saison hinaus. Als Nächstes wird H1 geprüft, und die Finanzabteilung berechnet den Deckungsbeitrag mit dem höheren Erstattungsanteil neu.</p>
           </div>
         </div>
@@ -964,11 +964,11 @@
           <tbody>
             <tr><th scope="row">{{ref param 10 %}} der Nutzer, 200.500</th><td class="num">relativ {{ref calc 13,3 %}}</td><td class="num">4 Wochen</td></tr>
             <tr><th scope="row">{{ref param 20 %}} der Nutzer, rund 400.100</th><td class="num">relativ {{ref calc 9,3 %}}</td><td class="num">4 Wochen</td></tr>
-            <tr><th scope="row">Gleiche Aufteilung, 511.742 je Variante</th><td class="num">relativ {{ref calc 8,2 %}}</td><td class="num">3 Wochen</td></tr>
+            <tr><th scope="row">Gleiche Aufteilung, 511.742 je Variante</th><td class="num">relativ {{calc 9180/1800000/(945/200500)-1 %}}</td><td class="num">3 Wochen</td></tr>
           </tbody>
         </table>
       </div>
-      <details><summary>Annahme</summary><p class="note">Angenommen ist eine unveränderte Kaufrate im Holdout von {{ref param 0,47 %}} (stats.py mde). Die berechtigte Population sind die 2.000.500 Nutzer des letzten Tests über 4 Wochen, also 500.125 pro Woche. Bei gleicher Aufteilung braucht es 511.742 je Variante und 3 Wochen (stats.py size 0.004713 0.0051 --weekly-total 500125), um den beobachteten relativen Unterschied von {{ref calc 8,2 %}} zu erkennen. Ein {{ref param 20 %}}-Holdout über 4 Wochen bleibt darunter, sein Ergebnis ist ein Grenzfall. Werbung für die Hälfte der Nutzer abzuschalten kostet mehr, als die zusätzliche Genauigkeit wert ist.</p></details>
+      <details><summary>Annahme</summary><p class="note">Angenommen ist eine unveränderte Kaufrate im Holdout von {{ref param 0,47 %}} (stats.py mde). Die berechtigte Population sind die 2.000.500 Nutzer des letzten Tests über 4 Wochen, also 500.125 pro Woche. Bei gleicher Aufteilung braucht es 511.742 je Variante und 3 Wochen (stats.py size 0.004713 0.0051 --weekly-total 500125), um den beobachteten relativen Unterschied von {{calc 9180/1800000/(945/200500)-1 %}} zu erkennen. Ein {{ref param 20 %}}-Holdout über 4 Wochen bleibt darunter, sein Ergebnis ist ein Grenzfall. Werbung für die Hälfte der Nutzer abzuschalten kostet mehr, als die zusätzliche Genauigkeit wert ist.</p></details>
     </div>
 </section>
 

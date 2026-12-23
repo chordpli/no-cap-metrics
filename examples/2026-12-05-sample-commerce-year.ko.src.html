@@ -251,7 +251,7 @@
           </div>
           <div class="dg-test" data-hyp="h-ltv-1" data-by="2026-12-12" data-next="5">
             <p class="dg-do">재무에서 실제 원가율과 배송비를 받아 LTV를 다시 계산해요.</p>
-            <p class="dg-predict">실제 원가율이 {{ref param 52%}}~{{ref param 58%}} 밖이고, 소셜 LTV:CAC가 1.55~1.75 밖으로 움직여요. 12월 12일까지 확인해요.</p>
+            <p class="dg-predict">실제 원가율이 {{ref param 52%}}~{{ref param 58%}} 밖이고, 소셜 LTV:CAC가 1.52~1.79 밖으로 움직여요. 12월 12일까지 확인해요.</p>
             <p class="dg-kill">실제 원가율이 {{ref param 52%}}~{{ref param 58%}} 안이면 H1을 기각해요. LTV 수준은 그대로예요.</p>
             <p class="dg-learn">기각되면 수준은 맞고 채널 차이는 재구매(H2)에서 와요. 그때 예산 판단은 LTV가 아니라 증분 ROAS에 기대요.</p>
           </div>
@@ -693,11 +693,11 @@
           <p class="badge" data-status="hold">성수기 수준</p>
         </div>
         <p class="metric-value"><span data-ref="calc">6.70%</span><span class="n">4,458만 원/6.65억 원</span></p>
-        <p class="metric-read">10월 {{ref calc 6.09%}}보다 높지만 전년 11월 {{ref calc 6.58%}}와 비슷해요. 블랙프라이데이 주문의 환불이 많아요.</p>
+        <p class="metric-read">10월 {{calc 33125200/544259600 % 2}}보다 높지만 전년 11월 {{calc 41427800/629530000 % 2}}와 비슷해요. 블랙프라이데이 주문의 환불이 많아요.</p>
         <div class="diag">
           <div class="dg-read" data-call="hold">
-            <p class="dg-norm">환불은 성수기 밖에서 매출의 {{ref calc 6.0%}}~{{ref calc 6.1%}} 근처에 머물고, 블랙프라이데이가 있는 11월과 12월에 올라요(작년 {{ref calc 6.58%}}와 {{ref calc 6.24%}}).</p>
-            <p class="dg-now">11월은 {{ref calc 6.70%}}로 작년 11월보다 조금 높아요.</p>
+            <p class="dg-norm">환불은 성수기 밖에서 매출의 {{ref calc 6.0%}}~{{ref calc 6.1%}} 근처에 머물고, 블랙프라이데이가 있는 11월과 12월에 올라요(작년 {{calc 41427800/629530000 % 2}}와 {{calc 42972300/688666200 % 2}}).</p>
+            <p class="dg-now">11월은 {{calc 44575100/665186400 % 2}}로 작년 11월보다 조금 높아요.</p>
           </div>
           <div class="dg-hyp" id="h-refund-1" data-conf="low">
             <p class="dg-claim">환불을 환불일 기준으로 잡아서 10월 말 주문이 11월에 들어갔어요(정의 오류).</p>
@@ -707,7 +707,7 @@
           </div>
           <div class="dg-hyp" id="h-refund-2" data-conf="high">
             <p class="dg-claim">해마다 그렇듯 블랙프라이데이 주문의 환불이 많아요.</p>
-            <p class="dg-for">작년 11월은 {{ref calc 6.58%}}로, 다른 달 {{ref calc 6.0%}}~{{ref calc 6.1%}}보다 높았어요.</p>
+            <p class="dg-for">작년 11월은 {{calc 41427800/629530000 % 2}}로, 다른 달 {{ref calc 6.0%}}~{{ref calc 6.1%}}보다 높았어요.</p>
             <p class="dg-against">찾지 못했어요.</p>
             <p class="dg-split">12월이에요. 작년 12월 수준으로 내려와야 해요.</p>
           </div>
@@ -719,8 +719,8 @@
           </div>
           <div class="dg-test" data-hyp="h-refund-2" data-by="2027-01-10">
             <p class="dg-do">12월을 마감하고 환불 비중을 작년 12월과 비교해요.</p>
-            <p class="dg-predict">12월 환불이 매출의 {{ref calc 6.3%}} 이하로 내려가요. 1월 10일에 확인해요.</p>
-            <p class="dg-kill">12월이 {{ref calc 6.3%}}보다 높으면 H2를 기각해요.</p>
+            <p class="dg-predict">12월 환불이 매출의 {{ref param 6.3%}} 이하로 내려가요. 1월 10일에 확인해요.</p>
+            <p class="dg-kill">12월이 {{ref param 6.3%}}보다 높으면 H2를 기각해요.</p>
             <p class="dg-learn">기각되면 환불이 계절 요인보다 더 늘었어요. 다음으로 H1을 확인하고, 재무가 높아진 환불 비중으로 이익을 다시 계산해요.</p>
           </div>
         </div>
@@ -964,11 +964,11 @@
           <tbody>
             <tr><th scope="row">사용자 {{ref param 10%}}, 200,500명</th><td class="num">상대 {{ref calc 13.3%}}</td><td class="num">4주</td></tr>
             <tr><th scope="row">사용자 {{ref param 20%}}, 약 400,100명</th><td class="num">상대 {{ref calc 9.3%}}</td><td class="num">4주</td></tr>
-            <tr><th scope="row">같은 비율 분할, 군당 511,742명</th><td class="num">상대 {{ref calc 8.2%}}</td><td class="num">3주</td></tr>
+            <tr><th scope="row">같은 비율 분할, 군당 511,742명</th><td class="num">상대 {{calc 9180/1800000/(945/200500)-1 %}}</td><td class="num">3주</td></tr>
           </tbody>
         </table>
       </div>
-      <details><summary>가정</summary><p class="note">홀드아웃 구매율 {{ref param 0.47%}}가 유지된다고 가정했어요(stats.py mde). 대상 모집단은 지난 테스트의 4주간 사용자 2,000,500명, 주당 500,125명이에요. 같은 비율로 나누면 군당 511,742명, 3주가 필요해요(stats.py size 0.004713 0.0051 --weekly-total 500125). 이번 관측 차이인 상대 {{ref calc 8.2%}}를 잡는 표본이에요. 4주간 {{ref param 20%}} 홀드아웃은 그에 못 미쳐 결과가 경계선이에요. 사용자 절반에게 광고를 끄는 비용은 정밀도 이득보다 커요.</p></details>
+      <details><summary>가정</summary><p class="note">홀드아웃 구매율 {{ref param 0.47%}}가 유지된다고 가정했어요(stats.py mde). 대상 모집단은 지난 테스트의 4주간 사용자 2,000,500명, 주당 500,125명이에요. 같은 비율로 나누면 군당 511,742명, 3주가 필요해요(stats.py size 0.004713 0.0051 --weekly-total 500125). 이번 관측 차이인 상대 {{calc 9180/1800000/(945/200500)-1 %}}를 잡는 표본이에요. 4주간 {{ref param 20%}} 홀드아웃은 그에 못 미쳐 결과가 경계선이에요. 사용자 절반에게 광고를 끄는 비용은 정밀도 이득보다 커요.</p></details>
     </div>
 </section>
 

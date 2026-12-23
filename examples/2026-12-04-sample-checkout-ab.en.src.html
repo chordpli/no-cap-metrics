@@ -157,7 +157,7 @@
       {"name":"Purchase rate net of refunds","a":[464,10100],"b":[510,10850],"note":"goal metric"}
     ],"lines":[{"label":"Practical significance boundary","value":0.5,"assumed":true}],"decimals":2}
     </script>
-    <details><summary>Why the practical significance boundary is assumed</summary><p class="note">The team set no practical significance boundary, so we assumed {{ref param 0.5%p}}, about {{ref param 10%}} of the purchase conversion rate in relative terms.</p></details>
+    <details><summary>Why the practical significance boundary is assumed</summary><p class="note">The team set no practical significance boundary, so we assumed {{ref param 0.5 pp}}, about {{ref param 10%}} of the purchase conversion rate in relative terms.</p></details>
     <details><summary>Five metrics compared by difference interval</summary>
       <div class="table-wrap">
         <table>
@@ -216,7 +216,7 @@
           <li><a class="tag" href="#t-clicks">Possible lift in checkout starts only</a></li>
           <li><a class="tag" href="#t-srm">SRM</a></li>
         </ul>
-        <details><summary>Calculation and definition</summary><p class="note">Checkout starts divided by visitors, 2-week total. Difference {{d 1202/10100>1391/10850 %p 2}}, difference interval {{dci 1202/10100>1391/10850 2}}, p-value 0.0435. The data does not say whether one visitor started more than once.</p></details>
+        <details><summary>Calculation and definition</summary><p class="note">Checkout starts divided by visitors, 2-week total. Difference {{d 1202/10100>1391/10850 %p 2}}, difference interval {{dci 1202/10100>1391/10850 2}}, p-value {{ref calc 0.0435}}. The data does not say whether one visitor started more than once.</p></details>
       </article>
       <article class="metric" id="m-purchase">
         <div class="metric-head">
@@ -230,8 +230,8 @@
         <p class="metric-read">The difference interval contains 0. The gap is smaller than the minimum detectable effect (MDE) of this sample.</p>
         <div class="diag">
           <div class="dg-read" data-call="hold">
-            <p class="dg-norm">A copy change moves purchase conversion by a fraction of a point. A test that can read it has an MDE below the practical significance boundary, here an assumed {{ref param 0.5%p}}.</p>
-            <p class="dg-now">The difference is {{d 484/10100>551/10850 %p 2}} with interval {{dci 484/10100>551/10850 2}}, and the MDE of {{ref calc +0.88%p}} is above the boundary. The test cannot read the effect it is looking for.</p>
+            <p class="dg-norm">A copy change moves purchase conversion by a fraction of a point. A test that can read it has an MDE below the practical significance boundary, here an assumed {{ref param 0.5 pp}}.</p>
+            <p class="dg-now">The difference is {{d 484/10100>551/10850 %p 2}} with interval {{dci 484/10100>551/10850 2}}, and the MDE of {{ref calc +0.88 pp}} is above the boundary. The test cannot read the effect it is looking for.</p>
           </div>
           <div class="dg-hyp" id="h-purchase-1" data-conf="mid">
             <p class="dg-claim">B's purchases include duplicates, which inflates B (a measurement error).</p>
@@ -256,7 +256,7 @@
           <li><a class="tag" href="#t-totals">Totals not normalized</a></li>
           <li><a class="tag" href="#t-srm">SRM</a></li>
         </ul>
-        <details><summary>Calculation and definition</summary><p class="note">Purchases divided by visitors, 2-week total. Difference {{d 484/10100>551/10850 %p 2}}, difference interval {{dci 484/10100>551/10850 2}}. With 10,100 users per variant, the MDE is {{ref calc +0.88%p}} (stats.py mde). Weekly gaps are similar, week 1 {{d 248/5120>281/5490 %p 2}} and week 2 {{d 236/4980>270/5360 %p 2}}, and both intervals contain 0.</p></details>
+        <details><summary>Calculation and definition</summary><p class="note">Purchases divided by visitors, 2-week total. Difference {{d 484/10100>551/10850 %p 2}}, difference interval {{dci 484/10100>551/10850 2}}. With 10,100 users per variant, the MDE is {{ref calc +0.88 pp}} (stats.py mde). Weekly gaps are similar, week 1 {{d 248/5120>281/5490 %p 2}} and week 2 {{d 236/4980>270/5360 %p 2}}, and both intervals contain 0.</p></details>
       </article>
       <article class="metric" id="m-net">
         <div class="metric-head">
@@ -531,7 +531,7 @@
         <div><dt>Verification step</dt><dd>Make purchase conversion rate the one goal metric of the rerun, and watch refund rate as a guardrail.</dd></div>
       </dl>
       <details><summary>Details</summary>
-        <p class="note">The interval of the difference {{d 1202/10100>1391/10850 %p 2}} is {{dci 1202/10100>1391/10850 2}}. Five rate metrics were compared on 2-week totals, so even with no effect, the chance that at least one comes out like this is {{ref calc 22.6%}}.</p>
+        <p class="note">The interval of the difference {{d 1202/10100>1391/10850 %p 2}} is {{dci 1202/10100>1391/10850 2}}. Five rate metrics were compared on 2-week totals, so even with no effect, the chance that at least one comes out like this is {{calc 1-95%*95%*95%*95%*95% %}}.</p>
         <p class="note">The share going from start to purchase is A {{rn 484/1202 events}} and B {{rn 551/1391 events}}.</p>
       </details>
       <p class="src">Source {{src X31}} {{src X25}} {{src X40}}</p>
@@ -630,7 +630,7 @@
         </table>
       </div>
       <details><summary>Assumptions</summary>
-        <p class="note">The weekly inflow is the 10,475 visitors who reach checkout and see the button (both variants, the two-week average). Sized with a significance level of 5% and power of 80% (stats.py size). Running only 2 weeks gives an MDE of {{ref calc +0.86%p}}.</p>
+        <p class="note">The weekly inflow is the 10,475 visitors who reach checkout and see the button (both variants, the two-week average). Sized with a significance level of 5% and power of 80% (stats.py size). Running only 2 weeks gives an MDE of {{ref calc +0.86 pp}}.</p>
         <p class="note">The 7-week threshold can decide. We set B's true conversion at {{ref param 5.28%}} and ran stats.py threshold --expected. The whole interval of B's 32,607 users lands above A's {{rn 484/10100 users}} with probability {{ref calc 98%}}.</p>
         <p class="note">The team set no practical significance boundary, so we used a relative {{ref param 10%}} for now. We followed the rule that small companies look for gains above {{ref benchmark 10%}}. If you do not expect that much from one line of copy, keeping A without a rerun costs less.</p>
         <p class="note">If it starts on 2026-12-18, 7 weeks later is 2027-02-05, and the period includes year end and the first week of the new year. {{src X23}} {{src X50}} {{src X45}} {{src D35}}</p>

@@ -83,7 +83,45 @@ def t(key, **kw):
         for part in key.split("."):
             node = node.get(part, key) if isinstance(node, dict) else key
     s = node if isinstance(node, str) else key
-    return s.format(**kw) if kw else s
+    return particles(s.format(**kw)) if kw else s
+
+
+JOSA = {"이(가)": ("이", "가"), "과(와)": ("과", "와"), "(으)로": ("으로", "로"), "이에요(예요)": ("이에요", "예요")}
+JOSA_RX = re.compile("|".join(map(re.escape, JOSA)))
+
+
+def particles(s):
+    """Korean particles follow the last sound of the word before them (450명으로, 1,440대로). A text that puts one right after
+    a filled-in value holds both forms, as in '{n}(으)로', and this keeps the one that fits."""
+    def pick(m):
+        coda = _coda(s[:m.start()])
+        return JOSA[m.group(0)][0 if coda == "c" or coda == "l" and m.group(0) != "(으)로" else 1]
+    return JOSA_RX.sub(pick, s)
+
+
+def _coda(text):
+    """How the last spoken syllable ends: '' (a vowel), 'l' (ㄹ) or 'c' (another consonant). Tags, quotes and a closing parenthesis are not spoken."""
+    text = re.sub(r"<[^>]*>|\u2060", "", text).rstrip(" \"'’”」』")
+    text = re.sub(r"\s*\([^()]*\)$", "", text)
+    last = text[-1:]
+    if "가" <= last <= "힣":
+        return {0: "", 8: "l"}.get((ord(last) - ord("가")) % 28, "c")
+    if last.isdigit():
+        return {"0": "c", "1": "l", "3": "c", "6": "c", "7": "l", "8": "l"}.get(last, "")
+    if text.endswith("%p"):
+        return ""  # 퍼센트포인트
+    if last in "LR":  # an acronym is read letter by letter: 엘, 알
+        return "l"
+    return "l" if last == "l" else "c" if last and last in "MNmn" else ""
+
+
+def term_rx(w, inflected=False):
+    """A glossary word as a pattern. Latin words and numbers need word edges (D1 is not in D16); Korean, Japanese and Chinese do not use spaces.
+    inflected also accepts an ending in small letters (cohorts, Kohorten)."""
+    latin = "A-Za-zÀ-ÿ0-9"
+    head = rf"(?<![{latin}])" if re.match(rf"[{latin}]", w) else ""
+    tail = "" if not re.search(rf"[{latin}]$", w) else r"(?![A-ZÀ-Þ0-9])" if inflected and not w[-1].isdigit() else rf"(?![{latin}])"
+    return re.compile(head + re.escape(w) + tail)
 
 
 def glossary_path(code=None):
@@ -106,8 +144,10 @@ def glossary_rows(code=None):
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
         if len(cells) < 6 or not cells[0]:
             continue
-        rows.append({"term": cells[0], "en": cells[1], "def": cells[2],
-                     "find": [w.strip() for w in cells[3].split(",") if w.strip()] or [cells[0]],
+        find = [w.strip() for w in cells[3].split(",") if w.strip()]
+        if not find or re.search("[,、]", cells[0]):  # a name with a comma in it cannot be listed in the comma-separated column
+            find.append(cells[0])
+        rows.append({"term": cells[0], "en": cells[1], "def": cells[2], "find": find,
                      "avoid": [w.strip() for w in cells[4].split(",") if w.strip()],
                      "refs": cells[5]})
     return rows
@@ -124,10 +164,8 @@ def num(v, d=0, sign=False, group=True):
     f = _fmt()
     s = f"{abs(v):,.{d}f}" if group else f"{abs(v):.{d}f}"
     s = s.replace(",", "\x00").replace(".", f["decimal"]).replace("\x00", f["group"] if group else "")
-    if v < 0 and float(f"{abs(v):.{d}f}") != 0:
-        s = f["minus"] + s
-    elif sign:
-        s = "+" + s
+    if float(f"{abs(v):.{d}f}") != 0:  # a change that rounds to zero has no direction to show
+        s = f["minus"] + s if v < 0 else "+" + s if sign else s
     return s
 
 
@@ -166,17 +204,46 @@ def ci_label():
     return _fmt()["ci"]
 
 
-def money(v, unit):
-    """Money in the language's short form. unit is the currency code in the spec ('KRW', or '원' in older specs)."""
+def money(v, unit, d=None):
+    """Money in the language's short form. unit is the currency code in the spec ('KRW', or '원' in older specs).
+    A currency without a short form shows whole amounts, and cents under 100. d sets its decimals."""
     f = _fmt()
     cur = "KRW" if unit in ("원", "KRW") else unit
     rules = f.get("money", {}).get(cur) or f.get("money", {}).get("*")
     if not rules:
-        return f"{num(v, 0)} {cur}"
+        return f"{num(v, d if d is not None else 0 if abs(v) >= 100 or float(v).is_integer() else 2)} {cur}"
     for step in rules:
         if abs(v) >= step["min"]:
             return step["fmt"].format(n=num(v / step["div"], step.get("d", 0)))
     return rules[-1]["fmt"].format(n=num(v, 0))
+
+
+def read(text):
+    """A number typed in a macro or a formula. The notation is the same in every report language: 1546 or 1,546, and a point before the decimals.
+    Raises ValueError with what to type instead, because 1.546 in a German table is a count and 10,5 is not 105."""
+    if not re.fullmatch(r"\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?", text):
+        raise ValueError(f"cannot read the number {text}: type a point before the decimals and commas only between groups of three digits, like 10.5 or 1,546")
+    if _fmt()["decimal"] == "," and re.fullmatch(r"[1-9]\d{0,2}(?:\.\d{3})+", text):
+        raise ValueError(f"{text} can be read two ways: type {text.replace('.', '')} for the count, or {text}0 for the decimal number")
+    return float(text.replace(",", ""))
+
+
+PERCENT = re.compile(r"%|％|pct\.?|percent(?:age)?|per cent|prozent|pour ?cent|por cento|퍼센트|프로|パーセント", re.I)
+POINTS = re.compile(r"%p|pp\.?|ppt|p\. ?p\.?|(?:percentage|percent|per cent|pct\.?|[%％])[ -]?(?:points?|pts?\.?|punkte?n?|포인트|ポイント)|prozentpunkte?n?|points? de pourcentage"
+                    r"|pontos? p(?:er|or)centua(?:l|is)|퍼센트 ?포인트|パーセントポイント", re.I)
+PERCENT_LIKE = re.compile(r"[%％]|\bpct\b|per ?cent(?:s|ages?)?\b|prozent|pour ?cent\b|por ?cento\b|percentua|퍼센트|パーセント", re.I)  # says percent in a way nobody listed
+LOOSE_POINTS = re.compile(r"pts?|points?|punkte?n?|pontos?|포인트|ポイント", re.I)  # loyalty points and NPS points are counts, so these alone settle nothing
+
+
+def share_unit(unit):
+    """'%' or '%p' for a unit that means one of them, in words or signs; 'points' when it could; None for any other unit.
+    A unit that speaks of percent in another way is refused, since its number would come out a hundred times too small."""
+    kind = "%" if PERCENT.fullmatch(unit) else "%p" if POINTS.fullmatch(unit) else "points" if LOOSE_POINTS.fullmatch(unit) else None
+    if kind is None and re.search(r"\bbps?\b|\bbasis[ -]?(?:points?|punkte?n?)\b", unit, re.I):
+        raise ValueError(f"write the rates in percent and the unit %p, not {unit}: 250 bps is 2.5%")
+    if kind is None and PERCENT_LIKE.search(unit):
+        raise ValueError(f"write the unit {unit} as % or %p. The build puts it in the words of the report language")
+    return kind
 
 
 def month_day(d):

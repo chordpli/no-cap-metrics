@@ -251,7 +251,7 @@
           </div>
           <div class="dg-test" data-hyp="h-ltv-1" data-by="2026-12-12" data-next="5">
             <p class="dg-do">財務から原価率と配送費の実績値を受け取り、LTVを計算し直します。</p>
-            <p class="dg-predict">実績の原価率が{{ref param 52%}}〜{{ref param 58%}}の外にあり、ソーシャルのLTV:CACが1.55〜1.75の外に動きます。12月12日までに確認します。</p>
+            <p class="dg-predict">実績の原価率が{{ref param 52%}}〜{{ref param 58%}}の外にあり、ソーシャルのLTV:CACが1.52〜1.79の外に動きます。12月12日までに確認します。</p>
             <p class="dg-kill">実績の原価率が{{ref param 52%}}〜{{ref param 58%}}の間なら、H1を棄却します。LTVの水準はそのままです。</p>
             <p class="dg-learn">棄却した場合、水準は妥当で、チャネル間の差は再購入（H2）です。予算の判断はLTVではなく増分ROASに基づきます。</p>
           </div>
@@ -693,11 +693,11 @@
           <p class="badge" data-status="hold">季節要因の範囲内</p>
         </div>
         <p class="metric-value"><span data-ref="calc">6.70%</span><span class="n">4,458万ウォン/6.65億ウォン</span></p>
-        <p class="metric-read">10月の{{ref calc 6.09%}}より高いですが、前年11月の{{ref calc 6.58%}}と同程度です。ブラックフライデーの注文で返金が多いです。</p>
+        <p class="metric-read">10月の{{calc 33125200/544259600 % 2}}より高いですが、前年11月の{{calc 41427800/629530000 % 2}}と同程度です。ブラックフライデーの注文で返金が多いです。</p>
         <div class="diag">
           <div class="dg-read" data-call="hold">
-            <p class="dg-norm">返金は繁忙期以外は売上の{{ref calc 6.0%}}〜{{ref calc 6.1%}}前後にとどまり、11月と12月にブラックフライデーで上がります（前年は{{ref calc 6.58%}}と{{ref calc 6.24%}}）。</p>
-            <p class="dg-now">11月は{{ref calc 6.70%}}で、前年11月をやや上回ります。</p>
+            <p class="dg-norm">返金は繁忙期以外は売上の{{ref calc 6.0%}}〜{{ref calc 6.1%}}前後にとどまり、11月と12月にブラックフライデーで上がります（前年は{{calc 41427800/629530000 % 2}}と{{calc 42972300/688666200 % 2}}）。</p>
+            <p class="dg-now">11月は{{calc 44575100/665186400 % 2}}で、前年11月をやや上回ります。</p>
           </div>
           <div class="dg-hyp" id="h-refund-1" data-conf="low">
             <p class="dg-claim">返金は返金日で計上されるため、10月末の注文が11月に入っています（定義の誤り）。</p>
@@ -707,7 +707,7 @@
           </div>
           <div class="dg-hyp" id="h-refund-2" data-conf="high">
             <p class="dg-claim">毎年と同じく、ブラックフライデーの注文は返金が多いです。</p>
-            <p class="dg-for">前年11月は{{ref calc 6.58%}}で、ほかの月は{{ref calc 6.0%}}〜{{ref calc 6.1%}}でした。</p>
+            <p class="dg-for">前年11月は{{calc 41427800/629530000 % 2}}で、ほかの月は{{ref calc 6.0%}}〜{{ref calc 6.1%}}でした。</p>
             <p class="dg-against">見つかりませんでした。</p>
             <p class="dg-split">12月です。前年12月の水準に向けて下がるはずです。</p>
           </div>
@@ -719,8 +719,8 @@
           </div>
           <div class="dg-test" data-hyp="h-refund-2" data-by="2027-01-10">
             <p class="dg-do">12月を締め、返金の割合を前年12月と比べます。</p>
-            <p class="dg-predict">12月の返金は売上の{{ref calc 6.3%}}以下に下がります。1月10日に確認します。</p>
-            <p class="dg-kill">12月が{{ref calc 6.3%}}を上回るなら、H2を棄却します。</p>
+            <p class="dg-predict">12月の返金は売上の{{ref param 6.3%}}以下に下がります。1月10日に確認します。</p>
+            <p class="dg-kill">12月が{{ref param 6.3%}}を上回るなら、H2を棄却します。</p>
             <p class="dg-learn">棄却した場合、返金は季節要因を超えて増えています。次にH1を確認し、財務は高い返金の割合で限界利益を計算し直します。</p>
           </div>
         </div>
@@ -964,11 +964,11 @@
           <tbody>
             <tr><th scope="row">ユーザーの{{ref param 10%}}、200,500人</th><td class="num">相対{{ref calc 13.3%}}</td><td class="num">4週間</td></tr>
             <tr><th scope="row">ユーザーの{{ref param 20%}}、約400,100人</th><td class="num">相対{{ref calc 9.3%}}</td><td class="num">4週間</td></tr>
-            <tr><th scope="row">均等割り付け、群あたり511,742人</th><td class="num">相対{{ref calc 8.2%}}</td><td class="num">3週間</td></tr>
+            <tr><th scope="row">均等割り付け、群あたり511,742人</th><td class="num">相対{{calc 9180/1800000/(945/200500)-1 %}}</td><td class="num">3週間</td></tr>
           </tbody>
         </table>
       </div>
-      <details><summary>仮定</summary><p class="note">ホールドアウトの購入率{{ref param 0.47%}}が変わらないとみなしました（stats.py mde）。対象は前回のテストの4週間のユーザー2,000,500人、週500,125人です。均等に割り付けると、群あたり511,742人、3週間が必要です（stats.py size 0.004713 0.0051 --weekly-total 500125）。今回観測した相対{{ref calc 8.2%}}の差を捉えるサンプルサイズです。4週間の{{ref param 20%}}ホールドアウトはこれに届かないため、結果は境界線上です。ユーザーの半分で広告を止める費用は、精度の向上に見合いません。</p></details>
+      <details><summary>仮定</summary><p class="note">ホールドアウトの購入率{{ref param 0.47%}}が変わらないとみなしました（stats.py mde）。対象は前回のテストの4週間のユーザー2,000,500人、週500,125人です。均等に割り付けると、群あたり511,742人、3週間が必要です（stats.py size 0.004713 0.0051 --weekly-total 500125）。今回観測した相対{{calc 9180/1800000/(945/200500)-1 %}}の差を捉えるサンプルサイズです。4週間の{{ref param 20%}}ホールドアウトはこれに届かないため、結果は境界線上です。ユーザーの半分で広告を止める費用は、精度の向上に見合いません。</p></details>
     </div>
 </section>
 

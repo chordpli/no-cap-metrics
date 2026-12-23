@@ -18,9 +18,15 @@
      "fmt": "₩{n}B"
     },
     {
-     "min": 1000000.0,
+     "min": 10000000.0,
      "div": 1000000.0,
      "d": 1,
+     "fmt": "₩{n}M"
+    },
+    {
+     "min": 1000000.0,
+     "div": 1000000.0,
+     "d": 2,
      "fmt": "₩{n}M"
     },
     {
@@ -385,7 +391,8 @@
   "weak_day": "hollow: denominator {a} to {b}",
   "small_days": "{n} days with a denominator under {m} ({list}) are left out of the daily line and kept as grey dots on the axis; they still count in the 7-day value.",
   "ev_log": "Change log and impact",
-  "ev_note": "Numbers match the dotted lines on the charts. Dates are as recorded (a merge or release date can come before users see the change). A number marks what came after, not a cause.",
+  "ev_note_chart": "Numbers match the dotted lines on the charts.",
+  "ev_note": "Dates are as recorded (a merge or release date can come before users see the change). A number marks what came after, not a cause.",
   "ev_overlap": "Changes within 7 days of each other: {list}. Effects in that window are not credited to any single change.",
   "ev_kinds": {
    "deploy": "deploy",
@@ -417,7 +424,10 @@
   "sc_trend": "Trend",
   "sc_none": "no data",
   "sc_counts": "{need} need explanation, {bad} below the floor, {hold} insufficient sample",
+  "sc_counts_short": ", {n} target not met",
   "sc_rule": "Signal: the latest value is outside the metric's natural process limits (XmR from the periods before; Laney p' for rates) or 8 periods in a row sit on one side of the center. Under 6 earlier periods it says too little history; under 17 the limits are provisional. Against target: the bar is the value, the tall tick the target, the short grey tick the previous period, and the bands are below the floor, between floor and target, and above the target. A sample under {m} is not judged. Rows with a signal or below the floor need explanation. Red marks only the bad side. Hover a cell to see why.",
+  "sc_judged": "The last {judge} periods are judged, not only the latest.",
+  "sc_limits": "The limits here come from {base}.",
   "query": "Query",
   "cmp": {
    "up": "Higher",
@@ -445,7 +455,8 @@
    "run_below": "▼ {n} periods below the center",
    "short": "Too little history ({n} points)",
    "prov": "Provisional limits ({n} points)",
-   "last": "On the last value (the latest period is empty)"
+   "last": "On the last value (the latest period is empty)",
+   "last_small": "On the last value with a sample of {m} or more"
   },
   "sc_tgt": {
    "none": "No value",
@@ -455,7 +466,9 @@
    "between": "Between floor and target",
    "above_floor": "Above the floor",
    "open": "No target",
-   "at_floor": "At the floor (interval spans it)"
+   "at_floor": "At the floor (interval spans it)",
+   "short": "Target not met",
+   "at_target": "At the target (interval spans it)"
   },
   "sc_role": {
    "north_star": "North Star",
@@ -475,7 +488,8 @@
   "sc_signal": "Signal",
   "sc_vs_target": "Against target",
   "sc_tip_sig": "{kind} natural process limits {lo} to {hi}, computed from the {n} periods before",
-  "sc_tip_short": "Only {n} earlier periods to build limits from. A signal needs 6 or more",
+  "sc_tip_base": "{kind} natural process limits {lo} to {hi}, computed from {n} periods of the baseline",
+  "sc_tip_short": "{n} usable periods in the baseline. A signal needs 6 or more",
   "sc_tip_target": "Target basis: {basis}",
   "step_open": "Measurement window open; the count may still grow",
   "attribution": "Attribution: {rule}. Without a control group these shares are attribution, not increments.",
@@ -531,9 +545,11 @@
    "changed": "Definition changed, not comparable"
   },
   "weak_point": "under {m}, left out of the line and the limits",
-  "sg_short": "{n} usable points; limits need 6 in the baseline.",
-  "sg_in": "All {m} judged points sit inside the limits.",
+  "sg_short": "{n} usable points in the baseline; limits need 6.",
+  "sg_in": "No judged point is outside the limits (points judged: {m}).",
   "sg_out": "{n} of {m} judged points sit outside the limits",
+  "sg_together": "The {m} judged points add up to {v}, outside the limits for that total ({lo} to {hi})",
+  "rare_note": "Where fewer than 5 events (or non-events) are expected, or a count averages under 1 a period, the limits are never narrower than Fisher's exact test gives, and the judged periods are also added up.",
   "sg_run": "{n} points in a row on one side of the center",
   "sg_neutral": "A change in volume, not counted as better or worse.",
   "sg_limits": "Limits {lo} to {hi}, center {c}.",

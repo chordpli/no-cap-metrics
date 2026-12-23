@@ -32,7 +32,7 @@ All values below come from `python3 -I scripts/stats.py`.
 
 | Value | Command | Result |
 |---|---|---|
-| SRM | `stats.py srm 10100 10850` | chi-square 26.85, p = 2.2e-07 |
+| SRM | `stats.py srm 10100 10850` | chi-square 26.85, p = 2.2e-07 (0.0000002) |
 | SRM week 1, week 2 | `stats.py srm 5120 5490`, `stats.py srm 4980 5360` | p = 0.00033, p = 0.00019 |
 | B's share of visitors, two weeks | `stats.py ratio 10850 20950` | 51.79% (10,850/20,950), interval 51.11 to 52.47% |
 | B's share, week 1 and week 2 | `stats.py ratio 5490 10610`, `stats.py ratio 5360 10340` | 51.74% (5,490/10,610), 51.84% (5,360/10,340) |
@@ -41,7 +41,7 @@ All values below come from `python3 -I scripts/stats.py`.
 | Allowed range for one re-test week | `stats.py srm 5238 5237 --tolerance` | 5,070 to 5,405 per group |
 | Purchase conversion difference | `stats.py diff 484 10100 551 10850` | +0.29 pp, interval -0.30 to +0.87 pp |
 | Purchase conversion difference, week 1 and week 2 | `stats.py diff 248 5120 281 5490`, `stats.py diff 236 4980 270 5360` | +0.27 pp (-0.56 to +1.10), +0.30 pp (-0.54 to +1.13) |
-| Checkout start rate difference | `stats.py diff 1202 10100 1391 10850` | +0.92 pp, interval +0.03 to +1.81 pp |
+| Checkout start rate difference | `stats.py diff 1202 10100 1391 10850` | +0.92 pp, interval +0.03 to +1.81 pp, p-value 0.0435 |
 | Net purchases (purchases minus refunds) | `stats.py change 484 464`, `stats.py change 551 510` | A 464 (484 - 20), B 510 (551 - 41) |
 | Net purchase rate difference | `stats.py diff 464 10100 510 10850` | 464/10,100 vs 510/10,850, +0.11 pp, interval -0.47 to +0.68 pp |
 | Net purchases per purchase | `stats.py ratio 464 484`, `stats.py ratio 510 551` | 464/484, 510/551 |
@@ -61,6 +61,7 @@ All values below come from `python3 -I scripts/stats.py`.
 | Re-test sample for the observed gap | `stats.py size 0.048 0.0508 --weekly-total 10475` | 94,025 per arm, 18 weeks |
 | Can the 7-week threshold decide | `stats.py threshold 32607 0.0479 --expected 0.0528` | decidable; whole interval above A's 4.79% with 98% probability |
 | MDE of this test (10,100 per arm) | `stats.py mde 0.0479 10100` | +0.88 pp |
+| Chance that at least one of five rate comparisons looks significant with no effect | 1 − 95% to the fifth power | 22.6% |
 | MDE of a two-week re-test | `stats.py mde 0.0479 10475` | +0.86 pp |
 
 ## Assumptions

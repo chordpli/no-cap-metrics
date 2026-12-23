@@ -41,7 +41,7 @@ Stop here. The steps below are for reports.
 Read `references/sources.md` for a full report, or when the user attached nothing.
 
 1. Look for what is connected without asking: attachments, files in the folder, connectors, signed-in command-line tools, documents that state the goal, and the ledger. Then ask one round of questions at most: the decision, the period, which sources to pull. Skip what the request answers. With no one to ask, assume, say so, and go on.
-2. Write the data table (`<name>.data.md`): one row per metric and period with numerator, denominator, unit, received value and baseline. Every number in the report comes from this table. Mark each period normal or abnormal, with the reason (paused ads, outage, tracking or definition change, holiday).
+2. Write the data table (`<name>.data.md`): one row per metric and period with numerator, denominator, unit, received value and baseline. Every number in the report comes from this table. A computed value and its interval go in one row, so the trace of step 6 reads them as a pair. Mark each period normal or abnormal, with the reason (paused ads, outage, tracking or definition change, holiday).
 
    ```markdown
    Decision: <choice>. Goal: <metric, number, set when, by whom>. Base period: <dates, why normal>.
@@ -105,7 +105,7 @@ python3 -I scripts/fill.py report.ko.src.html --out report.ko.html
 python3 -I scripts/check report.ko.html
 ```
 
-- Edit the body fragment, never the finished file. `[[...]]` are slots to replace; `{{rn 318/1546 devices}}` is a macro that writes the rate, its n and what the checker recomputes. Use `rn` for every rate, both sides of a comparison included; `r` leaves the n out and is only for the big value of a card. Every rate, change and % goes through a macro, also in headings. A % with no n of its own says what it is: `{{ref target +10%}}` for a goal or a planned effect, `{{ref param 95%}}` for a setting, `{{ref calc +14.5%}}` for a result you computed. This is what fails most first builds.
+- Edit the body fragment, never the finished file. `[[...]]` are slots to replace; `{{rn 318/1546 devices}}` is a macro that writes the rate, its n and what the checker recomputes. Use `rn` for every rate, both sides of a comparison included; `r` leaves the n out and is only for the big value of a card. Every rate, change and % goes through a macro, also in headings. A % with no n of its own says what it is: `{{ref target +10%}}` for a goal or a planned effect, `{{ref param 95%}}` for a setting. Arithmetic of your own is a formula the build works out, `{{calc 210/1546-10% +%p}}`; only a value `stats.py` printed is copied, `{{ref calc -4.3%p}}`, with its row in the data table. This is what fails most first builds.
 - The skeleton says what each slot takes. Delete a section, and its link in `nav.jump`, when the data has nothing for it. A brief report may take a section back from the full skeleton when the verdict rests on it.
 - Each section opens with its conclusion, then its charts. A full report puts the reading strip (what we see, so what, now what) between them.
 - The chart that proves the headline stays open: when the finding is "it faded by day" or "only one group moved", draw that one. When the question is about a fall or a rise, one open chart shows it over time. A period left out of the comparison is named there with its value.
@@ -119,7 +119,7 @@ Names: `2026-12-04-checkout-copy-ab.ko.html` with `2026-12-04-checkout-copy-ab.k
 ## Step 6. Check, review, record
 
 1. `scripts/check` until there are 0 failures. Fix warnings, or keep one with a reason. It also prints how much text is open: if a brief report is not brief, fold or cut.
-2. `review.py trace report.ko.html`: every number that is not in the data table is a mistake or a missing row.
+2. `review.py trace report.ko.html`: every number that is not in the data table is a mistake or a missing row. It matches a copied value (`ref calc`, `ref ci`, a tag written by hand) by number and sign only, so read those once against their rows. A decimal typed as plain text, like 4.6 orders, is only listed when the table lacks it.
 3. If a browser tool is available, open the page at 1440x900 and 390px (`references/visual.md` section 9).
 4. Read it once as the person who disagrees with the verdict. For a full report, have a fresh reviewer do that: `review.py brief report.ko.html > report.ko.review.md`, then start a subagent with only "Follow references/review.md of the skill at <skill folder>. The packet is <path>." Resolve every finding and run `review.py done`. The author of a report does not see its assumptions; this step has caught wrong causes that every check passed.
 5. `ledger.py add report.ko.html --review <date of the threshold>`, so the next report can settle it.
